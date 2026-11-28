@@ -29,6 +29,7 @@ export default function StockPage() {
   const manager = ['admin', 'manager'].some((r) => user?.roles?.includes(r));
   const [items, setItems] = useState([]);
   const [loadState, setLoadState] = useState('loading');
+  const [blocked, setBlocked] = useState('');
   const [search, setSearch] = useState('');
   const [onlyLow, setOnlyLow] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -43,6 +44,13 @@ export default function StockPage() {
   const load = useCallback(async () => {
     try {
       const res = await fetch('/api/stock');
+      if (res.status === 403) {
+        // C7c: the business does not have stock; the server says why.
+        const body = await res.json().catch(() => null);
+        setBlocked((body && body.message) || '');
+        setLoadState('blocked');
+        return;
+      }
       if (!res.ok) throw new Error('load');
       setItems(await res.json());
       setLoadState('ready');
@@ -146,7 +154,7 @@ export default function StockPage() {
     <main className="pos-page">
       <div className="pos-page-head">
         <h1>{t('stock.title')}</h1>
-        {manager && (
+        {manager && loadState !== 'blocked' && (
           <div className="d-flex gap-2">
             <a href="/stock/report" className="btn btn-outline-secondary px-3">{t('stock.report')}</a>
             <button type="button" className="btn btn-primary px-3" onClick={() => openItem(null)}>{t('stock.add')}</button>
@@ -165,6 +173,7 @@ export default function StockPage() {
 
       {loadState === 'loading' && <StateMessage kind="loading" />}
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
+      {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && shown.length === 0 && <StateMessage kind="empty" message={t('stock.empty')} />}
       {loadState === 'ready' && shown.length > 0 && (
         <div className="pos-card table-responsive">
