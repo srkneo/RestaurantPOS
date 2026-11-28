@@ -4,13 +4,18 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using POSSystem.Inventory;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Data
 {
     // Recipes (v2.1): every save that completes an order takes its recipe ingredients from the outlet's stock, once.
     // Stock may go below zero here (sales are never blocked); the next stock count corrects it.
+    // C7c2: only for businesses that have recipes (and so stock) by the C6 rule: own list (C3) AND plan (C4) AND, on a shop PC, the signed lease (C5).
     public partial class AppDbContext
     {
         public DbSet<RecipeLine> RecipeLines { get; set; }
@@ -37,9 +42,35 @@ namespace POSSystem.Data
                 .Select(e => e.Entity)
                 .ToList();
 
+        // C7c2: the order's own business (not the signed-in one) must have recipes. No business row or no app services (design time) = allowed.
+        private List<KitchenOrder> OrdersOfBusinessesWithRecipes(List<KitchenOrder> orders, IReadOnlyList<string>? lease)
+        {
+            if (lease != null && !(lease.Contains(Capabilities.Recipes) && lease.Contains(Capabilities.Stock))) return new List<KitchenOrder>();
+            var config = AppServices()?.GetService<IConfiguration>();
+            if (config == null) return orders;
+            var tenantIds = orders.Select(o => o.TenantId).Distinct().ToList();
+            var tenants = Tenants.IgnoreQueryFilters().AsNoTracking().Where(t => tenantIds.Contains(t.Id)).ToList();
+            return orders.Where(o =>
+            {
+                var tenant = tenants.FirstOrDefault(t => t.Id == o.TenantId);
+                return tenant == null || PlanCapabilities.Has(tenant, config, Capabilities.Recipes);
+            }).ToList();
+        }
+
+        private IServiceProvider? AppServices() =>
+            this.GetService<IDbContextOptions>()?.FindExtension<CoreOptionsExtension>()?.ApplicationServiceProvider;
+
+        private async Task<IReadOnlyList<string>?> LeaseCapabilitiesAsync(CancellationToken ct)
+        {
+            var licence = AppServices()?.GetService<LicenceService>();
+            return licence == null ? null : await licence.LeaseCapabilities(ct);
+        }
+
         private void UseStockForCompletedOrders()
         {
             var orders = NewlyCompletedOrders();
+            if (orders.Count == 0) return;
+            orders = OrdersOfBusinessesWithRecipes(orders, LeaseCapabilitiesAsync(CancellationToken.None).GetAwaiter().GetResult());
             if (orders.Count == 0) return;
             var ids = orders.Select(o => o.Id).ToList();
             var lines = OrderItems.IgnoreQueryFilters().AsNoTracking().Where(i => ids.Contains(i.KitchenOrderId))
@@ -55,6 +86,8 @@ namespace POSSystem.Data
         private async Task UseStockForCompletedOrdersAsync(CancellationToken ct)
         {
             var orders = NewlyCompletedOrders();
+            if (orders.Count == 0) return;
+            orders = OrdersOfBusinessesWithRecipes(orders, await LeaseCapabilitiesAsync(ct));
             if (orders.Count == 0) return;
             var ids = orders.Select(o => o.Id).ToList();
             var lines = await OrderItems.IgnoreQueryFilters().AsNoTracking().Where(i => ids.Contains(i.KitchenOrderId))
