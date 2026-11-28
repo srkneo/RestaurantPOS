@@ -34,8 +34,8 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - C3 capabilities per restaurant (JSON column) + migration backfilling what each restaurant uses today: done (PR #264)
 - C4 plans carry allowed capabilities: done (PR #265)
 - C5 shop PC lease carries capabilities, signed; old leases keep today's behaviour: done (PR #266)
-- C6 RequireCapability endpoint filter (403 with message): done (C6)
-- C7a reservations behind the filter: todo
+- C6 RequireCapability endpoint filter (403 with message): done (PR #267)
+- C7a reservations behind the filter: done (C7a)
 - C7b loyalty: todo
 - C7c stock and recipes: todo
 - C7d tables, kitchen screen, tokens: todo
