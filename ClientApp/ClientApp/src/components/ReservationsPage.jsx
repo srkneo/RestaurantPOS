@@ -18,6 +18,7 @@ export default function ReservationsPage() {
   const [day, setDay] = useState(() => iso(new Date()));
   const [list, setList] = useState([]);
   const [loadState, setLoadState] = useState('loading');
+  const [blocked, setBlocked] = useState('');
   const [tables, setTables] = useState([]);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(() => blank(iso(new Date())));
@@ -28,6 +29,13 @@ export default function ReservationsPage() {
     setLoadState('loading');
     try {
       const res = await fetch(`/api/reservations?date=${encodeURIComponent(d)}`);
+      if (res.status === 403) {
+        // C7a: the business does not have reservations; the server says why.
+        const body = await res.json().catch(() => null);
+        setBlocked((body && body.message) || '');
+        setLoadState('blocked');
+        return;
+      }
       if (!res.ok) throw new Error('load');
       setList(await res.json());
       setLoadState('ready');
@@ -91,7 +99,9 @@ export default function ReservationsPage() {
     <main className="pos-page">
       <div className="pos-page-head">
         <h1>{t('res.title')}</h1>
-        <button type="button" className="btn btn-primary px-3" onClick={() => open(null)}>{t('res.add')}</button>
+        {loadState !== 'blocked' && (
+          <button type="button" className="btn btn-primary px-3" onClick={() => open(null)}>{t('res.add')}</button>
+        )}
       </div>
       <div className="d-flex flex-wrap align-items-end gap-2 mb-3">
         <div>
@@ -102,6 +112,7 @@ export default function ReservationsPage() {
 
       {loadState === 'loading' && <StateMessage kind="loading" />}
       {loadState === 'error' && <StateMessage kind="error" onRetry={() => load(day)} />}
+      {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && list.length === 0 && <StateMessage kind="empty" message={t('res.empty')} />}
       {loadState === 'ready' && list.length > 0 && (
         <div className="pos-card table-responsive">
