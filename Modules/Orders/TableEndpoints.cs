@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Orders
 {
@@ -18,7 +19,8 @@ namespace POSSystem.Orders
     {
         public static WebApplication MapTableEndpoints(this WebApplication app)
         {
-            var group = app.MapGroup("/api/admin/tables").RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Tables");
+            // C7d: a business without tables gets the C6 403 with "Tables is not in your plan..." on every table admin endpoint.
+            var group = app.MapGroup("/api/admin/tables").RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Tables").RequireCapability(Capabilities.Tables);
 
             group.MapGet("/", async (AppDbContext db) =>
                 Results.Ok(await db.RestaurantTables.Where(t => t.OutletId == db.CurrentOutletId).OrderBy(t => t.SortOrder).ThenBy(t => t.Id)

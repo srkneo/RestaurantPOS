@@ -62,3 +62,6 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 ## Test helpers must create the data they read (C7c, 29 Nov)
 - StockCapabilityTests.MenuItemId did `db.MenuItems...First()`, but the WebApplicationFactory in-memory database has no menu items (only tenants and users are seeded): 8 tests failed with "Sequence contains no elements". Fix: the helper adds a MenuCategory and MenuItem when none exists (as RecipeTests.Build does). Before using First()/Single() in a test, check that the test itself (or a seeded fixture) creates that row.
 - When a section with no `files:` fails its check, the runner drops that section's changes but still runs and pushes the later sections: the pushed branch lacks the failed part. Do not merge it; the re-queued letter replaces it.
+
+## Startup seeds 10 tables (C7d, 29 Nov)
+- Program.cs adds tables 1-10 when the database has none, so every WebApplicationFactory test database already has 10 tables (but no menu items). TableCapabilityTests added 2 more and expected 2: 8 tests failed (Expected 2, Actual 12). Fix: a test that counts or lists tables removes the seeded ones first in Build() (`db.RestaurantTables.RemoveRange(db.RestaurantTables.IgnoreQueryFilters().ToList())`). Check Program.cs startup seeding, not only the fixtures, before assuming an empty table.

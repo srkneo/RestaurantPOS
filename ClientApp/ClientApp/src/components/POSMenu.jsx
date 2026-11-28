@@ -121,9 +121,11 @@ const POSMenu = () => {
     };
     try {
       const [menuRes, tablesRes, settingsRes] = await Promise.all([fetch('/api/menuitems'), fetch('/api/tables'), fetch('/api/store/settings')]);
-      if (!menuRes.ok || !tablesRes.ok) throw new Error('load failed');
+      // C7d: a business without tables gets 403 on /api/tables; the POS then works without tables (takeaway, counter).
+      const noTables = tablesRes.status === 403;
+      if (!menuRes.ok || (!tablesRes.ok && !noTables)) throw new Error('load failed');
       const menu = await menuRes.json();
-      const tableList = await tablesRes.json();
+      const tableList = noTables ? [] : await tablesRes.json();
       const settings = settingsRes?.ok ? await settingsRes.json() : null;
       setMenuItems(menu);
       setTables(tableList);
