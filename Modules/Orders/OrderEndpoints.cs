@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using POSSystem.Data;
 using POSSystem.Dtos;
 using POSSystem.Interfaces;
+using POSSystem.Platform;
 using POSSystem.Services;
 
 namespace POSSystem.Orders
@@ -20,11 +21,11 @@ namespace POSSystem.Orders
         public static WebApplication MapOrderEndpoints(this WebApplication app)
         {
             app.MapGet("/api/tables", async (AppDbContext db) => Results.Ok(await TableBoard.Load(db)))
-                .WithName("GetTables").WithSummary("List restaurant tables with free, occupied, billed or paid");
+                .WithName("GetTables").WithSummary("List restaurant tables with free, occupied, billed or paid").RequireCapability(Capabilities.Tables);
 
             app.MapPost("/api/tables/{id:int}/clear", async (int id, AppDbContext db) =>
                 await TableBoard.Clear(db, id) is { } message ? Results.Conflict(new { message }) : Results.Ok())
-                .WithName("ClearTable").WithSummary("Customer left: the paid table is free again");
+                .WithName("ClearTable").WithSummary("Customer left: the paid table is free again").RequireCapability(Capabilities.Tables);
 
             app.MapGet("/api/orders", async (string? date, IOrderService orderService) =>
             {
@@ -97,7 +98,7 @@ namespace POSSystem.Orders
 
             app.MapPost("/api/orders/{id:int}/move", async (int id, MoveTableRequest request, IOrderService orderService) =>
                 await Change(() => orderService.MoveTable(id, request.TableId, request.Version), order => Results.Ok(order.ToDto())))
-                .WithName("MoveOrderTable").WithSummary("Move an open dine-in order to a free table");
+                .WithName("MoveOrderTable").WithSummary("Move an open dine-in order to a free table").RequireCapability(Capabilities.Tables);
 
             app.MapPost("/api/orders/{id:int}/merge", async (int id, MergeOrderRequest request, IOrderService orderService) =>
                 await Change(() => orderService.MergeInto(id, request.FromOrderId, request.Version, request.FromVersion), order => Results.Ok(order.ToDto())))
