@@ -36,8 +36,8 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - C5 shop PC lease carries capabilities, signed; old leases keep today's behaviour: done (PR #266)
 - C6 RequireCapability endpoint filter (403 with message): done (PR #267)
 - C7a reservations behind the filter: done (C7a, PR #268)
-- C7b loyalty: done (C7b)
-- C7b2 loyalty on bills: with loyalty switched off by the plan, a paid bill earns no points and paying with Points is refused with the C6 message (BillService / LoyaltyRules use PlanCapabilities.Has and the lease); tests: earn and redeem on/off, credit note still reverses old points: todo
+- C7b loyalty: done (C7b, PR #269)
+- C7b2 loyalty on bills: with loyalty switched off by the plan, a paid bill earns no points and paying with Points is refused with the C6 message (BillService / LoyaltyRules use PlanCapabilities.Has and the lease); tests: earn and redeem on/off, credit note still reverses old points: done (C7b2)
 - C7c stock and recipes: todo
 - C7d tables, kitchen screen, tokens: todo
 - C7e QR ordering and feedback: todo
