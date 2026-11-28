@@ -33,3 +33,4 @@ All project information lives here as Markdown, in the repo. Notion is no longer
 - [10. Shop PC edition: licence, updates and backups](user-guide/10-shop-pc-edition-licence-updates-and-backups.md)
 - [11. Platform owner guide (Mahesh)](user-guide/11-platform-owner-guide-mahesh.md)
 - [12. Common questions and fixes](user-guide/12-common-questions-and-fixes.md)
+- [13. Loyalty guests](user-guide/13-loyalty-guests.md)
