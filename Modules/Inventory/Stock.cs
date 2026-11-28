@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Inventory
 {
@@ -241,7 +242,8 @@ namespace POSSystem.Inventory
 
         public static WebApplication MapStockEndpoints(this WebApplication app)
         {
-            var group = app.MapGroup("/api/stock").WithTags("Stock");
+            // C7c: a business without stock gets the C6 403 with "Stock is not in your plan..." on every stock endpoint.
+            var group = app.MapGroup("/api/stock").WithTags("Stock").RequireCapability(Capabilities.Stock);
 
             group.MapGet("/", async (StockService stock) => Results.Ok(await stock.List()))
                 .RequireAuthorization(p => p.RequireRole(Staff))
