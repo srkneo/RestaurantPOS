@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -149,6 +150,21 @@ namespace POSSystem.Platform
             key = key?.Trim();
             if (string.IsNullOrEmpty(key)) throw new ArgumentException("Enter the licence key.");
             return Renew(key, ct);
+        }
+
+        // C6: the capabilities in this shop PC's signed lease (C5), for the RequireCapability filter.
+        // Licence not required (cloud, free use), no public key or no valid lease = null = not limited by the lease.
+        public async Task<IReadOnlyList<string>?> LeaseCapabilities(CancellationToken ct = default)
+        {
+            if (!Required) return null;
+            var key = PublicKey();
+            if (key is null) return null;
+            return await InRecord<IReadOnlyList<string>?>((db, record, now) =>
+            {
+                var file = record.Payload is null ? null : new LicenceFile(record.Payload, record.Signature ?? "");
+                var payload = Licence.Verify(file, key);
+                return Task.FromResult<IReadOnlyList<string>?>(payload is null ? null : Licence.CapabilitiesOf(payload));
+            }, ct);
         }
 
         public async Task<LicenceStatus> RenewStored(CancellationToken ct)
