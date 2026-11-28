@@ -21,6 +21,7 @@ export default function TablesPage() {
     const [errors, setErrors] = useState({});
     const [busy, setBusy] = useState(false);
     const [deleting, setDeleting] = useState(null);
+    const [blocked, setBlocked] = useState('');
 
     const load = useCallback(async () => {
         try {
@@ -28,6 +29,11 @@ export default function TablesPage() {
             if (res.ok) {
                 setTables(await res.json());
                 setLoadState('ready');
+            } else if (res.status === 403) {
+                // C7d: a business without tables gets the server's plan message; no Add table, no QR codes, no Try again.
+                const body = await res.json().catch(() => null);
+                setBlocked((body && body.message) || '');
+                setLoadState('blocked');
             } else {
                 setLoadState('error');
             }
@@ -100,19 +106,24 @@ export default function TablesPage() {
         <main className="pos-page">
             <div className="pos-page-head">
                 <h1>{t('tables.title')}</h1>
-                <Link className="btn btn-outline-primary px-3 ms-auto me-2" to="/admin/tables/qr">{t('qr.link')}</Link>
-                <button className="btn btn-primary px-3" onClick={() => {
-                    setMode('add');
-                    setCurrent(null);
-                    setErrors({});
-                    setForm({ tableNumber: '', sortOrder: String(tables.length + 1), isActive: true });
-                }}>
-                    {t('tables.add')}
-                </button>
+                {loadState !== 'blocked' && (
+                    <>
+                        <Link className="btn btn-outline-primary px-3 ms-auto me-2" to="/admin/tables/qr">{t('qr.link')}</Link>
+                        <button className="btn btn-primary px-3" onClick={() => {
+                            setMode('add');
+                            setCurrent(null);
+                            setErrors({});
+                            setForm({ tableNumber: '', sortOrder: String(tables.length + 1), isActive: true });
+                        }}>
+                            {t('tables.add')}
+                        </button>
+                    </>
+                )}
             </div>
 
             {loadState === 'loading' && <StateMessage kind="loading" />}
             {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
+            {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
             {loadState === 'ready' && tables.length === 0 && <StateMessage kind="empty" message={t('tables.empty')} />}
 
             {loadState === 'ready' && tables.length > 0 && (
