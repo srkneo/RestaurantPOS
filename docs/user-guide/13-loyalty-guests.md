@@ -1,0 +1,30 @@
+# 13. Loyalty guests
+
+## Loyalty guests – menu → Loyalty guests
+
+What it is for: regular guests collect points on their bills and pay part of a later bill with them. Only guests who agree are added (consent is asked at the counter).
+
+Cashiers, managers and the owner can use it; waiters and the kitchen cannot.
+
+### Turn loyalty on (owner or manager)
+
+1. Open **Loyalty guests**. The **Loyalty points** card is at the top.
+2. Tick **Give loyalty points on paid bills**, set how many rupees give one point and what one point is worth, and **Save**.
+
+### Add a guest
+
+- On the page: **Add guest**, enter name and mobile number, tick the consent box, **Save**.
+- On the bill: when the order has a mobile number that is not a loyalty guest yet, tap **Add to loyalty**, tick the consent box and save.
+
+### Points on the bill
+
+When the order has the mobile number of a loyalty guest, the bill shows the guest's points and a **Use points** button. A paid bill gives new points on the part paid with money. Voiding a bill or a credit note takes the points back.
+
+### History and forgetting a guest
+
+- **History** shows the last 50 changes to a guest's points.
+- **Forget** (owner and manager) removes the guest and their points when the guest asks for it.
+
+### When loyalty is not in your plan
+
+Loyalty is a feature of the business type and plan. Without it the page shows **"Loyalty is not in your plan. Ask your provider to switch it on."**, there is no Add guest button or search, and the bill shows no loyalty panel. Guests and their points are kept and come back when your provider switches the feature on again.

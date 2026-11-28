@@ -57,3 +57,5 @@ This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in
 [11. Platform owner guide (Mahesh)](11-platform-owner-guide-mahesh.md)
 
 [12. Common questions and fixes](12-common-questions-and-fixes.md)
+
+[13. Loyalty guests](13-loyalty-guests.md)

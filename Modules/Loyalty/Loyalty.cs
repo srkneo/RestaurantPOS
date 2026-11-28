@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Loyalty
 {
@@ -262,7 +263,8 @@ namespace POSSystem.Loyalty
 
         public static WebApplication MapLoyaltyEndpoints(this WebApplication app)
         {
-            var group = app.MapGroup("/api/customers").WithTags("Customers").RequireAuthorization(p => p.RequireRole(Counter));
+            // C7b: a business without loyalty gets the C6 403 with "Loyalty is not in your plan..." on every /api/customers endpoint.
+            var group = app.MapGroup("/api/customers").WithTags("Customers").RequireAuthorization(p => p.RequireRole(Counter)).RequireCapability(Capabilities.Loyalty);
 
             group.MapGet("/", async (string? search, CustomerService customers) => Results.Ok(await customers.List(search)))
                 .WithName("GetCustomers").WithSummary("Loyalty guests, last visit first (search by name or mobile)");
