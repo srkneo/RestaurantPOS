@@ -40,6 +40,7 @@ Recipes need the Recipes feature (a dairy does not have it unless the provider s
 2. Add stock items and how much **one portion** uses, e.g. Masala Chai: Milk 0.15 l, Sugar 0.01 kg.
 3. **Save recipe**.
 When an order is completed (paid and served), its portions are taken from stock as **Used** with the token number. Sales are never blocked: stock can show below zero until your next count.
+This happens only while your business has the Recipes feature. Without it (for example a dairy) sales work as usual but nothing is taken from stock; orders completed in that time are not taken later when the feature is switched on.
 
 ## Stock report – Stock → Stock report (owner/manager)
 
