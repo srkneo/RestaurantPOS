@@ -4,6 +4,8 @@
 
 What it is for: knowing how much milk, paneer, oil, cups… you have, and getting warned before it runs out.
 
+Stock is a feature of the business type (every type has it unless the provider switches it off). Without it the Stock page shows **"Stock is not in your plan. Ask your provider to switch it on."** with no Add stock item or Stock report button, and the day report shows no low stock list. Your stock items and their history are kept and come back when the feature is switched on again.
+
 ### Add a stock item (owner/manager)
 
 1. Tap **Add stock item**.
@@ -31,6 +33,8 @@ Stock never goes below zero by hand entry.
 ## Recipes – Menu & stock ▾ → Menu → Recipe
 
 What it is for: stock goes down by itself when you sell.
+
+Recipes need the Recipes feature (a dairy does not have it unless the provider switches it on). Without it the Recipe window shows **"Recipes is not in your plan. Ask your provider to switch it on."** and Save recipe stays greyed out. Saved recipes are kept.
 
 1. On the Menu page tap **Recipe** next to a dish.
 2. Add stock items and how much **one portion** uses, e.g. Masala Chai: Milk 0.15 l, Sugar 0.01 kg.
