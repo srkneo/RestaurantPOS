@@ -28,3 +28,5 @@ When the order has the mobile number of a loyalty guest, the bill shows the gues
 ### When loyalty is not in your plan
 
 Loyalty is a feature of the business type and plan. Without it the page shows **"Loyalty is not in your plan. Ask your provider to switch it on."**, there is no Add guest button or search, and the bill shows no loyalty panel. Guests and their points are kept and come back when your provider switches the feature on again.
+
+Paid bills then give no new points, and points cannot be used to pay a bill (the till refuses it with the same message). Voiding an earlier bill or making a credit note for it still gives back the points spent on it and takes back the points it gave.
