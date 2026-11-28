@@ -77,6 +77,7 @@ export default function CustomersPage() {
   const [query, setQuery] = useState('');
   const [list, setList] = useState([]);
   const [loadState, setLoadState] = useState('loading');
+  const [blocked, setBlocked] = useState('');
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
@@ -88,6 +89,13 @@ export default function CustomersPage() {
   const load = useCallback(async (q) => {
     try {
       const res = await fetch(`/api/customers${q ? `?search=${encodeURIComponent(q)}` : ''}`);
+      if (res.status === 403) {
+        // C7b: the business does not have loyalty; the server says why.
+        const body = await res.json().catch(() => null);
+        setBlocked((body && body.message) || '');
+        setLoadState('blocked');
+        return;
+      }
       if (!res.ok) throw new Error('load');
       setList(await res.json());
       setLoadState('ready');
@@ -157,18 +165,23 @@ export default function CustomersPage() {
     <main className="pos-page">
       <div className="pos-page-head">
         <h1>{t('cust.title')}</h1>
-        <button type="button" className="btn btn-primary px-3" onClick={() => open(null)}>{t('cust.add')}</button>
+        {loadState !== 'blocked' && (
+          <button type="button" className="btn btn-primary px-3" onClick={() => open(null)}>{t('cust.add')}</button>
+        )}
       </div>
 
       {isManager && <LoyaltySettingsCard />}
 
-      <div className="mb-3" style={{ maxWidth: 360 }}>
-        <label htmlFor="cust-search" className="form-label">{t('cust.search')}</label>
-        <input id="cust-search" type="search" className="form-control" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
-      </div>
+      {loadState !== 'blocked' && (
+        <div className="mb-3" style={{ maxWidth: 360 }}>
+          <label htmlFor="cust-search" className="form-label">{t('cust.search')}</label>
+          <input id="cust-search" type="search" className="form-control" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+      )}
 
       {loadState === 'loading' && <StateMessage kind="loading" />}
       {loadState === 'error' && <StateMessage kind="error" onRetry={() => load(query.trim())} />}
+      {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && list.length === 0 && <StateMessage kind="empty" message={t('cust.empty')} />}
       {loadState === 'ready' && list.length > 0 && (
         <>
