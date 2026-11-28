@@ -39,8 +39,8 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - C7b loyalty: done (C7b, PR #269)
 - C7b2 loyalty on bills: with loyalty switched off by the plan, a paid bill earns no points and paying with Points is refused with the C6 message (BillService / LoyaltyRules use PlanCapabilities.Has and the lease); tests: earn and redeem on/off, credit note still reverses old points: done (C7b2, PR #270)
 - C7c stock and recipes behind the filter (/api/stock group, recipe GET/PUT; Stock page and Recipe dialog show the server message): done (C7cb, PR #271)
-- C7c2 stock on sales: without recipes (or stock) a completed order takes nothing from stock (AppDbContext.Recipes.cs uses the same rule as the C6 filter); tests: on/off, another business, plan without recipes: done (C7c2)
-- C7d tables, kitchen screen, tokens: todo
+- C7c2 stock on sales: without recipes (or stock) a completed order takes nothing from stock (AppDbContext.Recipes.cs uses the same rule as the C6 filter); tests: on/off, another business, plan without recipes: done (C7c2, PR #272)
+- C7d tables, kitchen screen, tokens: /api/tables, clear, move order and the /api/admin/tables group behind the Tables filter; Tables page shows the server message, the POS treats a refused table list as no tables (takeaway and counter keep working). The kitchen screen and token screen have no endpoints of their own (they read the shared order endpoints the POS also needs), so they are hidden by C8, not refused by the server: done (C7d)
 - C7e QR ordering and feedback: todo
 - C8 GET /api/me/capabilities, frontend context, hide menus and routes: todo
 - C9 platform Add restaurant: choose the outlet type BEFORE creating; the feature checklist is pre-filled from the type and each feature can be ticked or unticked (custom); saved with the new restaurant; audit logged: todo
