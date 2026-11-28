@@ -171,7 +171,8 @@ namespace POSSystem.Reservations
 
         public static WebApplication MapReservationEndpoints(this WebApplication app)
         {
-            var group = app.MapGroup("/api/reservations").WithTags("Reservations").RequireAuthorization(p => p.RequireRole(Staff));
+            // C7a: a business without reservations gets the C6 403 with "Reservations is not in your plan..." on every endpoint.
+            var group = app.MapGroup("/api/reservations").WithTags("Reservations").RequireAuthorization(p => p.RequireRole(Staff)).RequireCapability(Capabilities.Reservations);
 
             group.MapGet("/", async (string? date, ReservationService reservations) =>
             {
