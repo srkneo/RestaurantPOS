@@ -5,9 +5,11 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using POSSystem.Data;
 using POSSystem.Interfaces;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Billing
 {
@@ -50,10 +52,24 @@ namespace POSSystem.Billing
     {
         public const string CompositionNote = "Composition taxable person, not eligible to collect tax on supplies";
         private readonly AppDbContext _db;
+        private readonly IConfiguration _config;
+        private readonly LicenceService _licence;
 
-        public BillService(AppDbContext db)
+        public BillService(AppDbContext db, IConfiguration config, LicenceService licence)
         {
             _db = db;
+            _config = config;
+            _licence = licence;
+        }
+
+        // C7b2: loyalty on bills follows the C6 capability rule: own list (C3) AND plan (C4) AND, on a shop PC, the signed lease (C5).
+        private async Task<bool> LoyaltyAllowed()
+        {
+            var tenant = await _db.Tenants.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.Id == _db.CurrentTenantId);
+            if (tenant == null) return true;
+            if (!PlanCapabilities.Has(tenant, _config, Capabilities.Loyalty)) return false;
+            var lease = await _licence.LeaseCapabilities();
+            return lease == null || lease.Contains(Capabilities.Loyalty);
         }
 
         public static string TitleFor(TaxMode mode) => mode switch
@@ -225,6 +241,9 @@ namespace POSSystem.Billing
             if (bill.Status == BillStatus.Paid) throw new ArgumentException("This bill is already paid.");
             if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _))
                 throw new ArgumentException("Choose Cash, UPI or Card.");
+            // C7b2: paying with points needs the loyalty capability; checked before every other points rule.
+            if (method == PaymentMethod.Points && !await LoyaltyAllowed())
+                throw new ArgumentException(CapabilityFilter.Message(Capabilities.Loyalty));
 
             var due = DueOf(bill);
             var amount = BillCalculator.Paise(request.Amount);
@@ -266,7 +285,8 @@ namespace POSSystem.Billing
             {
                 bill.Status = BillStatus.Paid;
                 bill.PaidAt = DateTime.UtcNow;
-                await global::POSSystem.Loyalty.LoyaltyRules.EarnAsync(_db, bill);
+                // C7b2: no points and no visit when the business does not have loyalty.
+                if (await LoyaltyAllowed()) await global::POSSystem.Loyalty.LoyaltyRules.EarnAsync(_db, bill);
             }
             bill.Version++;
             await _db.SaveChangesAsync();
