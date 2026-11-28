@@ -15,15 +15,27 @@ export default function RecipeDialog({ item, onClose }) {
   const [rows, setRows] = useState([]);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     if (!item) return undefined;
     let alive = true;
     setStock(null);
     setRows([]);
+    setBlocked(false);
     setError(null);
     Promise.all([fetch('/api/stock'), fetch(`/api/menu/${item.id}/recipe`)])
       .then(async ([s, r]) => {
+        if (s.status === 403 || r.status === 403) {
+          // C7c: the business does not have recipes or stock; the server says why (the recipe answer first).
+          const recipeBody = r.status === 403 ? await r.json().catch(() => null) : null;
+          const stockBody = s.status === 403 ? await s.json().catch(() => null) : null;
+          if (!alive) return;
+          setBlocked(true);
+          setStock([]);
+          setError((recipeBody && recipeBody.message) || (stockBody && stockBody.message) || '');
+          return;
+        }
         if (!s.ok || !r.ok) throw new Error('load');
         const [stockList, recipe] = [await s.json(), await r.json()];
         if (!alive) return;
@@ -64,7 +76,7 @@ export default function RecipeDialog({ item, onClose }) {
   };
 
   return (
-    <FormDialog open size="wide" title={t('recipe.title', { name: item.name })} submitLabel={t('recipe.save')} busy={busy || stock === null}
+    <FormDialog open size="wide" title={t('recipe.title', { name: item.name })} submitLabel={t('recipe.save')} busy={busy || stock === null || blocked}
       error={error === null ? undefined : (error || t('common.error'))} onCancel={onClose} onSubmit={save}>
       <p className="small text-body-secondary mb-0">{t('recipe.hint')}</p>
       {stock !== null && stock.length === 0 && error === null && <p className="mb-0">{t('recipe.noStock')} <a href="/stock">{t('nav.stock')}</a></p>}
