@@ -58,3 +58,7 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## Sending files to the PC
 - device_commit_files may upload an older cached copy when a file name in /mnt/user-data/outputs is reused. Always write a NEW file name for changed content (for example release-v2.4.2.req) and read the file back on the PC before relying on it (28 Nov: release.req said 2.3.2 instead of 2.4.2).
+
+## Test helpers must create the data they read (C7c, 29 Nov)
+- StockCapabilityTests.MenuItemId did `db.MenuItems...First()`, but the WebApplicationFactory in-memory database has no menu items (only tenants and users are seeded): 8 tests failed with "Sequence contains no elements". Fix: the helper adds a MenuCategory and MenuItem when none exists (as RecipeTests.Build does). Before using First()/Single() in a test, check that the test itself (or a seeded fixture) creates that row.
+- When a section with no `files:` fails its check, the runner drops that section's changes but still runs and pushes the later sections: the pushed branch lacks the failed part. Do not merge it; the re-queued letter replaces it.

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Inventory
 {
@@ -48,7 +49,7 @@ namespace POSSystem.Inventory
                 return Results.Ok(await Load(db, id));
             })
                 .RequireAuthorization(p => p.RequireRole(Managers)).WithTags("Stock")
-                .WithName("GetRecipe").WithSummary("Stock one portion of this menu item uses");
+                .WithName("GetRecipe").WithSummary("Stock one portion of this menu item uses").RequireCapability(Capabilities.Recipes);
 
             app.MapPut("/api/menu/{id:int}/recipe", async (int id, RecipeRequest request, AppDbContext db) =>
             {
@@ -70,7 +71,7 @@ namespace POSSystem.Inventory
                 return Results.Ok(await Load(db, id));
             })
                 .RequireAuthorization(p => p.RequireRole(Managers)).WithTags("Stock")
-                .WithName("SaveRecipe").WithSummary("Replace the recipe of a menu item (an empty list removes it)");
+                .WithName("SaveRecipe").WithSummary("Replace the recipe of a menu item (an empty list removes it)").RequireCapability(Capabilities.Recipes);
 
             return app;
         }
