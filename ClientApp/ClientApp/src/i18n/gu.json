@@ -285,6 +285,13 @@
   "platform.ownerEmail": "માલિકનો ઈમેલ (સાઇન ઇન માટે)",
   "platform.ownerPassword": "માલિકનો પહેલો પાસવર્ડ",
   "platform.passwordHint": "ઓછામાં ઓછા 8 અક્ષર: મોટા અને નાના અક્ષર, અંક અને ચિહ્ન. માલિકને ખાનગીમાં આપો.",
+  "platform.outletType": "આઉટલેટનો પ્રકાર",
+  "platform.chooseType": "આઉટલેટનો પ્રકાર પસંદ કરો",
+  "platform.features": "સુવિધાઓ",
+  "platform.featuresHint": "આઉટલેટના પ્રકાર પ્રમાણે ટિક કરેલ છે. કસ્ટમ સેટઅપ માટે સુવિધાઓ ટિક કે અનટિક કરો.",
+  "platform.custom": "કસ્ટમ: આ સુવિધાઓ આઉટલેટના પ્રકારથી અલગ છે.",
+  "platform.typesLoading": "આઉટલેટના પ્રકાર લોડ થાય છે…",
+  "platform.typesError": "આઉટલેટના પ્રકાર લોડ ન થયા. ફોર્મ બંધ કરીને ફરી પ્રયાસ કરો.",
   "platform.restaurant": "બિઝનેસ",
   "platform.outlets": "આઉટલેટ",
   "platform.staff": "સ્ટાફ",
@@ -1357,5 +1364,6 @@
   "activity.action.Cancelled": "રદ કર્યું",
   "activity.action.Approve": "મંજૂર કર્યું",
   "activity.action.SupportLogin": "સપોર્ટ સાઇન-ઇન",
+  "activity.action.OutletType": "આઉટલેટનો પ્રકાર નક્કી કર્યો",
   "platform.activity": "પ્રવૃત્તિ લૉગ"
 }

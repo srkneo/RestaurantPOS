@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -13,14 +14,17 @@ using POSSystem.Models;
 namespace POSSystem.Platform
 {
     public record PlatformTenantDto(int Id, string Name, bool IsActive, DateTime CreatedAt, int OutletCount, int StaffCount, DateTime? LastOrderAt,
-        string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null);
+        string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null, string? OutletType = null);
 
-    public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword);
+    // C9: OutletType and Capabilities are optional. No type = restaurant (self-signup, older callers); no list = the type's features.
+    public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword,
+        string? OutletType = null, List<string>? Capabilities = null);
 
     // The POS owner's screen: list restaurants, add one with its owner, disable or enable it.
     public static class PlatformEndpoints
     {
         public const int StarterTables = 10;
+        public const string OutletTypeAction = "OutletType";
 
         public static WebApplication MapPlatformEndpoints(this WebApplication app)
         {
@@ -29,13 +33,19 @@ namespace POSSystem.Platform
             group.MapGet("/tenants", async (AppDbContext db) => Results.Ok(await ListAsync(db)))
                 .WithName("GetPlatformTenants").WithSummary("All restaurants with outlet and staff counts");
 
+            group.MapGet("/outlet-types", () => Results.Ok(new
+            {
+                types = OutletTypes.All.Select(t => new { key = t.Key, name = t.Name, description = t.Description, capabilities = t.Capabilities }).ToList(),
+                capabilities = Capabilities.All.Select(c => new { key = c.Key, name = c.Name, description = c.Description, dependsOn = c.DependsOn }).ToList()
+            })).WithName("GetPlatformOutletTypes").WithSummary("Outlet types with their features, and every feature, for Add business");
+
             group.MapPost("/tenants", async (CreateTenantRequest req, AppDbContext db, UserManager<AppUser> users) =>
             {
                 var (tenant, errors) = await CreateTenantAsync(req, db, users);
                 if (tenant == null) return Results.ValidationProblem(errors!);
                 var dto = (await ListAsync(db)).First(t => t.Id == tenant.Id);
                 return Results.Created($"/api/platform/tenants/{tenant.Id}", dto);
-            }).WithName("CreatePlatformTenant").WithSummary("Add a restaurant with its first outlet, 10 tables and an owner");
+            }).WithName("CreatePlatformTenant").WithSummary("Add a restaurant with its outlet type, first outlet, 10 tables and an owner");
 
             group.MapPost("/tenants/{id:int}/disable", (int id, AppDbContext db, TenantStatus status) => SetActive(id, false, db, status))
                 .WithName("DisablePlatformTenant").WithSummary("Stop a restaurant: its staff can no longer sign in");
@@ -46,18 +56,39 @@ namespace POSSystem.Platform
             return app;
         }
 
+        // C9: the stored outlet type and capability JSON. No type = restaurant. No list = the type's features.
+        // A ticked list that differs from the type's features is saved as type "custom". Call only after ValidateAsync passed.
+        public static (string OutletType, string Capabilities) Choose(CreateTenantRequest req)
+        {
+            var type = OutletTypes.Find(req.OutletType?.Trim()) ?? OutletTypes.Find(OutletTypes.Restaurant)!;
+            var typeJson = TenantCapabilities.ForType(type.Key);
+            if (req.Capabilities == null) return (type.Key, typeJson);
+            var json = TenantCapabilities.ToJson(req.Capabilities);
+            var same = TenantCapabilities.Parse(json).SequenceEqual(TenantCapabilities.Parse(typeJson));
+            return (same ? type.Key : OutletTypes.Custom, json);
+        }
+
         // A restaurant with its first outlet, 10 tables and its owner (admin). Used by /platform and by self-signup.
         public static async Task<(Tenant? Tenant, Dictionary<string, string[]>? Errors)> CreateTenantAsync(CreateTenantRequest req, AppDbContext db, UserManager<AppUser> users)
         {
             var errors = await ValidateAsync(req, users);
             if (errors.Count > 0) return (null, errors);
 
-            // C3: a new restaurant gets the restaurant outlet type's capabilities until C9 lets the platform choose the type.
-            var tenant = new Tenant { Name = req.RestaurantName!.Trim(), IsActive = true, Capabilities = TenantCapabilities.ForType(OutletTypes.Restaurant) };
+            var (outletType, capabilities) = Choose(req);
+            var tenant = new Tenant { Name = req.RestaurantName!.Trim(), IsActive = true, Capabilities = capabilities, OutletType = outletType };
             db.Tenants.Add(tenant);
             await db.SaveChangesAsync();
 
             var outlet = new Outlet { TenantId = tenant.Id, Name = req.OutletName!.Trim() };
+            if (req.OutletType != null)
+            {
+                // The chosen type's settings preset (C2). A switch whose feature is unticked stays off.
+                var keys = TenantCapabilities.Parse(capabilities);
+                var settings = OutletTypes.ApplyPreset(req.OutletType.Trim(), OutletSettings.Parse("{}"));
+                if (!keys.Contains(Capabilities.KitchenScreen)) settings.KitchenScreenEnabled = false;
+                if (!keys.Contains(Capabilities.SimpleCounter)) settings.SimpleCounter = false;
+                outlet.Settings = settings.ToJson();
+            }
             db.Outlets.Add(outlet);
             await db.SaveChangesAsync();
 
@@ -72,6 +103,15 @@ namespace POSSystem.Platform
                 {
                     db.RestaurantTables.Add(new RestaurantTable { TableNumber = i.ToString(), QRCodeString = $"t{tenant.Id}-table-{i}-qr", SortOrder = i });
                 }
+                db.AuditLogs.Add(new AuditLog
+                {
+                    TenantId = tenant.Id,
+                    OutletId = outlet.Id,
+                    Action = OutletTypeAction,
+                    EntityType = nameof(Tenant),
+                    EntityId = tenant.Id.ToString(),
+                    Details = JsonSerializer.Serialize(new { outletType, capabilities = TenantCapabilities.Parse(capabilities) })
+                });
                 await db.SaveChangesAsync();
 
                 var email = req.OwnerEmail!.Trim();
@@ -130,7 +170,7 @@ namespace POSSystem.Platform
                 outlets.FirstOrDefault(o => o.TenantId == t.Id)?.Count ?? 0,
                 staff.FirstOrDefault(s => s.TenantId == t.Id)?.Count ?? 0,
                 lastOrders.FirstOrDefault(o => o.TenantId == t.Id)?.Last,
-                t.Plan, t.PaidUntil, Subscription.StateOf(t), t.OwnerPhone)).ToList();
+                t.Plan, t.PaidUntil, Subscription.StateOf(t), t.OwnerPhone, t.OutletType)).ToList();
         }
 
         // All checks before anything is saved, so a bad form never leaves a half-made restaurant.
@@ -148,6 +188,22 @@ namespace POSSystem.Platform
             Name("ownername", req.OwnerName, "owner's name");
             if (!errors.ContainsKey("ownername") && req.OwnerName!.Trim().Length > 100)
                 errors["ownername"] = new[] { "The owner's name can be at most 100 characters." };
+
+            // C9: outlet type and features.
+            if (req.OutletType != null && !OutletTypes.IsKnown(req.OutletType.Trim()))
+                errors["outlettype"] = new[] { "Choose a known outlet type." };
+            if (req.Capabilities != null)
+            {
+                if (req.OutletType == null)
+                {
+                    errors["capabilities"] = new[] { "Choose the outlet type before the features." };
+                }
+                else
+                {
+                    var problem = Capabilities.Validate(req.Capabilities);
+                    if (problem != null) errors["capabilities"] = new[] { problem };
+                }
+            }
 
             var email = req.OwnerEmail?.Trim() ?? string.Empty;
             if (email.Length == 0 || !new EmailAddressAttribute().IsValid(email))

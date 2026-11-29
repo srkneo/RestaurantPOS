@@ -16,6 +16,9 @@ namespace POSSystem.Platform
         public const string Bakery = "bakery";
         public const string Dairy = "dairy";
 
+        // C9: a business whose features differ from its type's list. Not in All, so it cannot be chosen.
+        public const string Custom = "custom";
+
         public static IReadOnlyList<OutletType> All { get; } = new List<OutletType>
         {
             new OutletType(Restaurant, "Restaurant", "Dine-in restaurant with tables, kitchen screen and takeaway.", new[] { Capabilities.Tables, Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Reservations, Capabilities.QrOrdering, Capabilities.Feedback, Capabilities.Loyalty, Capabilities.Stock, Capabilities.Recipes, Capabilities.Combos, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Tips, Capabilities.Expenses }),

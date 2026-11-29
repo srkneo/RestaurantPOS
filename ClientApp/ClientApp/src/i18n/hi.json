@@ -889,6 +889,13 @@
   "platform.ownerEmail": "मालिक का ईमेल (साइन इन के लिए)",
   "platform.ownerPassword": "मालिक का पहला पासवर्ड",
   "platform.passwordHint": "कम से कम 8 अक्षर, बड़े और छोटे अक्षर, एक अंक और एक चिह्न के साथ। मालिक को अकेले में दें।",
+  "platform.outletType": "आउटलेट का प्रकार",
+  "platform.chooseType": "आउटलेट का प्रकार चुनें",
+  "platform.features": "सुविधाएँ",
+  "platform.featuresHint": "आउटलेट के प्रकार के अनुसार टिक किया गया है। कस्टम सेटअप के लिए सुविधाएँ टिक या अनटिक करें।",
+  "platform.custom": "कस्टम: ये सुविधाएँ आउटलेट के प्रकार से अलग हैं।",
+  "platform.typesLoading": "आउटलेट के प्रकार लोड हो रहे हैं…",
+  "platform.typesError": "आउटलेट के प्रकार लोड नहीं हुए। फ़ॉर्म बंद करके फिर कोशिश करें।",
   "platform.restaurant": "व्यवसाय",
   "platform.outlets": "आउटलेट",
   "platform.staff": "स्टाफ",
@@ -1357,5 +1364,6 @@
   "activity.action.Cancelled": "रद्द किया",
   "activity.action.Approve": "मंज़ूर किया",
   "activity.action.SupportLogin": "सपोर्ट साइन-इन",
+  "activity.action.OutletType": "आउटलेट का प्रकार तय किया",
   "platform.activity": "गतिविधि लॉग"
 }

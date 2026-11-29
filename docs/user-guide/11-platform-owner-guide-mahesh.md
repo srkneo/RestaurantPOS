@@ -16,7 +16,7 @@ On **Platform → Licences**, open a licence and choose the cloud business. That
 ## Platform – all restaurants
 
 - List of restaurants with status, outlets, staff, last order and **Subscription** (trial / active / overdue / stopped / free use). Search and pages.
-- **Add business**: business and outlet name, owner name, email and password. It gets 10 tables.
+- **Add business**: first choose the **Outlet type** (restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy). Its **Features** are ticked; tick or untick single features for a custom setup (ticking QR ordering also ticks Tables, unticking Stock also unticks Recipes; the form says **Custom** when the list differs from the type). Then business and outlet name, owner name, email and password. It gets 10 tables and the type's settings (for example a dairy starts on the simple counter). The choice is written to the business's activity log. Changing the type later comes with C9b.
 - **Demo data**: fills an empty restaurant with a sample menu and orders for demos. For a fresh demo, add a new restaurant and fill it.
 - **Disable / Enable**: a disabled restaurant's staff cannot sign in.
 - **Activity log**: the same log the owner sees (who changed what and when, support sessions highlighted) for one restaurant, read-only. Endpoint: GET /api/platform/tenants/{id}/audit (platform only).
