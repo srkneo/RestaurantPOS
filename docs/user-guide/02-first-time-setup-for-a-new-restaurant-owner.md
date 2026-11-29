@@ -63,7 +63,7 @@ What it is for: the dishes, prices and categories the POS shows.
 - **Sold by**: Piece (normal), **Per kg** or **Per litre**. For paneer, sweets, farsan or chaas, set the price per kg or litre; the POS then asks how much and works out the line price.
 - **Sizes & extras**: e.g. Pizza Regular/Large, extra cheese +₹30.
 - **Combo**: a set meal made of other items.
-- **Recipe**: what stock one portion uses (page 6).
+- **Recipe**: what stock one portion uses; for items sold by kg or litre, what 1 kg or 1 litre sold uses (page 6).
 - **Kitchen stations**: e.g. Tandoor, Chinese – each prints its own KOT.
 - Use the search box and category filter to find items quickly.
 

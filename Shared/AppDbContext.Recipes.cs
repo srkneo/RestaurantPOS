@@ -31,7 +31,8 @@ namespace POSSystem.Data
             });
         }
 
-        private record OrderLineUse(int OrderId, int MenuItemId, int Quantity);
+        // FIX5: Measure is the amount in kg or litres of one unit of Quantity (items sold by weight or volume), empty for pieces.
+        private record OrderLineUse(int OrderId, int MenuItemId, int Quantity, decimal? Measure);
 
         private List<KitchenOrder> NewlyCompletedOrders() =>
             ChangeTracker.Entries<KitchenOrder>()
@@ -74,7 +75,7 @@ namespace POSSystem.Data
             if (orders.Count == 0) return;
             var ids = orders.Select(o => o.Id).ToList();
             var lines = OrderItems.IgnoreQueryFilters().AsNoTracking().Where(i => ids.Contains(i.KitchenOrderId))
-                .Select(i => new OrderLineUse(i.KitchenOrderId, i.MenuItemId, i.Quantity)).ToList();
+                .Select(i => new OrderLineUse(i.KitchenOrderId, i.MenuItemId, i.Quantity, i.Measure)).ToList();
             var menuIds = lines.Select(l => l.MenuItemId).Distinct().ToList();
             var recipes = RecipeLines.IgnoreQueryFilters().AsNoTracking().Where(r => menuIds.Contains(r.MenuItemId)).ToList();
             if (recipes.Count == 0) return;
@@ -91,7 +92,7 @@ namespace POSSystem.Data
             if (orders.Count == 0) return;
             var ids = orders.Select(o => o.Id).ToList();
             var lines = await OrderItems.IgnoreQueryFilters().AsNoTracking().Where(i => ids.Contains(i.KitchenOrderId))
-                .Select(i => new OrderLineUse(i.KitchenOrderId, i.MenuItemId, i.Quantity)).ToListAsync(ct);
+                .Select(i => new OrderLineUse(i.KitchenOrderId, i.MenuItemId, i.Quantity, i.Measure)).ToListAsync(ct);
             var menuIds = lines.Select(l => l.MenuItemId).Distinct().ToList();
             var recipes = await RecipeLines.IgnoreQueryFilters().AsNoTracking().Where(r => menuIds.Contains(r.MenuItemId)).ToListAsync(ct);
             if (recipes.Count == 0) return;
@@ -108,7 +109,8 @@ namespace POSSystem.Data
                 var use = new Dictionary<int, decimal>();
                 foreach (var line in lines.Where(l => l.OrderId == order.Id))
                     foreach (var r in recipes.Where(r => r.MenuItemId == line.MenuItemId && r.TenantId == order.TenantId))
-                        use[r.StockItemId] = use.GetValueOrDefault(r.StockItemId) + r.Quantity * line.Quantity;
+                        // A recipe of an item sold by kg or litre is what 1 kg / 1 litre sold uses: 250 g takes a quarter of it.
+                        use[r.StockItemId] = use.GetValueOrDefault(r.StockItemId) + r.Quantity * line.Quantity * (line.Measure ?? 1m);
 
                 foreach (var (stockId, amount) in use)
                 {

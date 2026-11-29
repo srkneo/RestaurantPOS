@@ -40,6 +40,10 @@ Recipes need the Recipes feature (a dairy does not have it unless the provider s
 2. Add stock items and how much **one portion** uses, e.g. Masala Chai: Milk 0.15 l, Sugar 0.01 kg.
 3. **Save recipe**.
 When an order is completed (paid and served), its portions are taken from stock as **Used** with the token number. Sales are never blocked: stock can show below zero until your next count.
+
+**Items sold by kg or litre** (for example paneer, milk or curd in a dairy): the recipe says what **1 kg sold** or **1 litre sold** uses, and the Recipe window says so. Each sale takes only the amount sold: 250 g of paneer whose recipe is Paneer 1 kg takes 0.25 kg; 1.5 L of milk whose recipe is Milk 1 l takes 1.5 l. Amounts are kept to 3 decimals (5 g = 0.005 kg).
+To keep stock of something you sell as it is (paneer from the block, loose milk): add a stock item with the same unit on the Stock page (for example Paneer, kg), then open **Recipe** on the menu item and add that stock item with quantity **1** (1 kg of stock per 1 kg sold). Before v2.5.1 such a sale took the whole recipe amount (1 kg for 250 g); if your stock looks too low, correct it with a count.
+Credit notes do not put stock back yet; correct it with a count if needed.
 This happens only while your business has the Recipes feature. Without it (for example a dairy) sales work as usual but nothing is taken from stock; orders completed in that time are not taken later when the feature is switched on.
 
 ## Stock report – Stock → Stock report (owner/manager)
