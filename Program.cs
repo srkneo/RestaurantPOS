@@ -98,6 +98,7 @@ try
     app.MapStoreEndpoints();
     app.MapSettingsEndpoints();
     app.MapPlatformEndpoints();
+    app.MapMeCapabilityEndpoints();
     app.MapSubscriptionEndpoints();
     app.MapBillEndpoints();
     app.MapDayCloseEndpoints();
