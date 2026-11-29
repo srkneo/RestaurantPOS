@@ -74,7 +74,7 @@ Today's modules: Billing, Inventory, Loyalty, Menu, Orders, Platform, Reservatio
 
 The six existing types (restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy) stay exactly as they are. New types, each with capabilities, a settings preset, a demo menu and names in English, Gujarati and Hindi:
 
-- **OT1:** sweet shop / farsan (by kg), ice-cream parlour, juice bar, tea and coffee stall, pan shop.
+- **OT1:** sweet shop / farsan (by kg), ice-cream parlour, juice bar, tea and coffee stall, pan shop. Keys sweet-shop, ice-cream-parlour, juice-bar, tea-stall, pan-shop; all takeaway only; all but the juice bar use the simple counter; the juice bar keeps tokens and the kitchen screen.
 - **OT2:** food truck (takeaway, works offline), fruit and vegetable shop (by kg), meat and fish shop (by kg).
 - Release v2.5.1.
 

@@ -36,7 +36,7 @@ What it is for: how bills are calculated and printed.
 
 What it is for: how your outlet works.
 
-- **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)"; ask your provider to change it.
+- **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy, sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)" in your language; ask your provider to change it.
 - **Order types**: dine-in, takeaway or both; which one is the default.
 - **Customer name / phone** for takeaway: off, optional or required.
 - **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
@@ -70,14 +70,18 @@ What it is for: the dishes, prices and categories the POS shows.
 > 📷 Screenshot: Menu page with Sizes & extras, Combo, Recipe buttons
 > 
 
-## Bakery and dairy counters
+## Bakery, dairy and other counters
 
 Your provider can set these outlet types:
 
 - **Bakery / sweet shop**: dine-in or takeaway, no table, no customer name. The bill opens right after the order.
 - **Dairy shop**: takeaway only, same simple counter. Use **Sold by: Per kg / Per litre** on items such as paneer, dahi or chaas.
+- **Sweet and farsan shop**: takeaway only, simple counter. Mithai and farsan are sold by the kg (**Sold by: Per kg**).
+- **Ice-cream parlour**: takeaway only, simple counter. Put cup and cone sizes and toppings under **Sizes & extras** on the Menu page.
+- **Tea and coffee stall** and **Pan shop**: takeaway only, simple counter, the fastest billing.
+- **Juice bar**: takeaway with token numbers and the kitchen screen (the juice is made after the order), no simple counter.
 
-Both come with **Simple counter** (no table or customer name, the bill opens right after the order). Only your provider can switch it on or off.
+All of them except the juice bar come with **Simple counter** (no table or customer name, the bill opens right after the order). Only your provider can switch it on or off.
 
 ## Sign-in security – Admin ▾ → Security
 

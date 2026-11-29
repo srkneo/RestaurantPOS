@@ -3,6 +3,7 @@ import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, Field } from '../ui/forms';
+import { outletTypeName } from './outletTypeName';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -116,7 +117,7 @@ export default function SettingsPage() {
                     <section className="pos-card p-3 d-flex flex-column gap-2">
                         <h2 className="h5 mb-0">{t('settings.outletTypeTitle')}</h2>
                         <p className="mb-0 fw-semibold" role="status">
-                            {outletType ? t('settings.outletType', { name: outletType.name }) : t('settings.outletTypeUnknown')}
+                            {outletType ? t('settings.outletType', { name: outletTypeName(t, outletType.outletType, outletType.name) }) : t('settings.outletTypeUnknown')}
                         </p>
                         <p className="pos-hint mb-0">{t('settings.outletTypeHint')}</p>
                     </section>

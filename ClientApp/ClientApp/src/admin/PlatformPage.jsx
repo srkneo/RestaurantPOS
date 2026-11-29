@@ -7,6 +7,7 @@ import FormDialog from '../ui/FormDialog';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
+import { outletTypeName } from './outletTypeName';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -385,7 +386,7 @@ export default function PlatformPage() {
                 <Field id="platform-type" label={t('platform.outletType')} error={errors.outlettype}>
                     <select id="platform-type" className="form-select" value={form.outletType} onChange={(e) => chooseType(e.target.value)} disabled={!types}>
                         <option value="">{t('platform.chooseType')}</option>
-                        {(types?.types ?? []).map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
+                        {(types?.types ?? []).map((x) => <option key={x.key} value={x.key}>{outletTypeName(t, x.key, x.name)}</option>)}
                     </select>
                 </Field>
                 {typesState === 'loading' && <p className="pos-hint">{t('platform.typesLoading')}</p>}
@@ -426,7 +427,7 @@ export default function PlatformPage() {
                 onCancel={() => setEditing(null)} onSubmit={saveFeatures}>
                 <Field id="platform-edit-type" label={t('platform.outletType')} error={errors.outlettype}>
                     <select id="platform-edit-type" className="form-select" value={featureForm.outletType} onChange={(e) => chooseEditType(e.target.value)} disabled={!types}>
-                        {(types?.types ?? []).map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
+                        {(types?.types ?? []).map((x) => <option key={x.key} value={x.key}>{outletTypeName(t, x.key, x.name)}</option>)}
                         <option value="custom">{t('platform.customType')}</option>
                     </select>
                 </Field>
