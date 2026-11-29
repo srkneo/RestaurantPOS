@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.1 (30 Nov 2026): food counter types and fixes for items sold by weight
+
+- **Five new outlet types** when adding a business: sweet shop / farsan (mithai and farsan by kg, simple counter), ice-cream parlour (cups and cones, sizes and toppings), juice bar (sizes), tea and coffee stall (fastest counter billing) and pan shop (simple counter). Each comes with its own features, settings and demo menu, in English, Gujarati and Hindi.
+- **Stock for items sold by kg or litre is right**: selling 250 g of paneer now takes 0.25 kg from stock, not 1 kg. The Recipe window of such an item says "Stock 1 kg sold uses" (or "1 litre").
+- **How much? window**: tapping an item sold by kg or litre on the POS opens a proper window over the screen to enter the amount (it used to appear at the bottom of the page, so tapping milk seemed to do nothing).
+- **Menus match your plan**: features that are not in the plan (for example Loyalty guests) no longer show in the menu, also in a support session. The footer and About page say AllInOne POS.
+
 ## v2.5.0 (29 Nov 2026): feature switches for every business
 
 - **You choose the outlet type and features** when adding a business (restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy), or tick features one by one. Only the platform owner can change them later; every change is in the audit log.
