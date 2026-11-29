@@ -36,10 +36,10 @@ What it is for: how bills are calculated and printed.
 
 What it is for: how your outlet works.
 
-- **Business type preset**: dine-in restaurant, quick service/takeaway counter, cafe, cloud kitchen, stall or canteen. Choosing one fills sensible settings; you can still change each one.
+- **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)"; ask your provider to change it.
 - **Order types**: dine-in, takeaway or both; which one is the default.
 - **Customer name / phone** for takeaway: off, optional or required.
-- **Kitchen screen** on or off. If off, a paid order closes at once.
+- **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
 - **Tokens**: first token number of the day.
 - **Quantity limit** per line (stops typing 100 by mistake).
 - **Approvals**: the biggest discount a cashier may give without a manager PIN; whether a bill reprint needs a PIN.
@@ -70,14 +70,14 @@ What it is for: the dishes, prices and categories the POS shows.
 > 📷 Screenshot: Menu page with Sizes & extras, Combo, Recipe buttons
 > 
 
-## Quick setups for counters
+## Bakery and dairy counters
 
-On **Admin ▾ → Settings**, two more quick setups:
+Your provider can set these outlet types:
 
 - **Bakery / sweet shop**: dine-in or takeaway, no table, no customer name. The bill opens right after the order.
 - **Dairy shop**: takeaway only, same simple counter. Use **Sold by: Per kg / Per litre** on items such as paneer, dahi or chaas.
 
-Both turn on **Simple counter** (no table or customer name, the bill opens right after the order). You can turn it on or off by hand too.
+Both come with **Simple counter** (no table or customer name, the bill opens right after the order). Only your provider can switch it on or off.
 
 ## Sign-in security – Admin ▾ → Security
 
