@@ -1039,6 +1039,8 @@
   "recipe.button": "Recipe",
   "recipe.title": "Recipe of {name}",
   "recipe.hint": "Stock one portion uses. It is taken from stock when the order is completed.",
+  "recipe.hintKg": "Stock 1 kg sold uses. For 250 g a quarter of it is taken from stock when the order is completed.",
+  "recipe.hintLitre": "Stock 1 litre sold uses. For 500 ml half of it is taken from stock when the order is completed.",
   "recipe.rowItem": "Stock item {n}",
   "recipe.rowQty": "Quantity {n}",
   "recipe.choose": "Choose…",
