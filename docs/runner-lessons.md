@@ -93,3 +93,10 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 - Long data lists (demo menus, type lists) and one-line JSX changes: write them as @@replace blocks. Aider dropped a positional argument of a record constructor (DemoItem Veg) in every line, and its SEARCH failed on a JSX line that occurs twice (PlatformPage option lines): an @@replace with the line before or after makes it unique.
 - Vitest: a list that loads after a click (outlet types in Add business) needs `await findByRole`, and a fetch mock must answer each URL the page calls with the right shape (SettingsPage calls /api/admin/settings and /api/admin/settings/outlet-type).
 - Count rows before and after instead of expecting 0: the test database is seeded (tenants, users, 10 tables). A created business has its own outlet id; read it from the database (DemoDataPerTypeTests.Create).
+
+- Tests (FIX5, 29 Nov): Aider wrote static helper methods that call instance helpers (As, Json) -> CS0120. Test specs say: all helper methods in a test class are private static.
+
+- Test skeleton rule (Mahesh, 29 Nov): every test section gives Aider a ready @@file skeleton per new test file, copied from a working test class of the same area (usings, class, fixture, ALL helpers word for word, helpers private static); one empty test per Test case with a one-line comment; Aider fills in only the empty tests and adds no helpers or usings. Playwright skeletons list the allowed calls (getByRole, getByLabel, getByText, click, fill, awaited boundingBox, toBeVisible, toHaveCount, toHaveText).
+
+## PR still being checked is not a failure (FIX5b, 29 Nov)
+- runner-summary.txt said `NOT merged (OPEN) - failing:` with an EMPTY list, and pr-checks.txt listed no failing check: GitHub's build-test job was still running (about 8 minutes) when the runner stopped waiting. Automerge merged PR #291 a few minutes later. Before fixing anything, read the PR's check runs: if none failed and one is in_progress, wait for it; if the PR then merges, move the file to queue/done and mark the task done. Never re-queue it.
