@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { addOnPos } from './support/pos';
 
 const email = process.env.E2E_EMAIL ?? 'admin@pos.local';
 const password = process.env.E2E_PASSWORD ?? 'ChangeMe#12345';
@@ -23,9 +24,9 @@ test('order flows from POS to kitchen and back', async ({ browser }) => {
   await signIn(pos, '/pos');
   await pos.getByLabel('Table', { exact: true }).click();
   await pos.getByRole('dialog', { name: 'Tables' }).getByRole('button', { name: 'Table 1', exact: true }).click();
-  await pos.getByRole('button', { name: 'Add Classic Burger' }).click();
-  await pos.getByRole('button', { name: 'Add Classic Burger' }).click();
-  await pos.getByRole('button', { name: 'Add Fries' }).click();
+  await addOnPos(pos, 'Classic Burger');
+  await addOnPos(pos, 'Classic Burger');
+  await addOnPos(pos, 'Fries');
   await pos.getByRole('button', { name: 'Place order' }).click();
 
   const placed = pos.getByText(/Order placed\. Token \d+/);

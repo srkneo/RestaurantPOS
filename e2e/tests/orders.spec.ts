@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { addOnPos } from './support/pos';
 
 const email = process.env.E2E_EMAIL ?? 'admin@pos.local';
 const password = process.env.E2E_PASSWORD ?? 'ChangeMe#12345';
@@ -27,7 +28,7 @@ test('takeaway order shows the customer name in the kitchen and can be cancelled
   await pos.goto('/pos');
   await pos.getByRole('button', { name: 'Takeaway', exact: true }).click();
   await pos.getByLabel('Customer name').fill('Ravi');
-  await pos.getByRole('button', { name: 'Add Fries' }).click();
+  await addOnPos(pos, 'Fries');
   await pos.getByRole('button', { name: 'Add note for Fries' }).click();
   await pos.getByRole('textbox', { name: 'Add note for Fries' }).fill('Jain');
   await pos.getByRole('button', { name: 'Place order' }).click();
@@ -54,7 +55,7 @@ test('an order can be changed before cooking, not after', async ({ page }) => {
   await page.goto('/pos');
   await page.getByLabel('Table', { exact: true }).click();
   await page.getByRole('dialog', { name: 'Tables' }).getByRole('button', { name: 'Table 2', exact: true }).click();
-  await page.getByRole('button', { name: 'Add Fries' }).click();
+  await addOnPos(page, 'Fries');
   await page.getByRole('button', { name: 'Place order' }).click();
   const token = await placedToken(page);
 
