@@ -32,7 +32,9 @@ export default function FeedbackSettingCard() {
       showToast(next ? t('feedback.on') : t('feedback.off'));
     } else {
       setEnabled(!next);
-      setError(t('common.error'));
+      // C7e: a business without feedback gets 403 with the plan message.
+      const body = res && res.status === 403 ? await res.json().catch(() => ({})) : {};
+      setError(body?.message || t('common.error'));
     }
   };
 
