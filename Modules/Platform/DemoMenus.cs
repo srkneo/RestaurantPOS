@@ -1,0 +1,88 @@
+using System;
+using System.Collections.Generic;
+using POSSystem.Platform;
+
+namespace POSSystem.Platform
+{
+    public sealed record DemoItem(string Category, string Name, decimal Price, bool Veg, string SellUnit = "piece");
+
+    public static class DemoMenus
+    {
+        private static readonly DemoItem[] _restaurantMenu = new DemoItem[]
+        {
+            new DemoItem("Thali", "Gujarati Thali", 220, true),
+            new DemoItem("Thali", "Kathiyawadi Thali", 260, true),
+            new DemoItem("Snacks", "Khaman Dhokla", 60, true),
+            new DemoItem("Snacks", "Samosa", 25, true),
+            new DemoItem("Snacks", "Pav Bhaji", 120, true),
+            new DemoItem("Drinks", "Masala Tea", 20, true),
+            new DemoItem("Drinks", "Chaas", 30, true),
+            new DemoItem("Drinks", "Sweet Lassi", 50, true),
+            new DemoItem("Sweets", "Gulab Jamun", 40, true)
+        };
+
+        private static readonly DemoItem[] _cafeMenu = new DemoItem[]
+        {
+            new DemoItem("Coffee", "Cappuccino", 120, true),
+            new DemoItem("Coffee", "Cold Coffee", 140, true),
+            new DemoItem("Tea", "Masala Tea", 40, true),
+            new DemoItem("Snacks", "Veg Sandwich", 110, true),
+            new DemoItem("Snacks", "Cheese Garlic Bread", 130, true),
+            new DemoItem("Desserts", "Chocolate Brownie", 90, true)
+        };
+
+        private static readonly DemoItem[] _takeawayCounterMenu = new DemoItem[]
+        {
+            new DemoItem("Snacks", "Vada Pav", 25, true),
+            new DemoItem("Snacks", "Samosa", 20, true),
+            new DemoItem("Snacks", "Dabeli", 30, true),
+            new DemoItem("Meals", "Pav Bhaji", 110, true),
+            new DemoItem("Drinks", "Masala Tea", 20, true),
+            new DemoItem("Drinks", "Cold Drink", 40, true)
+        };
+
+        private static readonly DemoItem[] _cloudKitchenMenu = new DemoItem[]
+        {
+            new DemoItem("Curries", "Paneer Butter Masala", 240, true),
+            new DemoItem("Curries", "Dal Makhani", 200, true),
+            new DemoItem("Rice", "Jeera Rice", 140, true),
+            new DemoItem("Rice", "Veg Biryani", 220, true),
+            new DemoItem("Breads", "Butter Roti", 30, true),
+            new DemoItem("Breads", "Garlic Naan", 60, true)
+        };
+
+        private static readonly DemoItem[] _bakeryMenu = new DemoItem[]
+        {
+            new DemoItem("Cakes", "Black Forest Cake", 560, true, "kg"),
+            new DemoItem("Cakes", "Chocolate Pastry", 80, true),
+            new DemoItem("Breads", "Brown Bread", 45, true),
+            new DemoItem("Breads", "Pav 6 pcs", 30, true),
+            new DemoItem("Cookies", "Butter Cookies", 420, true, "kg"),
+            new DemoItem("Snacks", "Veg Puff", 25, true),
+            new DemoItem("Sweets", "Kaju Katli", 960, true, "kg")
+        };
+
+        private static readonly DemoItem[] _dairyMenu = new DemoItem[]
+        {
+            new DemoItem("Milk", "Full Cream Milk", 68, true, "litre"),
+            new DemoItem("Milk", "Toned Milk", 56, true, "litre"),
+            new DemoItem("Curd and Paneer", "Curd", 80, true, "kg"),
+            new DemoItem("Curd and Paneer", "Paneer", 420, true, "kg"),
+            new DemoItem("Drinks", "Chaas", 40, true, "litre"),
+            new DemoItem("Ghee and Butter", "Ghee", 650, true, "kg")
+        };
+
+        public static IReadOnlyList<DemoItem> For(string? outletType)
+        {
+            return outletType switch
+            {
+                OutletTypes.Cafe => _cafeMenu,
+                OutletTypes.TakeawayCounter => _takeawayCounterMenu,
+                OutletTypes.CloudKitchen => _cloudKitchenMenu,
+                OutletTypes.Bakery => _bakeryMenu,
+                OutletTypes.Dairy => _dairyMenu,
+                _ => _restaurantMenu
+            };
+        }
+    }
+}
