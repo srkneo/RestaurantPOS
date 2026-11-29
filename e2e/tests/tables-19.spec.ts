@@ -12,10 +12,18 @@ async function pickTable(page: Page, name: string) {
   await page.getByRole('dialog', { name: 'Tables' }).getByRole('button', { name: `Table ${name}`, exact: true }).click();
 }
 
+// Search first: other specs add many menu items, so an item can sit under the sticky category bar and its click is blocked.
+async function addOnPos(page: Page, name: string) {
+  const search = page.getByLabel('Search menu');
+  await search.fill(name);
+  await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+  await search.fill('');
+}
+
 async function dineIn(page: Page, table: string, items: string[]) {
   await page.goto('/pos');
   await pickTable(page, table);
-  for (const name of items) await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+  for (const name of items) await addOnPos(page, name);
   await page.getByRole('button', { name: 'Place order' }).click();
 }
 
@@ -53,7 +61,7 @@ test('C2 running tab: a second order on a busy table is round 2 of the same toke
   await pos.goto('/pos');
   await pickTable(pos, `R${id}`);
   await expect(pos.getByText(`Table R${id} has token ${token} open. New items are added to it.`)).toBeVisible();
-  await pos.getByRole('button', { name: 'Add Coke', exact: true }).click();
+  await addOnPos(pos, 'Coke');
   await pos.getByRole('button', { name: `Add to token ${token}` }).click();
   await expect(pos.getByText(`Added to token ${token}.`)).toBeVisible();
 
