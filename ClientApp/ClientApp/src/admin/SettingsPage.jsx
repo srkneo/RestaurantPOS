@@ -2,16 +2,17 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
-import { readErrors, send, Field } from '../ui/forms';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import { readErrors, Field } from '../ui/forms';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
+// C9c: the platform sets the outlet type and its features (kitchen screen, simple counter, tables, QR ordering, loyalty ...).
+// The owner sees the type here and keeps the operational settings. The kitchen screen and simple counter values from the
+// server are sent back unchanged on save, so the server's 403 for those switches never triggers from this page.
 export default function SettingsPage() {
     const t = useT();
     const { showToast } = useToast();
 
-    const PRESETS = ['dine-in', 'cafe', 'takeaway-counter', 'bakery', 'dairy'];
     // Common time zones for the outlets we sell to, India first. A saved zone that is not listed is still shown.
     const TIME_ZONES = [
         ['Asia/Kolkata', 'India (UTC+05:30)'],
@@ -28,19 +29,9 @@ export default function SettingsPage() {
         ['America/Los_Angeles', 'USA West (UTC−08:00 / −07:00)'],
         ['Australia/Sydney', 'Australia, Sydney (UTC+10:00 / +11:00)'],
     ];
-    // What each quick setup turns on (same as OutletSettings.WithPreset on the server), to show which one is in use.
-    const PRESET_VALUES = {
-        'dine-in': { dineInEnabled: true, takeawayEnabled: true, defaultOrderType: 'DineIn', takeawayNeedsName: true, kitchenScreenEnabled: true, simpleCounter: false },
-        cafe: { dineInEnabled: true, takeawayEnabled: true, defaultOrderType: 'Takeaway', takeawayNeedsName: true, kitchenScreenEnabled: true, simpleCounter: false },
-        'takeaway-counter': { dineInEnabled: false, takeawayEnabled: true, defaultOrderType: 'Takeaway', takeawayNeedsName: false, kitchenScreenEnabled: true, simpleCounter: false },
-        bakery: { dineInEnabled: true, takeawayEnabled: true, defaultOrderType: 'Takeaway', takeawayNeedsName: false, kitchenScreenEnabled: true, simpleCounter: true },
-        dairy: { dineInEnabled: false, takeawayEnabled: true, defaultOrderType: 'Takeaway', takeawayNeedsName: false, kitchenScreenEnabled: true, simpleCounter: true },
-    };
-    const currentPreset = (form) => (form
-        ? PRESETS.find((p) => Object.entries(PRESET_VALUES[p]).every(([k, v]) => form[k] === v)) ?? null
-        : null);
 
     const [form, setForm] = useState(null);
+    const [outletType, setOutletType] = useState(null);
     const [loadState, setLoadState] = useState('loading');
     const [errors, setErrors] = useState({});
     const [busy, setBusy] = useState(false);
@@ -59,9 +50,25 @@ export default function SettingsPage() {
         }
     }, []);
 
+    // The outlet type is only shown; when it cannot be read the page still works.
+    const loadType = useCallback(async () => {
+        try {
+            const res = await fetch('/api/admin/settings/outlet-type');
+            if (!res.ok) {
+                setOutletType(null);
+                return;
+            }
+            const data = await res.json();
+            setOutletType(data && typeof data.name === 'string' ? data : null);
+        } catch (error) {
+            setOutletType(null);
+        }
+    }, []);
+
     useEffect(() => {
         load();
-    }, [load]);
+        loadType();
+    }, [load, loadType]);
 
     const check = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.checked }));
     const text = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -72,26 +79,6 @@ export default function SettingsPage() {
             <label htmlFor={id} className="mb-0 fw-semibold">{t(label)}</label>
         </div>
     );
-
-    // A quick setup changes several settings at once, so ask first.
-    const [askPreset, setAskPreset] = useState(null);
-    const applyPreset = (preset) => setAskPreset(preset);
-
-    const doApplyPreset = async (preset) => {
-        setAskPreset(null);
-        const res = await fetch('/api/admin/settings/preset', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ preset })
-        });
-        if (res.ok) {
-            setForm(await res.json());
-            setErrors({});
-            showToast(t('settings.presetApplied'));
-        } else {
-            setErrors(await readErrors(res));
-        }
-    };
 
     const save = async (e) => {
         e.preventDefault();
@@ -127,26 +114,11 @@ export default function SettingsPage() {
             {loadState === 'ready' && (
                 <>
                     <section className="pos-card p-3 d-flex flex-column gap-2">
-                        <h2 className="h5 mb-0">{t('settings.presets')}</h2>
-                        <p className="pos-hint mb-0">{t('settings.presetsHint')}</p>
+                        <h2 className="h5 mb-0">{t('settings.outletTypeTitle')}</h2>
                         <p className="mb-0 fw-semibold" role="status">
-                            {currentPreset(form)
-                                ? t('settings.presetCurrent', { name: t(`settings.preset.${currentPreset(form)}`) })
-                                : t('settings.presetCustom')}
+                            {outletType ? t('settings.outletType', { name: outletType.name }) : t('settings.outletTypeUnknown')}
                         </p>
-                        <div className="d-flex flex-wrap gap-2">
-                            {PRESETS.map(preset => (
-                                <button
-                                    key={preset}
-                                    type="button"
-                                    className={`btn ${currentPreset(form) === preset ? 'btn-primary' : 'btn-outline-secondary'} px-3`}
-                                    aria-pressed={currentPreset(form) === preset}
-                                    onClick={() => applyPreset(preset)}
-                                >
-                                    {t(`settings.preset.${preset}`)}
-                                </button>
-                            ))}
-                        </div>
+                        <p className="pos-hint mb-0">{t('settings.outletTypeHint')}</p>
                     </section>
                     <form className="pos-card p-3 d-flex flex-column gap-3" noValidate onSubmit={save}>
                         <h2 className="h5 mb-0">{t('settings.orderTypes')}</h2>
@@ -169,8 +141,6 @@ export default function SettingsPage() {
                             </select>
                         </Field>
                         {checkbox('takeawayNeedsName', 'set-needname', 'settings.takeawayNeedsName')}
-                        {checkbox('kitchenScreenEnabled', 'set-kitchen', 'settings.kitchenScreenEnabled')}
-                        {checkbox('simpleCounter', 'set-simple', 'settings.simpleCounter')}
                         {checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
                         <h2 className="h5 mb-0">{t('settings.tokens')}</h2>
                         <Field
@@ -257,9 +227,6 @@ export default function SettingsPage() {
                     </form>
                 </>
             )}
-            <ConfirmDialog open={askPreset !== null} title={t('confirm.presetTitle', { name: askPreset ? t(`settings.preset.${askPreset}`) : '' })}
-                message={t('confirm.presetText')} confirmLabel={t('confirm.presetYes')}
-                onCancel={() => setAskPreset(null)} onConfirm={() => doApplyPreset(askPreset)} />
         </main>
     );
 }
