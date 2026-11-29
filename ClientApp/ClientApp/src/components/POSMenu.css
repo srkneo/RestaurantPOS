@@ -128,5 +128,6 @@
 @media (min-width: 992px) {
   .pos-screen .pos-menu { overflow: hidden; }
   .pos-menu > .pos-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding: 2px 2px 16px; }
-  .pos-chips { flex-wrap: wrap; overflow-x: visible; }
+  /* At most two rows of categories, the rest scroll: a business with many categories must not squeeze out the item grid. */
+  .pos-chips { flex-wrap: wrap; overflow-x: visible; overflow-y: auto; max-height: 112px; align-content: flex-start; }
 }
