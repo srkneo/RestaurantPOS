@@ -77,6 +77,11 @@ namespace RestaurantPOS.Tests
         [InlineData("cloud-kitchen")]
         [InlineData("bakery")]
         [InlineData("dairy")]
+        [InlineData("sweet-shop")]
+        [InlineData("ice-cream-parlour")]
+        [InlineData("juice-bar")]
+        [InlineData("tea-stall")]
+        [InlineData("pan-shop")]
         public async Task DemoData_FitsTheOutletType(string type)
         {
             using var f = Build();

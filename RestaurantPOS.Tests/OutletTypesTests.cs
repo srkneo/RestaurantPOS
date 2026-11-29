@@ -11,10 +11,10 @@ namespace RestaurantPOS.Tests
     // C2: outlet types owned by the platform. Pure unit tests, no HTTP endpoint yet (C9 adds the platform screen).
     public class OutletTypesTests
     {
-        private static readonly string[] TypeKeys = { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy" };
+        private static readonly string[] TypeKeys = { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop" };
 
         [Fact]
-        public void All_ListsTheSixTypesInOrder()
+        public void All_ListsTheTypesInOrder()
         {
             Assert.Equal(TypeKeys, OutletTypes.All.Select(t => t.Key).ToArray());
             Assert.Equal(TypeKeys, OutletTypes.Keys.ToArray());
