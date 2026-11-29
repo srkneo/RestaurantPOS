@@ -21,6 +21,8 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 
 - RN5 rename "restaurant" to "business" in everything users see (Mahesh, 28 Nov): platform list "Restaurants" -> "Businesses", "Add restaurant" -> "Add business", column "Restaurant" -> "Business", owner screens "Restaurant name" -> "Business name", messages, Telegram texts, emails, bills where it says restaurant; English, Gujarati (બિઝનેસ / વ્યવસાય) and Hindi (व्यवसाय); keep "Outlets"; code, database, API paths and C# names stay as they are (Tenant/Restaurant). Search all i18n files and .jsx/.cs user-facing strings; update tests that expect the old words; update the user guide and docs to say business: done (PR #262)
 
+- FIX3 e2e test data: give every spec its own name prefix and a truly unique id, and make every POS item click search first (like C10b addOnPos) in all specs: done (FIX3)
+
 ## Phase 1: rename to AllInOne POS
 - RN1 app name in one i18n key (app.name) on all screens, title, PWA manifest, index.html: done (PR #253)
 - RN2 printed and sent texts (bill and KOT footer, licence texts, Telegram and email, authenticator issuer): done (PR #255)
@@ -46,9 +48,11 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - C9 platform Add restaurant: choose the outlet type BEFORE creating; the feature checklist is pre-filled from the type and each feature can be ticked or unticked (custom); saved with the new restaurant; audit logged: done (C9, PR #276)
 - C9b platform edit restaurant: change outlet type or single features later (only the platform), audit logged; existing restaurants become type "custom" with exactly the features they use today: done (C9b, PR #277)
 - C9c owner Settings: remove the quick setup (outlet type) buttons and every switch a capability controls (simple counter, kitchen screen, QR ordering, loyalty, reservations...); show "Outlet type: <type> (set by your provider)"; the server refuses (403) owner changes to platform-controlled settings; the owner keeps operational settings (time zone, tokens, receipt, GST) (scope: Settings page and /api/admin/settings; the loyalty, QR ordering, feedback and reservations switches on their own pages are already behind the C6/C7 filters): done (C9c, PR #278)
-- C10 Playwright smoke: restaurant flow unchanged: done (C10)
+- C10 Playwright smoke: restaurant flow unchanged: done (C10c, PR #281; PRs #279 and #280 closed. Real cause: on screens 992px+ the POS category buttons wrap onto unlimited rows, so many categories squeeze out the item grid and items cannot be clicked - a real bug for shops with many categories; C10c limits categories to 2 scrolling rows)
 - C11 sample (demo) data per outlet type: the platform Demo data button fills data that fits the restaurant's outlet type - restaurant (menu, tables, orders), cafe, takeaway counter, cloud kitchen, bakery (cakes, breads, sweets, simple counter bills), dairy (milk, curd, paneer and chaas sold by kg/litre); only for empty restaurants; tests per type and a negative test (refused when the restaurant already has data): todo
 - RELEASE: v2.5.0 (phase 2)
+
+- HANDOVER (before 9 Dec 2026, when Claude Pro ends): docs/handover.md - what runs by itself (runner, queue-watch, Aider), what needed Claude (writing tests and specs, fixing failures), how to write a task file by hand with the templates, how to release, how to roll back, the open roadmap, and what to do if the hourly check stops; link it from AGENTS.md and docs/README.md. Docs only: todo
 
 ## Phase 3: modules and schemas
 - M1 IModule interface, Program.cs loops modules, endpoint list snapshot test: todo
@@ -58,6 +62,11 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - M5 frontend module registry, lazy loading: todo
 - RELEASE: v2.6.0 (phase 3)
 
+- UPG1 major dependency upgrades (Dependabot PRs #233-#238, not merged because they are major versions; close them once this task is queued): one task per upgrade with full tests and e2e - (a) Font Awesome 6 -> 7: @fortawesome/fontawesome-svg-core, free-solid-svg-icons and react-fontawesome 0.2 -> 3 together; (b) @testing-library/jest-dom 7 -> 8; (c) Scalar.AspNetCore 2 -> 3 (API docs page). Also set .github/dependabot.yml to ignore semver-major updates so only minor and patch updates are opened and auto-merged: todo
+
 ## Phase 4 onwards
 - STOP: phase 4 (generic core, high risk) - Claude breaks it into tasks first, Mahesh says go
 - Later, phase 6 (grocery and supermarket): a BIG starter catalog of the products most kirana and DMart-style stores sell (target several thousand items across staples, packaged food, snacks, beverages, personal care, home care, baby care, stationery): barcode, name (English and Gujarati), brand, pack size, unit, category, HSN, GST and last known MRP; built from Open Food Facts India plus a curated list; a new grocery or supermarket store imports it by category in one click, and the Demo data for these types uses it with sample prices: todo (not before phase 6)
+
+## After the whole roadmap
+- STOP: PRIVATE repo (Mahesh, 29 Nov: keep public until the roadmap is complete). Before Mahesh switches GitHub to private: self-hosted GitHub Actions runner on his PC (private repos get only 2,000 free minutes a month), drop or replace CodeQL and secret scanning (paid for private repos), server docker login to pull private GHCR images, branch protection needs GitHub Pro; update the runbook and docs
