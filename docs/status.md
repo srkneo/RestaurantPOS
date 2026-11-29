@@ -49,9 +49,13 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - C9b platform edit restaurant: change outlet type or single features later (only the platform), audit logged; existing restaurants become type "custom" with exactly the features they use today: done (C9b, PR #277)
 - C9c owner Settings: remove the quick setup (outlet type) buttons and every switch a capability controls (simple counter, kitchen screen, QR ordering, loyalty, reservations...); show "Outlet type: <type> (set by your provider)"; the server refuses (403) owner changes to platform-controlled settings; the owner keeps operational settings (time zone, tokens, receipt, GST) (scope: Settings page and /api/admin/settings; the loyalty, QR ordering, feedback and reservations switches on their own pages are already behind the C6/C7 filters): done (C9c, PR #278)
 - C10 Playwright smoke: restaurant flow unchanged: done (C10c, PR #281; PRs #279 and #280 closed. Real cause: on screens 992px+ the POS category buttons wrap onto unlimited rows, so many categories squeeze out the item grid and items cannot be clicked - a real bug for shops with many categories; C10c limits categories to 2 scrolling rows)
-- C11 sample (demo) data per outlet type: the platform Demo data button fills data that fits the restaurant's outlet type - restaurant (menu, tables, orders), cafe, takeaway counter, cloud kitchen, bakery (cakes, breads, sweets, simple counter bills), dairy (milk, curd, paneer and chaas sold by kg/litre); only for empty restaurants; tests per type and a negative test (refused when the restaurant already has data): done (C11, demo data per outlet type)
-- RELEASE: v2.5.0 (phase 2, after FIX3b, C11 and its changelog; Claude drives these in chat, 29 Nov)
-- CHANGELOG for v2.5.0 in docs/CHANGELOG.md (feature switches, outlet types chosen by the platform, owner settings cleaned, activity log, Business wording, category rows fix): todo
+- C11 sample (demo) data per outlet type: the platform Demo data button fills data that fits the restaurant's outlet type - restaurant (menu, tables, orders), cafe, takeaway counter, cloud kitchen, bakery (cakes, breads, sweets, simple counter bills), dairy (milk, curd, paneer and chaas sold by kg/litre); only for empty restaurants; tests per type and a negative test (refused when the restaurant already has data): queued (v2.4-G1-C11-demo-per-type.txt by Claude in chat 29 Nov 15:05 IST; it also adds docs/CHANGELOG.md with the v2.5.0 entry)
+- RELEASE: v2.5.0 (phase 2; docs/CHANGELOG.md already has its entry from C11, so write release.req as soon as FIX3b and C11 are merged)
+
+## Quick-win outlet types (after the v2.5.0 release; KEEP the existing six types restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy exactly as they are)
+- OT1 food counter types: sweet shop / farsan (mithai and farsan by kg, simple counter), ice-cream parlour (cups and cones, sizes and toppings), juice bar (sizes), tea and coffee stall (fastest counter billing), pan shop (simple counter). Each type = capabilities + settings preset in OutletTypes, a demo menu in DemoMenus, names in English, Gujarati and Hindi, offered on Add business; tests per type (capabilities, preset, demo data) and an e2e test that creates one and fills demo data: todo
+- OT2 more food types: food truck (takeaway only, works offline), fruit and vegetable shop (sold by kg, simple counter), meat and fish shop (sold by kg, simple counter); same parts as OT1: todo
+- RELEASE: v2.5.1 (quick-win outlet types)
 
 - HANDOVER (before 9 Dec 2026, when Claude Pro ends): docs/handover.md - what runs by itself (runner, queue-watch, Aider), what needed Claude (writing tests and specs, fixing failures), how to write a task file by hand with the templates, how to release, how to roll back, the open roadmap, and what to do if the hourly check stops; link it from AGENTS.md and docs/README.md. Docs only: todo
 
@@ -67,7 +71,22 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 
 ## Phase 4 onwards
 - STOP: phase 4 (generic core, high risk) - Claude breaks it into tasks first, Mahesh says go
+- PLAN phase 5 (stock ledger, several barcodes per item, pg_trgm search, custom fields): break it into tasks in this file from docs/build-plan.md against the current code, then build them: todo
+- PLAN phase 6 (GROCERY / KIRANA R1 and DMART-STYLE CHECKOUT, a separate plan and price): scan-first POS, shared product catalog with last known MRP and the BIG starter catalog below, MRP rule, owner price rules, fixed cashier discount list with approval, PLU codes, shelf labels, cashier shifts with X/Z reports, supervisor PIN for voids, customer display, e-bill, grocery and supermarket outlet types; see docs/supermarket-dmart-style.md and docs/architecture.md: todo
 - Later, phase 6 (grocery and supermarket): a BIG starter catalog of the products most kirana and DMart-style stores sell (target several thousand items across staples, packaged food, snacks, beverages, personal care, home care, baby care, stationery): barcode, name (English and Gujarati), brand, pack size, unit, category, HSN, GST and last known MRP; built from Open Food Facts India plus a curated list; a new grocery or supermarket store imports it by category in one click, and the Demo data for these types uses it with sample prices: todo (not before phase 6)
+- PLAN phase 7 (purchase orders, goods receipt, supplier bills, stock take with a handheld scanner, wastage, batch and expiry, returns with credit note, khata / customer credit): todo
+- PLAN phase 8 (PHARMACY: batch and expiry required, Schedule H register, doctor and patient on the bill, drug licence on the invoice, search by salt, substitutes): todo
+- PLAN phase 9 (DMART-STYLE SUPERMARKET: offers engine, barcode label scales, auto replenishment, head office product and price master, central purchasing, warehouse, store transfers, supermarket outlet type): todo
+- PLAN phase 10 (connectors: event outbox, webhooks, Tally, GSTR-1 export, GST e-invoice; Swiggy and Zomato are ONL4): todo
+- RELEASE: after each phase above (one release per phase)
+
+## Online ordering (at the end of the roadmap, before making the repo private)
+- ONL1 own online ordering, part 1: a public order page per business (its own link and QR for Instagram and WhatsApp) for pickup and delivery, reusing QR ordering; customer name, phone and address; opening hours; orders go to the POS and kitchen like any other order: todo
+- ONL2 own online ordering, part 2: delivery areas and delivery charges, minimum order, order alerts to the shop (WhatsApp or Telegram) and order status for the customer: todo
+- STOP: ONL3 online payment - Mahesh opens a payment gateway account (Razorpay, PhonePe or Cashfree) and gives the keys; then pay online, payment webhooks, refunds, reconciliation in day close
+- STOP: ONL4 Swiggy and Zomato orders in the POS through a middleware such as UrbanPiper - Mahesh applies as an integration partner first; then orders in, menu and out-of-stock sync out
+- ONL5 ONDC (open network) as a seller app, later: todo
+- RELEASE: online ordering
 
 ## After the whole roadmap
 - STOP: PRIVATE repo (Mahesh, 29 Nov: keep public until the roadmap is complete). Before Mahesh switches GitHub to private: self-hosted GitHub Actions runner on his PC (private repos get only 2,000 free minutes a month), drop or replace CodeQL and secret scanning (paid for private repos), server docker login to pull private GHCR images, branch protection needs GitHub Pro; update the runbook and docs
