@@ -86,3 +86,10 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 - Task files carry a "Test cases" list in plain words; Aider writes the tests first (own section), then the code. The hourly check reviews merged tests against that list and queues TESTFIX-<task> when a case is missing, weak or wrong. Security, money, database and licence tests must be reviewed before the next release.
 
 - E2E data (FIX4, 29 Nov): the E2E server has no platform account, so /api/platform returns 403 there. E2E specs create their data as the owner (ownerApi, addCategory, addItem; sellUnit 'kg' or 'litre' for items sold by weight). Playwright has getByLabel and toHaveText (not getByLabelText / toHaveTextContent, which are Testing Library), and boundingBox() must be awaited. Task specs for e2e tests name these calls.
+
+## Aider-written tests and data code (OT1, 29 Nov)
+- The test section has check: none, so Aider's compile errors in a test file (helpers it invented: Platform(f), Body(...)) show up only in the final check, after every other step ran. The spec must give helper bodies to copy exactly (or name the pattern file and say "copy these methods unchanged").
+- Aider mangles Gujarati and Hindi strings (mixed scripts in one sentence). Non-English expected texts go into the task as @@file or @@replace blocks, never through Aider.
+- Long data lists (demo menus, type lists) and one-line JSX changes: write them as @@replace blocks. Aider dropped a positional argument of a record constructor (DemoItem Veg) in every line, and its SEARCH failed on a JSX line that occurs twice (PlatformPage option lines): an @@replace with the line before or after makes it unique.
+- Vitest: a list that loads after a click (outlet types in Add business) needs `await findByRole`, and a fetch mock must answer each URL the page calls with the right shape (SettingsPage calls /api/admin/settings and /api/admin/settings/outlet-type).
+- Count rows before and after instead of expecting 0: the test database is seeded (tenants, users, 10 tables). A created business has its own outlet id; read it from the database (DemoDataPerTypeTests.Create).

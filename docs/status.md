@@ -23,7 +23,7 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 
 - FIX3 e2e test data: give every spec its own name prefix and a truly unique id, and make every POS item click search first (like C10b addOnPos) in all specs: done (FIX3b, PR #283; earlier: PR #282 closed: bills-19 E4 expected the old waiter name, E6 failed on the retry with a duplicate manager PIN)
 
-- FIX4 weight dialog (Mahesh, phone, 29 Nov 17:06): the How much? question for items sold by kg or litre had no styling and showed at the bottom of the page, so tapping milk seemed to do nothing; restyle it as a window over the POS (WeightDialog.jsx), phone e2e test: done (FIX4b)
+- FIX4 weight dialog (Mahesh, phone, 29 Nov 17:06): the How much? question for items sold by kg or litre had no styling and showed at the bottom of the page, so tapping milk seemed to do nothing; restyle it as a window over the POS (WeightDialog.jsx), phone e2e test: done (FIX4b, PR #288; tests reviewed OK; FIX4b by Claude in chat 29 Nov 19:45 IST; PR #287 not merged: the new e2e test called /api/platform, which the E2E server refuses with 403)
 
 ## Phase 1: rename to AllInOne POS
 - RN1 app name in one i18n key (app.name) on all screens, title, PWA manifest, index.html: done (PR #253)
@@ -57,7 +57,7 @@ Rules: one new task per hourly run, only when tasks/queue has no task files and 
 - RELEASE: v2.5.0 (phase 2; docs/CHANGELOG.md already has its entry from C11, so write release.req as soon as FIX3b and C11 are merged): done (tagged 29 Nov 16:48 IST, release.req by Claude in chat)
 
 ## Quick-win outlet types (after the v2.5.0 release; KEEP the existing six types restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy exactly as they are)
-- OT1 food counter types: sweet shop / farsan (mithai and farsan by kg, simple counter), ice-cream parlour (cups and cones, sizes and toppings), juice bar (sizes), tea and coffee stall (fastest counter billing), pan shop (simple counter). Each type = capabilities + settings preset in OutletTypes, a demo menu in DemoMenus, names in English, Gujarati and Hindi, offered on Add business; tests per type (capabilities, preset, demo data) and an e2e test that creates one and fills demo data: queued (v2.5-OT1-food-counter-types.txt, 29 Nov 17:05 IST by the queue check; Aider writes the tests)
+- OT1 food counter types: sweet shop / farsan (mithai and farsan by kg, simple counter), ice-cream parlour (cups and cones, sizes and toppings), juice bar (sizes), tea and coffee stall (fastest counter billing), pan shop (simple counter). Each type = capabilities + settings preset in OutletTypes, a demo menu in DemoMenus, names in English, Gujarati and Hindi, offered on Add business; tests per type (capabilities, preset, demo data) and an e2e test that creates one and fills demo data: done (OT1b; OT1 failed: Aider test helpers and DemoMenus constructor, fixed by Claude)
 - OT2 more food types: food truck (takeaway only, works offline), fruit and vegetable shop (sold by kg, simple counter), meat and fish shop (sold by kg, simple counter); same parts as OT1: todo
 - RELEASE: v2.5.1 (quick-win outlet types)
 
