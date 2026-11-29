@@ -14,7 +14,7 @@ test.beforeAll(async () => {
   api = await ownerApi();
   id = uid();
   const category = await addCategory(api, `Guests ${id}`);
-  itemId = (await addItem(api, { name: `Dal ${id}`, price: 180, categoryId: category.id })).id;
+  itemId = (await addItem(api, { name: `Guest Dal ${id}`, price: 180, categoryId: category.id })).id;
 });
 
 test.afterAll(async () => {

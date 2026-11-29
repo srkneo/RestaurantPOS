@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { uid } from './support/pos';
 
 const email = process.env.E2E_EMAIL ?? 'admin@pos.local';
 const password = process.env.E2E_PASSWORD ?? 'ChangeMe#12345';
@@ -13,7 +14,7 @@ async function signIn(page: Page) {
 
 test('owner names the store and adds a table the POS can use', async ({ page }) => {
   await signIn(page);
-  const suffix = Date.now() % 100000;
+  const suffix = uid();
 
   await page.getByRole('button', { name: 'Admin', exact: true }).click();
   await page.getByRole('link', { name: 'Store', exact: true }).click();
@@ -24,7 +25,7 @@ test('owner names the store and adds a table the POS can use', async ({ page }) 
   await page.reload();
   await expect(page.locator('.pos-store-name')).toHaveText(name);
 
-  const table = `E2E ${suffix}`;
+  const table = `AP ${suffix}`;
   await page.getByRole('button', { name: 'Menu & stock', exact: true }).click();
   await page.getByRole('link', { name: 'Tables', exact: true }).click();
   await page.getByRole('button', { name: 'Add table' }).click();

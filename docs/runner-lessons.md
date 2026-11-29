@@ -36,6 +36,7 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 - Unit tests (xUnit for the server, Vitest for screens) for the happy path AND negative cases: wrong input, missing fields, wrong role (403), other restaurant's data (404 or 403), limits (too long, zero, negative), switched-off settings.
 - A Playwright test in e2e/tests/<feature>.spec.ts for every user-facing feature: the main flow plus at least one negative case (an error shown, a blocked action). The E2E tests run on GitHub on every push; a release only goes out when the E2E run for the current master passed.
 - Never weaken or delete an existing test to make a task pass; if an old test is wrong because the feature changed it on purpose, update it and say so in the task title.
+- E2E test data (FIX3, 29 Nov): every spec uses its own name prefix (for example `Bills Ravi ${id}`, table `TR${id}`) plus `uid()` from e2e/tests/support/pos.ts (time + random; never Date.now() alone, parallel workers collide); phone numbers come from `uniquePhone('9')`; every POS item click goes through `addOnPos(page, name)` (search first, click, clear the search); an item that opens a dialog (sizes, add-ons) is searched by hand and the search is left filled.
 
 ## In-memory tests miss PostgreSQL column types
 - AuditLogs.Details (and other json/jsonb columns) must get valid JSON: use JsonSerializer.Serialize(new { ... }). The in-memory database accepts any text, so only PostgreSQL rejects it (production 500, 28 Nov). Tests that write such columns must parse the value with JsonDocument.Parse, or run in the Postgres test classes.
@@ -65,3 +66,12 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## Startup seeds 10 tables (C7d, 29 Nov)
 - Program.cs adds tables 1-10 when the database has none, so every WebApplicationFactory test database already has 10 tables (but no menu items). TableCapabilityTests added 2 more and expected 2: 8 tests failed (Expected 2, Actual 12). Fix: a test that counts or lists tables removes the seeded ones first in Build() (`db.RestaurantTables.RemoveRange(db.RestaurantTables.IgnoreQueryFilters().ToList())`). Check Program.cs startup seeding, not only the fixtures, before assuming an empty table.
+
+## GitHub checks after the runner patch
+- When runner2.ps1 has the PR-retry patch (function Failed-Checks), a pull request whose GitHub check fails is re-run once automatically; if it still fails, the task is FAILED and aider-logs\pr-checks.txt lists the failing checks and their error lines.
+- New server features that touch columns (json/jsonb), raw SQL or migrations need a test in the PostgreSQL test classes; in-memory tests miss column types.
+- Before each release a docs task adds the version to docs/CHANGELOG.md in plain English.
+
+## E2E: long menus hide items
+- Specs share one test database; items added by one spec make the POS menu longer and an item can sit under the sticky category bar ("... intercepts pointer events", then "locator.click: Test ended" after 45 s). POS item clicks must search first: fill "Search menu" with the name, click "Add <name>", clear the search.
+- Update 29 Nov: the real cause was the layout - POS category buttons wrapped onto unlimited rows on wide screens and squeezed the item grid to nothing ("<main class=pos-menu> intercepts pointer events" even after searching). When e2e shows "intercepts pointer events", check the layout CSS before changing tests.

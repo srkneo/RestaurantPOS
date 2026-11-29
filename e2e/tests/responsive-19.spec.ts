@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { addCategory, addItem, ok, ownerApi, signIn, uid } from './support/pos';
+import { addCategory, addItem, addOnPos, ok, ownerApi, signIn, uid } from './support/pos';
 
 // Layout checks for every 1.9 screen at phone, tablet and desktop size:
 // the page shows its main heading or action, nothing sticks out sideways, and dialogs fit on the screen.
@@ -65,8 +65,7 @@ for (const size of sizes) {
     test('POS: menu, order button and table grid fit', async ({ page }) => {
       await signIn(page);
       await page.goto('/pos');
-      await expect(page.getByRole('button', { name: 'Add Fries', exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Add Fries', exact: true }).click();
+      await addOnPos(page, 'Fries');
       await expect(page.getByRole('button', { name: 'Place order' }).first()).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(1);
 
@@ -101,7 +100,7 @@ for (const size of sizes) {
       const api = await ownerApi();
       const id = uid();
       await ok(await api.put('/api/admin/tables/qr-setting', { data: { enabled: true } }));
-      const table = await ok(await api.post('/api/admin/tables', { data: { tableNumber: `V${id}`, isActive: true, sortOrder: 990 } }));
+      const table = await ok(await api.post('/api/admin/tables', { data: { tableNumber: `FV${id}`, isActive: true, sortOrder: 990 } }));
       const qr = (await ok(await api.get('/api/admin/tables/qr'))).find((t: { id: number }) => t.id === table.id);
 
       const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });

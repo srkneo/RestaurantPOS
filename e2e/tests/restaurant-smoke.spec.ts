@@ -1,5 +1,5 @@
 import { test, expect, request, type Page, type APIRequestContext } from '@playwright/test';
-import { BASE_URL, addCategory, addItem, addStaff, ok, ownerApi, pageAs, placedToken, ticket, uid } from './support/pos';
+import { BASE_URL, addCategory, addItem, addOnPos, addStaff, ok, ownerApi, pageAs, placedToken, ticket, uid } from './support/pos';
 
 // C10: after the capability work (C1-C9c) a restaurant works exactly as before: every restaurant feature is on,
 // the dine-in flow goes POS -> kitchen -> ready -> bill -> paid, and the table is freed. Negative cases: a waiter cannot bill,
@@ -39,18 +39,15 @@ test('R1 the restaurant still has every restaurant feature and its outlet type',
 test('R2 dine-in on the POS: the table order reaches the kitchen and comes back ready', async ({ browser }) => {
   const api = await ownerApi();
   const id = uid();
-  await addTable(api, `R${id}`);
+  await addTable(api, `RS${id}`);
   const kitchen = await pageAs(browser);
   await kitchen.goto('/kitchen');
   await expect(kitchen.getByRole('heading', { name: 'Kitchen', exact: true })).toBeVisible({ timeout: 15_000 });
 
   const pos = await pageAs(browser);
   await pos.goto('/pos');
-  await pickTable(pos, `R${id}`);
-  // Search first: other specs add many menu items, so an item can sit under the sticky category bar.
-  await pos.getByLabel('Search menu').fill('Fries');
-  await pos.getByRole('button', { name: 'Add Fries', exact: true }).click();
-  await pos.getByLabel('Search menu').fill('');
+  await pickTable(pos, `RS${id}`);
+  await addOnPos(pos, 'Fries');
   await pos.getByRole('button', { name: 'Place order' }).click();
   const token = await placedToken(pos);
   expect(token).toBeTruthy();
@@ -100,8 +97,8 @@ test('R4 a waiter takes the table order but is refused the bill', async ({ brows
   const id = uid();
   const category = await addCategory(api, `Waiter ${id}`);
   const item = await addItem(api, { name: `Waiter Tea ${id}`, price: 20, categoryId: category.id });
-  const table = await addTable(api, `V${id}`);
-  const waiter = await addStaff(api, 'waiter', `Kiran ${id}`);
+  const table = await addTable(api, `RSW${id}`);
+  const waiter = await addStaff(api, 'waiter', `Smoke Kiran ${id}`);
   const page = await pageAs(browser, waiter.email, waiter.password);
   await expect(page).toHaveURL(/\/pos/);
 
@@ -124,9 +121,7 @@ test('R5 without the kitchen screen the Kitchen page is not in the plan, and the
 
   await page.goto('/pos');
   await pickTable(page, `K${id}`);
-  await page.getByLabel('Search menu').fill('Fries');
-  await page.getByRole('button', { name: 'Add Fries', exact: true }).click();
-  await page.getByLabel('Search menu').fill('');
+  await addOnPos(page, 'Fries');
   await page.getByRole('button', { name: 'Place order' }).click();
   expect(await placedToken(page)).toBeTruthy();
 });

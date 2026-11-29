@@ -20,7 +20,9 @@ test('B1 sizes and extras: chosen on the POS, shown in the cart and on the kitch
   const pos = await pageAs(browser);
   await pos.goto('/pos');
   await pos.getByRole('button', { name: 'Takeaway', exact: true }).click();
-  await pos.getByLabel('Customer name').fill(`Kiran ${id}`);
+  await pos.getByLabel('Customer name').fill(`Menu Kiran ${id}`);
+  // Pizza opens the size dialog, so search by hand and leave the search filled (see addOnPos).
+  await pos.getByLabel('Search menu').fill(`Pizza ${id}`);
   await pos.getByRole('button', { name: `Add Pizza ${id}`, exact: true }).click();
   const dialog = pos.getByRole('dialog');
   await dialog.getByRole('button', { name: /^Large/ }).click();
@@ -46,7 +48,7 @@ test('B2 kitchen station: the station screen shows only its own items', async ({
   await addItem(api, { name: `Dal Makhani ${id}`, price: 180, categoryId: category.id });
 
   const pos = await pageAs(browser);
-  const token = await placeTakeaway(pos, `Ravi ${id}`, [`Paneer Tikka ${id}`, `Dal Makhani ${id}`]);
+  const token = await placeTakeaway(pos, `Menu Ravi ${id}`, [`Paneer Tikka ${id}`, `Dal Makhani ${id}`]);
 
   const kitchen = await pageAs(browser);
   await kitchen.goto('/kitchen');
@@ -90,7 +92,7 @@ test('B4 combo: the POS tile lists the parts and the kitchen sees every part', a
   const pos = await pageAs(browser);
   await pos.goto('/pos');
   await expect(pos.getByText(`1 x Dal ${id} · 2 x Naan ${id}`)).toBeVisible();
-  const token = await placeTakeaway(pos, `Meena ${id}`, [`Thali Combo ${id}`]);
+  const token = await placeTakeaway(pos, `Menu Meena ${id}`, [`Thali Combo ${id}`]);
 
   const kitchen = await pageAs(browser);
   await kitchen.goto('/kitchen');

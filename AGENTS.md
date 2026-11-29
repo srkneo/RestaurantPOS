@@ -20,7 +20,7 @@ ASP.NET Core 10 minimal APIs, EF Core, PostgreSQL, React (Vite), SignalR, NLog, 
 
 - `Modules/<Area>/`: Billing, Inventory, Loyalty, Menu, Orders, Platform, Reservations, Staff. `Shared/`: auth, AppDbContext partial files, security, telemetry.
 - `ClientApp/ClientApp/src/`: React app (`admin/`, `components/`, `ui/`, `i18n/` with en, gu, hi that must have identical keys).
-- `RestaurantPOS.Tests/`: xUnit. `e2e/`: Playwright (runs on GitHub on every push). `Migrations/`: EF Core.
+- `RestaurantPOS.Tests/`: xUnit. `e2e/`: Playwright (runs on GitHub on every push). `Migrations/`: EF Core. E2E helpers in `e2e/tests/support/pos.ts`: `uid()`, `uniquePhone()`, `addOnPos()` (every POS item click searches first); each spec uses its own name prefix.
 - `CONVENTIONS.md`: coding style every change follows.
 
 ## Commands

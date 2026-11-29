@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { uid } from './support/pos';
 
 const ownerEmail = process.env.E2E_EMAIL ?? 'admin@pos.local';
 const ownerPassword = process.env.E2E_PASSWORD ?? 'ChangeMe#12345';
@@ -11,7 +12,7 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 test('owner adds a cashier who can sign in, then deactivates them', async ({ browser }) => {
-  const staffEmail = `cashier-${Date.now()}@test.local`;
+  const staffEmail = `staff-cashier-${uid()}@test.local`;
   const staffPassword = 'Cashier#2026x';
 
   const owner = await (await browser.newContext()).newPage();
