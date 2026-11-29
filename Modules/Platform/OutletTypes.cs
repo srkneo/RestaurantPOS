@@ -15,6 +15,11 @@ namespace POSSystem.Platform
         public const string CloudKitchen = "cloud-kitchen";
         public const string Bakery = "bakery";
         public const string Dairy = "dairy";
+        public const string SweetShop = "sweet-shop";
+        public const string IceCreamParlour = "ice-cream-parlour";
+        public const string JuiceBar = "juice-bar";
+        public const string TeaStall = "tea-stall";
+        public const string PanShop = "pan-shop";
 
         // C9: a business whose features differ from its type's list. Not in All, so it cannot be chosen.
         public const string Custom = "custom";
@@ -26,7 +31,12 @@ namespace POSSystem.Platform
             new OutletType(TakeawayCounter, "Takeaway counter", "Counter that only sells takeaway with token numbers.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Feedback, Capabilities.Loyalty, Capabilities.Stock, Capabilities.Recipes, Capabilities.Combos, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
             new OutletType(CloudKitchen, "Cloud kitchen", "Kitchen that only cooks delivery and takeaway orders.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Stock, Capabilities.Recipes, Capabilities.Combos, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
             new OutletType(Bakery, "Bakery", "Bakery or sweet shop with quick counter bills.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Feedback, Capabilities.Loyalty, Capabilities.Stock, Capabilities.Recipes, Capabilities.Combos, Capabilities.SellByWeight, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
-            new OutletType(Dairy, "Dairy", "Dairy shop selling milk, curd and paneer by kg or litre.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Loyalty, Capabilities.Stock, Capabilities.SellByWeight, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses })
+            new OutletType(Dairy, "Dairy", "Dairy shop selling milk, curd and paneer by kg or litre.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Loyalty, Capabilities.Stock, Capabilities.SellByWeight, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
+            new OutletType(SweetShop, "Sweet and farsan shop", "Mithai and farsan sold by kg with quick counter bills.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Feedback, Capabilities.Loyalty, Capabilities.Stock, Capabilities.Combos, Capabilities.SellByWeight, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
+            new OutletType(IceCreamParlour, "Ice-cream parlour", "Cups, cones and sundaes at the counter; sizes and toppings as extras.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Feedback, Capabilities.Loyalty, Capabilities.Stock, Capabilities.Combos, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
+            new OutletType(JuiceBar, "Juice bar", "Fresh juices and shakes made to order with token numbers.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Feedback, Capabilities.Loyalty, Capabilities.Stock, Capabilities.Recipes, Capabilities.Combos, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
+            new OutletType(TeaStall, "Tea and coffee stall", "Tea, coffee and snacks with the fastest counter billing.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Stock, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.Expenses }),
+            new OutletType(PanShop, "Pan shop", "Pan and mukhwas with quick counter bills.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Stock, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.Expenses })
         };
 
         public static IReadOnlyList<string> Keys { get; } = All.Select(t => t.Key).ToList();
@@ -56,6 +66,15 @@ namespace POSSystem.Platform
                     break;
                 case Bakery:
                     Set(s, dineIn: true, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true);
+                    break;
+                case SweetShop:
+                case IceCreamParlour:
+                case TeaStall:
+                case PanShop:
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true);
+                    break;
+                case JuiceBar:
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: false);
                     break;
                 case Dairy:
                     Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true);
