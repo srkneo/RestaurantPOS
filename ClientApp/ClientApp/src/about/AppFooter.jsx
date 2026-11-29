@@ -21,7 +21,7 @@ export default function AppFooter() {
   if (!about) return null;
   return (
     <footer className="text-center text-body-secondary small py-3 px-3 d-print-none">
-      <span>{about.productName} {versionText(about.version)}</span>
+      <span>{t('app.name')} {versionText(about.version)}</span>
       <span className="mx-2" aria-hidden="true">·</span>
       <span>© {new Date().getFullYear()} {about.companyName}</span>
       {about.phone && (

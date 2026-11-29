@@ -40,7 +40,7 @@ test('C8 stock switched off: no Stock in the menu, and the Stock address shows n
 });
 
 test('C8 reservations and expenses switched off: gone from the Orders menu, the address is refused, the POS still opens', async ({ page }) => {
-  await limitTo(page, ['tables', 'tokens', 'kitchen-screen', 'stock']);
+  await limitTo(page, ['tables', 'tokens', 'kitchen-screen', 'stock', 'loyalty']);
   await signIn(page);
   await page.goto('/orders');
   await mainNav(page).getByRole('button', { name: 'Orders', exact: true }).click();

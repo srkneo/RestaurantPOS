@@ -45,7 +45,8 @@ describe('About page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Copy details' }));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     const text = writeText.mock.calls[0][0];
-    expect(text).toContain('RestaurantPOS');
+    expect(text).toContain('AllInOne POS');
+    expect(text).not.toContain('RestaurantPOS');
     expect(text).toContain('Version: v1.7.2');
     expect(text).toContain('PC code: AB12CD34');
     expect(await screen.findByText('Details copied. Paste them in your message to support.')).toBeInTheDocument();
@@ -69,7 +70,8 @@ describe('Footer', () => {
   it('shows product, version, company and the support phone', async () => {
     answer(about());
     wrap(<AppFooter />);
-    expect(await screen.findByText('RestaurantPOS v1.7.2')).toBeInTheDocument();
+    expect(await screen.findByText('AllInOne POS v1.7.2')).toBeInTheDocument();
+    expect(screen.queryByText(/RestaurantPOS/)).not.toBeInTheDocument();
     expect(screen.getByText(/Vyom Solutions/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '+91 94295 49007' })).toHaveAttribute('href', 'tel:+919429549007');
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');

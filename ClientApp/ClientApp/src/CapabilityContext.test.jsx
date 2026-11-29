@@ -112,12 +112,13 @@ describe('capabilityFor (C8)', () => {
     expect(capabilityFor('/tokens')).toBe('tokens');
     expect(capabilityFor('/stock')).toBe('stock');
     expect(capabilityFor('/stock/report')).toBe('stock');
+    expect(capabilityFor('/customers')).toBe('loyalty');
   });
 
   it('pages without a capability get none', () => {
     expect(capabilityFor('/pos')).toBeUndefined();
     expect(capabilityFor('/admin/menu')).toBeUndefined();
-    expect(capabilityFor('/customers')).toBeUndefined();
+    expect(capabilityFor('/customersx')).toBeUndefined();
     expect(capabilityFor('/stockroom')).toBeUndefined();
     expect(capabilityFor('')).toBeUndefined();
     expect(capabilityFor(undefined)).toBeUndefined();
