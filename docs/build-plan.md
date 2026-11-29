@@ -68,7 +68,29 @@ Today's modules: Billing, Inventory, Loyalty, Menu, Orders, Platform, Reservatio
 - **Phase 7, purchase and credit:** purchase orders, goods receipt, supplier bills, stock take with a handheld scanner, wastage write-offs, batch and expiry (oldest expiry first), returns against a bill with credit note, khata.
 - **Phase 8, pharmacy:** batch and expiry required, Schedule H register, doctor and patient on the bill, drug licence on the invoice, search by salt, substitutes.
 - **Phase 9, offers and many stores:** offers engine (buy X get Y, combos, quantity price, bill-value), barcode label scales, auto replenishment, head office product and price master, central purchasing, warehouse, store transfers.
-- **Phase 10, connectors:** event outbox, webhooks, Tally, GSTR-1 export, Swiggy and Zomato, GST e-invoice.
+- **Phase 10, connectors:** event outbox, webhooks, Tally, GSTR-1 export, GST e-invoice (Swiggy and Zomato moved to online ordering, ONL4).
+
+## Quick-win outlet types (after v2.5.0, decided 29 Nov 2026)
+
+The six existing types (restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy) stay exactly as they are. New types, each with capabilities, a settings preset, a demo menu and names in English, Gujarati and Hindi:
+
+- **OT1:** sweet shop / farsan (by kg), ice-cream parlour, juice bar, tea and coffee stall, pan shop.
+- **OT2:** food truck (takeaway, works offline), fruit and vegetable shop (by kg), meat and fish shop (by kg).
+- Release v2.5.1.
+
+Ideas for later (not planned yet): tiffin service or mess (meal subscriptions), caterer or banquet (advance orders and deposits), corporate canteen or food court (employee wallet), clothing and footwear (size and colour variants), mobile and electronics (IMEI and warranty), hardware and stationery, optical store, salon or spa (appointments, staff commission), laundry.
+
+## Online ordering (at the end of the roadmap, decided 29 Nov 2026)
+
+- **ONL1:** each business gets its own public order page, link and QR (for Instagram and WhatsApp) for pickup and delivery, reusing QR ordering; orders go to the POS and kitchen like any other order.
+- **ONL2:** delivery areas and charges, minimum order, order alerts to the shop, order status for the customer.
+- **ONL3 (needs Mahesh first):** online payment through a payment gateway account (Razorpay, PhonePe or Cashfree): pay online, webhooks, refunds, day-close reconciliation.
+- **ONL4 (needs Mahesh first):** Swiggy and Zomato orders inside the POS through a middleware such as UrbanPiper (apply as an integration partner); orders in, menu and out-of-stock sync out.
+- **ONL5:** ONDC as a seller app, later.
+
+## After the whole roadmap
+
+- Make the GitHub repo private (self-hosted Actions runner, replacement for CodeQL and secret scanning, server login for private images, branch protection).
 
 ## Order and timing
 
