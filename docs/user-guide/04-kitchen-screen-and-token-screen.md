@@ -1,5 +1,7 @@
 # 4. Kitchen screen and token screen
 
+The kitchen screen and the token screen are features of the business type, set by your provider (a simple counter shop such as a bakery, dairy or pan shop usually has neither). Without them **Kitchen ▾** is not in the menu and a paid order closes at once.
+
 ## Kitchen screen – Kitchen ▾ → Kitchen
 
 What it is for: the kitchen sees every order the moment it is placed, without paper.

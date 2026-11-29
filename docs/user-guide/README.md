@@ -1,42 +1,45 @@
 # User Guide – AllInOne POS (how to use, non-technical)
 
-This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for restaurant owners, managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
+This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 1.9.7 (20 Nov 2026) plus the grouped menu and stock report that go out with the next release.
-> 
+> Version covered: 2.5.1 (30 Nov 2026).
+
+Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
+
+## Your features come from your provider
+
+Your provider (the platform owner) sets the **outlet type** of your business and its **features** (tables, kitchen screen, tokens, QR ordering, feedback, reservations, loyalty, stock and recipes). Menus show only the features your business has, also in a support session; opening the address of a missing page says "This feature is not in your plan. Ask your provider to switch it on." **Admin ▾ → Settings** shows "Outlet type: ... (set by your provider)". Your saved data is kept when a feature is switched off and comes back when it is switched on.
 
 ## Who sees what
 
-| Role | What they use | Main menu they see |
+| Role | What they use | Main menu they see (only the features your business has) |
 | --- | --- | --- |
-| Owner (Admin) | Everything for their restaurant | POS, Orders ▾, Kitchen ▾, Menu & stock ▾, Reports ▾, Admin ▾ |
+| Owner (Admin) | Everything for their business, including the Activity log | POS, Orders ▾, Kitchen ▾, Menu & stock ▾, Reports ▾, Admin ▾ |
 | Manager | Daily running, menu, stock, reports, approvals with PIN | POS, Orders ▾, Kitchen ▾, Menu & stock ▾, Reports ▾ |
 | Cashier | Taking orders, bills and payments, day close, expenses, stock entries | POS, Orders ▾, Stock |
 | Waiter (captain) | Taking orders at tables, reservations | POS, Reservations |
 | Kitchen | Kitchen screen and token screen, stock entries | Kitchen ▾, Stock |
-| Platform owner (Mahesh) | All restaurants, subscriptions, support details, shop licences | Platform, Licences, Support |
+| Platform owner (Mahesh) | All businesses, features, subscriptions, support login, support details, shop licences | Businesses, Licences, Support details, Diagnostics |
+
+## What is new
+
+- **v2.5.1 (30 Nov 2026)**: five new outlet types (sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop, page 2); stock for items sold by kg or litre takes only the amount sold (page 6); the **How much?** window opens over the POS, also on a phone (page 3); menus hide features that are not in your plan, also in a support session; the footer and About page say AllInOne POS.
+- **v2.5.0 (29 Nov 2026)**: your provider sets the outlet type and features; switched-off features disappear from menus and are refused by the server, also on shop PCs offline; owner Settings no longer has outlet type buttons or feature switches; demo data fits the outlet type (page 11); category buttons on the POS take at most two rows.
+- **v2.4.2 (28 Nov 2026)**: **Activity log** for the owner (page 8); "Restaurant" is now "Business" on every screen.
+- **v2.4.1 (28 Nov 2026)**: support login and the shop PC day code work on the live server.
+- **v2.4.0 (28 Nov 2026)**: the app is called **AllInOne POS** on screens, bills, messages and the authenticator app.
+- **v2.3.3 (28 Nov 2026)**: **support login** for the platform owner (2 hours, red banner, payments and passwords blocked, logged; page 11) and a shop PC **support day code** (page 10).
+- **v2.3.2 (27 Nov 2026)**: bakery and dairy outlet types, selling by kg or litre, cloud menu for shop PCs, authenticator app, change password.
+
+Full list: [CHANGELOG](../CHANGELOG.md).
 
 ## The guide, page by page
 
-1. Getting started – sign in, languages, the main menu
-2. First-time setup for a new restaurant (owner)
-3. Taking orders and billing (cashier and waiter)
-4. Kitchen screen and token screen
-5. Orders page, day close and expenses
-6. Stock and recipes
-7. Reservations
-8. Reports, feedback and accountant exports
-9. Guests: table QR ordering and feedback QR
-10. Shop PC edition: licence, updates and backups
-11. Platform owner guide (Mahesh)
-12. Common questions and fixes
-
-> 📷 Screenshots: each page marks where a screenshot belongs. They are being captured automatically from the test copy of the app and will be added to these spots.
-> 
+> 📷 Screenshots: each page marks where a screenshot belongs. They are captured automatically from the test copy of the app (zz-guide-shots.spec.ts) and added to these spots.
 
 [Process note](process-note.md)
 
-[2. First-time setup for a new restaurant (owner)](02-first-time-setup-for-a-new-restaurant-owner.md)
+[2. First-time setup for a new business (owner)](02-first-time-setup-for-a-new-restaurant-owner.md)
 
 [3. Taking orders and billing (cashier and waiter)](03-taking-orders-and-billing-cashier-and-waiter.md)
 
@@ -48,13 +51,13 @@ This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in
 
 [7. Reservations](07-reservations.md)
 
-[8. Reports, feedback and accountant exports](08-reports-feedback-and-accountant-exports.md)
+[8. Reports, feedback, accountant exports and Activity log](08-reports-feedback-and-accountant-exports.md)
 
 [9. Guests: table QR ordering and feedback QR](09-guests-table-qr-ordering-and-feedback-qr.md)
 
-[10. Shop PC edition: licence, updates and backups](10-shop-pc-edition-licence-updates-and-backups.md)
+[10. Shop PC edition: licence, support day code, updates and backups](10-shop-pc-edition-licence-updates-and-backups.md)
 
-[11. Platform owner guide (Mahesh)](11-platform-owner-guide-mahesh.md)
+[11. Platform owner guide (Mahesh): businesses, features, demo data, support login](11-platform-owner-guide-mahesh.md)
 
 [12. Common questions and fixes](12-common-questions-and-fixes.md)
 
