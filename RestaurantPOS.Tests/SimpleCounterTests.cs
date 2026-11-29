@@ -53,6 +53,16 @@ namespace RestaurantPOS.Tests
 
         private static StringContent Json(object body) => new(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
+        // C9c: the owner can no longer apply a quick setup (the platform sets the outlet type), so the test sets the outlet's settings directly.
+        private static void UsePreset(WebApplicationFactory<Program> f, string preset)
+        {
+            using var scope = f.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var outlet = db.Outlets.IgnoreQueryFilters().Single(o => o.Id == 1);
+            outlet.Settings = outlet.GetSettings().WithPreset(preset).ToJson();
+            db.SaveChanges();
+        }
+
         private static Task<HttpResponseMessage> Order(HttpClient client, string type, int itemId) =>
             client.PostAsync("/api/orders", Json(new { orderType = type, items = new[] { new { menuItemId = itemId, quantity = 2 } }, clientOrderId = Guid.NewGuid() }));
 
@@ -61,7 +71,7 @@ namespace RestaurantPOS.Tests
         {
             var (f, itemId) = Build();
             using var _ = f;
-            Assert.Equal(HttpStatusCode.OK, (await As(f, "admin").PostAsync("/api/admin/settings/preset", Json(new { preset = "bakery" }))).StatusCode);
+            UsePreset(f, "bakery");
             var settings = JsonDocument.Parse(await (await As(f, "cashier").GetAsync("/api/store/settings")).Content.ReadAsStringAsync()).RootElement;
             Assert.True(settings.GetProperty("simpleCounter").GetBoolean());
 
@@ -82,7 +92,7 @@ namespace RestaurantPOS.Tests
         {
             var (f, itemId) = Build();
             using var _ = f;
-            Assert.Equal(HttpStatusCode.OK, (await As(f, "admin").PostAsync("/api/admin/settings/preset", Json(new { preset = "dine-in" }))).StatusCode);
+            UsePreset(f, "dine-in");
             var dineIn = await Order(As(f, "cashier"), "DineIn", itemId);
             Assert.Equal(HttpStatusCode.BadRequest, dineIn.StatusCode);
         }

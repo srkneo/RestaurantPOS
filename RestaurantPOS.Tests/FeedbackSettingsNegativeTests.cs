@@ -197,8 +197,9 @@ namespace RestaurantPOS.Tests
             }
             Assert.Equal(HttpStatusCode.OK, (await admin.PutAsync("/api/admin/billing-settings", Json(Billing(prefix: "ab1")))).StatusCode);
 
-            Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/api/admin/settings/preset", Json(new { preset = "bar" }))).StatusCode);
-            Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync("/api/admin/settings/preset", Json(new { preset = (string?)null }))).StatusCode);
+            // C9c: the quick setup is refused for the owner whatever is sent (the platform sets the outlet type).
+            Assert.Equal(HttpStatusCode.Forbidden, (await admin.PostAsync("/api/admin/settings/preset", Json(new { preset = "bar" }))).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await admin.PostAsync("/api/admin/settings/preset", Json(new { preset = (string?)null }))).StatusCode);
         }
 
         [Fact]
