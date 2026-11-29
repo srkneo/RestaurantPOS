@@ -71,3 +71,72 @@ describe('Weight dialog', () => {
     expect(onCancel).toHaveBeenCalled();
   });
 });
+
+describe('Weight dialog looks like a window', () => {
+  it('dialog sits inside an element with class pos-overlay, and the dialog itself has class pos-dialog and aria-modal="true"', () => {
+    open(PANEER);
+    expect(screen.getByRole('dialog', { name: 'Paneer' })).toHaveClass('pos-dialog');
+    expect(screen.getByRole('dialog', { name: 'Paneer' })).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByRole('dialog', { name: 'Paneer' }).closest('.pos-overlay')).toBeInTheDocument();
+  });
+
+  it('the title is a level 2 heading with text "Paneer - How much?"', () => {
+    open(PANEER);
+    expect(screen.getByRole('heading', { level: 2, name: 'Paneer - How much?' })).toBeInTheDocument();
+  });
+
+  it('the three quick buttons (250 g, 500 g, 1 kg) have class btn; Add has class btn-primary; Cancel has class btn-outline-secondary', () => {
+    open(PANEER);
+    expect(screen.getByRole('button', { name: '250 g' })).toHaveClass('btn');
+    expect(screen.getByRole('button', { name: '500 g' })).toHaveClass('btn');
+    expect(screen.getByRole('button', { name: '1 kg' })).toHaveClass('btn');
+    expect(screen.getByRole('button', { name: 'Add' })).toHaveClass('btn-primary');
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('btn-outline-secondary');
+  });
+
+  it('the amount input (getByLabelText("Amount in kg")) has class form-control and inputMode decimal', () => {
+    open(PANEER);
+    expect(screen.getByLabelText('Amount in kg')).toHaveClass('form-control');
+    expect(screen.getByLabelText('Amount in kg')).toHaveAttribute('inputMode', 'decimal');
+  });
+
+  it('typing 0 and clicking Add shows "Enter more than 0 and at most 100" in an element with role alert, and onAdd is not called. Same for 101 and for an empty box', () => {
+    const { onAdd } = open(PANEER);
+    fireEvent.change(screen.getByLabelText('Amount in kg'), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter more than 0 and at most 100');
+    expect(onAdd).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Amount in kg'), { target: { value: '101' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter more than 0 and at most 100');
+    expect(onAdd).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Amount in kg'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter more than 0 and at most 100');
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('typing 0.75 and clicking Add calls onAdd with 0.75 once', () => {
+    const { onAdd } = open(PANEER);
+    fireEvent.change(screen.getByLabelText('Amount in kg'), { target: { value: '0.75' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(onAdd).toHaveBeenCalledWith(0.75);
+  });
+
+  it('pressing Escape on the dialog calls onCancel once and onAdd is not called', () => {
+    const { onCancel, onAdd } = open(PANEER);
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Paneer' }), { key: 'Escape' });
+    expect(onCancel).toHaveBeenCalled();
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('for CHAAS the quick buttons read 250 ml, 500 ml, 1 L and the label is "Amount in litre"', () => {
+    open(CHAAS);
+    expect(screen.getByRole('button', { name: '250 ml' })).toHaveClass('btn');
+    expect(screen.getByRole('button', { name: '500 ml' })).toHaveClass('btn');
+    expect(screen.getByRole('button', { name: '1 L' })).toHaveClass('btn');
+    expect(screen.getByLabelText('Amount in litre')).toHaveClass('form-control');
+  });
+});
