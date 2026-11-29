@@ -72,6 +72,57 @@ namespace POSSystem.Platform
             new DemoItem("Ghee and Butter", "Ghee", 650, true, "kg")
         };
 
+        private static readonly DemoItem[] _sweetShopMenu = new DemoItem[]
+        {
+            new DemoItem("Mithai", "Kaju Katli", 960, true, "kg"),
+            new DemoItem("Mithai", "Mohanthal", 640, true, "kg"),
+            new DemoItem("Mithai", "Motichoor Ladoo", 480, true, "kg"),
+            new DemoItem("Farsan", "Khaman", 240, true, "kg"),
+            new DemoItem("Farsan", "Fafda", 400, true, "kg"),
+            new DemoItem("Farsan", "Sev", 320, true, "kg"),
+            new DemoItem("Snacks", "Samosa", 20, true)
+        };
+
+        private static readonly DemoItem[] _iceCreamParlourMenu = new DemoItem[]
+        {
+            new DemoItem("Cups", "Vanilla Cup", 40, true),
+            new DemoItem("Cups", "Kesar Pista Cup", 60, true),
+            new DemoItem("Cones", "Chocolate Cone", 50, true),
+            new DemoItem("Cones", "Butterscotch Cone", 50, true),
+            new DemoItem("Sundaes", "Hot Chocolate Fudge", 150, true),
+            new DemoItem("Family Packs", "Rajbhog Family Pack", 220, true)
+        };
+
+        private static readonly DemoItem[] _juiceBarMenu = new DemoItem[]
+        {
+            new DemoItem("Juices", "Orange Juice", 80, true),
+            new DemoItem("Juices", "Watermelon Juice", 60, true),
+            new DemoItem("Juices", "Mosambi Juice", 70, true),
+            new DemoItem("Shakes", "Mango Shake", 100, true),
+            new DemoItem("Shakes", "Banana Shake", 80, true),
+            new DemoItem("Coolers", "Lemon Soda", 40, true)
+        };
+
+        private static readonly DemoItem[] _teaStallMenu = new DemoItem[]
+        {
+            new DemoItem("Tea", "Cutting Chai", 10, true),
+            new DemoItem("Tea", "Masala Chai", 15, true),
+            new DemoItem("Coffee", "Filter Coffee", 25, true),
+            new DemoItem("Coffee", "Cold Coffee", 60, true),
+            new DemoItem("Snacks", "Bun Maska", 30, true),
+            new DemoItem("Snacks", "Khari Biscuit", 20, true)
+        };
+
+        private static readonly DemoItem[] _panShopMenu = new DemoItem[]
+        {
+            new DemoItem("Pan", "Meetha Pan", 30, true),
+            new DemoItem("Pan", "Chocolate Pan", 50, true),
+            new DemoItem("Pan", "Fire Pan", 70, true),
+            new DemoItem("Mukhwas", "Mukhwas Pack", 40, true),
+            new DemoItem("Drinks", "Cold Drink", 40, true),
+            new DemoItem("Drinks", "Soda", 20, true)
+        };
+
         public static IReadOnlyList<DemoItem> For(string? outletType)
         {
             return outletType switch
@@ -81,6 +132,11 @@ namespace POSSystem.Platform
                 OutletTypes.CloudKitchen => _cloudKitchenMenu,
                 OutletTypes.Bakery => _bakeryMenu,
                 OutletTypes.Dairy => _dairyMenu,
+                OutletTypes.SweetShop => _sweetShopMenu,
+                OutletTypes.IceCreamParlour => _iceCreamParlourMenu,
+                OutletTypes.JuiceBar => _juiceBarMenu,
+                OutletTypes.TeaStall => _teaStallMenu,
+                OutletTypes.PanShop => _panShopMenu,
                 _ => _restaurantMenu
             };
         }
