@@ -8,17 +8,22 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using POSSystem.Data;
 using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
     public record PlatformTenantDto(int Id, string Name, bool IsActive, DateTime CreatedAt, int OutletCount, int StaffCount, DateTime? LastOrderAt,
-        string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null, string? OutletType = null);
+        string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null, string? OutletType = null,
+        IReadOnlyList<string>? Capabilities = null);
 
     // C9: OutletType and Capabilities are optional. No type = restaurant (self-signup, older callers); no list = the type's features.
     public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword,
         string? OutletType = null, List<string>? Capabilities = null);
+
+    // C9b: the platform changes the outlet type or single features later. OutletType "custom" keeps the ticked list as it is.
+    public record UpdateFeaturesRequest(string? OutletType, List<string>? Capabilities);
 
     // The POS owner's screen: list restaurants, add one with its owner, disable or enable it.
     public static class PlatformEndpoints
@@ -46,6 +51,16 @@ namespace POSSystem.Platform
                 var dto = (await ListAsync(db)).First(t => t.Id == tenant.Id);
                 return Results.Created($"/api/platform/tenants/{tenant.Id}", dto);
             }).WithName("CreatePlatformTenant").WithSummary("Add a restaurant with its outlet type, first outlet, 10 tables and an owner");
+
+            group.MapPut("/tenants/{id:int}/features", async (int id, UpdateFeaturesRequest req, AppDbContext db, IConfiguration config) =>
+            {
+                var tenant = await db.Tenants.IgnoreQueryFilters().FirstOrDefaultAsync(t => t.Id == id);
+                if (tenant == null) return Results.NotFound();
+                var errors = ValidateFeatures(req, tenant.Plan, config);
+                if (errors.Count > 0) return Results.ValidationProblem(errors);
+                await UpdateFeaturesAsync(tenant, req, db);
+                return Results.Ok((await ListAsync(db)).First(t => t.Id == id));
+            }).WithName("UpdatePlatformTenantFeatures").WithSummary("Change a business's outlet type or single features, audit logged");
 
             group.MapPost("/tenants/{id:int}/disable", (int id, AppDbContext db, TenantStatus status) => SetActive(id, false, db, status))
                 .WithName("DisablePlatformTenant").WithSummary("Stop a restaurant: its staff can no longer sign in");
@@ -138,6 +153,80 @@ namespace POSSystem.Platform
             return (tenant, null);
         }
 
+        // C9b: checks the new type and features before anything is saved. "custom" needs the ticked list.
+        public static Dictionary<string, string[]> ValidateFeatures(UpdateFeaturesRequest req, string? plan, IConfiguration config)
+        {
+            var errors = new Dictionary<string, string[]>();
+            var type = req.OutletType?.Trim();
+            var custom = type == OutletTypes.Custom;
+            if (!custom && !OutletTypes.IsKnown(type))
+            {
+                errors["outlettype"] = new[] { "Choose a known outlet type." };
+                return errors;
+            }
+            if (custom && req.Capabilities == null)
+            {
+                errors["capabilities"] = new[] { "Tick the features of a custom business." };
+                return errors;
+            }
+            var keys = req.Capabilities ?? OutletTypes.Find(type)!.Capabilities.ToList();
+            var problem = Capabilities.Validate(keys) ?? PlanCapabilities.Check(config, plan, keys);
+            if (problem != null) errors["capabilities"] = new[] { problem };
+            return errors;
+        }
+
+        // C9b: saves the type ("custom" when the list differs from the type's) and the list in registry order. The kitchen screen
+        // and simple counter switches of the business's outlets are turned off when those features are unticked. One audit row
+        // (Action OutletType) with the new and the old values. Call only after ValidateFeatures passed.
+        public static async Task UpdateFeaturesAsync(Tenant tenant, UpdateFeaturesRequest req, AppDbContext db)
+        {
+            var before = new { outletType = tenant.OutletType ?? OutletTypes.Custom, capabilities = TenantCapabilities.Parse(tenant.Capabilities) };
+            var type = req.OutletType!.Trim();
+            string outletType;
+            string capabilities;
+            if (type == OutletTypes.Custom)
+            {
+                outletType = OutletTypes.Custom;
+                capabilities = TenantCapabilities.ToJson(req.Capabilities);
+            }
+            else
+            {
+                (outletType, capabilities) = Choose(new CreateTenantRequest(null, null, null, null, null, type, req.Capabilities));
+            }
+            tenant.OutletType = outletType;
+            tenant.Capabilities = capabilities;
+
+            var keys = TenantCapabilities.Parse(capabilities);
+            var outlets = await db.Outlets.IgnoreQueryFilters().Where(o => o.TenantId == tenant.Id).ToListAsync();
+            foreach (var outlet in outlets)
+            {
+                var settings = outlet.GetSettings();
+                var changed = false;
+                if (!keys.Contains(Capabilities.KitchenScreen) && settings.KitchenScreenEnabled) { settings.KitchenScreenEnabled = false; changed = true; }
+                if (!keys.Contains(Capabilities.SimpleCounter) && settings.SimpleCounter) { settings.SimpleCounter = false; changed = true; }
+                if (changed) outlet.Settings = settings.ToJson();
+            }
+
+            var tenantBefore = db.CurrentTenantId;
+            db.CurrentTenantId = tenant.Id;
+            try
+            {
+                db.AuditLogs.Add(new AuditLog
+                {
+                    TenantId = tenant.Id,
+                    Action = OutletTypeAction,
+                    EntityType = nameof(Tenant),
+                    EntityId = tenant.Id.ToString(),
+                    Details = JsonSerializer.Serialize(new { outletType, capabilities = keys, before })
+                });
+                await db.SaveChangesAsync();
+            }
+            finally
+            {
+                db.CurrentTenantId = tenantBefore;
+            }
+        }
+
         private static async Task<IResult> SetActive(int id, bool active, AppDbContext db, TenantStatus status)
         {
             var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == id);
@@ -170,7 +259,8 @@ namespace POSSystem.Platform
                 outlets.FirstOrDefault(o => o.TenantId == t.Id)?.Count ?? 0,
                 staff.FirstOrDefault(s => s.TenantId == t.Id)?.Count ?? 0,
                 lastOrders.FirstOrDefault(o => o.TenantId == t.Id)?.Last,
-                t.Plan, t.PaidUntil, Subscription.StateOf(t), t.OwnerPhone, t.OutletType)).ToList();
+                t.Plan, t.PaidUntil, Subscription.StateOf(t), t.OwnerPhone,
+                t.OutletType ?? OutletTypes.Custom, TenantCapabilities.Parse(t.Capabilities))).ToList();
         }
 
         // All checks before anything is saved, so a bad form never leaves a half-made restaurant.

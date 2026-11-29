@@ -48,6 +48,12 @@ function withoutDependents(all, keys, removed) {
     return [...result];
 }
 
+// C9b: the next ticked list in registry order after ticking or unticking one feature.
+function nextCapabilities(all, current, key, on) {
+    const next = on ? withNeeds(all, [...current, key]) : withoutDependents(all, current, key);
+    return all.map((c) => c.key).filter((k) => next.includes(k));
+}
+
 export default function PlatformPage() {
     const t = useT();
     const { showToast } = useToast();
@@ -67,6 +73,8 @@ export default function PlatformPage() {
     const [prices, setPrices] = useState({ monthly: 1000, yearly: 10000 });
     const [types, setTypes] = useState(null);
     const [typesState, setTypesState] = useState('idle');
+    const [editing, setEditing] = useState(null);
+    const [featureForm, setFeatureForm] = useState({ outletType: '', capabilities: [] });
 
     const load = useCallback(async () => {
         try {
@@ -207,11 +215,15 @@ export default function PlatformPage() {
         load();
     };
 
-    // C9: the outlet types and every feature come from the server when Add business opens (once).
+    // C9: the outlet types and every feature come from the server when Add business or Features opens (once).
     const openAdd = async () => {
         setAdding(true);
         setErrors({});
         setForm(EMPTY_FORM);
+        await loadTypes();
+    };
+
+    const loadTypes = async () => {
         if (types) return;
         setTypesState('loading');
         try {
@@ -234,10 +246,46 @@ export default function PlatformPage() {
     };
 
     const toggleCapability = (key, on) => {
-        const all = types?.capabilities ?? [];
-        const next = on ? withNeeds(all, [...form.capabilities, key]) : withoutDependents(all, form.capabilities, key);
-        setForm({ ...form, capabilities: all.map((c) => c.key).filter((k) => next.includes(k)) });
+        setForm({ ...form, capabilities: nextCapabilities(types?.capabilities ?? [], form.capabilities, key, on) });
     };
+
+    // C9b: change the outlet type or single features of a business later. Businesses added before C9 are custom with every feature.
+    const openFeatures = async (tenant) => {
+        setEditing(tenant);
+        setErrors({});
+        setFeatureForm({ outletType: tenant.outletType ?? 'custom', capabilities: tenant.capabilities ?? [] });
+        await loadTypes();
+    };
+
+    const chooseEditType = (key) => {
+        const type = (types?.types ?? []).find((x) => x.key === key);
+        setFeatureForm({ outletType: key, capabilities: type ? [...type.capabilities] : featureForm.capabilities });
+    };
+
+    const toggleEditCapability = (key, on) => {
+        setFeatureForm({ ...featureForm, capabilities: nextCapabilities(types?.capabilities ?? [], featureForm.capabilities, key, on) });
+    };
+
+    const saveFeatures = async () => {
+        const tenant = editing;
+        setBusy(true);
+        try {
+            const res = await send(`/api/platform/tenants/${tenant.id}/features`, 'PUT', { outletType: featureForm.outletType, capabilities: featureForm.capabilities });
+            if (!res.ok) {
+                setErrors(await readErrors(res));
+            } else {
+                showToast(t('platform.featuresSaved', { name: tenant.name }));
+                setEditing(null);
+                load();
+            }
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const editType = (types?.types ?? []).find((x) => x.key === featureForm.outletType);
+    const editIsCustom = featureForm.outletType === 'custom' || (!!editType && (editType.capabilities.length !== featureForm.capabilities.length
+        || editType.capabilities.some((k) => !featureForm.capabilities.includes(k))));
 
     const chosenType = (types?.types ?? []).find((x) => x.key === form.outletType);
     const isCustom = !!chosenType && (chosenType.capabilities.length !== form.capabilities.length
@@ -297,6 +345,7 @@ export default function PlatformPage() {
                                             ? <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setConfirm(tenant)}>{t('platform.disable')}</button>
                                             : <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => changeStatus(tenant, true)}>{t('platform.enable')}</button>}
                                         <button type="button" className="btn btn-outline-primary btn-sm px-3 ms-2" onClick={() => openPay(tenant)}>{t('platform.payment')}</button>
+                                        <button type="button" className="btn btn-outline-primary btn-sm px-3 ms-2" onClick={() => openFeatures(tenant)}>{t('platform.editFeatures')}</button>
                                         <a className="btn btn-outline-secondary btn-sm px-3 ms-2" href={`/platform/tenants/${tenant.id}/activity`}>{t('platform.activity')}</a>
                                         {!tenant.lastOrderAt && (
                                             <button type="button" className="btn btn-outline-primary btn-sm px-3 ms-2" onClick={() => setDemoFor(tenant)}>{t('platform.demo')}</button>
@@ -371,6 +420,33 @@ export default function PlatformPage() {
                 <Field id="platform-password" label={t('platform.ownerPassword')} hint={t('platform.passwordHint')} error={errors.ownerpassword}>
                     <input className="form-control" id="platform-password" value={form.ownerPassword} onChange={setField('ownerPassword')} type="password" autoComplete="new-password" />
                 </Field>
+            </FormDialog>
+            <FormDialog open={!!editing} title={t('platform.featuresTitle', { name: editing?.name ?? '' })} submitLabel={t('platform.featuresSave')} busy={busy}
+                error={errors.general !== undefined ? (errors.general || t('common.error')) : null}
+                onCancel={() => setEditing(null)} onSubmit={saveFeatures}>
+                <Field id="platform-edit-type" label={t('platform.outletType')} error={errors.outlettype}>
+                    <select id="platform-edit-type" className="form-select" value={featureForm.outletType} onChange={(e) => chooseEditType(e.target.value)} disabled={!types}>
+                        {(types?.types ?? []).map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
+                        <option value="custom">{t('platform.customType')}</option>
+                    </select>
+                </Field>
+                {typesState === 'loading' && <p className="pos-hint">{t('platform.typesLoading')}</p>}
+                {typesState === 'error' && <div className="alert alert-danger py-2 mb-0" role="alert">{t('platform.typesError')}</div>}
+                {types && (
+                    <fieldset>
+                        <legend className="form-label fs-6 mb-1">{t('platform.features')}</legend>
+                        <p className="pos-hint mt-0">{t('platform.editHint')}</p>
+                        {types.capabilities.map((c) => (
+                            <div className="form-check" key={c.key}>
+                                <input className="form-check-input" type="checkbox" id={`platform-edit-cap-${c.key}`}
+                                    checked={featureForm.capabilities.includes(c.key)} onChange={(e) => toggleEditCapability(c.key, e.target.checked)} />
+                                <label className="form-check-label" htmlFor={`platform-edit-cap-${c.key}`} title={c.description}>{c.name}</label>
+                            </div>
+                        ))}
+                        {editIsCustom && <p className="pos-hint">{t('platform.custom')}</p>}
+                        {errors.capabilities && <div className="invalid-feedback d-block">{errors.capabilities}</div>}
+                    </fieldset>
+                )}
             </FormDialog>
             <ConfirmDialog open={confirm !== null} title={t('platform.disableTitle', { name: confirm?.name ?? '' })} message={t('platform.disableHint')}
                 confirmLabel={t('platform.disable')} danger onConfirm={() => changeStatus(confirm, false)} onCancel={() => setConfirm(null)} />
