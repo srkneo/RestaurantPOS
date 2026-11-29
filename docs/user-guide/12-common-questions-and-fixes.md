@@ -24,4 +24,6 @@
 
 **Subscription stopped banner.** Pay by UPI/bank transfer and send the reference to support; service resumes as soon as the payment is recorded.
 
+**A menu item is missing, or a page says "This feature is not in your plan. Ask your provider to switch it on."** The features of your business (tables, QR ordering, feedback, reservations, expenses, kitchen and token screens, stock) are set by your provider for your business type and plan. Pages of a feature you do not have are left out of the menu, and opening their address shows this message. Ask your provider to switch the feature on; your saved data is kept and comes back.
+
 **Need help.** Tap **?** → Help, or call/WhatsApp support (hours shown there).

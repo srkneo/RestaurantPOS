@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
+import { capabilityFor, useCapabilities } from '../CapabilityContext';
 
 // One heading of the main menu that opens a short list of pages. With only one page for this user it is a plain link,
 // and with none it is not shown. Closes on a click outside, on Escape and when a page is chosen.
-export default function NavGroup({ label, items, icon }) {
+export default function NavGroup({ label, items: allItems, icon }) {
+  // C8: pages of a capability the business does not have are left out of the menu.
+  const { has } = useCapabilities();
+  const items = allItems.filter((i) => has(capabilityFor(i.to)));
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
