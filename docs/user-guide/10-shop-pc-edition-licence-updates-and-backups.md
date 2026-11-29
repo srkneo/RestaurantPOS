@@ -1,6 +1,6 @@
 # 10. Shop PC edition: licence, updates and backups
 
-For restaurants that keep bills on their own PC (no internet needed for billing).
+For businesses that keep bills on their own PC (no internet needed for billing).
 
 ## Licence – Admin ▾ → Licence
 
@@ -11,7 +11,7 @@ For restaurants that keep bills on their own PC (no internet needed for billing)
 
 ## Menu from the cloud
 
-When the platform owner links this shop PC's licence to a restaurant in the cloud, the **cloud is the boss** for the menu and store settings:
+When the platform owner links this shop PC's licence to a business in the cloud, the **cloud is the boss** for the menu and store settings:
 
 - The PC takes the menu (categories, items, sizes, extras, combos, stations), the store name, details and settings from the cloud every **5 minutes**. Change them in the cloud, not on the PC.
 - On the PC, the Menu page shows a banner and editing is locked. **Sold out** still works on the PC.

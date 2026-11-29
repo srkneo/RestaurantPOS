@@ -13,23 +13,24 @@ Only for the platform owner account. Sign in with the platform email; when the s
 
 On **Platform → Licences**, open a licence and choose the cloud business. That shop PC then takes its menu and store settings from the cloud every 5 minutes (see page 10).
 
-## Platform – all restaurants
+## Businesses – Platform menu → Businesses
 
-- List of restaurants with status, outlets, staff, last order and **Subscription** (trial / active / overdue / stopped / free use). Search and pages.
+- List of businesses with status, outlets, staff, last order and **Subscription** (trial / active / overdue / stopped / free use). Search and pages.
 - **Add business**: first choose the **Outlet type** (restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy, sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop; the list shows the names in the language you chose). Its **Features** are ticked; tick or untick single features for a custom setup (ticking QR ordering also ticks Tables, unticking Stock also unticks Recipes; the form says **Custom** when the list differs from the type). Then business and outlet name, owner name, email and password. It gets 10 tables and the type's settings (for example a dairy starts on the simple counter). The choice is written to the business's activity log.
 - **Features** (button on each business): change the **Outlet type** or tick and untick single features later. Choosing a type ticks its features; **Custom (own feature list)** keeps exactly what is ticked. Businesses added before outlet types show as Custom with every feature they use today. **Save features** applies at once: unticked features disappear from the business's menus and the server refuses them; data already saved (tables, stock, bookings) is kept. Unticking Kitchen screen or Simple counter also switches those off. A feature outside the business's plan is refused with "Capability <key> is not in the <plan> plan.". Each change is written to the business's activity log (old and new values).
 - **Demo data**: fills an empty business with a sample menu that fits its outlet type, plus three orders of today (two paid, one billed). Restaurant: Gujarati thali menu with a dine-in table order. Cafe: coffee, sandwiches and desserts. Takeaway counter: vada pav, samosa, pav bhaji. Cloud kitchen: curries, rice and breads. Bakery: cakes (some by kg), breads, cookies and puffs. Dairy: milk and chaas by the litre, curd, paneer and ghee by the kg. Sweet and farsan shop: kaju katli, mohanthal, ladoo, khaman, fafda and sev by the kg, samosa by the piece. Ice-cream parlour: cups, cones, a sundae and a family pack. Juice bar: juices, shakes and lemon soda. Tea and coffee stall: cutting chai, masala chai, coffee, bun maska. Pan shop: meetha, chocolate and fire pan, mukhwas and drinks. Only for an empty business; for a fresh demo, add a new business and fill it.
-- **Disable / Enable**: a disabled restaurant's staff cannot sign in.
-- **Activity log**: the same log the owner sees (who changed what and when, support sessions highlighted) for one restaurant, read-only. Endpoint: GET /api/platform/tenants/{id}/audit (platform only).
+- **Disable / Enable**: a disabled business's staff cannot sign in.
+- **Activity log**: the same log the owner sees (who changed what and when, support sessions highlighted) for one business, read-only. Endpoint: GET /api/platform/tenants/{id}/audit (platform only).
+- **Support login**: opens the business as **Support** to help its owner. Confirm **Open as support**: your platform session ends and you are Support in that business for **2 hours** (sign in again as platform owner afterwards). Every screen shows the red banner "Support session: every change is logged. Payments, refunds, voids and password changes are blocked."; **End support session** finishes it early. You see exactly the menus and features of that business, as its owner does. Every change is in the business's activity log, highlighted as support. If the owner unticked **Allow support access** in Settings, it is refused with "This business has turned off support access."
 - **Payment**: record a UPI or bank payment (monthly ₹1,000 / yearly ₹10,000, reference). The paid-up date moves forward. You can also set plan and paid-up date by hand.
 
 ### How subscriptions work
 
 - Self-signup gives a **30-day trial**.
 - After the paid-up date: 7 days **overdue** (warning banner only), then **stopped**: no new orders or bills, everything still viewable.
-- Every day at **10 AM** Telegram lists restaurants whose trial/plan ends within 3 days, unpaid ones and ones stopped that day (needs the Telegram settings on the server).
+- Every day at **10 AM** Telegram lists businesses whose trial/plan ends within 3 days, unpaid ones and ones stopped that day (needs the Telegram settings on the server).
 - Businesses created before subscriptions are **free use**.
-- **Features per plan** (server setting, optional): `Plans__monthly__Capabilities=tables,kitchen-screen,tokens` limits what a business on that plan may use (also `Plans__trial__...`, `Plans__yearly__...`). Without the setting a plan allows every feature. A business gets only the features that are both on its own list and in its plan; free use businesses keep all. The server refuses a feature that is not allowed with the message "<Feature> is not in your plan. Ask your provider to switch it on." (switched on module by module in the next steps; the menus are hidden later, C8).
+- **Features per plan** (server setting, optional): `Plans__monthly__Capabilities=tables,kitchen-screen,tokens` limits what a business on that plan may use (also `Plans__trial__...`, `Plans__yearly__...`). Without the setting a plan allows every feature. A business gets only the features that are both on its own list and in its plan; free use businesses keep all. The server refuses a feature that is not allowed with the message "<Feature> is not in your plan. Ask your provider to switch it on." Pages of a feature that is not allowed are also left out of that business's menus, also in a support session.
 
 > 📷 Screenshot: Platform page with Subscription column and Payment dialog
 > 
@@ -42,7 +43,7 @@ Issue, renew or stop licences for shop PCs by device code; search and pages.
 
 ## Support
 
-Your company name (Vyom Solutions), phone, WhatsApp, email, support hours and website. Every restaurant sees these on About/Help and the pricing page; shop PCs get them at their next licence renewal.
+Your company name (Vyom Solutions), phone, WhatsApp, email, support hours and website. Every business sees these on About/Help and the pricing page; shop PCs get them at their next licence renewal.
 
 From v2.5.1 the footer at the bottom of every screen and the About page always show the app name **AllInOne POS**, like the sign-in page, browser tab and installed app (v2.4). The Product name saved here is kept but no longer shown on these screens, so an old "RestaurantPOS" saved earlier does not matter any more.
 

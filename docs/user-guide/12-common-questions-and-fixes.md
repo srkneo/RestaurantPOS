@@ -26,4 +26,8 @@
 
 **A menu item is missing, or a page says "This feature is not in your plan. Ask your provider to switch it on."** The features of your business (tables, QR ordering, feedback, reservations, expenses, kitchen and token screens, stock) are set by your provider for your business type and plan. Pages of a feature you do not have are left out of the menu, and opening their address shows this message. Ask your provider to switch the feature on; your saved data is kept and comes back.
 
+**A red "Support session" banner shows.** Your provider signed in as Support to help you. It ends after 2 hours (or when support taps **End support session**); payments, refunds, voids and password changes are blocked meanwhile, and every change is in **Admin ▾ → Activity log** with a *Support* badge. To refuse support logins, untick **Allow support access** in **Admin ▾ → Settings**.
+
+**Tapping an item sold by kg or litre seems to do nothing.** From v2.5.1 it opens the **How much?** window over the POS (page 3). On an older version, scroll to the bottom of the page.
+
 **Need help.** Tap **?** → Help, or call/WhatsApp support (hours shown there).

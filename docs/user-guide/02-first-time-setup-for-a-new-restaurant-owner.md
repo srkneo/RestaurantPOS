@@ -1,4 +1,4 @@
-# 2. First-time setup for a new restaurant (owner)
+# 2. First-time setup for a new business (owner)
 
 Screens, messages and bills say **business** (for example **Business name**, **Platform → Businesses**): a restaurant, cafe, bakery or dairy is each one business.
 
@@ -44,10 +44,11 @@ What it is for: how your outlet works.
 - **Quantity limit** per line (stops typing 100 by mistake).
 - **Approvals**: the biggest discount a cashier may give without a manager PIN; whether a bill reprint needs a PIN.
 - **Feedback QR on bill** and your **Google review link**.
+- **Allow support access**: lets your provider sign in as **Support** to help you (2 hours, a red banner on every screen, payments, refunds, voids and password changes blocked, every change in **Admin ▾ → Activity log**). Untick it to refuse support logins; your provider then sees "This business has turned off support access."
 
 ## 4. Tables – Menu & stock ▾ → Tables
 
-What it is for: the tables guests sit at (new restaurants start with 10).
+What it is for: the tables guests sit at (a new business starts with 10). Only when your business has the Tables feature (page 3).
 
 1. **Add table**, give it a number or name (e.g. 5, Garden 2).
 2. A table that was never used can be **deleted**; a used one can be set **Not in use**.
