@@ -285,6 +285,13 @@
   "platform.ownerEmail": "Owner's email (used to sign in)",
   "platform.ownerPassword": "Owner's first password",
   "platform.passwordHint": "At least 8 characters with upper and lower case, a number and a symbol. Give it to the owner privately.",
+  "platform.outletType": "Outlet type",
+  "platform.chooseType": "Choose the outlet type",
+  "platform.features": "Features",
+  "platform.featuresHint": "Ticked from the outlet type. Tick or untick features for a custom setup.",
+  "platform.custom": "Custom: these features differ from the outlet type.",
+  "platform.typesLoading": "Loading outlet types…",
+  "platform.typesError": "Could not load the outlet types. Close the form and try again.",
   "platform.restaurant": "Business",
   "platform.outlets": "Outlets",
   "platform.staff": "Staff",
@@ -1357,5 +1364,6 @@
   "activity.action.Cancelled": "Cancelled",
   "activity.action.Approve": "Approved",
   "activity.action.SupportLogin": "Support sign-in",
+  "activity.action.OutletType": "Outlet type set",
   "platform.activity": "Activity log"
 }

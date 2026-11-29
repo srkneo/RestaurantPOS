@@ -10,7 +10,43 @@ import { parseServerDate } from '../ui/format';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
-const EMPTY_FORM = { restaurantName: '', outletName: '', ownerName: '', ownerEmail: '', ownerPassword: '' };
+const EMPTY_FORM = { restaurantName: '', outletName: '', ownerName: '', ownerEmail: '', ownerPassword: '', outletType: '', capabilities: [] };
+
+// C9: ticking a feature also ticks what it needs (QR ordering needs tables).
+function withNeeds(all, keys) {
+    const result = new Set(keys);
+    let added = true;
+    while (added) {
+        added = false;
+        all.forEach((c) => {
+            if (!result.has(c.key)) return;
+            (c.dependsOn ?? []).forEach((d) => {
+                if (!result.has(d)) {
+                    result.add(d);
+                    added = true;
+                }
+            });
+        });
+    }
+    return [...result];
+}
+
+// C9: unticking a feature also unticks the features that need it.
+function withoutDependents(all, keys, removed) {
+    const result = new Set(keys);
+    result.delete(removed);
+    let dropped = true;
+    while (dropped) {
+        dropped = false;
+        all.forEach((c) => {
+            if (result.has(c.key) && (c.dependsOn ?? []).some((d) => !result.has(d))) {
+                result.delete(c.key);
+                dropped = true;
+            }
+        });
+    }
+    return [...result];
+}
 
 export default function PlatformPage() {
     const t = useT();
@@ -29,6 +65,8 @@ export default function PlatformPage() {
     const [paying, setPaying] = useState(null);
     const [payForm, setPayForm] = useState({ plan: 'monthly', amount: '', reference: '' });
     const [prices, setPrices] = useState({ monthly: 1000, yearly: 10000 });
+    const [types, setTypes] = useState(null);
+    const [typesState, setTypesState] = useState('idle');
 
     const load = useCallback(async () => {
         try {
@@ -56,7 +94,7 @@ export default function PlatformPage() {
     const setField = (name) => (e) => setForm({ ...form, [name]: e.target.value });
 
     const submit = async () => {
-        const required = ['restaurantName', 'outletName', 'ownerName', 'ownerEmail', 'ownerPassword'];
+        const required = ['outletType', 'restaurantName', 'outletName', 'ownerName', 'ownerEmail', 'ownerPassword'];
         const missing = {};
         required.forEach((name) => {
             if (form[name].trim() === '') {
@@ -72,7 +110,9 @@ export default function PlatformPage() {
             outletName: form.outletName.trim(),
             ownerName: form.ownerName.trim(),
             ownerEmail: form.ownerEmail.trim(),
-            ownerPassword: form.ownerPassword
+            ownerPassword: form.ownerPassword,
+            outletType: form.outletType,
+            capabilities: form.capabilities
         };
         setBusy(true);
         try {
@@ -167,6 +207,42 @@ export default function PlatformPage() {
         load();
     };
 
+    // C9: the outlet types and every feature come from the server when Add business opens (once).
+    const openAdd = async () => {
+        setAdding(true);
+        setErrors({});
+        setForm(EMPTY_FORM);
+        if (types) return;
+        setTypesState('loading');
+        try {
+            const res = await fetch('/api/platform/outlet-types');
+            const data = res.ok ? await res.json() : null;
+            if (data && Array.isArray(data.types) && Array.isArray(data.capabilities)) {
+                setTypes(data);
+                setTypesState('ready');
+            } else {
+                setTypesState('error');
+            }
+        } catch {
+            setTypesState('error');
+        }
+    };
+
+    const chooseType = (key) => {
+        const type = (types?.types ?? []).find((x) => x.key === key);
+        setForm({ ...form, outletType: key, capabilities: type ? [...type.capabilities] : [] });
+    };
+
+    const toggleCapability = (key, on) => {
+        const all = types?.capabilities ?? [];
+        const next = on ? withNeeds(all, [...form.capabilities, key]) : withoutDependents(all, form.capabilities, key);
+        setForm({ ...form, capabilities: all.map((c) => c.key).filter((k) => next.includes(k)) });
+    };
+
+    const chosenType = (types?.types ?? []).find((x) => x.key === form.outletType);
+    const isCustom = !!chosenType && (chosenType.capabilities.length !== form.capabilities.length
+        || chosenType.capabilities.some((k) => !form.capabilities.includes(k)));
+
     const query = search.trim().toLowerCase();
     const shownTenants = query ? tenants.filter((x) => (x.name ?? '').toLowerCase().includes(query)) : tenants;
     const { page, pageCount, pageItems, setPage, total } = usePaged(shownTenants, 50);
@@ -175,7 +251,7 @@ export default function PlatformPage() {
         <main className="pos-page">
             <div className="pos-page-head">
                 <h1>{t('platform.title')}</h1>
-                <button type="button" className="btn btn-primary px-3" onClick={() => { setAdding(true); setErrors({}); setForm(EMPTY_FORM); }}>
+                <button type="button" className="btn btn-primary px-3" onClick={openAdd}>
                     {t('platform.add')}
                 </button>
             </div>
@@ -257,6 +333,29 @@ export default function PlatformPage() {
             <FormDialog open={adding} title={t('platform.add')} submitLabel={t('platform.create')} busy={busy}
                 error={errors.general !== undefined ? (errors.general || t('common.error')) : null}
                 onCancel={() => setAdding(false)} onSubmit={submit}>
+                <Field id="platform-type" label={t('platform.outletType')} error={errors.outlettype}>
+                    <select id="platform-type" className="form-select" value={form.outletType} onChange={(e) => chooseType(e.target.value)} disabled={!types}>
+                        <option value="">{t('platform.chooseType')}</option>
+                        {(types?.types ?? []).map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
+                    </select>
+                </Field>
+                {typesState === 'loading' && <p className="pos-hint">{t('platform.typesLoading')}</p>}
+                {typesState === 'error' && <div className="alert alert-danger py-2 mb-0" role="alert">{t('platform.typesError')}</div>}
+                {chosenType && (
+                    <fieldset>
+                        <legend className="form-label fs-6 mb-1">{t('platform.features')}</legend>
+                        <p className="pos-hint mt-0">{t('platform.featuresHint')}</p>
+                        {types.capabilities.map((c) => (
+                            <div className="form-check" key={c.key}>
+                                <input className="form-check-input" type="checkbox" id={`platform-cap-${c.key}`}
+                                    checked={form.capabilities.includes(c.key)} onChange={(e) => toggleCapability(c.key, e.target.checked)} />
+                                <label className="form-check-label" htmlFor={`platform-cap-${c.key}`} title={c.description}>{c.name}</label>
+                            </div>
+                        ))}
+                        {isCustom && <p className="pos-hint">{t('platform.custom')}</p>}
+                        {errors.capabilities && <div className="invalid-feedback d-block">{errors.capabilities}</div>}
+                    </fieldset>
+                )}
                 <Field id="platform-restaurant" label={t('platform.restaurantName')} error={errors.restaurantname}>
                     <input className="form-control" id="platform-restaurant" value={form.restaurantName} onChange={setField('restaurantName')} maxLength={200} />
                 </Field>
