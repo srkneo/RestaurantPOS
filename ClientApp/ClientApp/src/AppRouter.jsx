@@ -4,6 +4,8 @@ import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
 import { ToastProvider } from './ui/ToastContext';
 import RequireRole from './components/RequireRole';
+import RequireCapability from './components/RequireCapability';
+import { CapabilityProvider } from './CapabilityContext';
 import POSMenu from './components/POSMenu';
 import KitchenDisplay from './components/KitchenDisplay';
 import TokenDisplay from './components/TokenDisplay';
@@ -165,19 +167,19 @@ function Layout() {
         <Route path="/day-close" element={<RequireRole roles={POS_ROLES}><DayClosePage /></RequireRole>} />
         <Route path="/reports/day" element={<RequireRole roles={MENU_ROLES}><DayReportPage /></RequireRole>} />
         <Route path="/admin/reports" element={<RequireRole roles={MENU_ROLES}><ReportsPage /></RequireRole>} />
-        <Route path="/admin/feedback" element={<RequireRole roles={MENU_ROLES}><FeedbackListPage /></RequireRole>} />
-        <Route path="/expenses" element={<RequireRole roles={POS_ROLES}><ExpensesPage /></RequireRole>} />
-        <Route path="/stock" element={<RequireRole roles={STOCK_ROLES}><StockPage /></RequireRole>} />
-        <Route path="/stock/report" element={<RequireRole roles={MENU_ROLES}><StockReportPage /></RequireRole>} />
-        <Route path="/reservations" element={<RequireRole roles={CAPTAIN_ROLES}><ReservationsPage /></RequireRole>} />
+        <Route path="/admin/feedback" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="feedback"><FeedbackListPage /></RequireCapability></RequireRole>} />
+        <Route path="/expenses" element={<RequireRole roles={POS_ROLES}><RequireCapability capability="expenses"><ExpensesPage /></RequireCapability></RequireRole>} />
+        <Route path="/stock" element={<RequireRole roles={STOCK_ROLES}><RequireCapability capability="stock"><StockPage /></RequireCapability></RequireRole>} />
+        <Route path="/stock/report" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="stock"><StockReportPage /></RequireCapability></RequireRole>} />
+        <Route path="/reservations" element={<RequireRole roles={CAPTAIN_ROLES}><RequireCapability capability="reservations"><ReservationsPage /></RequireCapability></RequireRole>} />
         <Route path="/customers" element={<RequireRole roles={POS_ROLES}><CustomersPage /></RequireRole>} />
-        <Route path="/kitchen" element={<RequireRole roles={KITCHEN_ROLES}><KitchenDisplay /></RequireRole>} />
-        <Route path="/tokens" element={<RequireRole roles={KITCHEN_ROLES}><TokenDisplay /></RequireRole>} />
+        <Route path="/kitchen" element={<RequireRole roles={KITCHEN_ROLES}><RequireCapability capability="kitchen-screen"><KitchenDisplay /></RequireCapability></RequireRole>} />
+        <Route path="/tokens" element={<RequireRole roles={KITCHEN_ROLES}><RequireCapability capability="tokens"><TokenDisplay /></RequireCapability></RequireRole>} />
         <Route path="/admin/menu" element={<RequireRole roles={MENU_ROLES}><MenuPage /></RequireRole>} />
         <Route path="/admin/menu/scan" element={<RequireRole roles={MENU_ROLES}><MenuScanPage /></RequireRole>} />
         <Route path="/admin/staff" element={<RequireRole roles={ADMIN_ROLES}><StaffPage /></RequireRole>} />
-        <Route path="/admin/tables" element={<RequireRole roles={MENU_ROLES}><TablesPage /></RequireRole>} />
-        <Route path="/admin/tables/qr" element={<RequireRole roles={MENU_ROLES}><QrSheetPage /></RequireRole>} />
+        <Route path="/admin/tables" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="tables"><TablesPage /></RequireCapability></RequireRole>} />
+        <Route path="/admin/tables/qr" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="qr-ordering"><QrSheetPage /></RequireCapability></RequireRole>} />
         <Route path="/t/:token" element={<GuestOrderPage />} />
         <Route path="/feedback/:token" element={<FeedbackPage />} />
         <Route path="/admin/store" element={<RequireRole roles={ADMIN_ROLES}><StorePage /></RequireRole>} />
@@ -210,9 +212,11 @@ export default function App() {
     <BrowserRouter>
       <I18nProvider>
         <AuthProvider>
-          <ToastProvider>
-            <Layout />
-          </ToastProvider>
+          <CapabilityProvider>
+            <ToastProvider>
+              <Layout />
+            </ToastProvider>
+          </CapabilityProvider>
         </AuthProvider>
       </I18nProvider>
     </BrowserRouter>
