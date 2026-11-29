@@ -16,6 +16,7 @@ export const ROUTE_CAPABILITIES = [
   ['/kitchen', 'kitchen-screen'],
   ['/tokens', 'tokens'],
   ['/stock', 'stock'],
+  ['/customers', 'loyalty'],
 ];
 
 export function capabilityFor(path) {

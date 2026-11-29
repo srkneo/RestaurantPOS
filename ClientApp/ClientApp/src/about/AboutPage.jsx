@@ -45,7 +45,7 @@ export default function AboutPage() {
     : [];
 
   const copy = async () => {
-    const text = [about.productName, ...rows.map(([key, value]) => `${t(key)}: ${value}`)].join('\n');
+    const text = [t('app.name'), ...rows.map(([key, value]) => `${t(key)}: ${value}`)].join('\n');
     try {
       await navigator.clipboard.writeText(text);
       showToast(t('about.copied'));
@@ -66,7 +66,7 @@ export default function AboutPage() {
       {loadState === 'ready' && (
         <div className="d-flex flex-column gap-3" style={{ maxWidth: 640 }}>
           <div className="pos-card p-3 p-md-4">
-            <h2 className="h5 mb-1">{about.productName}</h2>
+            <h2 className="h5 mb-1">{t('app.name')}</h2>
             <p className="text-body-secondary mb-3">{t('about.madeBy', { company: about.companyName })}</p>
             <dl className="row mb-0">
               {rows.map(([key, value]) => (

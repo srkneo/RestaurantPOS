@@ -172,7 +172,7 @@ function Layout() {
         <Route path="/stock" element={<RequireRole roles={STOCK_ROLES}><RequireCapability capability="stock"><StockPage /></RequireCapability></RequireRole>} />
         <Route path="/stock/report" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="stock"><StockReportPage /></RequireCapability></RequireRole>} />
         <Route path="/reservations" element={<RequireRole roles={CAPTAIN_ROLES}><RequireCapability capability="reservations"><ReservationsPage /></RequireCapability></RequireRole>} />
-        <Route path="/customers" element={<RequireRole roles={POS_ROLES}><CustomersPage /></RequireRole>} />
+        <Route path="/customers" element={<RequireRole roles={POS_ROLES}><RequireCapability capability="loyalty"><CustomersPage /></RequireCapability></RequireRole>} />
         <Route path="/kitchen" element={<RequireRole roles={KITCHEN_ROLES}><RequireCapability capability="kitchen-screen"><KitchenDisplay /></RequireCapability></RequireRole>} />
         <Route path="/tokens" element={<RequireRole roles={KITCHEN_ROLES}><RequireCapability capability="tokens"><TokenDisplay /></RequireCapability></RequireRole>} />
         <Route path="/admin/menu" element={<RequireRole roles={MENU_ROLES}><MenuPage /></RequireRole>} />

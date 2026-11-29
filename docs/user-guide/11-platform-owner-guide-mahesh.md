@@ -44,7 +44,7 @@ Issue, renew or stop licences for shop PCs by device code; search and pages.
 
 Your company name (Vyom Solutions), phone, WhatsApp, email, support hours and website. Every restaurant sees these on About/Help and the pricing page; shop PCs get them at their next licence renewal.
 
-The product name shown on About is **AllInOne POS** until you save another one here. If you saved "RestaurantPOS" earlier, change Product name to AllInOne POS and save; the sign-in page, browser tab and installed app already say AllInOne POS (v2.4).
+From v2.5.1 the footer at the bottom of every screen and the About page always show the app name **AllInOne POS**, like the sign-in page, browser tab and installed app (v2.4). The Product name saved here is kept but no longer shown on these screens, so an old "RestaurantPOS" saved earlier does not matter any more.
 
 ## Releasing a new version (from your phone)
 
