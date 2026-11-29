@@ -1,5 +1,5 @@
 import { test, expect, request } from '@playwright/test';
-import { BASE_URL, ownerApi } from './support/pos';
+import { BASE_URL, ownerApi, uid } from './support/pos';
 
 // C9: the platform chooses the outlet type and features in Add business. The E2E server has no platform account, so the
 // platform flow itself is covered by PlatformOutletTypeTests (xUnit) and PlatformPage.test.jsx (Vitest). Here: nobody else may use it.
@@ -9,7 +9,7 @@ test('OT1 an owner cannot read the outlet types or add a business with a type', 
   expect((await owner.get('/api/platform/outlet-types')).status()).toBe(403);
   const create = await owner.post('/api/platform/tenants', {
     data: {
-      restaurantName: 'E2E Dairy', outletName: 'Main', ownerName: 'E2E Owner', ownerEmail: `ot1-${Date.now()}@e2e.local`,
+      restaurantName: `OT1 Dairy ${uid()}`, outletName: 'Main', ownerName: 'OT1 Owner', ownerEmail: `ot1-${uid()}@e2e.local`,
       ownerPassword: 'Owner#2026xy', outletType: 'dairy', capabilities: ['stock'],
     },
   });

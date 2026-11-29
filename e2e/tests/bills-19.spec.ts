@@ -1,5 +1,5 @@
 import { test, expect, Page, APIRequestContext, Browser } from '@playwright/test';
-import { MANAGER_PIN, addCategory, addItem, addStaff, ok, ownerApi, setPin, signIn, uid } from './support/pos';
+import { MANAGER_PIN, addCategory, addItem, addOnPos, addStaff, ok, ownerApi, setPin, signIn, uid } from './support/pos';
 
 // 1.9 test cases E1-E6: shift and expenses, discount limit with manager PIN, reprint switch, void, tips, bill on WhatsApp.
 // Runs in file order: the shift is opened first, because cash tips go into the open shift.
@@ -50,13 +50,16 @@ let cashier: { email: string; password: string };
 let manager: { email: string; password: string };
 let item: { id: number; name: string };
 let id: string;
+// A PIN of its own for this run: a retry of this file must not reuse the PIN of the manager made by the first attempt.
+let managerPin: string;
 
 test.beforeAll(async () => {
   api = await ownerApi();
   id = uid();
-  cashier = await addStaff(api, 'cashier', `Ravi ${id}`);
-  const m = await addStaff(api, 'manager', `Meena ${id}`);
-  await setPin(api, m.id, MANAGER_PIN);
+  cashier = await addStaff(api, 'cashier', `Bills Ravi ${id}`);
+  const m = await addStaff(api, 'manager', `Bills Meena ${id}`);
+  do { managerPin = String(1000 + Math.floor(Math.random() * 9000)); } while (managerPin === MANAGER_PIN);
+  await setPin(api, m.id, managerPin);
   manager = m;
   item = await thali(api, id);
 });
@@ -104,7 +107,7 @@ test('E1 discount above the cashier limit needs a manager PIN', async ({ browser
     await dialog.getByLabel('Manager PIN').fill('1111');
     await dialog.getByRole('button', { name: 'Make bill' }).click();
     await expect(dialog.getByRole('alert')).toContainText(/wrong/i);
-    await dialog.getByLabel('Manager PIN').fill(MANAGER_PIN);
+    await dialog.getByLabel('Manager PIN').fill(managerPin);
     await dialog.getByRole('button', { name: 'Make bill' }).click();
     await expect(dialog.getByRole('heading', { name: /^Bill / })).toBeVisible();
     await expect(dialog.getByText('₹40.00').first()).toBeVisible();
@@ -148,7 +151,7 @@ test('E3 a cashier voids a bill with the manager PIN', async ({ browser }) => {
   await dialog.getByLabel('Reason for void').fill('Wrong table');
   await dialog.getByRole('button', { name: 'Yes, void this bill' }).click();
   await expect(dialog.getByText('Enter the manager PIN.')).toBeVisible();
-  await dialog.getByLabel('Manager PIN').fill(MANAGER_PIN);
+  await dialog.getByLabel('Manager PIN').fill(managerPin);
   await dialog.getByRole('button', { name: 'Yes, void this bill' }).click();
   await expect(dialog.getByRole('button', { name: 'Make bill' })).toBeVisible();
 });
@@ -160,9 +163,9 @@ test('E4 a tip is saved for the waiter and does not change the bill', async ({ b
   const dialog = await openBillFromOrders(page, order.tokenNumber);
   await dialog.getByRole('button', { name: 'Add tip' }).click();
   await dialog.getByLabel('Tip amount').fill('50');
-  await dialog.getByLabel('Waiter').fill(`Suresh ${id}`);
+  await dialog.getByLabel('Waiter').fill(`Bills Suresh ${id}`);
   await dialog.getByRole('button', { name: 'Save tip' }).click();
-  await expect(page.getByText(`Tip of ₹50.00 saved for Suresh ${id}.`)).toBeVisible();
+  await expect(page.getByText(`Tip of ₹50.00 saved for Bills Suresh ${id}.`)).toBeVisible();
   await expect(dialog.getByText('₹200.00').first()).toBeVisible();
 });
 
@@ -170,9 +173,9 @@ test('E5 send on WhatsApp opens the customer chat with the bill', async ({ brows
   const page = await staffPage(browser, cashier.email, cashier.password);
   await page.goto('/pos');
   await page.getByRole('button', { name: 'Takeaway', exact: true }).click();
-  await page.getByLabel('Customer name').fill(`Kiran ${id}`);
+  await page.getByLabel('Customer name').fill(`Bills Kiran ${id}`);
   await page.getByLabel('Phone (optional)').fill('9898012345');
-  await page.getByRole('button', { name: `Add ${item.name}`, exact: true }).click();
+  await addOnPos(page, item.name);
   await page.getByRole('button', { name: 'Place order' }).click();
   await page.getByRole('button', { name: 'Bill & pay' }).click();
   const dialog = page.getByRole('dialog');

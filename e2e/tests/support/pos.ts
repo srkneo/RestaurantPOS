@@ -8,7 +8,12 @@ export const STAFF_PASSWORD = 'Test#1234';
 export const MANAGER_PIN = '4321';
 
 // Unique suffix so tests never collide with each other or with earlier runs.
-export const uid = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+// Time + random part: Date.now() alone collides between parallel workers. Same length as before (11 characters).
+export const uid = () => `${Date.now().toString(36).slice(-5)}${crypto.randomUUID().replace(/-/g, '').slice(0, 6)}`;
+
+// Unique 10-digit mobile number starting with the given digit (6-9).
+export const uniquePhone = (first = '9') =>
+  first + String(parseInt(crypto.randomUUID().replace(/-/g, '').slice(0, 12), 16) % 1_000_000_000).padStart(9, '0');
 
 export async function signIn(page: Page, email = OWNER_EMAIL, password = OWNER_PASSWORD) {
   await page.goto('/login');
@@ -60,12 +65,21 @@ export async function setPin(api: APIRequestContext, staffId: string, pin = MANA
   await ok(await api.put(`/api/staff/${staffId}/pin`, { data: { pin } }));
 }
 
+// Every POS item click searches first: other specs add many menu items, so an item can be scrolled away or covered.
+// Items that open a dialog (sizes, add-ons) are searched by hand in the spec, because the search cannot be cleared while the dialog is open.
+export async function addOnPos(page: Page, name: string) {
+  const search = page.getByLabel('Search menu');
+  await search.fill(name);
+  await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+  await search.fill('');
+}
+
 // Takeaway order from the POS screen (no table needed). Returns the token number.
 export async function placeTakeaway(page: Page, customer: string, items: string[]) {
   await page.goto('/pos');
   await page.getByRole('button', { name: 'Takeaway', exact: true }).click();
   await page.getByLabel('Customer name').fill(customer);
-  for (const name of items) await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+  for (const name of items) await addOnPos(page, name);
   await page.getByRole('button', { name: 'Place order' }).click();
   return placedToken(page);
 }

@@ -1,5 +1,5 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
-import { addStaff, ok, ownerApi, pageAs, placedToken, placeTakeaway, ticket, uid } from './support/pos';
+import { addOnPos, addStaff, ok, ownerApi, pageAs, placedToken, placeTakeaway, ticket, uid } from './support/pos';
 
 // 1.9 test cases C1-C5: table grid, running tab, move / merge / split, captain (waiter) mode, token screen.
 
@@ -12,13 +12,7 @@ async function pickTable(page: Page, name: string) {
   await page.getByRole('dialog', { name: 'Tables' }).getByRole('button', { name: `Table ${name}`, exact: true }).click();
 }
 
-// Search first: other specs add many menu items, so an item can sit under the sticky category bar and its click is blocked.
-async function addOnPos(page: Page, name: string) {
-  const search = page.getByLabel('Search menu');
-  await search.fill(name);
-  await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
-  await search.fill('');
-}
+// addOnPos (search first, then click) lives in ./support/pos and is shared by every spec.
 
 async function dineIn(page: Page, table: string, items: string[]) {
   await page.goto('/pos');
@@ -51,16 +45,16 @@ test('C1 table grid: busy tables show the token, free tables say Free', async ({
 test('C2 running tab: a second order on a busy table is round 2 of the same token', async ({ browser }) => {
   const api = await ownerApi();
   const id = uid();
-  await addTable(api, `R${id}`);
+  await addTable(api, `TR${id}`);
   const kitchen = await pageAs(browser);
   await kitchen.goto('/kitchen');
   const pos = await pageAs(browser);
-  await dineIn(pos, `R${id}`, ['Fries']);
+  await dineIn(pos, `TR${id}`, ['Fries']);
   const token = await placedToken(pos);
 
   await pos.goto('/pos');
-  await pickTable(pos, `R${id}`);
-  await expect(pos.getByText(`Table R${id} has token ${token} open. New items are added to it.`)).toBeVisible();
+  await pickTable(pos, `TR${id}`);
+  await expect(pos.getByText(`Table TR${id} has token ${token} open. New items are added to it.`)).toBeVisible();
   await addOnPos(pos, 'Coke');
   await pos.getByRole('button', { name: `Add to token ${token}` }).click();
   await expect(pos.getByText(`Added to token ${token}.`)).toBeVisible();
@@ -111,7 +105,7 @@ test('C4 captain (waiter) takes orders but cannot bill', async ({ browser }) => 
   const api = await ownerApi();
   const id = uid();
   await addTable(api, `W${id}`);
-  const waiter = await addStaff(api, 'waiter', `Suresh ${id}`);
+  const waiter = await addStaff(api, 'waiter', `Tables Suresh ${id}`);
   const page = await pageAs(browser, waiter.email, waiter.password);
   await expect(page).toHaveURL(/\/pos/);
   await dineIn(page, `W${id}`, ['Fries']);

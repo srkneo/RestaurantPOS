@@ -1,5 +1,5 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
-import { addCategory, addItem, addStaff, ok, ownerApi, pageAs, uid } from './support/pos';
+import { addCategory, addItem, addStaff, ok, ownerApi, pageAs, uid, uniquePhone } from './support/pos';
 
 // v2.2 loyalty: the owner turns it on, guests join only with consent, bills earn points, the next bill spends them.
 test.describe.configure({ mode: 'serial' });
@@ -15,8 +15,8 @@ test.beforeAll(async () => {
   api = await ownerApi();
   id = uid();
   name = `Asha ${id}`;
-  phone = '9' + String(Date.now()).slice(-9);
-  cashier = await addStaff(api, 'cashier', `Ravi ${id}`);
+  phone = uniquePhone('9');
+  cashier = await addStaff(api, 'cashier', `Loyalty Ravi ${id}`);
   const category = await addCategory(api, `Loyalty ${id}`);
   item = await addItem(api, { name: `Loyalty Thali ${id}`, price: 200, categoryId: category.id });
 });
@@ -94,8 +94,8 @@ test('L2 a paid bill earns points and the next bill uses them', async ({ browser
 });
 
 test('L3 a new mobile number joins from the bill only with consent', async ({ browser }) => {
-  const otherPhone = '8' + String(Date.now()).slice(-9);
-  const otherName = `Meena ${id}`;
+  const otherPhone = uniquePhone('8');
+  const otherName = `Loyalty Meena ${id}`;
   const { order } = await billFor(otherPhone, otherName);
   const page = await pageAs(browser, cashier.email, cashier.password);
   const dialog = await openBill(page, order.tokenNumber);
@@ -136,7 +136,7 @@ test('L4 cashier cannot forget a guest; the owner sees the history and forgets',
 });
 
 test('L5 the loyalty API refuses bad input', async () => {
-  const noConsent = await api.post('/api/customers', { data: { name: `X ${id}`, phone: '7' + String(Date.now()).slice(-9) } });
+  const noConsent = await api.post('/api/customers', { data: { name: `Loyalty X ${id}`, phone: uniquePhone('7') } });
   expect(noConsent.status()).toBe(400);
   const badPhone = await api.post('/api/customers', { data: { name: `X ${id}`, phone: '12ab', consent: true } });
   expect(badPhone.status()).toBe(400);
