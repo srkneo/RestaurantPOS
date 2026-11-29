@@ -17,11 +17,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Dairy shop quick setup', () => {
-  it('shows the dairy shop as the setup in use', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => DAIRY })));
+// C9c: a dairy shop's outlet type comes from the platform; the owner no longer picks a quick setup.
+describe('Dairy shop outlet type', () => {
+  it('shows the dairy outlet type and no quick setup button', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => (url === '/api/admin/settings/outlet-type'
+      ? { ok: true, status: 200, json: async () => ({ outletType: 'dairy', name: 'Dairy' }) }
+      : { ok: true, status: 200, json: async () => DAIRY })));
     render(<I18nProvider><ToastProvider><SettingsPage /></ToastProvider></I18nProvider>);
-    expect(await screen.findByText('Current setup: Dairy shop')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Dairy shop' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('Outlet type: Dairy (set by your provider)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dairy shop' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Dine-in orders')).not.toBeChecked();
   });
 });

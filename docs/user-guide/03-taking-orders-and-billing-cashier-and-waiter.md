@@ -34,7 +34,7 @@ Order type **Takeaway**, enter the customer name (and phone if your settings ask
 
 ## Bakery, sweet shop or dairy counter
 
-When the shop uses the **Bakery** or **Dairy** quick setup (Simple counter):
+When the shop has the **Bakery** or **Dairy** outlet type (Simple counter):
 
 1. Tap the items. Choose Dine-in or Takeaway (dairy is takeaway only). No table and no customer name are asked.
 2. Tap **Place order**. The bill opens straight away: take payment and print.

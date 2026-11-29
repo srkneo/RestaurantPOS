@@ -11,13 +11,12 @@ const SETTINGS = {
   timeZone: 'Asia/Kolkata', businessDayStartHour: 4, dineInEnabled: true, takeawayEnabled: true, defaultOrderType: 'DineIn',
   takeawayNeedsName: true, maxItemQuantity: 99, firstToken: 1, kitchenScreenEnabled: true,
 };
-const COUNTER = { ...SETTINGS, dineInEnabled: false, defaultOrderType: 'Takeaway', takeawayNeedsName: false };
 
 function mockApi(save = { ok: true, status: 200, json: async () => SETTINGS }) {
   const calls = [];
   vi.stubGlobal('fetch', vi.fn(async (url, options) => {
     calls.push({ url, options });
-    if (url === '/api/admin/settings/preset') return { ok: true, status: 200, json: async () => COUNTER };
+    if (url === '/api/admin/settings/outlet-type') return { ok: true, status: 200, json: async () => ({ outletType: 'restaurant', name: 'Restaurant' }) };
     if (options?.method === 'PUT') return save;
     return { ok: true, json: async () => SETTINGS };
   }));
@@ -41,16 +40,13 @@ describe('Settings page', () => {
     expect(screen.getByLabelText('POS starts with')).toHaveValue('DineIn');
   });
 
-  it('applies a quick setup', async () => {
+  // C9c: replaces 'applies a quick setup' - the quick setup was removed on purpose (the platform sets the outlet type).
+  it('shows the outlet type and never calls the quick setup', async () => {
     const calls = mockApi();
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'Takeaway counter' }));
+    expect(await screen.findByText('Outlet type: Restaurant (set by your provider)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Takeaway counter' })).not.toBeInTheDocument();
     expect(calls.some((c) => c.url === '/api/admin/settings/preset')).toBe(false);
-    fireEvent.click(await screen.findByRole('button', { name: 'Yes, apply' }));
-    expect(await screen.findByText('Setup applied.')).toBeInTheDocument();
-    expect(JSON.parse(calls.find((c) => c.url === '/api/admin/settings/preset').options.body)).toEqual({ preset: 'takeaway-counter' });
-    expect(screen.getByLabelText('Dine-in orders')).not.toBeChecked();
-    expect(screen.getByLabelText('POS starts with')).toHaveValue('Takeaway');
   });
 
   it('saves with numbers as numbers', async () => {

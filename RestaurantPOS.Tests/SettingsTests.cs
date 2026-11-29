@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -69,10 +70,11 @@ namespace RestaurantPOS.Tests
             return (await Read(created)).GetProperty("id").GetInt32();
         }
 
-        private static object Settings(bool dineIn = true, bool takeaway = true, string defaultType = "DineIn", string zone = "Asia/Kolkata", int hour = 4) => new
+        private static object Settings(bool dineIn = true, bool takeaway = true, string defaultType = "DineIn", string zone = "Asia/Kolkata", int hour = 4,
+            bool needsName = true, bool kitchen = true, bool? simple = null, int firstToken = 1) => new
         {
             timeZone = zone, businessDayStartHour = hour, dineInEnabled = dineIn, takeawayEnabled = takeaway, defaultOrderType = defaultType,
-            takeawayNeedsName = true, maxItemQuantity = 50, firstToken = 1, kitchenScreenEnabled = true
+            takeawayNeedsName = needsName, maxItemQuantity = 50, firstToken, kitchenScreenEnabled = kitchen, simpleCounter = simple
         };
 
         [Fact]
@@ -114,15 +116,16 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "manager").PutAsync("/api/admin/settings", Json(Settings()))).StatusCode);
         }
 
+        // C9c: the quick setup is gone for the owner (the platform sets the outlet type); the same settings saved by hand still work.
         [Fact]
-        public async Task TakeawayCounterPreset_TurnsOffDineIn_AndOrdersFollowIt()
+        public async Task TakeawayCounterSettings_TurnOffDineIn_AndOrdersFollowThem()
         {
             using var f = Build();
             var item = await AddMenuItem(f, "Vada Pav");
 
-            var preset = await As(f, "admin").PostAsync("/api/admin/settings/preset", Json(new { preset = "takeaway-counter" }));
-            Assert.Equal(HttpStatusCode.OK, preset.StatusCode);
-            var s = await Read(preset);
+            var saved = await As(f, "admin").PutAsync("/api/admin/settings", Json(Settings(dineIn: false, defaultType: "Takeaway", needsName: false)));
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+            var s = await Read(saved);
             Assert.False(s.GetProperty("dineInEnabled").GetBoolean());
             Assert.Equal("Takeaway", s.GetProperty("defaultOrderType").GetString());
             Assert.False(s.GetProperty("takeawayNeedsName").GetBoolean());
@@ -133,9 +136,92 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.OK, takeaway.StatusCode);
             Assert.Equal(HttpStatusCode.BadRequest, dineIn.StatusCode);
             Assert.Contains("turned off", await dineIn.Content.ReadAsStringAsync());
+        }
 
-            var unknown = await As(f, "admin").PostAsync("/api/admin/settings/preset", Json(new { preset = "night-club" }));
-            Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        [Fact]
+        public async Task Preset_IsRefused_AndChangesNothing()
+        {
+            using var f = Build();
+            var admin = As(f, "admin");
+            foreach (var preset in new[] { "takeaway-counter", "dairy", "night-club" })
+            {
+                var res = await admin.PostAsync("/api/admin/settings/preset", Json(new { preset }));
+                Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+                Assert.Equal("The outlet type is set by your provider. Ask them to change it.", (await Read(res)).GetProperty("message").GetString());
+            }
+            var s = await Read(await admin.GetAsync("/api/admin/settings"));
+            Assert.True(s.GetProperty("dineInEnabled").GetBoolean());
+            Assert.False(s.GetProperty("simpleCounter").GetBoolean());
+            Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "manager").PostAsync("/api/admin/settings/preset", Json(new { preset = "cafe" }))).StatusCode);
+        }
+
+        [Fact]
+        public async Task KitchenScreenAndSimpleCounter_AreRefused_OperationalSettingsStillSave()
+        {
+            using var f = Build();
+            var admin = As(f, "admin");
+
+            var kitchen = await admin.PutAsync("/api/admin/settings", Json(Settings(kitchen: false, firstToken: 101)));
+            Assert.Equal(HttpStatusCode.Forbidden, kitchen.StatusCode);
+            Assert.Equal("The kitchen screen is set by your provider. Ask them to change it.", (await Read(kitchen)).GetProperty("message").GetString());
+
+            var simple = await admin.PutAsync("/api/admin/settings", Json(Settings(simple: true, firstToken: 101)));
+            Assert.Equal(HttpStatusCode.Forbidden, simple.StatusCode);
+            Assert.Equal("Simple counter is set by your provider. Ask them to change it.", (await Read(simple)).GetProperty("message").GetString());
+
+            // Nothing of a refused save is kept.
+            var unchanged = await Read(await admin.GetAsync("/api/admin/settings"));
+            Assert.True(unchanged.GetProperty("kitchenScreenEnabled").GetBoolean());
+            Assert.False(unchanged.GetProperty("simpleCounter").GetBoolean());
+            Assert.Equal(1, unchanged.GetProperty("firstToken").GetInt32());
+
+            // The stored values sent back (or no simpleCounter at all) save the operational settings.
+            var ok = await admin.PutAsync("/api/admin/settings", Json(Settings(zone: "Asia/Dubai", hour: 5, simple: false, firstToken: 101)));
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+            var saved = await Read(ok);
+            Assert.Equal("Asia/Dubai", saved.GetProperty("timeZone").GetString());
+            Assert.Equal(5, saved.GetProperty("businessDayStartHour").GetInt32());
+            Assert.Equal(101, saved.GetProperty("firstToken").GetInt32());
+            Assert.Equal(HttpStatusCode.OK, (await admin.PutAsync("/api/admin/settings", Json(Settings(firstToken: 7)))).StatusCode);
+
+            // A wrong value is still a 400 when the controlled switches are untouched.
+            Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync("/api/admin/settings", Json(Settings(hour: 24)))).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "cashier").PutAsync("/api/admin/settings", Json(Settings(kitchen: false)))).StatusCode);
+        }
+
+        [Fact]
+        public async Task OutletType_ShowsWhatThePlatformSet_ForTheOwnBusinessOnly()
+        {
+            using var f = Build();
+            var admin = As(f, "admin");
+
+            var none = await Read(await admin.GetAsync("/api/admin/settings/outlet-type"));
+            Assert.Equal("custom", none.GetProperty("outletType").GetString());
+            Assert.Equal("Custom", none.GetProperty("name").GetString());
+
+            SetOutletType(f, 1, "bakery");
+            var bakery = await Read(await admin.GetAsync("/api/admin/settings/outlet-type"));
+            Assert.Equal("bakery", bakery.GetProperty("outletType").GetString());
+            Assert.Equal("Bakery", bakery.GetProperty("name").GetString());
+
+            SetOutletType(f, 1, "night-club");
+            Assert.Equal("custom", (await Read(await admin.GetAsync("/api/admin/settings/outlet-type"))).GetProperty("outletType").GetString());
+
+            SetOutletType(f, 1, "dairy");
+            var other = await As(f, "admin", tenant: "2").GetAsync("/api/admin/settings/outlet-type");
+            if (other.StatusCode == HttpStatusCode.OK) Assert.NotEqual("dairy", (await Read(other)).GetProperty("outletType").GetString());
+            else Assert.Contains(other.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized });
+
+            foreach (var role in new[] { "manager", "cashier", "waiter", "kitchen" })
+                Assert.Equal(HttpStatusCode.Forbidden, (await As(f, role).GetAsync("/api/admin/settings/outlet-type")).StatusCode);
+        }
+
+        private static void SetOutletType(WebApplicationFactory<Program> f, int tenantId, string? type)
+        {
+            using var scope = f.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Tenants.IgnoreQueryFilters().Single(t => t.Id == tenantId).OutletType = type;
+            db.SaveChanges();
         }
     }
 }
