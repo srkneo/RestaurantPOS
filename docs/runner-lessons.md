@@ -75,3 +75,14 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 ## E2E: long menus hide items
 - Specs share one test database; items added by one spec make the POS menu longer and an item can sit under the sticky category bar ("... intercepts pointer events", then "locator.click: Test ended" after 45 s). POS item clicks must search first: fill "Search menu" with the name, click "Add <name>", clear the search.
 - Update 29 Nov: the real cause was the layout - POS category buttons wrapped onto unlimited rows on wide screens and squeezed the item grid to nothing ("<main class=pos-menu> intercepts pointer events" even after searching). When e2e shows "intercepts pointer events", check the layout CSS before changing tests.
+
+## E2E retries re-run beforeAll
+- A failed test in a serial spec makes Playwright retry the file, which runs beforeAll again. Anything beforeAll creates must not clash with what the first attempt created (for example a manager PIN must be unique per run, not a constant). When renaming test data, change the matching expectations in the same edit.
+
+## Engineering rules (29 Nov, see docs/architecture.md)
+- Every task follows them: a feature lives in its own module behind its capability switch (off = 403 and hidden); the core never references a module and modules do not read each other's tables; outside services only through an adapter interface with a fake and contract tests, never inside the billing path; webhooks signed and idempotent. Tests per task: unit with negative cases, a real PostgreSQL test for column/JSON/migration changes, and once QA2/QA3 exist, extend the capability matrix and the e2e for the outlet types it touches. A new capability needs a short design note in docs/ first.
+
+## Aider writes the tests (from 29 Nov 15:20)
+- Task files carry a "Test cases" list in plain words; Aider writes the tests first (own section), then the code. The hourly check reviews merged tests against that list and queues TESTFIX-<task> when a case is missing, weak or wrong. Security, money, database and licence tests must be reviewed before the next release.
+
+- E2E data (FIX4, 29 Nov): the E2E server has no platform account, so /api/platform returns 403 there. E2E specs create their data as the owner (ownerApi, addCategory, addItem; sellUnit 'kg' or 'litre' for items sold by weight). Playwright has getByLabel and toHaveText (not getByLabelText / toHaveTextContent, which are Testing Library), and boundingBox() must be awaited. Task specs for e2e tests name these calls.

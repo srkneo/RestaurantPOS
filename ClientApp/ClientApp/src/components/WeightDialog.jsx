@@ -27,26 +27,33 @@ export default function WeightDialog({ item, onCancel, onAdd }) {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={item.name}>
-      <h1>{item.name} - {t('weight.title')}</h1>
-      <div>
-        <button onClick={() => onAdd(0.25)}>{measureText(0.25, item.sellUnit)}</button>
-        <button onClick={() => onAdd(0.5)}>{measureText(0.5, item.sellUnit)}</button>
-        <button onClick={() => onAdd(1)}>{measureText(1, item.sellUnit)}</button>
+    <div className="pos-overlay" onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}>
+      <div className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-label={item.name}>
+        <h2 className="m-0">{item.name} - {t('weight.title')}</h2>
+        <div className="d-flex flex-wrap gap-2">
+          <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(0.25)}>{measureText(0.25, item.sellUnit)}</button>
+          <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(0.5)}>{measureText(0.5, item.sellUnit)}</button>
+          <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(1)}>{measureText(1, item.sellUnit)}</button>
+        </div>
+        <div>
+          <label htmlFor="weight-amount" className="form-label">{t(`weight.amount.${item.sellUnit}`)}</label>
+          <input
+            id="weight-amount"
+            className="form-control form-control-lg"
+            type="number"
+            inputMode="decimal"
+            step="0.001"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            autoFocus
+          />
+          {error && <div className="text-danger" role="alert">{error}</div>}
+        </div>
+        <div className="d-flex gap-2">
+          <button type="button" className="btn btn-primary btn-lg" onClick={handleAdd}>{t('weight.add')}</button>
+          <button type="button" className="btn btn-outline-secondary btn-lg" onClick={onCancel}>{t('common.cancel')}</button>
+        </div>
       </div>
-      <div>
-        <label htmlFor="weight-amount">{t(`weight.amount.${item.sellUnit}`)}</label>
-        <input
-          id="weight-amount"
-          type="number"
-          step="0.001"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-        />
-        {error && <div>{error}</div>}
-      </div>
-      <button onClick={handleAdd}>{t('weight.add')}</button>
-      <button onClick={onCancel}>{t('common.cancel')}</button>
     </div>
   );
 }
