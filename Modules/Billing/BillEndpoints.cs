@@ -112,8 +112,16 @@ namespace POSSystem.Billing
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("MarkBillPrinted").WithSummary("Count a print of the bill (later prints say DUPLICATE)");
 
-            app.MapGet("/api/print-settings", async (AppDbContext db) =>
-                await LoadOutlet(db) is { } outlet ? Results.Ok(BillService.PrintSettingsOf(outlet)) : Results.NotFound())
+            app.MapGet("/api/print-settings", async (AppDbContext db, Microsoft.Extensions.Configuration.IConfiguration config,
+                POSSystem.Platform.LicenceService licence) =>
+            {
+                if (await LoadOutlet(db) is not { } outlet) return Results.NotFound();
+                var settings = BillService.PrintSettingsOf(outlet);
+                // C7e: no feedback QR on bills when the business does not have feedback.
+                if (settings.FeedbackReady && !await GuestFeedbackEndpoints.FeedbackAllowed(db, config, licence, db.CurrentTenantId))
+                    settings = settings with { FeedbackReady = false };
+                return Results.Ok(settings);
+            })
                 .RequireAuthorization(p => p.RequireRole("cashier", "manager", "admin", "waiter", "kitchen"))
                 .WithName("GetPrintSettings").WithSummary("Paper width and language for bills and KOTs");
 

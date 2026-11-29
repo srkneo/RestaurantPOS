@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using POSSystem.Data;
 using POSSystem.Models;
 using POSSystem.Platform;
@@ -46,8 +47,19 @@ namespace POSSystem.Billing
         public static string TokenFor(IDataProtectionProvider protection, int tenantId, int billId) =>
             protection.CreateProtector(Purpose).Protect(FormattableString.Invariant($"{tenantId}:{billId}"));
 
+        // C7e: feedback follows the C6 rule: own list (C3) AND plan (C4) AND, on a shop PC, the signed lease (C5).
+        // Used where the filter cannot be: the anonymous guest form, the bill's link and QR, and the print settings.
+        public static async Task<bool> FeedbackAllowed(AppDbContext db, IConfiguration config, LicenceService licence, int tenantId)
+        {
+            var tenant = await db.Tenants.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId);
+            if (tenant == null || !PlanCapabilities.Has(tenant, config, Capabilities.Feedback)) return false;
+            var lease = await licence.LeaseCapabilities();
+            return lease == null || lease.Contains(Capabilities.Feedback);
+        }
+
         // The bill of a token, with that restaurant's data opened for this request. Null = bad token, feedback off or restaurant disabled.
-        private static async Task<Bill?> Open(AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection, string token)
+        private static async Task<Bill?> Open(AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection, string token,
+            IConfiguration config, LicenceService licence)
         {
             if (string.IsNullOrWhiteSpace(token) || token.Length > 400) return null;
             string text;
@@ -59,7 +71,7 @@ namespace POSSystem.Billing
             var bill = await db.Bills.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(b => b.Id == billId && b.TenantId == tenantId);
             if (bill == null || bill.Status == BillStatus.Void || await tenants.IsDisabledAsync(db, tenantId)) return null;
             var outlet = await db.Outlets.AsNoTracking().FirstOrDefaultAsync(o => o.Id == bill.OutletId && o.TenantId == tenantId);
-            if (outlet == null || !outlet.GetSettings().FeedbackOnBill) return null;
+            if (outlet == null || !outlet.GetSettings().FeedbackOnBill || !await FeedbackAllowed(db, config, licence, tenantId)) return null;
             db.CurrentTenantId = tenantId;
             db.CurrentOutletId = bill.OutletId;
             return bill;
@@ -79,18 +91,19 @@ namespace POSSystem.Billing
         {
             var guest = app.MapGroup("/api/feedback/{token}").AllowAnonymous().RequireRateLimiting(RateLimits.Qr).WithTags("Feedback");
 
-            guest.MapGet("/", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection) =>
+            guest.MapGet("/", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection,
+                IConfiguration config, LicenceService licence) =>
             {
-                var bill = await Open(db, tenants, protection, token);
+                var bill = await Open(db, tenants, protection, token, config, licence);
                 if (bill == null) return Results.NotFound();
                 var given = await db.Set<GuestFeedback>().AnyAsync(f => f.BillId == bill.Id);
                 return Results.Ok(new FeedbackFormDto(bill.RestaurantName, bill.InvoiceNumber, given));
             }).WithName("GetFeedbackForm").WithSummary("Restaurant and bill for a guest who scanned the feedback QR");
 
             guest.MapPost("/", async (string token, FeedbackRequest request, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection,
-                IHubContext<OrderHub> hub) =>
+                IHubContext<OrderHub> hub, IConfiguration config, LicenceService licence) =>
             {
-                var bill = await Open(db, tenants, protection, token);
+                var bill = await Open(db, tenants, protection, token, config, licence);
                 if (bill == null) return Results.NotFound();
                 var comment = string.IsNullOrWhiteSpace(request.Comment) ? null : request.Comment.Trim();
                 var errors = new Dictionary<string, string[]>();
@@ -113,21 +126,25 @@ namespace POSSystem.Billing
             }).WithName("GiveFeedback").WithSummary("A guest's 1-5 star rating and comment for one bill");
 
             // Staff: the bill's signed token, for the QR on the printed bill and the WhatsApp message.
-            app.MapGet("/api/bills/{id:int}/feedback-link", async (int id, AppDbContext db, IDataProtectionProvider protection) =>
+            app.MapGet("/api/bills/{id:int}/feedback-link", async (int id, AppDbContext db, IDataProtectionProvider protection,
+                IConfiguration config, LicenceService licence) =>
             {
                 var outlet = await CurrentOutlet(db);
-                if (outlet == null || !outlet.GetSettings().FeedbackOnBill) return Results.NotFound();
+                if (outlet == null || !outlet.GetSettings().FeedbackOnBill || !await FeedbackAllowed(db, config, licence, db.CurrentTenantId))
+                    return Results.NotFound();
                 var bill = await db.Bills.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id && b.OutletId == db.CurrentOutletId);
                 return bill == null ? Results.NotFound() : Results.Ok(new FeedbackLinkDto(TokenFor(protection, bill.TenantId, bill.Id)));
             }).RequireAuthorization(p => p.RequireRole(Till)).WithTags("Feedback")
               .WithName("GetFeedbackLink").WithSummary("Signed feedback token of a bill (empty when feedback is off)");
 
-            app.MapGet("/api/bills/{id:int}/feedback-qr.svg", async (int id, string? origin, AppDbContext db, IDataProtectionProvider protection) =>
+            app.MapGet("/api/bills/{id:int}/feedback-qr.svg", async (int id, string? origin, AppDbContext db, IDataProtectionProvider protection,
+                IConfiguration config, LicenceService licence) =>
             {
                 if (!Uri.TryCreate(origin, UriKind.Absolute, out var site) || (site.Scheme != Uri.UriSchemeHttp && site.Scheme != Uri.UriSchemeHttps))
                     return Results.BadRequest(new { message = "Give the address of this POS, like https://pos.example.com." });
                 var outlet = await CurrentOutlet(db);
-                if (outlet == null || !outlet.GetSettings().FeedbackOnBill) return Results.NotFound();
+                if (outlet == null || !outlet.GetSettings().FeedbackOnBill || !await FeedbackAllowed(db, config, licence, db.CurrentTenantId))
+                    return Results.NotFound();
                 var bill = await db.Bills.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id && b.OutletId == db.CurrentOutletId);
                 if (bill == null) return Results.NotFound();
                 var link = $"{site.GetLeftPart(UriPartial.Authority)}/feedback/{TokenFor(protection, bill.TenantId, bill.Id)}";
@@ -149,7 +166,7 @@ namespace POSSystem.Billing
                 return Results.Ok(new FeedbackListDto(count, average, latest.Select(f => new FeedbackItemDto(f.Id,
                     numbers.TryGetValue(f.BillId, out var n) ? n : string.Empty, f.Rating, f.Comment, f.CreatedAt)).ToList()));
             }).RequireAuthorization(p => p.RequireRole(Managers)).WithTags("Feedback")
-              .WithName("GetFeedback").WithSummary("Latest guest ratings of this outlet with the average");
+              .WithName("GetFeedback").WithSummary("Latest guest ratings of this outlet with the average").RequireCapability(Capabilities.Feedback);
 
             // Every rating of this outlet as CSV (opens in Excel). Comments that start with = + - @ stay text.
             app.MapGet("/api/admin/feedback.csv", async (AppDbContext db) =>
@@ -165,9 +182,11 @@ namespace POSSystem.Billing
                 var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
                 return Results.File(bytes, "text/csv", "guest-feedback.csv");
             }).RequireAuthorization(p => p.RequireRole(Managers)).WithTags("Feedback")
-              .WithName("GetFeedbackCsv").WithSummary("Every guest rating of this outlet as CSV");
+              .WithName("GetFeedbackCsv").WithSummary("Every guest rating of this outlet as CSV").RequireCapability(Capabilities.Feedback);
 
-            var setting = app.MapGroup("/api/admin/feedback-setting").RequireAuthorization(p => p.RequireRole("admin")).WithTags("Settings");
+            // C7e: a business without feedback gets the C6 403 with "Feedback is not in your plan..." on the list, the CSV and the switch.
+            var setting = app.MapGroup("/api/admin/feedback-setting").RequireAuthorization(p => p.RequireRole("admin")).WithTags("Settings")
+                .RequireCapability(Capabilities.Feedback);
             setting.MapGet("/", async (AppDbContext db) =>
                 await CurrentOutlet(db) is { } outlet ? Results.Ok(new FeedbackSettingDto(outlet.GetSettings().FeedbackOnBill)) : Results.NotFound())
                 .WithName("GetFeedbackSetting").WithSummary("Whether bills print a feedback QR code");

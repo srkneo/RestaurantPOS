@@ -24,11 +24,19 @@ export default function FeedbackListPage() {
   const [state, setState] = useState('loading');
   const [search, setSearch] = useState('');
   const [rating, setRating] = useState('all');
+  const [denied, setDenied] = useState('');
 
   const load = useCallback(async () => {
     setState('loading');
     try {
       const res = await fetch('/api/admin/feedback');
+      // C7e: a business without feedback gets 403 with the plan message; show it, no Try again, no CSV.
+      if (res.status === 403) {
+        const body = await res.json().catch(() => ({}));
+        setDenied(body?.message || t('common.error'));
+        setState('denied');
+        return;
+      }
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
       setState('ready');
@@ -48,10 +56,11 @@ export default function FeedbackListPage() {
     <main className="container py-3 d-flex flex-column gap-3">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h1 className="h3 mb-0">{t('feedback.title')}</h1>
-        <a className="btn btn-outline-primary" href="/api/admin/feedback.csv" download>{t('feedback.csv')}</a>
+        {state !== 'denied' && <a className="btn btn-outline-primary" href="/api/admin/feedback.csv" download>{t('feedback.csv')}</a>}
       </div>
       {state === 'loading' && <StateMessage kind="loading" />}
       {state === 'error' && <StateMessage kind="error" onRetry={load} />}
+      {state === 'denied' && <div className="alert alert-warning" role="alert">{denied}</div>}
       {state === 'ready' && data.count === 0 && <p className="pos-hint">{t('feedback.none')}</p>}
       {state === 'ready' && data.count > 0 && (
         <>
