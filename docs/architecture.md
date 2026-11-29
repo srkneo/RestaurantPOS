@@ -52,6 +52,41 @@ Catalog item (today's MenuItem), Sale (today's Order), Payment, Stock ledger (mo
 - Connectors: outbox, webhooks and a connector API for Tally, Swiggy/Zomato, GST e-invoice and other POS systems.
 - Only these may later split into services: cloud sync and licence, reports, integrations worker, search.
 
+## Engineering rules (decided 29 Nov 2026)
+
+More outlet types and integrations must not make the system fragile. Every change follows these rules, and tests enforce them.
+
+**1. Every feature in its own box**
+- Each capability is a module behind its switch. Switched off, its code never runs: menus hide it and the server refuses it (403).
+- The core never depends on a module. Modules do not read each other's tables; they talk through small interfaces or events (the event outbox).
+- An architecture test (QA1) fails the build when this is broken.
+
+**2. Every integration is a plug-in adapter (QA4)**
+- Payment gateway, delivery aggregators (UrbanPiper for Swiggy and Zomato), WhatsApp, Tally and GST each sit behind one interface, with a fake for tests and contract tests with recorded responses.
+- Never in the billing path: billing keeps working when an outside service is down; outgoing work is queued and retried with timeouts.
+- Every incoming webhook is signature-checked and idempotent (receiving it twice does no harm).
+
+**3. Tests in layers**
+
+| Test | Catches |
+|---|---|
+| Unit tests with negative cases | wrong input, wrong role, limits, another business's data |
+| Real PostgreSQL tests | column types, JSON, migrations (in-memory tests miss them) |
+| Capability matrix (QA2) | a switched-off feature leaking through |
+| E2E per outlet type (QA3) | one type breaking another |
+| Adapter contract tests (QA4) | integration surprises |
+| Upgrade test on a copy of a shop database | shop PC update failures |
+
+**4. Safe releases**
+- New capabilities start switched off, are tried on a demo business first, then switched on for everyone.
+- After each release the hourly check watches the error alerts (QA5); if errors jump it pauses new work, tells Mahesh and points to the rollback steps in the runbook.
+- A release only goes out when the E2E tests on GitHub passed for that exact code.
+
+**5. Complexity budget**
+- A new outlet type reuses existing capabilities; it is a template, not new code paths.
+- A new capability needs a short design note in docs/ before its first task.
+- No outside service is called from the core directly.
+
 ## Plan
 
 Each phase is small Aider steps. Claude writes the tests that prove nothing broke.

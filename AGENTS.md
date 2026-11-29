@@ -39,6 +39,7 @@ ASP.NET Core 10 minimal APIs, EF Core, PostgreSQL, React (Vite), SignalR, NLog, 
 ## Rules for every change
 
 - **Docs change in the same task as the code**: user guide for anything a user sees, architecture or build plan when the design changes, and `docs/status.md`. A change without its docs update is not finished.
+- Follow the **Engineering rules** in `docs/architecture.md`: features in their own module behind a switch, integrations as adapters outside the billing path, tests in layers (unit with negative cases, real PostgreSQL, capability matrix, e2e per outlet type, adapter contract tests).
 - Tests: happy path and negative cases; never weaken or delete a test to make a change pass.
 - Words users see say **business**, not restaurant (screens in en/gu/hi, messages, Telegram, emails, bills, docs). Code, database, API paths and C# names keep Restaurant/Tenant; the outlet type names (restaurant, cafe, bakery...) stay.
 - Never put secrets in the repo. Never edit production data by hand.
