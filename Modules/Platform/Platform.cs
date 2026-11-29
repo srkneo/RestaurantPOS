@@ -20,6 +20,9 @@ namespace POSSystem.Models
 
         // C3: capability keys this restaurant may use, as a JSON list (see TenantCapabilities). Null = every capability (restaurants added before C3).
         [MaxLength(1000)] public string? Capabilities { get; set; }
+
+        // C9: the outlet type chosen by the platform (OutletTypes key) or "custom" when single features were changed. Null = added before C9.
+        [MaxLength(30)] public string? OutletType { get; set; }
     }
 
     // One location of a restaurant. Orders, menu and tables belong to an outlet.

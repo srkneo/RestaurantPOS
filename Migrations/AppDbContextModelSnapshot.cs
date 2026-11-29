@@ -2329,6 +2329,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("OutletType")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("OwnerPhone")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
