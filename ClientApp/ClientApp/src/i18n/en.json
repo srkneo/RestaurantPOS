@@ -1198,6 +1198,7 @@
   "stock.kind.Used": "Used",
   "stock.kind.Waste": "Wasted",
   "stock.kind.Count": "Counted (sets the stock)",
+  "stock.kind.Returned": "Put back (credit note)",
   "stock.moveQty": "Quantity ({unit})",
   "stock.totalCost": "Total paid (optional)",
   "stock.note": "Note",

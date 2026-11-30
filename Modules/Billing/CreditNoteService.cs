@@ -72,6 +72,8 @@ namespace POSSystem.Billing
             };
             bill.CreditedAt = now;
             await global::POSSystem.Loyalty.LoyaltyRules.ReverseAsync(_db, bill);
+            // ST5b: what the sale took from stock goes back, in the same save.
+            await _db.ReturnStockForOrderAsync(bill.KitchenOrderId, $"Credit note, bill {bill.InvoiceNumber}");
             bill.Version++;
 
             var shift = refundMethod == PaymentMethod.Cash

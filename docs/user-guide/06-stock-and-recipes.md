@@ -43,7 +43,8 @@ When an order is completed (paid and served), its portions are taken from stock 
 
 **Items sold by kg or litre** (for example paneer, milk or curd in a dairy): the recipe says what **1 kg sold** or **1 litre sold** uses, and the Recipe window says so. Each sale takes only the amount sold: 250 g of paneer whose recipe is Paneer 1 kg takes 0.25 kg; 1.5 L of milk whose recipe is Milk 1 l takes 1.5 l. Amounts are kept to 3 decimals (5 g = 0.005 kg).
 To keep stock of something you sell as it is (paneer from the block, loose milk): add a stock item with the same unit on the Stock page (for example Paneer, kg), then open **Recipe** on the menu item and add that stock item with quantity **1** (1 kg of stock per 1 kg sold). Before v2.5.1 such a sale took the whole recipe amount (1 kg for 250 g); if your stock looks too low, correct it with a count.
-Credit notes do not put stock back yet; correct it with a count if needed.
+**Credit notes put stock back.** A credit note (it cancels a bill of an earlier day) puts back exactly what that sale took from stock, for items sold straight from stock and for recipes. The stock history shows it as **Put back (credit note)** with the bill number, and the stock report's **Used** goes down by the same amount. It happens once per bill. Sales made before this update are not put back; correct them with a count if needed.
+A **voided** bill (same day) keeps the stock that was taken, because the order can be billed again; if the goods really came back, record it with a count. A cancelled order never takes stock (orders can only be cancelled before cooking).
 This happens only while your business has the Recipes feature. Without it (for example a dairy) sales work as usual but nothing is taken from stock; orders completed in that time are not taken later when the feature is switched on.
 
 ## Stock report – Stock → Stock report (owner/manager)

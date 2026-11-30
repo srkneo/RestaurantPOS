@@ -1198,6 +1198,7 @@
   "stock.kind.Used": "વાપર્યું",
   "stock.kind.Waste": "બગડ્યું",
   "stock.kind.Count": "ગણતરી (સ્ટોક સેટ કરે)",
+  "stock.kind.Returned": "પાછું મૂક્યું (ક્રેડિટ નોટ)",
   "stock.moveQty": "જથ્થો ({unit})",
   "stock.totalCost": "કુલ ચૂકવેલ (વૈકલ્પિક)",
   "stock.note": "નોંધ",

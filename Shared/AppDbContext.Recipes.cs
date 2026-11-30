@@ -150,7 +150,7 @@ namespace POSSystem.Data
                     StockMoves.Add(new StockMove
                     {
                         TenantId = order.TenantId, OutletId = order.OutletId, StockItemId = item.Id, Kind = StockMoveKind.Used,
-                        Change = change, QuantityAfter = item.Quantity, Note = $"Token {order.TokenNumber}", At = now, By = CurrentUserId
+                        Change = change, QuantityAfter = item.Quantity, Note = $"Token {order.TokenNumber}", At = now, By = CurrentUserId, KitchenOrderId = order.Id
                     });
                 }
             }

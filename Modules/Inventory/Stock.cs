@@ -14,7 +14,8 @@ using POSSystem.Platform;
 
 namespace POSSystem.Inventory
 {
-    public enum StockMoveKind { Purchase, Used, Waste, Count }
+    // ST5b: Returned = stock put back by a credit note; never chosen by hand. Keep new kinds at the end.
+    public enum StockMoveKind { Purchase, Used, Waste, Count, Returned }
 
     // Something the outlet keeps in stock (milk, paneer, oil, cups...). Quantity is kept per outlet in its own unit.
     public class StockItem : TenantEntity
@@ -39,6 +40,8 @@ namespace POSSystem.Inventory
         public decimal? Cost { get; set; }
         [MaxLength(100)] public string? Note { get; set; }
         [MaxLength(60)] public string? Supplier { get; set; }
+        // ST5b: the order whose sale wrote this Used move (and its Returned move); empty for moves by hand and for sales before ST5b.
+        public int? KitchenOrderId { get; set; }
         public DateTime At { get; set; } = DateTime.UtcNow;
         public string? By { get; set; }
     }
@@ -103,7 +106,8 @@ namespace POSSystem.Inventory
                 var mine = moves.Where(m => m.StockItemId == i.Id).ToList();
                 var bought = mine.Where(m => m.Kind == StockMoveKind.Purchase).Sum(m => m.Change);
                 var boughtCost = mine.Where(m => m.Kind == StockMoveKind.Purchase).Sum(m => m.Cost ?? 0m);
-                var used = -mine.Where(m => m.Kind == StockMoveKind.Used).Sum(m => m.Change);
+                // ST5b: stock put back by a credit note lowers Used (net used).
+                var used = -mine.Where(m => m.Kind == StockMoveKind.Used || m.Kind == StockMoveKind.Returned).Sum(m => m.Change);
                 var wasted = -mine.Where(m => m.Kind == StockMoveKind.Waste).Sum(m => m.Change);
                 decimal? value = i.CostPerUnit is { } c && !i.IsDeleted
                     ? Math.Round(Math.Max(i.Quantity, 0m) * c, 2, MidpointRounding.AwayFromZero) : null;
@@ -178,7 +182,7 @@ namespace POSSystem.Inventory
 
         public async Task<StockItemDto?> Move(int id, StockMoveRequest r)
         {
-            if (!Enum.TryParse<StockMoveKind>(r.Kind, true, out var kind) || int.TryParse(r.Kind, out _))
+            if (!Enum.TryParse<StockMoveKind>(r.Kind, true, out var kind) || int.TryParse(r.Kind, out _) || kind == StockMoveKind.Returned)
                 throw new StockException("kind", "Choose purchase, used, waste or count.");
             var qty = Qty(r.Quantity ?? -1);
             if (kind == StockMoveKind.Count ? qty < 0 : qty <= 0) throw new StockException("quantity", kind == StockMoveKind.Count ? "Enter the quantity you counted." : "Enter a quantity above 0.");
