@@ -461,6 +461,7 @@
   "stock.kind.Used": "इस्तेमाल किया",
   "stock.kind.Waste": "खराब हुआ",
   "stock.kind.Count": "गिनती (स्टॉक सेट करती है)",
+  "stock.kind.Returned": "वापस रखा (क्रेडिट नोट)",
   "stock.moveQty": "मात्रा ({unit})",
   "stock.totalCost": "कुल भुगतान (वैकल्पिक)",
   "stock.note": "नोट",
