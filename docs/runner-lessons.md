@@ -100,3 +100,13 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## PR still being checked is not a failure (FIX5b, 29 Nov)
 - runner-summary.txt said `NOT merged (OPEN) - failing:` with an EMPTY list, and pr-checks.txt listed no failing check: GitHub's build-test job was still running (about 8 minutes) when the runner stopped waiting. Automerge merged PR #291 a few minutes later. Before fixing anything, read the PR's check runs: if none failed and one is in_progress, wait for it; if the PR then merges, move the file to queue/done and mark the task done. Never re-queue it.
+
+## A test file that does not compile fails every later step (ST5a, 30 Nov)
+- ST5a-tests had check: none. Aider used As/Json/Read in StockLinkPostgresTests although only the in-memory class has them (the prompt listed the helpers of both files in one list), passed the factory where a helper takes Setup, declared an id inside a using block and reused scope/db names. The endpoints step (check: backend) then failed 3 times on those test errors, not on its own code; on try 3 Aider turned its correct `static readonly string[] Managers` into a `const` (CS0133). Fix: list the helpers PER test file, give the Postgres skeleton its exact client calls (client.PutAsJsonAsync, JsonDocument.Parse), and when the only errors are in the test files, correct them mechanically in the fix task and re-run the code step unchanged.
+
+## Claude writes the tests, Aider only the code (Mahesh, 30 Nov - replaces "Aider writes the tests" and the skeleton rule)
+- Every task's tests section is complete test files as @@file blocks written by Claude (check: none). Aider's code sections list the test files as readonly and must make them pass; Aider never writes or changes a test file.
+- A failing test is first checked for Claude's own mistake (helper, setup data, expected value); a code failure gets a more exact Aider prompt. Messages to Mahesh: 2-3 short lines.
+
+## Test data for another business must really belong to it (ST5a2, 30 Nov)
+- AppDbContext.ApplyAuditFields sets TenantId and OutletId from CurrentTenantId/CurrentOutletId (default 1) on every Added row, so `new MenuItem { TenantId = other }` saved through a plain test scope is stored as business 1. StockLinkTests' 'another business' menu item and stock item were really business 1, so the 404/400 tests got 200 on all 3 tries although Aider's endpoint code was right. Fix: the helper sets `db.CurrentTenantId = tenantId;` before Add. A test that needs another business's row sets the context's CurrentTenantId first (a test that only checks 'not touched' passes either way and hides the bug).

@@ -56,6 +56,8 @@ namespace POSSystem.Inventory
                 if (!await db.MenuItems.AnyAsync(m => m.Id == id && !m.IsDeleted)) return Results.NotFound();
                 var lines = request.Lines ?? new List<RecipeLineRequest>();
                 if (lines.Count > MaxLines) return Invalid($"A recipe can have at most {MaxLines} stock items.");
+                // ST5a: an item has either a recipe or a stock link, never both.
+                if (lines.Count > 0 && await db.StockLinks.AnyAsync(l => l.MenuItemId == id)) return Invalid("This item takes from a stock item. Remove that link first.");
                 if (lines.Select(l => l.StockItemId).Distinct().Count() != lines.Count) return Invalid("Each stock item can be in the recipe only once.");
                 if (lines.Any(l => l.Quantity <= 0 || l.Quantity > MaxQuantity)) return Invalid("Enter a quantity above 0, up to 1,000, for each stock item.");
                 var ids = lines.Select(l => l.StockItemId).ToList();

@@ -44,6 +44,21 @@ namespace POSSystem.Data
                 .ToList();
 
         // C7c2: the order's own business (not the signed-in one) must have recipes. No business row or no app services (design time) = allowed.
+        // ST5a: the order's own business must have stock (C6 rule, and on a shop PC the signed lease) for stock links to be taken.
+        private List<KitchenOrder> OrdersOfBusinessesWithStock(List<KitchenOrder> orders, IReadOnlyList<string>? lease)
+        {
+            if (lease != null && !lease.Contains(Capabilities.Stock)) return new List<KitchenOrder>();
+            var config = AppServices()?.GetService<IConfiguration>();
+            if (config == null) return orders;
+            var tenantIds = orders.Select(o => o.TenantId).Distinct().ToList();
+            var tenants = Tenants.IgnoreQueryFilters().AsNoTracking().Where(t => tenantIds.Contains(t.Id)).ToList();
+            return orders.Where(o =>
+            {
+                var tenant = tenants.FirstOrDefault(t => t.Id == o.TenantId);
+                return tenant == null || PlanCapabilities.Has(tenant, config, Capabilities.Stock);
+            }).ToList();
+        }
+
         private List<KitchenOrder> OrdersOfBusinessesWithRecipes(List<KitchenOrder> orders, IReadOnlyList<string>? lease)
         {
             if (lease != null && !(lease.Contains(Capabilities.Recipes) && lease.Contains(Capabilities.Stock))) return new List<KitchenOrder>();
@@ -71,46 +86,59 @@ namespace POSSystem.Data
         {
             var orders = NewlyCompletedOrders();
             if (orders.Count == 0) return;
-            orders = OrdersOfBusinessesWithRecipes(orders, LeaseCapabilitiesAsync(CancellationToken.None).GetAwaiter().GetResult());
+            var lease = LeaseCapabilitiesAsync(CancellationToken.None).GetAwaiter().GetResult();
+            orders = OrdersOfBusinessesWithStock(orders, lease);
             if (orders.Count == 0) return;
+            var recipeOrderIds = OrdersOfBusinessesWithRecipes(orders, lease).Select(o => o.Id).ToHashSet();
             var ids = orders.Select(o => o.Id).ToList();
             var lines = OrderItems.IgnoreQueryFilters().AsNoTracking().Where(i => ids.Contains(i.KitchenOrderId))
                 .Select(i => new OrderLineUse(i.KitchenOrderId, i.MenuItemId, i.Quantity, i.Measure)).ToList();
             var menuIds = lines.Select(l => l.MenuItemId).Distinct().ToList();
             var recipes = RecipeLines.IgnoreQueryFilters().AsNoTracking().Where(r => menuIds.Contains(r.MenuItemId)).ToList();
-            if (recipes.Count == 0) return;
-            var stockIds = recipes.Select(r => r.StockItemId).Distinct().ToList();
+            var links = StockLinks.IgnoreQueryFilters().AsNoTracking().Where(k => menuIds.Contains(k.MenuItemId)).ToList();
+            if (recipes.Count == 0 && links.Count == 0) return;
+            var stockIds = recipes.Select(r => r.StockItemId).Concat(links.Select(k => k.StockItemId)).Distinct().ToList();
             var stock = StockItems.IgnoreQueryFilters().Where(s => stockIds.Contains(s.Id) && !s.IsDeleted).ToList();
-            ApplyStockUse(orders, lines, recipes, stock);
+            ApplyStockUse(orders, recipeOrderIds, lines, recipes, links, stock);
         }
 
         private async Task UseStockForCompletedOrdersAsync(CancellationToken ct)
         {
             var orders = NewlyCompletedOrders();
             if (orders.Count == 0) return;
-            orders = OrdersOfBusinessesWithRecipes(orders, await LeaseCapabilitiesAsync(ct));
+            var lease = await LeaseCapabilitiesAsync(ct);
+            orders = OrdersOfBusinessesWithStock(orders, lease);
             if (orders.Count == 0) return;
+            var recipeOrderIds = OrdersOfBusinessesWithRecipes(orders, lease).Select(o => o.Id).ToHashSet();
             var ids = orders.Select(o => o.Id).ToList();
             var lines = await OrderItems.IgnoreQueryFilters().AsNoTracking().Where(i => ids.Contains(i.KitchenOrderId))
                 .Select(i => new OrderLineUse(i.KitchenOrderId, i.MenuItemId, i.Quantity, i.Measure)).ToListAsync(ct);
             var menuIds = lines.Select(l => l.MenuItemId).Distinct().ToList();
             var recipes = await RecipeLines.IgnoreQueryFilters().AsNoTracking().Where(r => menuIds.Contains(r.MenuItemId)).ToListAsync(ct);
-            if (recipes.Count == 0) return;
-            var stockIds = recipes.Select(r => r.StockItemId).Distinct().ToList();
+            var links = await StockLinks.IgnoreQueryFilters().AsNoTracking().Where(k => menuIds.Contains(k.MenuItemId)).ToListAsync(ct);
+            if (recipes.Count == 0 && links.Count == 0) return;
+            var stockIds = recipes.Select(r => r.StockItemId).Concat(links.Select(k => k.StockItemId)).Distinct().ToList();
             var stock = await StockItems.IgnoreQueryFilters().Where(s => stockIds.Contains(s.Id) && !s.IsDeleted).ToListAsync(ct);
-            ApplyStockUse(orders, lines, recipes, stock);
+            ApplyStockUse(orders, recipeOrderIds, lines, recipes, links, stock);
         }
 
-        private void ApplyStockUse(List<KitchenOrder> orders, List<OrderLineUse> lines, List<RecipeLine> recipes, List<StockItem> stock)
+        private void ApplyStockUse(List<KitchenOrder> orders, HashSet<int> recipeOrderIds, List<OrderLineUse> lines, List<RecipeLine> recipes,
+            List<StockLink> links, List<StockItem> stock)
         {
             var now = DateTime.UtcNow;
             foreach (var order in orders)
             {
                 var use = new Dictionary<int, decimal>();
                 foreach (var line in lines.Where(l => l.OrderId == order.Id))
-                    foreach (var r in recipes.Where(r => r.MenuItemId == line.MenuItemId && r.TenantId == order.TenantId))
-                        // A recipe of an item sold by kg or litre is what 1 kg / 1 litre sold uses: 250 g takes a quarter of it.
-                        use[r.StockItemId] = use.GetValueOrDefault(r.StockItemId) + r.Quantity * line.Quantity * (line.Measure ?? 1m);
+                {
+                    if (recipeOrderIds.Contains(order.Id))
+                        foreach (var r in recipes.Where(r => r.MenuItemId == line.MenuItemId && r.TenantId == order.TenantId))
+                            // A recipe of an item sold by kg or litre is what 1 kg / 1 litre sold uses: 250 g takes a quarter of it.
+                            use[r.StockItemId] = use.GetValueOrDefault(r.StockItemId) + r.Quantity * line.Quantity * (line.Measure ?? 1m);
+                    // ST5a: an item sold straight from stock takes exactly the amount sold (100 g -> 0.1 kg, 2 pieces -> 2).
+                    foreach (var k in links.Where(k => k.MenuItemId == line.MenuItemId && k.TenantId == order.TenantId))
+                        use[k.StockItemId] = use.GetValueOrDefault(k.StockItemId) + line.Quantity * (line.Measure ?? 1m);
+                }
 
                 foreach (var (stockId, amount) in use)
                 {
