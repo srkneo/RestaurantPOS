@@ -27,6 +27,7 @@ namespace POSSystem.Data
                 b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(10);
                 b.HasOne<StockItem>().WithMany().HasForeignKey(x => x.StockItemId).OnDelete(DeleteBehavior.Restrict);
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.StockItemId, x.At });
+                b.HasIndex(x => new { x.TenantId, x.KitchenOrderId });
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
             });
         }

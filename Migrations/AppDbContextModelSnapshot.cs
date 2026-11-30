@@ -510,6 +510,9 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<int?>("KitchenOrderId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Note")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -540,6 +543,8 @@ namespace RestaurantPOS.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("StockItemId");
+
+                    b.HasIndex("TenantId", "KitchenOrderId");
 
                     b.HasIndex("TenantId", "OutletId", "StockItemId", "At");
 

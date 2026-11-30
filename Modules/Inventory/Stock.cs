@@ -14,7 +14,8 @@ using POSSystem.Platform;
 
 namespace POSSystem.Inventory
 {
-    public enum StockMoveKind { Purchase, Used, Waste, Count }
+    // ST5b: Returned = stock put back by a credit note; never chosen by hand. Keep new kinds at the end.
+    public enum StockMoveKind { Purchase, Used, Waste, Count, Returned }
 
     // Something the outlet keeps in stock (milk, paneer, oil, cups...). Quantity is kept per outlet in its own unit.
     public class StockItem : TenantEntity
@@ -39,6 +40,8 @@ namespace POSSystem.Inventory
         public decimal? Cost { get; set; }
         [MaxLength(100)] public string? Note { get; set; }
         [MaxLength(60)] public string? Supplier { get; set; }
+        // ST5b: the order whose sale wrote this Used move (and its Returned move); empty for moves by hand and for sales before ST5b.
+        public int? KitchenOrderId { get; set; }
         public DateTime At { get; set; } = DateTime.UtcNow;
         public string? By { get; set; }
     }
