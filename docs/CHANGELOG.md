@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.2 (30 Nov 2026): sell straight from stock
+
+- **Sell straight from stock**: a menu item sold as it is (paneer, milk, ghee) can take its stock from one stock item, with no recipe. Each sale takes exactly the amount sold (100 g of paneer takes 0.1 kg; 2 pieces take 2). The menu item form has "Takes from stock item" and a "Create stock item" shortcut. Units must match (kg with kg, litre with litre, piece with piece), and an item uses either this link or a recipe. Recipes stay for dishes.
+- **Credit notes put stock back**: a credit note returns exactly the stock its order took, for linked items and recipes.
+- **Setup and Settings follow your features**: setup steps and settings of features your provider switched off (tables, tokens, kitchen screen, QR ordering, reservations, loyalty and others) no longer show, and hidden steps do not count as not done.
+- **User guide updated** for everything since v2.3, with a What's new list per version.
+
 ## v2.5.1 (30 Nov 2026): food counter types and fixes for items sold by weight
 
 - **Five new outlet types** when adding a business: sweet shop / farsan (mithai and farsan by kg, simple counter), ice-cream parlour (cups and cones, sizes and toppings), juice bar (sizes), tea and coffee stall (fastest counter billing) and pan shop (simple counter). Each comes with its own features, settings and demo menu, in English, Gujarati and Hindi.
