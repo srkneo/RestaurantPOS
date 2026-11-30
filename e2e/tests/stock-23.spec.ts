@@ -28,5 +28,5 @@ test('ST1 owner adds a stock item, records waste and sees the low-stock mark and
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Spoilt')).toBeVisible();
   await expect(dialog.getByText('Opening stock')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Close' }).click();
+  await dialog.getByRole('button', { name: 'Close' }).last().click();
 });
