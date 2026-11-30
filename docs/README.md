@@ -9,6 +9,8 @@ All project information lives here as Markdown, in the repo. Notion is no longer
 - [Status](status.md): what is done, queued and next (updated with every change)
 - [Runner lessons](runner-lessons.md): known failure patterns and test requirements
 - [Supermarket (DMart style) features and needs](supermarket-dmart-style.md): checkout, weighing, pricing, stock, returns, counter control, many stores
+- [Product structure](product-structure.md): core, feature modules, vertical modules, outlet types, accounts plan and recent decisions
+- [Research: F1 Software features](research/f1-software-features.md): what a Gujarat billing and accounting package offers (requirements only)
 - [Roadmap, decisions and workflow](roadmap-decisions.md): history of versions and decisions (moved from Notion)
 
 ## Running it
