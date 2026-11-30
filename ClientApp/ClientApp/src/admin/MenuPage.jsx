@@ -7,6 +7,8 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import MenuOptionsDialog from './MenuOptionsDialog';
 import ComboDialog from './ComboDialog';
 import RecipeDialog from './RecipeDialog';
+import StockLinkDialog from './StockLinkDialog';
+import { useCapabilities } from '../CapabilityContext';
 import FormDialog from '../ui/FormDialog';
 import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
@@ -62,6 +64,9 @@ export default function MenuPage() {
   const [stations, setStations] = useState([]);
   const [comboFor, setComboFor] = useState(null);
   const [recipeFor, setRecipeFor] = useState(null);
+  const [stockLinkFor, setStockLinkFor] = useState(null);
+  // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
+  const { has } = useCapabilities();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'soldout' | category id
 
@@ -299,6 +304,7 @@ export default function MenuPage() {
                           <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setOptionsFor(item)}>{t('options.button')}</button>
                           <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setComboFor(item)}>{t('combo.button')}</button>
                           <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>
+                          {has('stock') && <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setStockLinkFor(item)}>{t('stockLink.button')}</button>}
                           <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setDeleting(item)}>{t('menu.delete')}</button>
                         </div>
                       </td>
@@ -373,6 +379,7 @@ export default function MenuPage() {
       <MenuOptionsDialog item={optionsFor} onClose={() => setOptionsFor(null)} />
       <ComboDialog item={comboFor} items={items} onClose={() => setComboFor(null)} />
       <RecipeDialog item={recipeFor} onClose={() => setRecipeFor(null)} />
+      <StockLinkDialog item={stockLinkFor} onClose={() => setStockLinkFor(null)} />
       <FormDialog open={dialog === 'category'} title={current ? t('menu.editItem', { name: current.name }) : t('menu.addCategory')} submitLabel={t('staff.save')}
         busy={busy} error={generalError} onCancel={close} onSubmit={save}>
         <Field id="category-name" label={t('menu.categoryName')} error={errors.name}>
