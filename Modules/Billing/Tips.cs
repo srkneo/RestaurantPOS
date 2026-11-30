@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Billing
 {
@@ -136,7 +137,7 @@ namespace POSSystem.Billing
             })
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithTags("Tips")
-                .WithName("AddTip").WithSummary("Record a tip for the waiter of this bill (not part of the bill or GST)");
+                .WithName("AddTip").WithSummary("Record a tip for the waiter of this bill (not part of the bill or GST)").RequireCapability(Capabilities.Tips);
 
             app.MapGet("/api/tips", async (string? date, TipService tips) =>
             {
