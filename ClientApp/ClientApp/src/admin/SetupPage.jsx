@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n/I18nContext';
+import { SETUP_STEP_CAPABILITIES, useCapabilities } from '../CapabilityContext';
 import StateMessage from '../ui/StateMessage';
 
 const PRINTER_KEY = 'pos.setup.printerTested';
@@ -23,20 +24,26 @@ function readPrinter() {
 }
 
 // Owner's setup checklist: what is done and what is left before the first day of billing. Read-only, with links.
+// FIX7: only the steps of the features the business has (SETUP_STEP_CAPABILITIES, C8 list); a hidden step is not
+// fetched and never counts as left to do. keys null (list not readable) = every step, like the menus.
 export default function SetupPage() {
   const t = useT();
+  const { has, keys, loading } = useCapabilities();
   const [data, setData] = useState(null);
   const [printer, setPrinter] = useState(readPrinter);
 
   const load = useCallback(async () => {
+    const on = (step) => keys === null || keys.includes(SETUP_STEP_CAPABILITIES[step]);
     const [store, items, tables, staff, billing, qr] = await Promise.all([
-      getJson('/api/admin/store'), getJson('/api/admin/menu/items'), getJson('/api/admin/tables'), getJson('/api/staff'),
-      getJson('/api/admin/billing-settings'), getJson('/api/admin/tables/qr-setting'),
+      getJson('/api/admin/store'), getJson('/api/admin/menu/items'), on('tables') ? getJson('/api/admin/tables') : null, getJson('/api/staff'),
+      getJson('/api/admin/billing-settings'), on('qr') ? getJson('/api/admin/tables/qr-setting') : null,
     ]);
     setData({ store, items, tables, staff, billing, qr });
-  }, []);
+  }, [keys]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!loading) load();
+  }, [load, loading]);
 
   const markPrinter = () => {
     setPrinter(true);
@@ -47,7 +54,7 @@ export default function SetupPage() {
     }
   };
 
-  if (!data) return <StateMessage kind="loading" />;
+  if (!data || loading) return <StateMessage kind="loading" />;
   const steps = [
     { id: 'store', done: !!data.store?.restaurantName && !!data.store?.phone, to: '/admin/store' },
     { id: 'billing', done: !!data.billing && (data.billing.taxMode !== 'None' || !!data.billing.upiId), to: '/admin/billing' },
@@ -56,7 +63,7 @@ export default function SetupPage() {
     { id: 'staff', done: (data.staff?.length ?? 0) > 1, to: '/admin/staff' },
     { id: 'printer', done: printer, to: null },
     { id: 'qr', done: !!data.qr?.enabled, to: '/admin/tables/qr', optional: true },
-  ];
+  ].filter((s) => has(SETUP_STEP_CAPABILITIES[s.id]));
   const left = steps.filter((s) => !s.done && !s.optional).length;
 
   return (

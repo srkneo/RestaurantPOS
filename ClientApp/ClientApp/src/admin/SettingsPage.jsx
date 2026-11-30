@@ -4,6 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, Field } from '../ui/forms';
 import { outletTypeName } from './outletTypeName';
+import { SETTINGS_SECTION_CAPABILITIES, useCapabilities } from '../CapabilityContext';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -13,6 +14,9 @@ import './StaffPage.css';
 export default function SettingsPage() {
     const t = useT();
     const { showToast } = useToast();
+    // FIX7: the first token belongs to token numbers; without them the section is only the business day.
+    const { has } = useCapabilities();
+    const tokensOn = has(SETTINGS_SECTION_CAPABILITIES.tokens);
 
     // Common time zones for the outlets we sell to, India first. A saved zone that is not listed is still shown.
     const TIME_ZONES = [
@@ -143,20 +147,22 @@ export default function SettingsPage() {
                         </Field>
                         {checkbox('takeawayNeedsName', 'set-needname', 'settings.takeawayNeedsName')}
                         {checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
-                        <h2 className="h5 mb-0">{t('settings.tokens')}</h2>
-                        <Field
-                            id="set-firsttoken"
-                            label={t('settings.firstToken')}
-                            error={errors.firsttoken}
-                        >
-                            <input
+                        <h2 className="h5 mb-0">{t(tokensOn ? 'settings.tokens' : 'settings.businessDay')}</h2>
+                        {tokensOn && (
+                            <Field
                                 id="set-firsttoken"
-                                type="number"
-                                className="form-control"
-                                value={form.firstToken}
-                                onChange={text('firstToken')}
-                            />
-                        </Field>
+                                label={t('settings.firstToken')}
+                                error={errors.firsttoken}
+                            >
+                                <input
+                                    id="set-firsttoken"
+                                    type="number"
+                                    className="form-control"
+                                    value={form.firstToken}
+                                    onChange={text('firstToken')}
+                                />
+                            </Field>
+                        )}
                         <Field
                             id="set-dayhour"
                             label={t('settings.businessDayStartHour')}

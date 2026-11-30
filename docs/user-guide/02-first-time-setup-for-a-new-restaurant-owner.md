@@ -2,7 +2,7 @@
 
 Screens, messages and bills say **business** (for example **Business name**, **Platform → Businesses**): a restaurant, cafe, bakery or dairy is each one business.
 
-Do these once, in this order. **Admin ▾ → Setup** shows a checklist that ticks itself as you finish each step.
+Do these once, in this order. **Admin ▾ → Setup** shows a checklist that ticks itself as you finish each step. It lists only the steps for the features your business has: without the Tables feature there is no **Tables** step, without QR ordering no **QR ordering** step, and a step that is not shown never counts as left to do.
 
 > 📷 Screenshot: Setup checklist
 > 
@@ -40,7 +40,7 @@ What it is for: how your outlet works.
 - **Order types**: dine-in, takeaway or both; which one is the default.
 - **Customer name / phone** for takeaway: off, optional or required.
 - **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
-- **Tokens**: first token number of the day.
+- **Tokens**: first token number of the day. Only when your business has token numbers; otherwise this part of Settings is called **Business day** and keeps the day start hour, quantity limit, menu text size and time zone.
 - **Quantity limit** per line (stops typing 100 by mistake).
 - **Approvals**: the biggest discount a cashier may give without a manager PIN; whether a bill reprint needs a PIN.
 - **Feedback QR on bill** and your **Google review link**.
