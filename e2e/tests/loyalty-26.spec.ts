@@ -124,7 +124,7 @@ test('L4 cashier cannot forget a guest; the owner sees the history and forgets',
   const history = page.getByRole('dialog');
   await expect(history.getByText('Earned')).toBeVisible();
   await expect(history.getByText('Spent')).toBeVisible();
-  await history.getByRole('button', { name: 'Close' }).click();
+  await history.getByRole('button', { name: 'Close' }).last().click();
 
   await page.getByRole('button', { name: `Forget ${name}` }).click();
   const confirm = page.getByRole('dialog');

@@ -203,6 +203,23 @@ form.pos-card, details.pos-card { padding: 24px; }
 @media (max-width: 575.98px) { form.pos-card, details.pos-card { padding: 16px; } }
 .pos-dialog h2 { margin: 0 0 8px; font-size: 22px; }
 .pos-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+/* FIX9: title row of every pop-up with the X (Close) in the top-right corner. It stays at the top while a long pop-up scrolls,
+   so closing never needs scrolling. The negative margin lets its background cover the pop-up's padding. */
+.pos-dialog-header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin: -24px -24px 0; padding: 16px 12px 8px 24px;
+  background: var(--pos-surface);
+}
+.pos-dialog-header h2 { margin: 0; padding-top: 8px; }
+.pos-dialog-close {
+  flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: none; color: var(--pos-muted); font-size: 28px; line-height: 1;
+}
+.pos-dialog-close:hover, .pos-dialog-close:focus-visible { background: var(--pos-bg); color: inherit; }
+@media (min-width: 1200px) {
+  .pos-dialog-wide .pos-dialog-header { margin: -28px -28px 0; padding-left: 28px; }
+}
 
 /* Loading, empty and error states */
 .pos-state {

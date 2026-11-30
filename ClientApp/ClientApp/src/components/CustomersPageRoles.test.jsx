@@ -149,7 +149,7 @@ describe('Loyalty guests page by role', () => {
     expect(within(dialog).getByText('Spent')).toBeInTheDocument();
     expect(within(dialog).getByText('+22')).toBeInTheDocument();
     expect(within(dialog).getByText('-10')).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Close' })[1]);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });

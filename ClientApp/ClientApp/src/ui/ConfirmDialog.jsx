@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useT } from '../i18n/I18nContext';
+import DialogHeader from './DialogHeader';
 
 // Ask before delete, void or cancel. Escape or a click outside cancels.
 export default function ConfirmDialog({ open, title, message, confirmLabel, danger = false, onConfirm, onCancel }) {
@@ -21,7 +22,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, dang
   return (
     <div className="pos-overlay" onClick={onCancel}>
       <div className="pos-dialog" role="dialog" aria-modal="true" aria-labelledby="pos-dialog-title" onClick={(e) => e.stopPropagation()}>
-        <h2 id="pos-dialog-title">{title}</h2>
+        <DialogHeader id="pos-dialog-title" title={title} onClose={onCancel} />
         {message && <p className="mb-0">{message}</p>}
         <div className="pos-dialog-actions">
           <button ref={cancelRef} type="button" className="btn btn-outline-secondary" onClick={onCancel}>

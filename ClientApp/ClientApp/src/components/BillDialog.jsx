@@ -8,6 +8,8 @@ import './BillDialog.css';
 import CreditNoteForm from './CreditNoteForm';
 import { billWhatsAppUrl } from './billShare';
 import LoyaltyPanel from './LoyaltyPanel';
+import DialogHeader from '../ui/DialogHeader';
+import { useCapabilities } from '../CapabilityContext';
 
 export const METHODS = ['Cash', 'Upi', 'Card'];
 const VOID_ROLES = ['manager', 'admin'];
@@ -31,6 +33,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const t = useT();
   const auth = useAuth();
   const { showToast } = useToast();
+  // FIX9: the Tip section only for a business with the tips feature (C8 list; without a list everything shows).
+  const { has } = useCapabilities();
   const roles = auth?.user?.roles ?? [];
   const isApprover = roles.some((r) => VOID_ROLES.includes(r));  // managers and the owner need no PIN
 
@@ -304,7 +308,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   return (
     <div className="pos-overlay">
       <div className="pos-dialog pos-bill-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="bill-title">
-        <h2 id="bill-title">{bill ? t('bill.titleNumber', { number: bill.invoiceNumber }) : t('bill.title')}</h2>
+        <DialogHeader id="bill-title" title={bill ? t('bill.titleNumber', { number: bill.invoiceNumber }) : t('bill.title')} onClose={onClose} />
 
         {stage === 'loading' && <StateMessage kind="loading" />}
         {stage === 'error' && <StateMessage kind="error" onRetry={load} />}
@@ -368,7 +372,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 busy={busy} refreshKey={bill.version} onUse={payWithPoints} />
             )}
 
-            {bill.status !== 'Void' && (tipOpen ? (
+            {bill.status !== 'Void' && has('tips') && (tipOpen ? (
               <div className="pos-bill-tip d-flex flex-column gap-2">
                 <div className="d-flex gap-2 flex-wrap">
                   <div className="flex-grow-1">

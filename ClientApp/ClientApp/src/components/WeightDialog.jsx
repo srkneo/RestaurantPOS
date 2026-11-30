@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import DialogHeader from '../ui/DialogHeader';
 
 export function measureText(amount, unit) {
   if (unit === 'kg') {
@@ -29,7 +30,7 @@ export default function WeightDialog({ item, onCancel, onAdd }) {
   return (
     <div className="pos-overlay" onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}>
       <div className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-label={item.name}>
-        <h2 className="m-0">{item.name} - {t('weight.title')}</h2>
+        <DialogHeader title={`${item.name} - ${t('weight.title')}`} onClose={onCancel} />
         <div className="d-flex flex-wrap gap-2">
           <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(0.25)}>{measureText(0.25, item.sellUnit)}</button>
           <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(0.5)}>{measureText(0.5, item.sellUnit)}</button>

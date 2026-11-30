@@ -17,6 +17,6 @@ describe('Form dialog sizes', () => {
     render(<I18nProvider><FormDialog open size="wide" hideCancel title="History" submitLabel="Close" onCancel={() => {}} onSubmit={() => {}}>x</FormDialog></I18nProvider>);
     expect(screen.getByRole('dialog')).toHaveClass('pos-dialog-wide');
     expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(2);
   });
 });

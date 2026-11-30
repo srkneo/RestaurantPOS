@@ -44,7 +44,7 @@ describe('POS after placing an order', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Bill & pay' }));
     expect(await screen.findByRole('button', { name: 'Make bill' })).toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Close' })[1]);
     expect(screen.queryByRole('button', { name: 'Make bill' })).not.toBeInTheDocument();
   });
 });
