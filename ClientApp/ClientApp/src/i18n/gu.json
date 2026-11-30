@@ -266,6 +266,7 @@
   "settings.takeawayNeedsName": "પાર્સલ માટે ગ્રાહકનું નામ પૂછો",
   "settings.kitchenScreenEnabled": "રસોડા સ્ક્રીન વાપરો",
   "settings.tokens": "ટોકન અને દિવસ",
+  "settings.businessDay": "વ્યવસાયનો દિવસ",
   "settings.firstToken": "દિવસનો પહેલો ટોકન",
   "settings.businessDayStartHour": "નવો દિવસ શરૂ થાય (કલાક 0–23)",
   "settings.timeZone": "સમય ઝોન",

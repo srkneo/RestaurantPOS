@@ -266,6 +266,7 @@
   "settings.takeawayNeedsName": "Ask the customer's name for takeaway",
   "settings.kitchenScreenEnabled": "Use the kitchen screen",
   "settings.tokens": "Tokens and business day",
+  "settings.businessDay": "Business day",
   "settings.firstToken": "First token of the day",
   "settings.businessDayStartHour": "New day starts at (hour 0–23)",
   "settings.timeZone": "Time zone",

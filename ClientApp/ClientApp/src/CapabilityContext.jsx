@@ -19,6 +19,11 @@ export const ROUTE_CAPABILITIES = [
   ['/customers', 'loyalty'],
 ];
 
+// FIX7: setup checklist steps (SetupPage step ids) and Settings page sections that belong to a capability.
+// A step or section not listed here is always shown; a hidden setup step never counts as left to do.
+export const SETUP_STEP_CAPABILITIES = { tables: 'tables', qr: 'qr-ordering' };
+export const SETTINGS_SECTION_CAPABILITIES = { tokens: 'tokens' };
+
 export function capabilityFor(path) {
   if (!path) return undefined;
   const match = ROUTE_CAPABILITIES.find(([p]) => path === p || path.startsWith(`${p}/`));
