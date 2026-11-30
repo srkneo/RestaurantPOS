@@ -153,6 +153,7 @@ namespace POSSystem.Data
             ConfigureFeedback(modelBuilder);
             ConfigureStock(modelBuilder);
             ConfigureRecipes(modelBuilder);
+            ConfigureStockLinks(modelBuilder);
             ConfigureReservations(modelBuilder);
             ConfigureLoyalty(modelBuilder);
             ConfigureSecurityEvents(modelBuilder);
