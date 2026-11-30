@@ -107,6 +107,7 @@ try
     app.MapExpenseEndpoints();
     app.MapStockEndpoints();
     app.MapRecipeEndpoints();
+    app.MapStockLinkEndpoints();
     app.MapReservationEndpoints();
     app.MapLoyaltyEndpoints();
     app.MapQrOrderingEndpoints();
