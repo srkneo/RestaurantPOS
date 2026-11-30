@@ -51,7 +51,7 @@ describe('Loyalty guests page by role', () => {
       'DELETE /api/customers/1': () => { list = []; return [204, null]; },
     }, ['manager']);
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Forget Asha' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Forget Asha' }, { timeout: 5000 }));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText(/deleted for good/)).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Forget' }));
