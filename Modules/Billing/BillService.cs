@@ -62,15 +62,17 @@ namespace POSSystem.Billing
             _licence = licence;
         }
 
-        // C7b2: loyalty on bills follows the C6 capability rule: own list (C3) AND plan (C4) AND, on a shop PC, the signed lease (C5).
-        private async Task<bool> LoyaltyAllowed()
+        // C7b2 / FIX10: capability check following the C6 rule: own list (C3) AND plan (C4) AND, on a shop PC, the signed lease (C5).
+        public async Task<bool> HasCapability(string key)
         {
             var tenant = await _db.Tenants.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.Id == _db.CurrentTenantId);
             if (tenant == null) return true;
-            if (!PlanCapabilities.Has(tenant, _config, Capabilities.Loyalty)) return false;
+            if (!PlanCapabilities.Has(tenant, _config, key)) return false;
             var lease = await _licence.LeaseCapabilities();
-            return lease == null || lease.Contains(Capabilities.Loyalty);
+            return lease == null || lease.Contains(key);
         }
+
+        private Task<bool> LoyaltyAllowed() => HasCapability(Capabilities.Loyalty);
 
         public static string TitleFor(TaxMode mode) => mode switch
         {

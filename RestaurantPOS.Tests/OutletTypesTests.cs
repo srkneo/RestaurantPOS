@@ -52,7 +52,7 @@ namespace RestaurantPOS.Tests
                 OutletTypes.Find("restaurant")!.Capabilities.ToArray());
             Assert.Equal(new[] { "kitchen-screen", "tokens", "stock", "recipes", "combos", "shifts", "credit-notes", "expenses" },
                 OutletTypes.Find("cloud-kitchen")!.Capabilities.ToArray());
-            Assert.Equal(new[] { "kitchen-screen", "tokens", "loyalty", "stock", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" },
+            Assert.Equal(new[] { "loyalty", "stock", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" },
                 OutletTypes.Find("dairy")!.Capabilities.ToArray());
             Assert.DoesNotContain("tables", OutletTypes.Find("takeaway-counter")!.Capabilities);
             Assert.DoesNotContain("reservations", OutletTypes.Find("cafe")!.Capabilities);

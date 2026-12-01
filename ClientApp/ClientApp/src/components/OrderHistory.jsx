@@ -8,6 +8,7 @@ import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import RowMenu from '../ui/RowMenu';
 import { formatMoney, parseServerDate } from '../ui/format';
+import { useCapabilities } from '../CapabilityContext';
 import './OrderHistory.css';
 
 const REASONS = ['reasonCustomerLeft', 'reasonWrongOrder', 'reasonOutOfStock', 'reasonOther'];
@@ -27,6 +28,9 @@ const getItems = (order) =>
 const OrderHistory = () => {
   const t = useT();
   const { showToast } = useToast();
+  const { has } = useCapabilities();
+  // FIX10: simple counter shops without a kitchen screen or tokens complete orders on full payment, so no Handed over or KOT buttons.
+  const showKitchenOrTokens = has('kitchen-screen') || has('tokens');
   const [orders, setOrders] = useState([]);
   const [loadState, setLoadState] = useState('loading');
   const [date, setDate] = useState('');
@@ -297,10 +301,12 @@ const OrderHistory = () => {
                         {order.status !== 'Cancelled' && (
                           <>
                             <button type="button" className="btn btn-primary btn-sm px-3" onClick={() => setBillOrderId(order.id)}>{t('bill.bill')}</button>
-                            <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => window.open(`/print/kot/${order.id}?auto=1`, '_blank', 'noopener')}>{t('bill.kot')}</button>
+                            {showKitchenOrTokens && (
+                              <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => window.open(`/print/kot/${order.id}?auto=1`, '_blank', 'noopener')}>{t('bill.kot')}</button>
+                            )}
                           </>
                         )}
-                        {CAN_FINISH.includes(order.status) && (
+                        {showKitchenOrTokens && CAN_FINISH.includes(order.status) && (
                           <button type="button" className="btn btn-success btn-sm px-3" onClick={() => markDone(order)}>
                             {order.orderType === 'DineIn' ? t('orders.served') : t('orders.collected')}
                           </button>
