@@ -336,7 +336,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   };
 
   const openWhatsApp = (targetBill) => {
-    window.open(billWhatsAppUrl(targetBill, t, feedbackLink), '_blank', 'noopener');
+    const billLink = targetBill?.shareToken ? `${window.location.origin}/bill/${targetBill.shareToken}` : null;
+    window.open(billWhatsAppUrl(targetBill, t, feedbackLink, billLink), '_blank', 'noopener');
   };
 
   const handleWhatsAppClick = () => {

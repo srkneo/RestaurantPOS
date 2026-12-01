@@ -43,6 +43,23 @@ test('WA1 takeaway with phone sends directly on WhatsApp', async ({ browser }) =
   await expect.poll(async () => (await opened(page)).find((u) => u.startsWith('https://wa.me/')) ?? '')
     .toMatch(new RegExp(`^https://wa\\.me/91${phone}\\?text=`));
   await expect(page.getByRole('dialog', { name: 'Customer WhatsApp number' })).toHaveCount(0);
+
+  // WA2: WhatsApp message includes a signed /bill/<token> link that opens the printed bill with no login.
+  const waUrl = (await opened(page)).find((u) => u.startsWith('https://wa.me/'))!;
+  const waText = decodeURIComponent(waUrl.split('?text=')[1]);
+  const linkMatch = waText.match(/https?:\/\/\S+\/bill\/\S+/);
+  expect(linkMatch).not.toBeNull();
+
+  const guestContext = await browser.newContext();
+  const guestPage = await guestContext.newPage();
+  await guestPage.goto(linkMatch![0]);
+  await expect(guestPage.getByTestId('bill-receipt')).toBeVisible();
+  await expect(guestPage.getByTestId('bill-receipt')).toContainText(itemName);
+  await expect(guestPage.getByRole('button', { name: 'Print' })).toBeVisible();
+
+  await guestPage.goto(`${new URL(linkMatch![0]).origin}/bill/not-a-valid-token`);
+  await expect(guestPage.getByText('This bill link does not work any more.')).toBeVisible();
+  await guestContext.close();
 });
 
 test('WA1 bill without phone asks, refuses bad number, and saves cleaned number for next send', async ({ browser }) => {

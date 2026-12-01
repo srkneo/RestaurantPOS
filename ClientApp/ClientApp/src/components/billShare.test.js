@@ -25,11 +25,13 @@ describe('Bill on WhatsApp', () => {
     expect(billWhatsAppUrl({ ...bill, customerPhone: null }, t).startsWith('https://wa.me/?text=')).toBe(true);
   });
 
-  it('adds the feedback link when there is one', () => {
+  it('adds the printable bill link and feedback link when present', () => {
     const bill = { invoiceNumber: 'INV/3', total: 50, amountDue: 0, status: 'Paid', store: { restaurantName: 'Cafe' }, lines: [] };
-    const text = decodeURIComponent(billWhatsAppUrl(bill, t, 'https://pos.example.com/feedback/abc').split('?text=')[1]).split('\n');
+    const text = decodeURIComponent(billWhatsAppUrl(bill, t, 'https://pos.example.com/feedback/abc', 'https://pos.example.com/bill/xyz').split('?text=')[1]).split('\n');
+    expect(text).toContain('share.billLink:https://pos.example.com/bill/xyz');
     expect(text).toContain('share.billFeedback:https://pos.example.com/feedback/abc');
     const plain = decodeURIComponent(billWhatsAppUrl(bill, t).split('?text=')[1]);
+    expect(plain).not.toContain('share.billLink');
     expect(plain).not.toContain('share.billFeedback');
   });
 

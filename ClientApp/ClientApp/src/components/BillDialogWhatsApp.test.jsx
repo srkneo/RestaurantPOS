@@ -21,6 +21,7 @@ const BASE_BILL = {
   payments: [],
   store: { restaurantName: 'Anand Thali' },
   lines: [{ itemName: 'Thali', quantity: 1, amount: 200 }],
+  shareToken: 'wa2-share-tok',
 };
 
 function mockApi(bill = BASE_BILL) {
@@ -64,6 +65,7 @@ describe('Bill on WhatsApp to customer number (WA1)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Send on WhatsApp' }, { timeout: 5000 }));
     expect(open).toHaveBeenCalledTimes(1);
     expect(open.mock.calls[0][0]).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+    expect(decodeURIComponent(open.mock.calls[0][0])).toContain('/bill/wa2-share-tok');
     expect(screen.queryByLabelText('Customer WhatsApp number')).not.toBeInTheDocument();
     expect(calls.some((c) => c.key.includes('customer-phone'))).toBe(false);
   });
