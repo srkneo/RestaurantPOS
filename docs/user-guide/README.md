@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.1 (30 Nov 2026).
+> Version covered: 2.5.3 (1 Dec 2026).
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -22,6 +22,9 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 | Platform owner (Mahesh) | All businesses, features, subscriptions, support login, support details, shop licences | Businesses, Licences, Support details, Diagnostics |
 
 ## What is new
+
+- **v2.5.3 (1 Dec 2026)**: faster cash payment with Exact / quick note buttons (page 3); send bill directly to the customer's WhatsApp number (page 3); owner-configured quick amounts for kg/litre items (pages 2 and 3); counter orders finish on payment (pages 3 and 5); Create stock item popup with opening stock (page 6); sticky Close (X) on popups and Tip section hidden without Tips; cloud Licence page hidden when not needed.
+- **v2.5.2 (30 Nov 2026)**: sell straight from stock from the menu item form (page 6); credit notes put stock back (page 5); Setup checklist and Settings follow your features (page 2).
 
 - **v2.5.1 (30 Nov 2026)**: five new outlet types (sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop, page 2); stock for items sold by kg or litre takes only the amount sold (page 6); the **How much?** window opens over the POS, also on a phone (page 3); menus hide features that are not in your plan, also in a support session; the footer and About page say AllInOne POS.
 - **v2.5.0 (29 Nov 2026)**: your provider sets the outlet type and features; switched-off features disappear from menus and are refused by the server, also on shop PCs offline; owner Settings no longer has outlet type buttons or feature switches; demo data fits the outlet type (page 11); category buttons on the POS take at most two rows.
