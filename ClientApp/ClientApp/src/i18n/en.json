@@ -310,6 +310,8 @@
   "platform.featuresSave": "Save features",
   "platform.featuresSaved": "Features of {name} saved.",
   "platform.customType": "Custom (own feature list)",
+  "platform.customShort": "Custom",
+  "platform.more": "More",
   "outletTypes.restaurant": "Restaurant",
   "outletTypes.cafe": "Cafe",
   "outletTypes.takeaway-counter": "Takeaway counter",

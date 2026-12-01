@@ -1,0 +1,78 @@
+.pos-platform-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.pos-platform-table th,
+.pos-platform-table td {
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .pos-platform-table-wrap {
+    background: transparent;
+    border: 0;
+  }
+
+  .pos-platform-table thead {
+    display: none;
+  }
+
+  .pos-platform-table,
+  .pos-platform-table tbody,
+  .pos-platform-table tr,
+  .pos-platform-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pos-platform-table tbody tr {
+    background: var(--pos-surface);
+    border: 1px solid var(--pos-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .pos-platform-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .pos-platform-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pos-muted);
+    flex-shrink: 0;
+  }
+
+  .pos-platform-table td.pos-platform-name-cell {
+    font-size: 17px;
+    padding-top: 0;
+    padding-bottom: 8px;
+  }
+
+  .pos-platform-table td.pos-platform-name-cell::before {
+    display: none;
+  }
+
+  .pos-platform-table td.pos-platform-actions-cell {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--pos-border);
+    justify-content: flex-end;
+  }
+
+  .pos-platform-table td.pos-platform-actions-cell::before {
+    display: none;
+  }
+}
