@@ -41,6 +41,9 @@ import OfflineBanner from './offline/OfflineBanner';
 import LicenceBanner from './licence/LicenceBanner';
 import BackupBanner from './licence/BackupBanner';
 import LicencePage from './admin/LicencePage';
+import RequireLicence from './licence/RequireLicence';
+import useLicenceRequired from './licence/useLicenceRequired';
+import { adminMenuItems } from './ui/adminMenu';
 import ShopLicencesPage from './admin/ShopLicencesPage';
 import PlatformSupportPage from './admin/PlatformSupportPage';
 import PlatformDiagnosticsPage from './admin/PlatformDiagnosticsPage';
@@ -79,6 +82,8 @@ function HomeRedirect() {
 function AppHeader() {
   const { user, logout } = useAuth();
   const t = useT();
+  // FIX11: Licence is in the Admin menu only on a shop PC (the hook runs before the early return below).
+  const licenceRequired = useLicenceRequired();
   if (!user) return null;
   const can = (roles) => roles.some((r) => user.roles.includes(r));
   const mainRole = ROLE_ORDER.find((r) => user.roles.includes(r));
@@ -109,16 +114,7 @@ function AppHeader() {
           can(MENU_ROLES) && { to: '/admin/reports', label: t('nav.reports') },
           can(MENU_ROLES) && { to: '/admin/feedback', label: t('nav.feedback') },
         ].filter(Boolean)} />
-        <NavGroup label={t('nav.group.admin')} icon="gear" items={[
-          can(ADMIN_ROLES) && { to: '/admin/setup', label: t('nav.setup') },
-          can(ADMIN_ROLES) && { to: '/admin/staff', label: t('nav.staff') },
-          can(ADMIN_ROLES) && { to: '/admin/store', label: t('nav.store') },
-          can(ADMIN_ROLES) && { to: '/admin/settings', label: t('nav.settings') },
-          can(ADMIN_ROLES) && { to: '/admin/billing', label: t('nav.billing') },
-          can(ADMIN_ROLES) && { to: '/admin/licence', label: t('nav.licence') },
-          can(ADMIN_ROLES) && { to: '/admin/activity', label: t('nav.activity') },
-          can(MENU_ROLES) && { to: '/account/security', label: t('nav.security') },
-        ].filter(Boolean)} />
+        <NavGroup label={t('nav.group.admin')} icon="gear" items={adminMenuItems(user.roles, t, licenceRequired)} />
         {can(PLATFORM_ROLES) && <NavLink to="/platform" end><Icon name="building" className="me-1" />{t('nav.platform')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/licences"><Icon name="key" className="me-1" />{t('nav.licences')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/support"><Icon name="headset" className="me-1" />{t('nav.support')}</NavLink>}
@@ -186,7 +182,7 @@ function Layout() {
         <Route path="/admin/setup" element={<RequireRole roles={ADMIN_ROLES}><SetupPage /></RequireRole>} />
         <Route path="/admin/settings" element={<RequireRole roles={ADMIN_ROLES}><SettingsPage /></RequireRole>} />
         <Route path="/admin/billing" element={<RequireRole roles={ADMIN_ROLES}><BillingSettingsPage /></RequireRole>} />
-        <Route path="/admin/licence" element={<RequireRole roles={ADMIN_ROLES}><LicencePage /></RequireRole>} />
+        <Route path="/admin/licence" element={<RequireRole roles={ADMIN_ROLES}><RequireLicence><LicencePage /></RequireLicence></RequireRole>} />
         <Route path="/admin/activity" element={<RequireRole roles={ADMIN_ROLES}><ActivityLogPage /></RequireRole>} />
         <Route path="/account/security" element={<RequireRole roles={[...MENU_ROLES, 'platform']}><SecurityPage /></RequireRole>} />
         <Route path="/platform" element={<RequireRole roles={PLATFORM_ROLES}><PlatformPage /></RequireRole>} />
