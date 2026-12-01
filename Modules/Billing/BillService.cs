@@ -34,6 +34,7 @@ namespace POSSystem.Billing
     public record PrintSettingsDto(int PaperWidth, string PrintLanguage, bool UpiReady, bool ReviewReady = false, bool FeedbackReady = false, bool ReprintNeedsPin = true,
         decimal SmallChangeLimit = 5m);
     public record AddPaymentRequest(string? Method, decimal Amount, decimal? Tendered, string? Reference, int Version);
+    public record SetBillPhoneRequest(string? Phone);
     public record UpiLinkDto(string Link, decimal Amount, string UpiId);
 
     public class BillExistsException : Exception
@@ -291,6 +292,27 @@ namespace POSSystem.Billing
                 if (await LoyaltyAllowed()) await global::POSSystem.Loyalty.LoyaltyRules.EarnAsync(_db, bill);
             }
             bill.Version++;
+            await _db.SaveChangesAsync();
+            return bill;
+        }
+
+        // WA1: clean an Indian 10-digit mobile starting 6-9 (optional +91, 91, 0 prefix, spaces/dashes); null if invalid.
+        public static string? CleanIndianMobile(string? phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone)) return null;
+            var compact = Regex.Replace(phone.Trim(), @"[\s-]+", "");
+            if (compact.StartsWith("+91", StringComparison.Ordinal)) compact = compact[3..];
+            else if (compact.Length == 12 && compact.StartsWith("91", StringComparison.Ordinal)) compact = compact[2..];
+            else if (compact.Length == 11 && compact.StartsWith("0", StringComparison.Ordinal)) compact = compact[1..];
+            return Regex.IsMatch(compact, @"^[6-9]\d{9}$") ? compact : null;
+        }
+
+        // WA1: save the customer's WhatsApp mobile number on this bill only (no order or loyalty table changes).
+        public async Task<Bill> SetCustomerPhone(int billId, string? rawPhone)
+        {
+            var bill = await Load(billId) ?? throw new KeyNotFoundException("Bill not found.");
+            var phone = CleanIndianMobile(rawPhone) ?? throw new ArgumentException("Enter a 10-digit mobile number.");
+            bill.CustomerPhone = phone;
             await _db.SaveChangesAsync();
             return bill;
         }
