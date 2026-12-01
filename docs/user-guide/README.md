@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.3 (1 Dec 2026).
+> Version covered: 2.5.4 (1 Dec 2026).
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -23,6 +23,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 
 ## What is new
 
+- **v2.5.4 (1 Dec 2026)**: pop-up header spacing fixed on "How much?" and all dialogs; Platform **Businesses** screen shows Outlet type, one **Features** button and a **More** menu, with phone cards (page 11).
 - **v2.5.3 (1 Dec 2026)**: faster cash payment with Exact / quick note buttons (page 3); send bill directly to the customer's WhatsApp number (page 3); owner-configured quick amounts for kg/litre items (pages 2 and 3); counter orders finish on payment (pages 3 and 5); Create stock item popup with opening stock (page 6); sticky Close (X) on popups and Tip section hidden without Tips; cloud Licence page hidden when not needed.
 - **v2.5.2 (30 Nov 2026)**: sell straight from stock from the menu item form (page 6); credit notes put stock back (page 5); Setup checklist and Settings follow your features (page 2).
 

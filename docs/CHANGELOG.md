@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.4 (1 Dec 2026): pop-up header fix and cleaner Platform Businesses screen
+
+- **Pop-up headers no longer clip buttons or fields**: fixed the sticky top bar in pop-up windows (such as "How much?" for milk, paneer or chaas) so the first row of quick buttons and fields sits cleanly below the header.
+- **Cleaner Platform Businesses table**: added an "Outlet type" column, grouped each business row to one "Features" button plus a "More" menu (Payment, Activity log, Demo data only when empty, non-red Support login, and red Disable/Enable last with a confirmation pop-up naming the business), kept desktop rows on one line, and made each business a clean card on phones.
+
 ## v2.5.3 (1 Dec 2026): faster billing, WhatsApp bill, custom quick weights and counter fixes
 
 - **Faster cash payment**: leave "Cash received" empty for the exact amount (zero change), or tap the new quick note buttons (Exact and the next round notes) to fill Cash received and see the change in one tap.
