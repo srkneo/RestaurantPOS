@@ -23,6 +23,13 @@ test('WD1 on a phone the How much? window opens on screen, adds 500 ml, refuses 
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(844);
 
+  // FIX12: sticky DialogHeader must never cover the quick amount buttons below it.
+  const headerBox = await dialog.locator('.pos-dialog-header').boundingBox();
+  const quickBtnBox = await dialog.getByRole('button', { name: '500 ml', exact: true }).boundingBox();
+  expect(headerBox).not.toBeNull();
+  expect(quickBtnBox).not.toBeNull();
+  expect(quickBtnBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
+
   // Test case 2
   await dialog.getByRole('button', { name: '500 ml', exact: true }).click();
   await expect(dialog).toHaveCount(0);

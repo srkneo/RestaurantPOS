@@ -203,14 +203,16 @@ form.pos-card, details.pos-card { padding: 24px; }
 @media (max-width: 575.98px) { form.pos-card, details.pos-card { padding: 16px; } }
 .pos-dialog h2 { margin: 0 0 8px; font-size: 22px; }
 .pos-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 20px; }
-/* FIX9: title row of every pop-up with the X (Close) in the top-right corner. It stays at the top while a long pop-up scrolls,
-   so closing never needs scrolling. The negative margin lets its background cover the pop-up's padding. */
+/* FIX9 + FIX12: title row of every pop-up with the X (Close) in the top-right corner. Drop top padding on the dialog
+   when DialogHeader is present so sticky top: 0 sits flush at the top edge instead of shifting over the first row. */
+.pos-dialog:has(> .pos-dialog-header) { padding-top: 0; }
 .pos-dialog-header {
-  position: sticky; top: 0; z-index: 2;
+  position: sticky; top: 0; z-index: 2; flex-shrink: 0;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-  margin: -24px -24px 0; padding: 16px 12px 8px 24px;
+  margin: 0 -24px 12px; padding: 16px 12px 10px 24px;
   background: var(--pos-surface);
 }
+.pos-dialog.d-flex .pos-dialog-header { margin-bottom: 0; }
 .pos-dialog-header h2 { margin: 0; padding-top: 8px; }
 .pos-dialog-close {
   flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%;
@@ -218,7 +220,7 @@ form.pos-card, details.pos-card { padding: 24px; }
 }
 .pos-dialog-close:hover, .pos-dialog-close:focus-visible { background: var(--pos-bg); color: inherit; }
 @media (min-width: 1200px) {
-  .pos-dialog-wide .pos-dialog-header { margin: -28px -28px 0; padding-left: 28px; }
+  .pos-dialog-wide .pos-dialog-header { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 16px; }
 }
 
 /* Loading, empty and error states */

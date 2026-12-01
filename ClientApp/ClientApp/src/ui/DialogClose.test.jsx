@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -91,5 +93,11 @@ describe('Close X on every pop-up (FIX9)', () => {
     fireEvent.click(headerX(screen.getByRole('heading', { name: 'Milk - How much?' })));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('sticky header CSS avoids negative top margin that overlaps the first row (FIX12)', () => {
+    const css = readFileSync(resolve(__dirname, '../theme.css'), 'utf8');
+    expect(css).toContain('.pos-dialog:has(> .pos-dialog-header) { padding-top: 0; }');
+    expect(css).not.toMatch(/\.pos-dialog-header\s*\{[^}]*margin:\s*-\d/);
   });
 });
