@@ -34,7 +34,7 @@ The menu at the top is grouped so it fits on one line. Tap a group to open its l
 | **Kitchen ▾** | Kitchen, Token screen | Kitchen tickets; big screen of ready tokens for guests |
 | **Menu & stock ▾** | Menu, Stock, Tables | Dishes and prices, stock and recipes, tables and QR codes |
 | **Reports ▾** | Reports, Feedback | Sales reports, GST and Tally exports, guest ratings |
-| **Admin ▾** | Setup, Staff, Store, Settings, Billing, Licence | Owner settings |
+| **Admin ▾** | Setup, Staff, Store, Settings, Billing, Licence (shop PC only), Activity log | Owner settings |
 
 You only see what your role is allowed to use. If a group has just one page for you, it shows as a plain link.
 

@@ -4,6 +4,8 @@ For businesses that keep bills on their own PC (no internet needed for billing).
 
 ## Licence – Admin ▾ → Licence
 
+- Only on a shop PC. The cloud (online) edition needs no licence, so its Admin menu has no **Licence** entry and the address /admin/licence opens the start page.
+
 - Shows the licence status, customer, plan and expiry, and the **device code** of this PC.
 - A new install has a **30-day trial**. To activate, send the device code to support; enter the licence key you get back.
 - The licence renews itself whenever the PC is online and works **7 days without internet**. Warnings start 15 days before expiry; after expiry no new orders, but old bills stay viewable and exportable.
