@@ -37,7 +37,7 @@ Order type **Takeaway**, enter the customer name (and phone if your settings ask
 When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cream parlour**, **Tea and coffee stall** or **Pan shop** outlet type (Simple counter):
 
 1. Tap the items. Choose Dine-in or Takeaway (only the bakery also offers dine-in). No table and no customer name are asked.
-2. Tap **Place order**. The bill opens straight away: take payment and print.
+2. Tap **Place order**. The bill opens straight away: take payment and print. When the shop has no **Kitchen screen** or **Tokens**, paying in full marks the order **Completed** at once and takes its stock.
 3. The POS is ready for the next customer.
 
 **Items sold by weight or volume** (paneer, sweets, chaas): tapping the item asks **How much?** Tap **250 g / 500 g / 1 kg** (or **250 ml / 500 ml / 1 L**), or type the amount and tap **Add**. The bill line shows the amount, e.g. "Chaas (500 ml)", and its price. The question opens as a window over the POS, also on a phone; **Cancel** or **Esc** closes it without adding anything.
@@ -74,6 +74,7 @@ Example: bill ₹398, guest has ₹395 and you have no coins. Record **Cash ₹3
 
 - Dine-in: when the food reaches the table tap **Food delivered**. The table stays busy until the bill is paid.
 - Takeaway: tap **Handed over** when the customer collects.
+- Counter shops without **Kitchen screen** or **Tokens** (dairy, bakery, sweet shop, pan shop, tea stall, ice-cream parlour): no **Handed over** or **KOT** button is shown; full payment completes the order automatically.
 
 ## Guests leave: Customer left
 
