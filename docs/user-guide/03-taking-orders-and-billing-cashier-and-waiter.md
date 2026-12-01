@@ -51,7 +51,7 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 ## Taking payment
 
 1. Choose **Cash**, **UPI** or **Card**.
-2. **Cash**: type the cash received; the screen shows the change to give.
+2. **Cash**: leave **Cash received** empty for the exact amount (Give back ₹0.00) and tap **Record payment** at once, or tap **Exact** or one of the next note buttons underneath (**₹110**, **₹200**, …), or type what the guest handed over to see the change to give back. If cash received is below the amount, **Record payment** stays disabled.
 3. **UPI**: the guest scans the QR, which already has the exact amount. Optionally type the UPI reference.
 4. **Card**: type the amount and optional reference.
 5. A bill can be paid in parts (e.g. part cash, part UPI). It becomes **Paid** when the parts reach the total.

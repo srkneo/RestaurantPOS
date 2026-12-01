@@ -13,6 +13,22 @@ import { useCapabilities } from '../CapabilityContext';
 
 export const METHODS = ['Cash', 'Upi', 'Card'];
 const VOID_ROLES = ['manager', 'admin'];
+const CASH_ROUND_STEPS = [10, 100, 500];
+const CASH_NOTES = [10, 20, 50, 100, 200, 500, 1000, 2000];
+
+// Quick cash buttons: next round steps and Indian currency notes strictly above amount (unique, max 3 notes).
+export function quickCashNotes(amount) {
+  if (!Number.isFinite(amount) || amount <= 0) return [];
+  const candidates = new Set();
+  for (const step of CASH_ROUND_STEPS) {
+    const next = Math.ceil(amount / step) * step;
+    if (next > amount) candidates.add(next);
+  }
+  for (const note of CASH_NOTES) {
+    if (note > amount) candidates.add(note);
+  }
+  return [...candidates].sort((a, b) => a - b).slice(0, 3);
+}
 
 // '₹1,250.50' -> 1250.5; empty or not a number -> NaN.
 export function parseAmount(text) {
@@ -193,19 +209,23 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const due = bill ? Number(bill.amountDue) : 0;
   const amountValue = parseAmount(amount);
   const tenderedValue = parseAmount(tendered);
-  const change = method === 'Cash' && !Number.isNaN(tenderedValue) && !Number.isNaN(amountValue) && tenderedValue >= amountValue
-    ? tenderedValue - amountValue : null;
+  const hasValidAmount = !Number.isNaN(amountValue) && amountValue > 0;
+  const cashGiven = method === 'Cash' && tendered.trim() !== '';
+  const cashTooLow = method === 'Cash' && cashGiven && hasValidAmount && (Number.isNaN(tenderedValue) || tenderedValue < amountValue);
+  const cashNotes = method === 'Cash' && hasValidAmount ? quickCashNotes(amountValue) : [];
+  const change = method === 'Cash' && hasValidAmount
+    ? (!cashGiven ? 0 : (!Number.isNaN(tenderedValue) && tenderedValue >= amountValue ? tenderedValue - amountValue : null))
+    : null;
 
   const pay = () => {
     if (Number.isNaN(amountValue) || amountValue <= 0) { setError(t('bill.enterAmount')); return; }
     if (amountValue > due) { setError(t('bill.tooMuch', { due: formatMoney(due) })); return; }
-    const cashGiven = method === 'Cash' && tendered.trim() !== '';
     if (cashGiven && (Number.isNaN(tenderedValue) || tenderedValue < amountValue)) { setError(t('bill.cashTooLow')); return; }
     run(async () => {
       const { res, data } = await postJson(`/api/bills/${bill.id}/payments`, {
         method,
         amount: amountValue,
-        tendered: cashGiven ? tenderedValue : null,
+        tendered: method === 'Cash' ? (cashGiven ? tenderedValue : amountValue) : null,
         reference: method !== 'Cash' && reference.trim() ? reference.trim() : null,
         version: bill.version,
       });
@@ -411,7 +431,39 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 {method === 'Cash' && (
                   <div>
                     <label htmlFor="bill-tendered" className="form-label">{t('bill.tendered')}</label>
-                    <input id="bill-tendered" className="form-control" autoComplete="off" inputMode="decimal" value={tendered} onChange={(e) => setTendered(e.target.value)} />
+                    <input
+                      id="bill-tendered"
+                      className="form-control"
+                      autoComplete="off"
+                      inputMode="decimal"
+                      placeholder={t('bill.exactAmount')}
+                      value={tendered}
+                      onChange={(e) => { setTendered(e.target.value); setError(''); }}
+                    />
+                    {hasValidAmount && (
+                      <div className="pos-bill-choices mt-2" role="group" aria-label={t('bill.quickCash')}>
+                        <button
+                          type="button"
+                          className="pos-chip"
+                          aria-pressed={cashGiven && tenderedValue === amountValue}
+                          onClick={() => { setTendered(String(amountValue)); setError(''); }}
+                        >
+                          {t('bill.exact')}
+                        </button>
+                        {cashNotes.map((note) => (
+                          <button
+                            key={note}
+                            type="button"
+                            className="pos-chip"
+                            aria-pressed={cashGiven && tenderedValue === note}
+                            onClick={() => { setTendered(String(note)); setError(''); }}
+                          >
+                            {`₹${note.toLocaleString('en-IN')}`}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {cashTooLow && <p className="text-danger mt-2 mb-0" role="alert">{t('bill.cashTooLow')}</p>}
                     {change !== null && <p className="pos-bill-change mb-0">{t('bill.change', { amount: formatMoney(change) })}</p>}
                   </div>
                 )}
@@ -424,7 +476,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                     <input id="bill-reference" className="form-control" autoComplete="off" maxLength={40} value={reference} onChange={(e) => setReference(e.target.value)} />
                   </div>
                 )}
-                <button type="button" className="btn btn-primary pos-bill-main" disabled={busy} onClick={pay}>{t('bill.record')}</button>
+                <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || cashTooLow} onClick={pay}>{t('bill.record')}</button>
               </>
             )}
 
