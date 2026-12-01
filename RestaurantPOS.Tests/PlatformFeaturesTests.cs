@@ -207,7 +207,7 @@ namespace RestaurantPOS.Tests
         {
             using var f = Build();
             var id = AddOldBusiness(f, null, new OutletSettings { KitchenScreenEnabled = true, SimpleCounter = true });
-            await Answer(await Put(Platform(f), id, "dairy", null));
+            await Answer(await Put(Platform(f), id, "custom", new[] { "kitchen-screen", "simple-counter" }));
             var settings = StoredSettings(f, id);
             Assert.True(settings.KitchenScreenEnabled);
             Assert.True(settings.SimpleCounter);

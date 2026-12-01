@@ -73,12 +73,14 @@ namespace POSSystem.Billing
                 Run(async () =>
                 {
                     var bill = await bills.AddPayment(id, request);
-                    // Paid and the food is out (Ready or Served), or the outlet works without a kitchen screen: the order
-                    // is done. It leaves the token screen and frees its table. An order still cooking stays open;
-                    // staff press Served / Collected on Orders when it goes out.
+                    // Paid and the food is out (Ready or Served), or the business works without a kitchen screen and tokens (FIX10):
+                    // the order completes at once, takes stock once, leaves the token screen and frees its table.
                     var order = bill.Status == POSSystem.Models.BillStatus.Paid ? await orders.GetOrder(bill.KitchenOrderId) : null;
                     var noKitchenScreen = order != null && await LoadOutlet(db) is { } outlet && !outlet.GetSettings().KitchenScreenEnabled;
-                    if (order != null && (order.Status is POSSystem.Models.OrderStatus.Ready or POSSystem.Models.OrderStatus.Served || noKitchenScreen))
+                    var noKitchenOrTokens = order != null
+                        && !await bills.HasCapability(POSSystem.Platform.Capabilities.KitchenScreen)
+                        && !await bills.HasCapability(POSSystem.Platform.Capabilities.Tokens);
+                    if (order != null && (order.Status is POSSystem.Models.OrderStatus.Ready or POSSystem.Models.OrderStatus.Served || noKitchenScreen || noKitchenOrTokens))
                     {
                         try { await orders.UpdateOrderStatus(bill.KitchenOrderId, POSSystem.Models.OrderStatus.Completed); }
                         catch (InvalidOperationException) { }

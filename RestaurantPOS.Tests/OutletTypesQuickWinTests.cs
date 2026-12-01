@@ -93,8 +93,8 @@ namespace RestaurantPOS.Tests
             var cafe = new[] { "tables", "kitchen-screen", "tokens", "qr-ordering", "feedback", "loyalty", "stock", "recipes", "combos", "shifts", "credit-notes", "tips", "expenses" };
             var takeawayCounter = new[] { "kitchen-screen", "tokens", "feedback", "loyalty", "stock", "recipes", "combos", "shifts", "credit-notes", "expenses" };
             var cloudKitchen = new[] { "kitchen-screen", "tokens", "stock", "recipes", "combos", "shifts", "credit-notes", "expenses" };
-            var bakery = new[] { "kitchen-screen", "tokens", "feedback", "loyalty", "stock", "recipes", "combos", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" };
-            var dairy = new[] { "kitchen-screen", "tokens", "loyalty", "stock", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" };
+            var bakery = new[] { "feedback", "loyalty", "stock", "recipes", "combos", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" };
+            var dairy = new[] { "loyalty", "stock", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" };
 
             Assert.Equal(restaurant, OutletTypes.Find("restaurant")!.Capabilities.ToArray());
             Assert.Equal(cafe, OutletTypes.Find("cafe")!.Capabilities.ToArray());
@@ -107,11 +107,11 @@ namespace RestaurantPOS.Tests
         [Fact]
         public void NewTypes_HaveExactFeatures()
         {
-            var sweetShop = new[] { "kitchen-screen", "tokens", "feedback", "loyalty", "stock", "combos", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" };
-            var iceCreamParlour = new[] { "kitchen-screen", "tokens", "feedback", "loyalty", "stock", "combos", "simple-counter", "shifts", "credit-notes", "expenses" };
+            var sweetShop = new[] { "feedback", "loyalty", "stock", "combos", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" };
+            var iceCreamParlour = new[] { "feedback", "loyalty", "stock", "combos", "simple-counter", "shifts", "credit-notes", "expenses" };
             var juiceBar = new[] { "kitchen-screen", "tokens", "feedback", "loyalty", "stock", "recipes", "combos", "shifts", "credit-notes", "expenses" };
-            var teaStall = new[] { "kitchen-screen", "tokens", "stock", "simple-counter", "shifts", "expenses" };
-            var panShop = new[] { "kitchen-screen", "tokens", "stock", "simple-counter", "shifts", "expenses" };
+            var teaStall = new[] { "stock", "simple-counter", "shifts", "expenses" };
+            var panShop = new[] { "stock", "simple-counter", "shifts", "expenses" };
 
             Assert.Equal(sweetShop, OutletTypes.Find("sweet-shop")!.Capabilities.ToArray());
             Assert.Equal(iceCreamParlour, OutletTypes.Find("ice-cream-parlour")!.Capabilities.ToArray());
@@ -156,7 +156,7 @@ namespace RestaurantPOS.Tests
             Assert.True(result.TakeawayEnabled);
             Assert.Equal(OrderType.Takeaway, result.DefaultOrderType);
             Assert.Equal(needsName, result.TakeawayNeedsName);
-            Assert.True(result.KitchenScreenEnabled);
+            Assert.Equal(!simpleCounter, result.KitchenScreenEnabled);
             Assert.Equal(simpleCounter, result.SimpleCounter);
             Assert.Equal(12, result.MaxItemQuantity);
             Assert.Equal(5, result.FirstToken);
@@ -239,6 +239,7 @@ namespace RestaurantPOS.Tests
             var settings = await Read(settingsResponse);
             Assert.True(settings.GetProperty("simpleCounter").GetBoolean());
             Assert.False(settings.GetProperty("dineInEnabled").GetBoolean());
+            Assert.False(settings.GetProperty("kitchenScreenEnabled").GetBoolean());
         }
 
         [Fact]
