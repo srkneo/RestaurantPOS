@@ -20,6 +20,9 @@ services:
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=restaurant_pos;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}"
       Admin__Email: "${ADMIN_EMAIL:-admin@pos.local}"
       Admin__Password: "${ADMIN_PASSWORD:-ChangeMe#12345}"
+      # E2E only: seeded only when PLATFORM_EMAIL and PLATFORM_PASSWORD are set explicitly (empty otherwise, never in production).
+      Platform__Email: "${PLATFORM_EMAIL:-}"
+      Platform__Password: "${PLATFORM_PASSWORD:-}"
       # Test setup only: the E2E tests sign in many times a minute. Production keeps the default of 10.
       RateLimits__LoginPerMinute: "${LOGIN_LIMIT_PER_MINUTE:-1000}"
       # Test setup only: every E2E test uses the owner login, two at a time, so 600 requests a minute per user is too few.
