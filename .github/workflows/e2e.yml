@@ -14,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Start the stack
+        env:
+          PLATFORM_EMAIL: platform-e2e@pos.local
+          PLATFORM_PASSWORD: Platform#E2E12345
         run: docker compose up -d --build
       - name: Wait for the app
         run: |
@@ -34,6 +37,9 @@ jobs:
         working-directory: e2e
       - run: npx playwright test
         working-directory: e2e
+        env:
+          E2E_PLATFORM_EMAIL: platform-e2e@pos.local
+          E2E_PLATFORM_PASSWORD: Platform#E2E12345
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

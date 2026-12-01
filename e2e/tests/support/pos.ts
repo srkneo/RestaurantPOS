@@ -4,6 +4,8 @@ import { APIRequestContext, APIResponse, Browser, Page, expect, request } from '
 export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080';
 export const OWNER_EMAIL = process.env.E2E_EMAIL ?? 'admin@pos.local';
 export const OWNER_PASSWORD = process.env.E2E_PASSWORD ?? 'ChangeMe#12345';
+export const PLATFORM_EMAIL = process.env.E2E_PLATFORM_EMAIL ?? 'platform-e2e@pos.local';
+export const PLATFORM_PASSWORD = process.env.E2E_PLATFORM_PASSWORD ?? 'Platform#E2E12345';
 export const STAFF_PASSWORD = 'Test#1234';
 export const MANAGER_PIN = '4321';
 
@@ -38,6 +40,12 @@ export async function ok(res: APIResponse) {
 export async function ownerApi(): Promise<APIRequestContext> {
   const api = await request.newContext({ baseURL: BASE_URL });
   await ok(await api.post('/api/auth/login', { data: { email: OWNER_EMAIL, password: OWNER_PASSWORD } }));
+  return api;
+}
+
+export async function platformApi(): Promise<APIRequestContext> {
+  const api = await request.newContext({ baseURL: BASE_URL });
+  await ok(await api.post('/api/auth/login', { data: { email: PLATFORM_EMAIL, password: PLATFORM_PASSWORD } }));
   return api;
 }
 
