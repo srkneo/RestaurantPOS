@@ -56,7 +56,8 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 4. **Card**: type the amount and optional reference.
 5. A bill can be paid in parts (e.g. part cash, part UPI). It becomes **Paid** when the parts reach the total.
 6. A **tip** can be recorded separately (it is not part of the bill or GST). The tip part shows only when your business has the **Tips** feature (set by your provider); without it the till does not show it and the server refuses tips.
-7. To close the bill window, tap the **X** in its top-right corner (it stays at the top while you scroll), **Close** at the bottom, or press **Esc**. Closing never changes the bill. Every other pop-up has the same **X**.
+7. **Send on WhatsApp**: if the order already has the guest's mobile number, tapping **Send on WhatsApp** opens their WhatsApp chat directly with the bill text; otherwise a small window asks for their 10-digit mobile number and saves it on that bill.
+8. To close the bill window, tap the **X** in its top-right corner (it stays at the top while you scroll), **Close** at the bottom, or press **Esc**. Closing never changes the bill. Every other pop-up has the same **X**.
 
 > 📷 Screenshot: bill dialog with payment methods and UPI QR
 > 

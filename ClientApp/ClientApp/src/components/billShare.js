@@ -1,12 +1,20 @@
 import { formatMoney } from '../ui/format';
 
+// Clean a 10-digit Indian mobile starting 6-9 (accepts spaces, dashes, and +91 / 91 / 0 prefix); null if invalid.
+export function cleanIndianMobile(phone) {
+  const compact = String(phone ?? '').trim().replace(/[\s-]+/g, '');
+  if (!compact) return null;
+  let local = compact;
+  if (local.startsWith('+91')) local = local.slice(3);
+  else if (local.length === 12 && local.startsWith('91')) local = local.slice(2);
+  else if (local.length === 11 && local.startsWith('0')) local = local.slice(1);
+  return /^[6-9]\d{9}$/.test(local) ? local : null;
+}
+
 // Indian mobile number for wa.me (country code, digits only), or null when the bill has none.
 export function whatsAppNumber(phone) {
-  const digits = String(phone ?? '').replace(/\D/g, '');
-  if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 12 && digits.startsWith('91')) return digits;
-  if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
-  return null;
+  const clean = cleanIndianMobile(phone);
+  return clean ? `91${clean}` : null;
 }
 
 // The bill as a short WhatsApp message. With the customer's phone it opens their chat; otherwise the cashier picks the contact.
