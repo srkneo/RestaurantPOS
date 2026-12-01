@@ -42,6 +42,7 @@ What it is for: how your outlet works.
 - **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
 - **Tokens**: first token number of the day. Only when your business has token numbers; otherwise this part of Settings is called **Business day** and keeps the day start hour, quantity limit, menu text size and time zone.
 - **Quantity limit** per line (stops typing 100 by mistake).
+- **Quick amounts for kg (grams)** and **Quick amounts for litre (ml)**: the quick buttons shown in the **How much?** window when an item is sold by weight or volume (up to 8 whole numbers from `1` to `100000`, e.g. `5, 100, 150, 250, 500, 1000`, saved in ascending order; leave blank for `250, 500, 1000`).
 - **Approvals**: the biggest discount a cashier may give without a manager PIN; whether a bill reprint needs a PIN.
 - **Feedback QR on bill** and your **Google review link**.
 - **Allow support access**: lets your provider sign in as **Support** to help you (2 hours, a red banner on every screen, payments, refunds, voids and password changes blocked, every change in **Admin ▾ → Activity log**). Untick it to refuse support logins; your provider then sees "This business has turned off support access."

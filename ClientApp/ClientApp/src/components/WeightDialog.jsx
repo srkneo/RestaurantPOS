@@ -11,12 +11,22 @@ export function measureText(amount, unit) {
   return `${amount} ${unit}`;
 }
 
-export default function WeightDialog({ item, onCancel, onAdd }) {
+const DEFAULT_QUICK_AMOUNTS = [250, 500, 1000];
+
+function pickQuickAmounts(item, quickAmountsKg, quickAmountsLitre) {
+  const list = item.sellUnit === 'litre' ? quickAmountsLitre : quickAmountsKg;
+  if (!Array.isArray(list) || list.length === 0) return DEFAULT_QUICK_AMOUNTS;
+  return [...list].sort((a, b) => a - b);
+}
+
+export default function WeightDialog({ item, quickAmountsKg, quickAmountsLitre, onCancel, onAdd }) {
   const t = useT();
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
 
   if (!item) return null;
+
+  const buttons = pickQuickAmounts(item, quickAmountsKg, quickAmountsLitre);
 
   const handleAdd = () => {
     const v = Number(amount);
@@ -32,9 +42,16 @@ export default function WeightDialog({ item, onCancel, onAdd }) {
       <div className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-label={item.name}>
         <DialogHeader title={`${item.name} - ${t('weight.title')}`} onClose={onCancel} />
         <div className="d-flex flex-wrap gap-2">
-          <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(0.25)}>{measureText(0.25, item.sellUnit)}</button>
-          <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(0.5)}>{measureText(0.5, item.sellUnit)}</button>
-          <button type="button" className="btn btn-outline-primary btn-lg" onClick={() => onAdd(1)}>{measureText(1, item.sellUnit)}</button>
+          {buttons.map((gramsOrMl) => (
+            <button
+              key={gramsOrMl}
+              type="button"
+              className="btn btn-outline-primary btn-lg"
+              onClick={() => onAdd(gramsOrMl / 1000)}
+            >
+              {measureText(gramsOrMl / 1000, item.sellUnit)}
+            </button>
+          ))}
         </div>
         <div>
           <label htmlFor="weight-amount" className="form-label">{t(`weight.amount.${item.sellUnit}`)}</label>

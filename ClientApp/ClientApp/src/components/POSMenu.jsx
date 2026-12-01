@@ -588,7 +588,13 @@ const POSMenu = () => {
         onConfirm={() => { setCart([]); setConfirmClear(false); }} />
       <ItemOptionsDialog item={choosing} onCancel={() => setChoosing(null)}
         onAdd={(line) => { addLine(line); setChoosing(null); }} />
-      <WeightDialog item={weighing} onCancel={() => setWeighing(null)} onAdd={(m) => { addWeighed(weighing, m); setWeighing(null); }} />
+      <WeightDialog
+        item={weighing}
+        quickAmountsKg={orderSettings?.quickAmountsKg}
+        quickAmountsLitre={orderSettings?.quickAmountsLitre}
+        onCancel={() => setWeighing(null)}
+        onAdd={(m) => { addWeighed(weighing, m); setWeighing(null); }}
+      />
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} />
       {tableGrid && (
         <div className="pos-table-grid-backdrop" role="presentation" onClick={() => setTableGrid(false)}>

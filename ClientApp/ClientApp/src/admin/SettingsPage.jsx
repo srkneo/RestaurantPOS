@@ -8,6 +8,29 @@ import { SETTINGS_SECTION_CAPABILITIES, useCapabilities } from '../CapabilityCon
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
+function formatQuickAmounts(list) {
+    return Array.isArray(list) && list.length > 0 ? list.join(', ') : '';
+}
+
+function parseQuickAmountsText(value) {
+    const trimmed = value.trim();
+    if (!trimmed) return { value: null };
+    const parts = trimmed.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 0) return { errorKey: 'settings.quickAmountsInvalid' };
+    const numbers = [];
+    const seen = new Set();
+    for (const part of parts) {
+        if (!/^-?\d+$/.test(part)) return { errorKey: 'settings.quickAmountsInvalid' };
+        const n = Number(part);
+        if (!Number.isSafeInteger(n) || n < 1 || n > 100000) return { errorKey: 'settings.quickAmountsRange' };
+        if (seen.has(n)) return { errorKey: 'settings.quickAmountsDuplicate' };
+        seen.add(n);
+        numbers.push(n);
+    }
+    if (numbers.length > 8) return { errorKey: 'settings.quickAmountsTooMany' };
+    return { value: numbers.sort((a, b) => a - b) };
+}
+
 // C9c: the platform sets the outlet type and its features (kitchen screen, simple counter, tables, QR ordering, loyalty ...).
 // The owner sees the type here and keeps the operational settings. The kitchen screen and simple counter values from the
 // server are sent back unchanged on save, so the server's 403 for those switches never triggers from this page.
@@ -36,6 +59,8 @@ export default function SettingsPage() {
     ];
 
     const [form, setForm] = useState(null);
+    const [quickKgText, setQuickKgText] = useState('');
+    const [quickLitreText, setQuickLitreText] = useState('');
     const [outletType, setOutletType] = useState(null);
     const [loadState, setLoadState] = useState('loading');
     const [errors, setErrors] = useState({});
@@ -45,7 +70,10 @@ export default function SettingsPage() {
         try {
             const res = await fetch('/api/admin/settings');
             if (res.ok) {
-                setForm(await res.json());
+                const data = await res.json();
+                setForm(data);
+                setQuickKgText(formatQuickAmounts(data.quickAmountsKg));
+                setQuickLitreText(formatQuickAmounts(data.quickAmountsLitre));
                 setLoadState('ready');
             } else {
                 setLoadState('error');
@@ -87,12 +115,23 @@ export default function SettingsPage() {
 
     const save = async (e) => {
         e.preventDefault();
+        const kgParsed = parseQuickAmountsText(quickKgText);
+        const litreParsed = parseQuickAmountsText(quickLitreText);
+        const localErrors = {};
+        if (kgParsed.errorKey) localErrors.quickamountskg = t(kgParsed.errorKey);
+        if (litreParsed.errorKey) localErrors.quickamountslitre = t(litreParsed.errorKey);
+        if (Object.keys(localErrors).length > 0) {
+            setErrors(localErrors);
+            return;
+        }
         const body = {
             ...form,
             firstToken: Number(form.firstToken),
             businessDayStartHour: Number(form.businessDayStartHour),
             maxItemQuantity: Number(form.maxItemQuantity)
         };
+        if ('quickAmountsKg' in form || quickKgText.trim() !== '') body.quickAmountsKg = kgParsed.value;
+        if ('quickAmountsLitre' in form || quickLitreText.trim() !== '') body.quickAmountsLitre = litreParsed.value;
         setBusy(true);
         const res = await fetch('/api/admin/settings', {
             method: 'PUT',
@@ -102,7 +141,10 @@ export default function SettingsPage() {
         if (!res.ok) {
             setErrors(await readErrors(res));
         } else {
-            setForm(await res.json());
+            const updated = await res.json();
+            setForm(updated);
+            setQuickKgText(formatQuickAmounts(updated.quickAmountsKg));
+            setQuickLitreText(formatQuickAmounts(updated.quickAmountsLitre));
             setErrors({});
             showToast(t('settings.saved'));
         }
@@ -205,6 +247,36 @@ export default function SettingsPage() {
                                 <option value="normal">{t('settings.textNormal')}</option>
                                 <option value="large">{t('settings.textLarge')}</option>
                             </select>
+                        </Field>
+                        <Field
+                            id="set-quick-kg"
+                            label={t('settings.quickAmountsKg')}
+                            hint={t('settings.quickAmountsKgHint')}
+                            error={errors.quickamountskg}
+                        >
+                            <input
+                                id="set-quick-kg"
+                                type="text"
+                                className="form-control"
+                                placeholder="250, 500, 1000"
+                                value={quickKgText}
+                                onChange={(e) => setQuickKgText(e.target.value)}
+                            />
+                        </Field>
+                        <Field
+                            id="set-quick-litre"
+                            label={t('settings.quickAmountsLitre')}
+                            hint={t('settings.quickAmountsLitreHint')}
+                            error={errors.quickamountslitre}
+                        >
+                            <input
+                                id="set-quick-litre"
+                                type="text"
+                                className="form-control"
+                                placeholder="250, 500, 1000"
+                                value={quickLitreText}
+                                onChange={(e) => setQuickLitreText(e.target.value)}
+                            />
                         </Field>
                         <Field
                             id="set-zone"
