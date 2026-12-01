@@ -3,6 +3,7 @@ import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import FormDialog from '../ui/FormDialog';
 import { readErrors, send } from '../ui/forms';
+import StockCreateDialog from './StockCreateDialog';
 
 // ST5c: the stock unit that fits how a menu item is sold (same rule as StockLinkEndpoints.StockUnitFor on the server).
 export const stockUnitFor = (sellUnit) => (sellUnit === 'kg' ? 'kg' : sellUnit === 'litre' ? 'l' : 'pcs');
@@ -17,6 +18,7 @@ export default function StockLinkDialog({ item, onClose }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (!item) return undefined;
@@ -55,25 +57,18 @@ export default function StockLinkDialog({ item, onClose }) {
   const fitting = (stock ?? []).filter((s) => String(s.unit).toLowerCase() === unit || String(s.id) === chosen);
   const nameTaken = (stock ?? []).some((s) => s.name.trim().toLowerCase() === item.name.trim().toLowerCase());
 
-  const create = async () => {
-    setBusy(true);
+  // FIX8: Create stock item opens a small window for the quantity in stock now; it creates and links in one go.
+  const create = () => {
     setError(null);
-    try {
-      const res = await send('/api/stock', 'POST', { name: item.name, unit, quantity: 0, lowLevel: 0 });
-      if (!res.ok) {
-        const errs = await readErrors(res);
-        setError(errs.name || errs.unit || errs.general || '');
-        return;
-      }
-      const created = await res.json();
-      setStock([...(stock ?? []), created]);
-      setChosen(String(created.id));
-      showToast(t('stockLink.created', { name: created.name, unit: created.unit }));
-    } catch {
-      setError(t('pos.networkError'));
-    } finally {
-      setBusy(false);
-    }
+    setCreating(true);
+  };
+
+  // Created but the link was refused: back to the choices with the new stock item chosen and the server's message.
+  const createdNotLinked = (created, message) => {
+    setStock([...(stock ?? []), created]);
+    setChosen(String(created.id));
+    setCreating(false);
+    setError(message);
   };
 
   const save = async () => {
@@ -97,6 +92,10 @@ export default function StockLinkDialog({ item, onClose }) {
       setBusy(false);
     }
   };
+
+  if (creating) {
+    return <StockCreateDialog item={item} unit={unit} onCancel={() => setCreating(false)} onLinked={() => onClose()} onCreatedNotLinked={createdNotLinked} />;
+  }
 
   return (
     <FormDialog open title={t('stockLink.title', { name: item.name })} submitLabel={t('stockLink.save')} busy={busy || stock === null || blocked}
