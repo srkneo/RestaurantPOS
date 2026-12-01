@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using POSSystem.Models;
 
@@ -10,7 +13,28 @@ namespace POSSystem.Platform
     public record StoreSummaryDto(string RestaurantName, string OutletName, bool HasLogo);
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
-        bool? AllowSupportAccess = null);
+        bool? AllowSupportAccess = null)
+    {
+        private JsonElement? _quickAmountsKg;
+        private JsonElement? _quickAmountsLitre;
+
+        [JsonIgnore]
+        public bool HasQuickAmountsKg { get; private set; }
+        [JsonIgnore]
+        public bool HasQuickAmountsLitre { get; private set; }
+
+        public JsonElement? QuickAmountsKg
+        {
+            get => _quickAmountsKg;
+            init { _quickAmountsKg = value; HasQuickAmountsKg = true; }
+        }
+
+        public JsonElement? QuickAmountsLitre
+        {
+            get => _quickAmountsLitre;
+            init { _quickAmountsLitre = value; HasQuickAmountsLitre = true; }
+        }
+    }
     public record PresetRequest(string? Preset);
 
     // Validation and mapping for the store profile and outlet settings. Endpoints only load, call these, and save.
@@ -69,14 +93,63 @@ namespace POSSystem.Platform
             if (dto.FirstToken is < 1 or > 9999) errors["firsttoken"] = new[] { "The first token must be from 1 to 9999." };
             if (dto.MenuTextSize != null && dto.MenuTextSize is not ("small" or "normal" or "large"))
                 errors["menutextsize"] = new[] { "Choose small, normal or large." };
+            if (dto.HasQuickAmountsKg)
+            {
+                var (_, err) = ParseQuickAmounts(dto.QuickAmountsKg);
+                if (err != null) errors["quickamountskg"] = new[] { err };
+            }
+            if (dto.HasQuickAmountsLitre)
+            {
+                var (_, err) = ParseQuickAmounts(dto.QuickAmountsLitre);
+                if (err != null) errors["quickamountslitre"] = new[] { err };
+            }
             return errors;
         }
+
+        private static (int[]? Values, string? Error) ParseQuickAmounts(JsonElement? raw)
+        {
+            if (!raw.HasValue || raw.Value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+                return (null, null);
+
+            if (raw.Value.ValueKind == JsonValueKind.String)
+            {
+                if (string.IsNullOrWhiteSpace(raw.Value.GetString())) return (null, null);
+                return (null, "Enter whole numbers between 1 and 100000 (for example: 250, 500, 1000).");
+            }
+
+            if (raw.Value.ValueKind != JsonValueKind.Array)
+                return (null, "Enter whole numbers between 1 and 100000 (for example: 250, 500, 1000).");
+
+            var list = new List<int>();
+            foreach (var item in raw.Value.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Number || !item.TryGetInt64(out var n))
+                    return (null, "Enter whole numbers between 1 and 100000 (no decimals or text).");
+                if (n < 1 || n > 100000)
+                    return (null, "Each amount must be a whole number from 1 to 100000.");
+                list.Add((int)n);
+            }
+
+            if (list.Count > 8)
+                return (null, "At most 8 quick amounts are allowed.");
+            if (list.Distinct().Count() != list.Count)
+                return (null, "Quick amounts must not contain duplicates.");
+
+            return list.Count == 0 ? (null, null) : (list.OrderBy(x => x).ToArray(), null);
+        }
+
+        private static JsonElement? ToQuickElement(int[]? values) =>
+            values is { Length: > 0 } ? JsonSerializer.SerializeToElement(values.OrderBy(x => x).ToArray()) : null;
 
         public static OutletSettingsDto ToSettings(Outlet outlet)
         {
             var s = outlet.GetSettings();
             return new OutletSettingsDto(outlet.TimeZone, outlet.BusinessDayStartHour, s.DineInEnabled, s.TakeawayEnabled, s.DefaultOrderType,
-                s.TakeawayNeedsName, s.MaxItemQuantity, s.FirstToken, s.KitchenScreenEnabled, s.MenuTextSize, s.SimpleCounter, s.AllowSupportAccess);
+                s.TakeawayNeedsName, s.MaxItemQuantity, s.FirstToken, s.KitchenScreenEnabled, s.MenuTextSize, s.SimpleCounter, s.AllowSupportAccess)
+            {
+                QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
+                QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
+            };
         }
 
         public static void Apply(Outlet outlet, OutletSettingsDto dto)
@@ -93,6 +166,10 @@ namespace POSSystem.Platform
             if (dto.MenuTextSize != null) s.MenuTextSize = dto.MenuTextSize;
             if (dto.SimpleCounter is bool simpleCounter) s.SimpleCounter = simpleCounter;
             if (dto.AllowSupportAccess is bool allowSupport) s.AllowSupportAccess = allowSupport;
+            if (dto.HasQuickAmountsKg)
+                s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
+            if (dto.HasQuickAmountsLitre)
+                s.QuickAmountsLitre = ParseQuickAmounts(dto.QuickAmountsLitre).Values;
             outlet.Settings = s.ToJson();
             outlet.TimeZone = dto.TimeZone.Trim();
             outlet.BusinessDayStartHour = dto.BusinessDayStartHour;
