@@ -57,9 +57,10 @@ test('ST5c Create stock item makes a stock item with the item name in l and link
   await signIn(page);
   await openSellFromStock(page, name);
   await page.getByRole('button', { name: 'Create stock item', exact: true }).click();
-  await expect(page.getByText(`Stock item ${name} created (l). Save to link it.`)).toBeVisible();
-  await page.getByRole('button', { name: 'Save link', exact: true }).click();
-  await expect(page.getByText(`${name} now takes from stock item ${name}.`)).toBeVisible();
+  const create = page.getByRole('dialog', { name: 'Create stock item', exact: true });
+  await create.getByLabel('Quantity in stock now').fill('0');
+  await create.getByRole('button', { name: 'Create and link', exact: true }).click();
+  await expect(page.getByText(`Stock item ${name} created with 0 l and linked to ${name}.`)).toBeVisible();
 
   const link = await ok(await api.get(`/api/menu/${milk.id}/stock-link`));
   expect(link.name).toBe(name);
