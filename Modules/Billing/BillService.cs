@@ -23,7 +23,7 @@ namespace POSSystem.Billing
         string? VoidReason, DateTime? VoidedAt, int PrintCount, int Version, StoreOnBill Store,
         IReadOnlyList<BillLineDto> Lines, IReadOnlyList<TaxSummaryRow> TaxSummary,
         decimal AmountPaid, decimal AmountDue, DateTime? PaidAt, IReadOnlyList<PaymentDto> Payments,
-        DateTime? CreditedAt = null, string? VoidApprovedBy = null);
+        DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 

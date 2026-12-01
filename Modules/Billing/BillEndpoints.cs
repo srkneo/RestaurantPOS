@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
@@ -19,7 +20,7 @@ namespace POSSystem.Billing
 
         public static WebApplication MapBillEndpoints(this WebApplication app)
         {
-            app.MapPost("/api/orders/{id:int}/bill", (int id, CreateBillRequest? request, ClaimsPrincipal caller, BillService bills, ApprovalService approvals, AppDbContext db) =>
+            app.MapPost("/api/orders/{id:int}/bill", (int id, CreateBillRequest? request, ClaimsPrincipal caller, BillService bills, ApprovalService approvals, AppDbContext db, IDataProtectionProvider protection) =>
                 Run(async () =>
                 {
                     var req = request ?? new CreateBillRequest(null, null);
@@ -34,13 +35,13 @@ namespace POSSystem.Billing
                                 $"Discount of {percent:0.##}% (cashier limit {max:0.##}%) allowed by {approvedBy}");
                         }
                     });
-                    return Results.Created($"/api/bills/{bill.Id}", BillService.ToDto(bill));
+                    return Results.Created($"/api/bills/{bill.Id}", PublicBillEndpoints.WithShareToken(protection, bill));
                 }))
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("CreateBill").WithSummary("Make the bill for an order (optional discount in percent or rupees)");
 
-            app.MapGet("/api/orders/{id:int}/bill", async (int id, BillService bills) =>
-                await bills.GetActiveBillForOrder(id) is { } bill ? Results.Ok(BillService.ToDto(bill)) : Results.NotFound())
+            app.MapGet("/api/orders/{id:int}/bill", async (int id, BillService bills, IDataProtectionProvider protection) =>
+                await bills.GetActiveBillForOrder(id) is { } bill ? Results.Ok(PublicBillEndpoints.WithShareToken(protection, bill)) : Results.NotFound())
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("GetOrderBill").WithSummary("The current (not void) bill of an order");
 
@@ -58,18 +59,18 @@ namespace POSSystem.Billing
             .RequireAuthorization(p => p.RequireRole(Till))
             .WithName("GetBills").WithSummary("Bills of one business day (default today), newest first");
 
-            app.MapGet("/api/bills/{id:int}", async (int id, BillService bills) =>
-                await bills.GetBill(id) is { } bill ? Results.Ok(BillService.ToDto(bill)) : Results.NotFound())
+            app.MapGet("/api/bills/{id:int}", async (int id, BillService bills, IDataProtectionProvider protection) =>
+                await bills.GetBill(id) is { } bill ? Results.Ok(PublicBillEndpoints.WithShareToken(protection, bill)) : Results.NotFound())
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("GetBill").WithSummary("One bill with its lines and GST summary");
 
             // A cashier can void too when a manager types their PIN.
-            app.MapPost("/api/bills/{id:int}/void", (int id, VoidBillRequest request, ClaimsPrincipal caller, BillService bills, ApprovalService approvals) =>
-                Run(async () => Results.Ok(BillService.ToDto(await bills.VoidBill(id, request, await approvals.Approver(caller, request.ApproverPin))))))
+            app.MapPost("/api/bills/{id:int}/void", (int id, VoidBillRequest request, ClaimsPrincipal caller, BillService bills, ApprovalService approvals, IDataProtectionProvider protection) =>
+                Run(async () => Results.Ok(PublicBillEndpoints.WithShareToken(protection, await bills.VoidBill(id, request, await approvals.Approver(caller, request.ApproverPin))))))
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("VoidBill").WithSummary("Void a bill with a reason (the bill and its number are kept)");
 
-            app.MapPost("/api/bills/{id:int}/payments", (int id, AddPaymentRequest request, BillService bills, IOrderService orders, AppDbContext db) =>
+            app.MapPost("/api/bills/{id:int}/payments", (int id, AddPaymentRequest request, BillService bills, IOrderService orders, AppDbContext db, IDataProtectionProvider protection) =>
                 Run(async () =>
                 {
                     var bill = await bills.AddPayment(id, request);
@@ -86,13 +87,13 @@ namespace POSSystem.Billing
                         catch (InvalidOperationException) { }
                         catch (OrderConflictException) { }
                     }
-                    return Results.Ok(BillService.ToDto(bill));
+                    return Results.Ok(PublicBillEndpoints.WithShareToken(protection, bill));
                 }))
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("AddBillPayment").WithSummary("Record cash, UPI or card money received (several payments = split bill)");
 
-            app.MapPut("/api/bills/{id:int}/customer-phone", (int id, SetBillPhoneRequest request, BillService bills) =>
-                Run(async () => Results.Ok(BillService.ToDto(await bills.SetCustomerPhone(id, request.Phone)))))
+            app.MapPut("/api/bills/{id:int}/customer-phone", (int id, SetBillPhoneRequest request, BillService bills, IDataProtectionProvider protection) =>
+                Run(async () => Results.Ok(PublicBillEndpoints.WithShareToken(protection, await bills.SetCustomerPhone(id, request.Phone)))))
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("SetBillCustomerPhone").WithSummary("Save the customer's 10-digit mobile number on a bill for WhatsApp");
 
@@ -149,6 +150,7 @@ namespace POSSystem.Billing
                 return Results.Ok(BillService.SettingsOf(outlet));
             }).WithName("UpdateBillingSettings").WithSummary("Change tax mode, prices with or without GST, invoice prefix");
 
+            app.MapPublicBillEndpoints();
             return app;
         }
 

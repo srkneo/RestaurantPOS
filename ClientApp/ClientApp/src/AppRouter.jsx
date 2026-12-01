@@ -25,6 +25,7 @@ import BillingSettingsPage from './admin/BillingSettingsPage';
 import PlatformPage from './admin/PlatformPage';
 import StoreBrand from './ui/StoreBrand';
 import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage } from './print/PrintPages';
+import PublicBillPage from './print/PublicBillPage';
 import DayClosePage from './components/DayClosePage';
 import DayReportPage from './admin/DayReportPage';
 import ReportsPage from './admin/ReportsPage';
@@ -139,8 +140,8 @@ function AppHeader() {
 
 function Layout() {
   const { pathname } = useLocation();
-  // /t/<token> (table QR) and /feedback/<token> (bill QR) are guest pages: no staff header, footer or server watch.
-  const guest = pathname.startsWith('/t/') || pathname.startsWith('/feedback/');
+  // /t/<token> (table QR), /feedback/<token> (bill QR) and /bill/<token> (WhatsApp bill) are guest pages: no staff header, footer or server watch.
+  const guest = pathname.startsWith('/t/') || pathname.startsWith('/feedback/') || pathname.startsWith('/bill/');
   const hideHeader = guest || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname.startsWith('/terms') || pathname.startsWith('/privacy') || pathname.startsWith('/pricing') || pathname.startsWith('/print');
   // The kitchen screen and printouts stay clean; every other screen shows the support line at the bottom.
   // The POS screen fills the window (menu and order side by side), so the footer would push the order buttons off screen.
@@ -178,6 +179,7 @@ function Layout() {
         <Route path="/admin/tables/qr" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="qr-ordering"><QrSheetPage /></RequireCapability></RequireRole>} />
         <Route path="/t/:token" element={<GuestOrderPage />} />
         <Route path="/feedback/:token" element={<FeedbackPage />} />
+        <Route path="/bill/:token" element={<PublicBillPage />} />
         <Route path="/admin/store" element={<RequireRole roles={ADMIN_ROLES}><StorePage /></RequireRole>} />
         <Route path="/admin/setup" element={<RequireRole roles={ADMIN_ROLES}><SetupPage /></RequireRole>} />
         <Route path="/admin/settings" element={<RequireRole roles={ADMIN_ROLES}><SettingsPage /></RequireRole>} />
