@@ -2,6 +2,17 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.3 (1 Dec 2026): faster billing, WhatsApp bill, custom quick weights and counter fixes
+
+- **Faster cash payment**: leave "Cash received" empty for the exact amount (zero change), or tap the new quick note buttons (Exact and the next round notes) to fill Cash received and see the change in one tap.
+- **Send the bill on WhatsApp directly**: if the order already has the customer's phone number, tapping "Send on WhatsApp" opens WhatsApp straight to their chat; if not, a small window asks for their 10-digit mobile number and saves it on that bill.
+- **Custom quick amounts for kg and litre**: owners can set their own quick buttons (in grams or ml, up to 8 whole numbers) in Settings — for example 5 g and 150 g — while existing businesses keep the default 250, 500 and 1,000 buttons. Also included in Shop PC settings sync.
+- **Counter shop orders complete on payment**: for businesses without a kitchen screen or tokens (such as dairy, sweet and pan shops), paying a bill in full completes the order right away and takes its stock, with no "Handed over" or "KOT" buttons left behind.
+- **Bill window and tips fix**: every popup window now has a sticky top-right Close (X) button; the Tip section is hidden and refused unless the business has the Tips feature.
+- **Create stock item shortcut**: "Create stock item" in "Sell from stock" opens a popup window pre-filled with the item's name and unit so you can enter opening stock and warn level right there and link it in one step.
+- **Cloud Licence menu hidden**: owners on the cloud server no longer see the empty Admin -> Licence page (still shown on Shop PC installs).
+- **Automated E2E check for every outlet type**: all 11 outlet types now have an end-to-end test covering demo data, hidden disabled features, and taking and paying an order.
+
 ## v2.5.2 (30 Nov 2026): sell straight from stock
 
 - **Sell straight from stock**: a menu item sold as it is (paneer, milk, ghee) can take its stock from one stock item, with no recipe. Each sale takes exactly the amount sold (100 g of paneer takes 0.1 kg; 2 pieces take 2). The menu item form has "Takes from stock item" and a "Create stock item" shortcut. Units must match (kg with kg, litre with litre, piece with piece), and an item uses either this link or a recipe. Recipes stay for dishes.
