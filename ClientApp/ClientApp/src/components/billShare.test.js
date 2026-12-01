@@ -1,14 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { billWhatsAppUrl, whatsAppNumber } from './billShare';
+import { billWhatsAppUrl, cleanIndianMobile, whatsAppNumber } from './billShare';
 
 const t = (key, vars = {}) => `${key}:${Object.values(vars).join('|')}`;
 
 describe('Bill on WhatsApp', () => {
-  it('turns Indian phone numbers into wa.me numbers', () => {
+  it('turns Indian phone numbers into wa.me numbers and rejects invalid ones', () => {
+    expect(cleanIndianMobile('98765 43210')).toBe('9876543210');
+    expect(cleanIndianMobile('+91 98765-43210')).toBe('9876543210');
+    expect(cleanIndianMobile('09876543210')).toBe('9876543210');
+    expect(cleanIndianMobile('987654321')).toBeNull();
+    expect(cleanIndianMobile('5876543210')).toBeNull();
+    expect(cleanIndianMobile('98765abc10')).toBeNull();
     expect(whatsAppNumber('98765 43210')).toBe('919876543210');
     expect(whatsAppNumber('+91 98765-43210')).toBe('919876543210');
     expect(whatsAppNumber('09876543210')).toBe('919876543210');
     expect(whatsAppNumber('12345')).toBeNull();
+    expect(whatsAppNumber('98765abc10')).toBeNull();
     expect(whatsAppNumber(null)).toBeNull();
   });
 

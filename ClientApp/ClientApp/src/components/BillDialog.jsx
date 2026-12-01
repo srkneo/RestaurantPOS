@@ -6,7 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import { formatMoney } from '../ui/format';
 import './BillDialog.css';
 import CreditNoteForm from './CreditNoteForm';
-import { billWhatsAppUrl } from './billShare';
+import { billWhatsAppUrl, cleanIndianMobile, whatsAppNumber } from './billShare';
 import LoyaltyPanel from './LoyaltyPanel';
 import DialogHeader from '../ui/DialogHeader';
 import { useCapabilities } from '../CapabilityContext';
@@ -79,6 +79,9 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [tipAmount, setTipAmount] = useState('');
   const [tipMethod, setTipMethod] = useState('Cash');
   const [tipWaiter, setTipWaiter] = useState('');
+  const [askWhatsApp, setAskWhatsApp] = useState(false);
+  const [waPhone, setWaPhone] = useState('');
+  const [waError, setWaError] = useState('');
 
   const showBill = useCallback((b) => {
     setBill(b);
@@ -87,6 +90,9 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     setTendered('');
     setReference('');
     setVoiding(false);
+    setAskWhatsApp(false);
+    setWaPhone('');
+    setWaError('');
     setError('');
   }, []);
 
@@ -140,10 +146,14 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
   useEffect(() => {
     if (orderId == null) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (askWhatsApp) { setAskWhatsApp(false); return; }
+      onClose?.();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [orderId, onClose]);
+  }, [orderId, askWhatsApp, onClose]);
 
   if (orderId == null) return null;
 
@@ -325,7 +335,47 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     load();
   };
 
+  const openWhatsApp = (targetBill) => {
+    window.open(billWhatsAppUrl(targetBill, t, feedbackLink), '_blank', 'noopener');
+  };
+
+  const handleWhatsAppClick = () => {
+    if (whatsAppNumber(bill.customerPhone)) {
+      openWhatsApp(bill);
+      return;
+    }
+    setWaPhone('');
+    setWaError('');
+    setAskWhatsApp(true);
+  };
+
+  const sendWhatsAppWithNumber = async () => {
+    const cleaned = cleanIndianMobile(waPhone);
+    if (!cleaned) {
+      setWaError(t('bill.badMobile'));
+      return;
+    }
+    const updated = { ...bill, customerPhone: cleaned };
+    openWhatsApp(updated);
+    setBill(updated);
+    setAskWhatsApp(false);
+    try {
+      const res = await fetch(`/api/bills/${bill.id}/customer-phone`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: cleaned }),
+      });
+      if (res.ok) {
+        setBill(await res.json());
+        onChanged?.();
+      }
+    } catch {
+      // WhatsApp chat already opened; local bill keeps the cleaned number for this window.
+    }
+  };
+
   return (
+    <>
     <div className="pos-overlay">
       <div className="pos-dialog pos-bill-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="bill-title">
         <DialogHeader id="bill-title" title={bill ? t('bill.titleNumber', { number: bill.invoiceNumber }) : t('bill.title')} onClose={onClose} />
@@ -515,7 +565,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
           )}
           {stage === 'pay' && bill && <button type="button" className="btn btn-outline-primary" onClick={printBill}>{t('bill.print')}</button>}
           {stage === 'pay' && bill && bill.status !== 'Void' && (
-            <button type="button" className="btn btn-outline-success" onClick={() => window.open(billWhatsAppUrl(bill, t, feedbackLink), '_blank', 'noopener')}>{t('bill.whatsapp')}</button>
+            <button type="button" className="btn btn-outline-success" onClick={handleWhatsAppClick}>{t('bill.whatsapp')}</button>
           )}
           {stage === 'pay' && bill && !bill.creditedAt && !crediting && (
             <button type="button" className="btn btn-outline-secondary" onClick={() => { setCrediting(true); setError(''); }}>{t('credit.button')}</button>
@@ -524,5 +574,31 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
         </div>
       </div>
     </div>
+    {askWhatsApp && (
+      <div className="pos-overlay">
+        <div className="pos-dialog pos-bill-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="wa-phone-title">
+          <DialogHeader id="wa-phone-title" title={t('bill.whatsappNumberTitle')} onClose={() => setAskWhatsApp(false)} />
+          <div>
+            <label htmlFor="wa-phone-input" className="form-label">{t('bill.whatsappNumberTitle')}</label>
+            <input
+              id="wa-phone-input"
+              className="form-control"
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder={t('bill.whatsappNumberHint')}
+              value={waPhone}
+              onChange={(e) => { setWaPhone(e.target.value); setWaError(''); }}
+            />
+            {waError && <p className="text-danger mt-2 mb-0" role="alert">{waError}</p>}
+          </div>
+          <div className="pos-dialog-actions mt-0">
+            <button type="button" className="btn btn-success" onClick={sendWhatsAppWithNumber}>{t('bill.whatsappSend')}</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={() => setAskWhatsApp(false)}>{t('common.cancel')}</button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

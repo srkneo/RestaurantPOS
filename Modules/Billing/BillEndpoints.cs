@@ -91,6 +91,11 @@ namespace POSSystem.Billing
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("AddBillPayment").WithSummary("Record cash, UPI or card money received (several payments = split bill)");
 
+            app.MapPut("/api/bills/{id:int}/customer-phone", (int id, SetBillPhoneRequest request, BillService bills) =>
+                Run(async () => Results.Ok(BillService.ToDto(await bills.SetCustomerPhone(id, request.Phone)))))
+                .RequireAuthorization(p => p.RequireRole(Till))
+                .WithName("SetBillCustomerPhone").WithSummary("Save the customer's 10-digit mobile number on a bill for WhatsApp");
+
             app.MapGet("/api/bills/{id:int}/upi", (int id, BillService bills) =>
                 Run(async () => Results.Ok(await bills.UpiLink(id))))
                 .RequireAuthorization(p => p.RequireRole(Till))

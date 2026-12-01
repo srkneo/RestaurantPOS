@@ -1,5 +1,5 @@
 import { test, expect, APIRequestContext, Browser, Page } from '@playwright/test';
-import { addCategory, addItem, ok, ownerApi, pageAs, signIn, uid } from './support/pos';
+import { addCategory, addItem, ok, ownerApi, pageAs, signIn, uid, uniquePhone } from './support/pos';
 
 // 1.9 test cases F1-F7 and G1-G3: Google review QR, feedback QR and guest page, low-rating alert,
 // Feedback page and CSV, day report and Reports with the guest rating, Tally export.
@@ -22,9 +22,9 @@ test.afterAll(async () => {
   await api.put('/api/admin/review-link', { data: { reviewUrl: '' } });
 });
 
-async function bill(customer: string) {
+async function bill(customer: string, customerPhone?: string) {
   const order = await ok(await api.post('/api/orders', {
-    data: { orderType: 'Takeaway', customerName: customer, clientOrderId: crypto.randomUUID(), items: [{ menuItemId: itemId, quantity: 1 }] },
+    data: { orderType: 'Takeaway', customerName: customer, ...(customerPhone ? { customerPhone } : {}), clientOrderId: crypto.randomUUID(), items: [{ menuItemId: itemId, quantity: 1 }] },
   }));
   return ok(await api.post(`/api/orders/${order.orderId}/bill`, { data: {} }));
 }
@@ -114,7 +114,7 @@ test('F6 the WhatsApp bill carries the feedback link', async ({ browser }) => {
   });
   const page = await context.newPage();
   await signIn(page);
-  const b = await bill(`Share ${id}`);
+  const b = await bill(`Share ${id}`, uniquePhone());
   await page.goto('/orders');
   const row = page.getByRole('row').filter({ hasText: `Share ${id}` });
   const linkLoaded = page.waitForResponse((r) => r.url().includes(`/api/bills/${b.id}/feedback-link`));
