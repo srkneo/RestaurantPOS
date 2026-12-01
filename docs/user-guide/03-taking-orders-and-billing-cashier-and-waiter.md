@@ -40,7 +40,7 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 2. Tap **Place order**. The bill opens straight away: take payment and print. When the shop has no **Kitchen screen** or **Tokens**, paying in full marks the order **Completed** at once and takes its stock.
 3. The POS is ready for the next customer.
 
-**Items sold by weight or volume** (paneer, sweets, chaas): tapping the item asks **How much?** Tap **250 g / 500 g / 1 kg** (or **250 ml / 500 ml / 1 L**), or type the amount and tap **Add**. The bill line shows the amount, e.g. "Chaas (500 ml)", and its price. The question opens as a window over the POS, also on a phone; **Cancel** or **Esc** closes it without adding anything.
+**Items sold by weight or volume** (paneer, sweets, chaas): tapping the item asks **How much?** Tap one of the quick buttons set by the owner (by default **250 g / 500 g / 1 kg** or **250 ml / 500 ml / 1 L**), or type the amount and tap **Add**. The bill line shows the amount, e.g. "Chaas (500 ml)", and its price. The question opens as a window over the POS, also on a phone; **Cancel** or **Esc** closes it without adding anything.
 
 ## Making the bill
 
