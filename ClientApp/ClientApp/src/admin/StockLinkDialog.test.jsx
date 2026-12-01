@@ -148,29 +148,53 @@ describe('Sell from stock dialog (ST5c)', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('Create stock item makes one with the item name and kg, chooses it, and Save link links it', async () => {
+  // FIX8: Create stock item opens a small window for the quantity in stock now; Create and link creates and links in one go.
+  it('Create stock item opens the create window; Create and link creates it with the quantity, links it and closes', async () => {
     const fn = stubApi({
-      post: [201, { id: 9, name: 'Fresh paneer', unit: 'kg', quantity: 0, lowLevel: 0, costPerUnit: null, isLow: false }],
+      post: [201, { id: 9, name: 'Fresh paneer', unit: 'kg', quantity: 5, lowLevel: 0, costPerUnit: null, isLow: false }],
       put: [200, { stockItemId: 9, name: 'Fresh paneer', unit: 'kg' }],
     });
-    show({ id: 11, name: 'Fresh paneer', sellUnit: 'kg' });
+    const onClose = vi.fn();
+    show({ id: 11, name: 'Fresh paneer', sellUnit: 'kg' }, onClose);
     await loaded('Paneer');
     fireEvent.click(screen.getByRole('button', { name: 'Create stock item' }));
-    expect(await screen.findByRole('radio', { name: 'Fresh paneer' })).toBeChecked();
-    expect(bodyOf(fn, '/api/stock', 'POST')).toEqual({ name: 'Fresh paneer', unit: 'kg', quantity: 0, lowLevel: 0 });
-    expect(screen.getByText('Stock item Fresh paneer created (kg). Save to link it.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Save link' }));
-    expect(await screen.findByText('Fresh paneer now takes from stock item Fresh paneer.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Create stock item' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Item')).toHaveValue('Fresh paneer');
+    expect(screen.getByLabelText('Unit')).toHaveValue('kg');
+    fireEvent.change(screen.getByLabelText('Quantity in stock now'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create and link' }));
+    expect(await screen.findByText('Stock item Fresh paneer created with 5 kg and linked to Fresh paneer.')).toBeInTheDocument();
+    expect(bodyOf(fn, '/api/stock', 'POST')).toEqual({ name: 'Fresh paneer', unit: 'kg', quantity: 5, lowLevel: 0 });
     expect(bodyOf(fn, '/api/menu/11/stock-link', 'PUT')).toEqual({ stockItemId: 9 });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('a litre item creates its stock item counted in l', async () => {
-    const fn = stubApi({ post: [201, { id: 10, name: 'Buffalo milk', unit: 'l', quantity: 0, lowLevel: 0, costPerUnit: null, isLow: false }] });
+  it('Cancel in the create window creates nothing and goes back to the choices', async () => {
+    const fn = stubApi();
     show({ id: 12, name: 'Buffalo milk', sellUnit: 'litre' });
     await loaded('Milk');
     fireEvent.click(screen.getByRole('button', { name: 'Create stock item' }));
+    expect(await screen.findByRole('heading', { name: 'Create stock item' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Unit')).toHaveValue('l');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('radio', { name: 'Milk' })).toBeInTheDocument();
+    expect(bodyOf(fn, '/api/stock', 'POST')).toBeUndefined();
+    expect(bodyOf(fn, '/api/menu/12/stock-link', 'PUT')).toBeUndefined();
+  });
+
+  it('created but the link refused: back to the choices with the new stock item chosen and the message', async () => {
+    stubApi({
+      post: [201, { id: 10, name: 'Buffalo milk', unit: 'l', quantity: 2, lowLevel: 0, costPerUnit: null, isLow: false }],
+      put: [400, { errors: { stockItemId: ['This item already has a recipe. Remove the recipe first.'] } }],
+    });
+    show({ id: 12, name: 'Buffalo milk', sellUnit: 'litre' });
+    await loaded('Milk');
+    fireEvent.click(screen.getByRole('button', { name: 'Create stock item' }));
+    fireEvent.change(await screen.findByLabelText('Quantity in stock now'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create and link' }));
     expect(await screen.findByRole('radio', { name: 'Buffalo milk' })).toBeChecked();
-    expect(bodyOf(fn, '/api/stock', 'POST')).toEqual({ name: 'Buffalo milk', unit: 'l', quantity: 0, lowLevel: 0 });
+    expect(screen.getByRole('alert')).toHaveTextContent('This item already has a recipe. Remove the recipe first.');
+    expect(screen.queryByRole('button', { name: 'Create stock item' })).not.toBeInTheDocument();
   });
 
   it('Create stock item is hidden when a stock item already has that name', async () => {
@@ -187,13 +211,16 @@ describe('Sell from stock dialog (ST5c)', () => {
     expect(screen.queryByRole('button', { name: 'Create stock item' })).not.toBeInTheDocument();
   });
 
-  it('a refused Create shows the server message and adds nothing', async () => {
-    stubApi({ post: [400, { errors: { name: ['An item with this name is already in stock.'] } }] });
+  it('a refused Create shows the server message in the create window and links nothing', async () => {
+    const fn = stubApi({ post: [400, { errors: { name: ['An item with this name is already in stock.'] } }] });
     show({ id: 14, name: 'Malai paneer', sellUnit: 'kg' });
     await loaded('Paneer');
     fireEvent.click(screen.getByRole('button', { name: 'Create stock item' }));
+    fireEvent.change(await screen.findByLabelText('Quantity in stock now'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create and link' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('An item with this name is already in stock.');
-    expect(screen.queryByRole('radio', { name: 'Malai paneer' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Create stock item' })).toBeInTheDocument();
+    expect(bodyOf(fn, '/api/menu/14/stock-link', 'PUT')).toBeUndefined();
   });
 
   it('no stock item fits the unit: says so and still offers Create stock item', async () => {
