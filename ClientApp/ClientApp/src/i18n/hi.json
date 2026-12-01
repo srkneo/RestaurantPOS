@@ -942,6 +942,8 @@
   "platform.featuresSave": "सुविधाएँ सेव करें",
   "platform.featuresSaved": "{name} की सुविधाएँ सेव हुईं।",
   "platform.customType": "कस्टम (अपनी सुविधाओं की सूची)",
+  "platform.customShort": "कस्टम",
+  "platform.more": "और",
   "outletTypes.restaurant": "रेस्टोरेंट",
   "outletTypes.cafe": "कैफ़े",
   "outletTypes.takeaway-counter": "टेकअवे काउंटर",

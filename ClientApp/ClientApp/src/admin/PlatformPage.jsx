@@ -5,11 +5,13 @@ import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import FormDialog from '../ui/FormDialog';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import RowMenu from '../ui/RowMenu';
 import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
 import { outletTypeName } from './outletTypeName';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
+import './PlatformPage.css';
 
 const EMPTY_FORM = { restaurantName: '', outletName: '', ownerName: '', ownerEmail: '', ownerPassword: '', outletType: '', capabilities: [] };
 
@@ -315,11 +317,12 @@ export default function PlatformPage() {
             )}
             {loadState === 'ready' && tenants.length > 0 && shownTenants.length === 0 && <StateMessage kind="empty" message={t('platform.noMatch')} />}
             {loadState === 'ready' && shownTenants.length > 0 && (
-                <div className="pos-card table-responsive">
-                    <table className="table align-middle">
+                <div className="pos-card table-responsive pos-platform-table-wrap">
+                    <table className="table align-middle pos-platform-table">
                         <thead>
                             <tr>
                                 <th>{t('platform.restaurant')}</th>
+                                <th>{t('platform.outletType')}</th>
                                 <th>{t('platform.outlets')}</th>
                                 <th>{t('platform.staff')}</th>
                                 <th>{t('platform.lastOrder')}</th>
@@ -329,34 +332,45 @@ export default function PlatformPage() {
                             </tr>
                         </thead>
                         <tbody>
-                            {pageItems.map((tenant) => (
-                                <tr key={tenant.id}>
-                                    <td className="fw-semibold">{tenant.name}</td>
-                                    <td>{tenant.outletCount}</td>
-                                    <td>{tenant.staffCount}</td>
-                                    <td>{lastOrder(tenant.lastOrderAt)}</td>
-                                    <td className={tenant.state === 'suspended' ? 'text-danger fw-semibold' : tenant.state === 'overdue' ? 'text-warning fw-semibold' : ''}>{subscriptionText(tenant)}</td>
-                                    <td>
-                                        <span className={`pos-status ${tenant.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
-                                            {tenant.isActive ? t('platform.active') : t('platform.disabled')}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        {tenant.isActive
-                                            ? <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setConfirm(tenant)}>{t('platform.disable')}</button>
-                                            : <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => changeStatus(tenant, true)}>{t('platform.enable')}</button>}
-                                        <button type="button" className="btn btn-outline-primary btn-sm px-3 ms-2" onClick={() => openPay(tenant)}>{t('platform.payment')}</button>
-                                        <button type="button" className="btn btn-outline-primary btn-sm px-3 ms-2" onClick={() => openFeatures(tenant)}>{t('platform.editFeatures')}</button>
-                                        <a className="btn btn-outline-secondary btn-sm px-3 ms-2" href={`/platform/tenants/${tenant.id}/activity`}>{t('platform.activity')}</a>
-                                        {!tenant.lastOrderAt && (
-                                            <button type="button" className="btn btn-outline-primary btn-sm px-3 ms-2" onClick={() => setDemoFor(tenant)}>{t('platform.demo')}</button>
-                                        )}
-                                        {tenant.isActive && (
-                                            <button type="button" className="btn btn-outline-danger btn-sm px-3 ms-2" onClick={() => setSupportFor(tenant)}>{t('platform.support')}</button>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
+                            {pageItems.map((tenant) => {
+                                const typeKey = tenant.outletType ?? 'custom';
+                                const typeLabel = typeKey === 'custom'
+                                    ? t('platform.customShort')
+                                    : outletTypeName(t, typeKey, typeKey);
+                                return (
+                                    <tr key={tenant.id}>
+                                        <td className="fw-semibold pos-platform-name-cell" data-label={t('platform.restaurant')}>{tenant.name}</td>
+                                        <td data-label={t('platform.outletType')}>{typeLabel}</td>
+                                        <td data-label={t('platform.outlets')}>{tenant.outletCount}</td>
+                                        <td data-label={t('platform.staff')}>{tenant.staffCount}</td>
+                                        <td data-label={t('platform.lastOrder')}>{lastOrder(tenant.lastOrderAt)}</td>
+                                        <td data-label={t('platform.subscription')} className={tenant.state === 'suspended' ? 'text-danger fw-semibold' : tenant.state === 'overdue' ? 'text-warning fw-semibold' : ''}>{subscriptionText(tenant)}</td>
+                                        <td data-label={t('staff.status')}>
+                                            <span className={`pos-status ${tenant.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
+                                                {tenant.isActive ? t('platform.active') : t('platform.disabled')}
+                                            </span>
+                                        </td>
+                                        <td className="pos-platform-actions-cell">
+                                            <div className="pos-platform-actions">
+                                                <button type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => openFeatures(tenant)}>{t('platform.editFeatures')}</button>
+                                                <RowMenu label={t('platform.more')}>
+                                                    <button type="button" className="pos-more-item" onClick={() => openPay(tenant)}>{t('platform.payment')}</button>
+                                                    <a className="pos-more-item" href={`/platform/tenants/${tenant.id}/activity`}>{t('platform.activity')}</a>
+                                                    {!tenant.lastOrderAt && (
+                                                        <button type="button" className="pos-more-item" onClick={() => setDemoFor(tenant)}>{t('platform.demo')}</button>
+                                                    )}
+                                                    {tenant.isActive && (
+                                                        <button type="button" className="pos-more-item" onClick={() => setSupportFor(tenant)}>{t('platform.support')}</button>
+                                                    )}
+                                                    {tenant.isActive
+                                                        ? <button type="button" className="pos-more-item text-danger" onClick={() => setConfirm(tenant)}>{t('platform.disable')}</button>
+                                                        : <button type="button" className="pos-more-item" onClick={() => changeStatus(tenant, true)}>{t('platform.enable')}</button>}
+                                                </RowMenu>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>

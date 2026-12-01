@@ -310,6 +310,8 @@
   "platform.featuresSave": "સુવિધાઓ સાચવો",
   "platform.featuresSaved": "{name} ની સુવિધાઓ સાચવી.",
   "platform.customType": "કસ્ટમ (પોતાની સુવિધાઓની યાદી)",
+  "platform.customShort": "કસ્ટમ",
+  "platform.more": "વધુ",
   "outletTypes.restaurant": "રેસ્ટોરન્ટ",
   "outletTypes.cafe": "કૅફે",
   "outletTypes.takeaway-counter": "ટેકઅવે કાઉન્ટર",
