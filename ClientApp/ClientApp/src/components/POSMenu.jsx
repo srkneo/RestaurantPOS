@@ -5,6 +5,7 @@ import * as signalR from '@microsoft/signalr';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import DialogHeader from '../ui/DialogHeader';
 import BillDialog from './BillDialog';
 import ItemOptionsDialog from './ItemOptionsDialog';
 import StateMessage from '../ui/StateMessage';
@@ -82,10 +83,12 @@ const POSMenu = () => {
     tRef.current = t;
   }, [t]);
 
-  // Bookings coming up show on their table tiles; loaded each time the table grid opens.
+  // Bookings coming up show on their table tiles; loaded each time the table grid opens. Esc closes it.
   useEffect(() => {
     if (!tableGrid) return undefined;
     let alive = true;
+    const onKey = (e) => { if (e.key === 'Escape') setTableGrid(false); };
+    window.addEventListener('keydown', onKey);
     fetch('/api/reservations/upcoming')
       .then((res) => (res.ok ? res.json() : []))
       .then((list) => {
@@ -95,7 +98,7 @@ const POSMenu = () => {
         setReserved(map);
       })
       .catch(() => {});
-    return () => { alive = false; };
+    return () => { alive = false; window.removeEventListener('keydown', onKey); };
   }, [tableGrid]);
 
   // Customer left: a paid table is free again.
@@ -597,13 +600,9 @@ const POSMenu = () => {
       />
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} />
       {tableGrid && (
-        <div className="pos-table-grid-backdrop" role="presentation" onClick={() => setTableGrid(false)}>
-          <div className="pos-table-grid" role="dialog" aria-modal="true" aria-label={t('pos.tableGrid')} onClick={(e) => e.stopPropagation()}>
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <h2 className="h5 mb-0">{t('pos.tableGrid')}</h2>
-              <button type="button" className="btn btn-outline-secondary btn-sm px-3" aria-label={t('common.close')} title={t('common.close')}
-                onClick={() => setTableGrid(false)}><Icon name="xmark" /></button>
-            </div>
+        <div className="pos-overlay" role="presentation" onClick={() => setTableGrid(false)}>
+          <div className="pos-dialog pos-dialog-wide d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-table-grid-title" onClick={(e) => e.stopPropagation()}>
+            <DialogHeader id="pos-table-grid-title" title={t('pos.tableGrid')} onClose={() => setTableGrid(false)} />
             <div className="pos-table-tiles">
               {tables.map((tb) => {
                 const status = tb.status ?? 'Free';

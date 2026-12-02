@@ -100,4 +100,10 @@ describe('Close X on every pop-up (FIX9)', () => {
     expect(css).toContain('.pos-dialog:has(> .pos-dialog-header) { padding-top: 0; }');
     expect(css).not.toMatch(/\.pos-dialog-header\s*\{[^}]*margin:\s*-\d/);
   });
+
+  it('theme matches .btn-outline-primary to app green and compacts phone header (UX3)', () => {
+    const css = readFileSync(resolve(__dirname, '../theme.css'), 'utf8');
+    expect(css).toMatch(/\.btn-outline-primary\s*\{[^}]*--pos-accent/);
+    expect(css).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{[^}]*\.pos-header\s*\{/);
+  });
 });

@@ -72,8 +72,10 @@ for (const size of sizes) {
       await page.getByLabel('Table', { exact: true }).click();
       const grid = page.getByRole('dialog', { name: 'Tables' });
       await expect(grid).toBeVisible();
+      await expect(grid).toHaveClass(/pos-dialog/);
       await fitsWidth(page, await grid.boundingBox());
       await grid.getByRole('button', { name: 'Close' }).click();
+      await expect(grid).toHaveCount(0);
     });
 
     test('bill dialog fits on the screen', async ({ page }) => {
