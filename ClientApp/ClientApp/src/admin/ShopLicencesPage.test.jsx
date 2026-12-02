@@ -137,5 +137,8 @@ describe('Shop licences page', () => {
     renderPage();
     await screen.findByText('Anand Restaurant');
     expect(screen.queryByRole('button', { name: 'Reset PC' })).not.toBeInTheDocument();
+    const row = screen.getByText('Anand Restaurant').closest('tr');
+    expect(row.closest('table')).toHaveClass('pos-cards-table');
+    expect(row.querySelector('[data-label="Plan"]')).toBeInTheDocument();
   });
 });

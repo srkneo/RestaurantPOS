@@ -101,4 +101,12 @@ describe('Staff page', () => {
     expect(await screen.findByText(/at least one digit/)).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
+
+  it('uses shared phone card table markers and wraps long emails cleanly (UX6)', async () => {
+    mockApi();
+    renderPage();
+    const row = (await screen.findByText('Owner')).closest('tr');
+    expect(row.closest('table')).toHaveClass('pos-cards-table');
+    expect(row.querySelector('[data-label="Email"]')).toHaveClass('pos-wrap-cell');
+  });
 });

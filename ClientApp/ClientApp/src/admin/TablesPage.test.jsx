@@ -110,4 +110,13 @@ describe('Tables page', () => {
     expect(await screen.findByText('Table Terrace deleted.')).toBeInTheDocument();
     expect(calls.some((c) => c.url === '/api/admin/tables/2' && c.options?.method === 'DELETE')).toBe(true);
   });
+
+  it('uses shared phone card markers and flex gap actions (UX6)', async () => {
+    mockApi();
+    renderPage();
+    const row = (await screen.findByText('Terrace')).closest('tr');
+    expect(row.closest('table')).toHaveClass('pos-cards-table');
+    expect(row.querySelector('[data-label="Position"]')).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Delete' })).not.toHaveClass('ms-2');
+  });
 });

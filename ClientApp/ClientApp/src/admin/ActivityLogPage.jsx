@@ -71,29 +71,33 @@ export default function ActivityLogPage({ tenantId }) {
           {filtered.length === 0 ? (
             <p className="pos-hint mb-0">{t('activity.noMatch')}</p>
           ) : (
-            <table className="table table-sm align-middle">
-              <thead>
-                <tr>
-                  <th>{t('activity.when')}</th>
-                  <th>{t('activity.who')}</th>
-                  <th>{t('activity.what')}</th>
-                  <th>{t('activity.details')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageItems.map((r) => (
-                  <tr key={r.id} className={r.support ? 'table-warning' : ''}>
-                    <td>{when(r.createdAt)}</td>
-                    <td>
-                      {r.by}
-                      {r.support && <span className="badge text-bg-warning ms-2">{t('activity.support')}</span>}
-                    </td>
-                    <td><span>{`${actionName(r.action)} · ${typeName(r.entityType)}${r.entityId ? ` #${r.entityId}` : ''}`}</span></td>
-                    <td><span className="text-break">{describeDetails(r.details)}</span></td>
+            <div className="pos-card table-responsive pos-cards-wrap">
+              <table className="table table-sm align-middle pos-cards-table">
+                <thead>
+                  <tr>
+                    <th>{t('activity.when')}</th>
+                    <th>{t('activity.who')}</th>
+                    <th>{t('activity.what')}</th>
+                    <th>{t('activity.details')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {pageItems.map((r) => (
+                    <tr key={r.id} className={r.support ? 'table-warning' : ''}>
+                      <td className="text-nowrap" data-label={t('activity.when')}>{when(r.createdAt)}</td>
+                      <td className="pos-wrap-cell" data-label={t('activity.who')}>
+                        <span>
+                          {r.by}
+                          {r.support && <span className="badge text-bg-warning ms-2">{t('activity.support')}</span>}
+                        </span>
+                      </td>
+                      <td className="pos-wrap-cell" data-label={t('activity.what')}><span>{`${actionName(r.action)} · ${typeName(r.entityType)}${r.entityId ? ` #${r.entityId}` : ''}`}</span></td>
+                      <td className="pos-wrap-cell" data-label={t('activity.details')}><span className="text-break">{describeDetails(r.details)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <Pager page={page} pageCount={pageCount} total={total} onPage={setPage} />
         </>
