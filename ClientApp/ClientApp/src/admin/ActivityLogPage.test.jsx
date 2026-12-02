@@ -106,5 +106,8 @@ describe('Activity log page', () => {
     expect(await screen.findByText('Price: 18 → 20')).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith('/api/platform/tenants/7/audit?take=500');
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/platform');
+    const row = screen.getByText('Price: 18 → 20').closest('tr');
+    expect(row.closest('table')).toHaveClass('pos-cards-table');
+    expect(row.querySelector('[data-label="Details"]')).toHaveClass('pos-wrap-cell');
   });
 });

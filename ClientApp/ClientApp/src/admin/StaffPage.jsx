@@ -144,8 +144,8 @@ export default function StaffPage() {
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
       {loadState === 'ready' && staff.length === 0 && <StateMessage kind="empty" message={t('staff.empty')} />}
       {loadState === 'ready' && staff.length > 0 && (
-        <div className="pos-card table-responsive">
-          <table className="table align-middle">
+        <div className="pos-card table-responsive pos-cards-wrap">
+          <table className="table align-middle pos-cards-table">
             <thead>
               <tr>
                 <th scope="col">{t('staff.name')}</th>
@@ -159,16 +159,16 @@ export default function StaffPage() {
             <tbody>
               {staff.map((s) => (
                 <tr key={s.id}>
-                  <td className="fw-semibold">{s.displayName}</td>
-                  <td>{s.email}</td>
-                  <td>{s.role ? t(`role.${s.role}`) : ''}</td>
-                  <td>{s.isDevice ? t('staff.deviceShort') : t('staff.person')}</td>
-                  <td>
+                  <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{s.displayName}</td>
+                  <td className="pos-wrap-cell text-end text-md-start" data-label={t('staff.email')}>{s.email}</td>
+                  <td data-label={t('staff.role')}>{s.role ? t(`role.${s.role}`) : ''}</td>
+                  <td data-label={t('staff.type')}>{s.isDevice ? t('staff.deviceShort') : t('staff.person')}</td>
+                  <td data-label={t('staff.status')}>
                     <span className={`pos-status ${s.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
                       {s.isActive ? t('staff.active') : t('staff.inactive')}
                     </span>
                   </td>
-                  <td>
+                  <td className="pos-cards-actions-cell">
                     <div className="pos-staff-actions">
                       <button type="button" className="btn btn-outline-secondary btn-sm px-3"
                         onClick={() => open('edit', s, { displayName: s.displayName, role: s.role, isActive: s.isActive })}>

@@ -221,8 +221,8 @@ export default function ShopLicencesPage() {
       )}
       {loadState === 'ready' && licences.length > 0 && shown.length === 0 && <StateMessage kind="empty" message={t('licences.noMatch')} />}
       {loadState === 'ready' && shown.length > 0 && (
-        <div className="pos-card table-responsive">
-          <table className="table align-middle">
+        <div className="pos-card table-responsive pos-cards-wrap">
+          <table className="table align-middle pos-cards-table">
             <thead>
               <tr>
                 <th>{t('licences.customer')}</th>
@@ -239,33 +239,37 @@ export default function ShopLicencesPage() {
             <tbody>
               {pageItems.map((licence) => (
                 <tr key={licence.id}>
-                  <td className="fw-semibold">{licence.customer}</td>
-                  <td>
-                    <code>{licence.key}</code>{' '}
-                    <button type="button" className="btn btn-link btn-sm p-0" onClick={() => copyKey(licence)}>{t('licences.copy')}</button>
+                  <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{licence.customer}</td>
+                  <td className="pos-wrap-cell" data-label={t('licences.key')}>
+                    <span>
+                      <code>{licence.key}</code>{' '}
+                      <button type="button" className="btn btn-link btn-sm p-0" onClick={() => copyKey(licence)}>{t('licences.copy')}</button>
+                    </span>
                   </td>
-                  <td>{t(`licence.plan.${licence.plan}`)}</td>
-                  <td>
+                  <td data-label={t('licence.plan')}>{t(`licence.plan.${licence.plan}`)}</td>
+                  <td data-label={t('licences.state')}>
                     <span className={`pos-status ${active(licence) ? 'pos-status-active' : 'pos-status-inactive'}`}>
                       {t(`licences.state.${licence.state}`)}
                     </span>
                   </td>
-                  <td>{dateText(licence.paidUntil, 'licences.never')}</td>
-                  <td>{dateText(licence.lastSeenAt, 'licences.never')}</td>
-                  <td>{licence.lastVersion || '–'}</td>
-                  <td>{updatesText(licence)}</td>
-                  <td className="d-flex flex-wrap gap-2">
-                    <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openExtend(licence)}>{t('licences.extend')}</button>
-                    <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openUpdates(licence)}>{t('licences.updates')}</button>
-                    <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => makeOwnerReset(licence)}>{t('licences.ownerReset')}</button>
-                    <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => makeDayCode(licence)} disabled={!licence.deviceBound || licence.revoked}>{t('licences.dayCode')}</button>
-                    <LicenceMenuLink licence={licence} onSaved={load} />
-                    {licence.revoked
-                      ? <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => act(licence, 'restore', 'licences.restored')}>{t('licences.restore')}</button>
-                      : <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setConfirmStop(licence)}>{t('licences.stop')}</button>}
-                    {licence.deviceBound && (
-                      <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setConfirmReset(licence)}>{t('licences.resetPc')}</button>
-                    )}
+                  <td className="text-nowrap" data-label={t('licences.paidUntil')}>{dateText(licence.paidUntil, 'licences.never')}</td>
+                  <td className="text-nowrap" data-label={t('licences.lastSeen')}>{dateText(licence.lastSeenAt, 'licences.never')}</td>
+                  <td className="text-nowrap" data-label={t('licences.version')}>{licence.lastVersion || '–'}</td>
+                  <td className="pos-wrap-cell" data-label={t('licences.updates')}>{updatesText(licence)}</td>
+                  <td className="pos-cards-actions-cell">
+                    <div className="d-flex flex-wrap gap-2 justify-content-end">
+                      <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openExtend(licence)}>{t('licences.extend')}</button>
+                      <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openUpdates(licence)}>{t('licences.updates')}</button>
+                      <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => makeOwnerReset(licence)}>{t('licences.ownerReset')}</button>
+                      <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => makeDayCode(licence)} disabled={!licence.deviceBound || licence.revoked}>{t('licences.dayCode')}</button>
+                      <LicenceMenuLink licence={licence} onSaved={load} />
+                      {licence.revoked
+                        ? <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => act(licence, 'restore', 'licences.restored')}>{t('licences.restore')}</button>
+                        : <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setConfirmStop(licence)}>{t('licences.stop')}</button>}
+                      {licence.deviceBound && (
+                        <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setConfirmReset(licence)}>{t('licences.resetPc')}</button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -127,8 +127,8 @@ export default function TablesPage() {
             {loadState === 'ready' && tables.length === 0 && <StateMessage kind="empty" message={t('tables.empty')} />}
 
             {loadState === 'ready' && tables.length > 0 && (
-                <div className="pos-card table-responsive">
-                    <table className="table align-middle">
+                <div className="pos-card table-responsive pos-cards-wrap">
+                    <table className="table align-middle pos-cards-table">
                         <thead>
                             <tr>
                                 <th>{t('tables.number')}</th>
@@ -140,27 +140,29 @@ export default function TablesPage() {
                         <tbody>
                             {tables.map(table => (
                                 <tr key={table.id}>
-                                    <td className="fw-semibold">{table.tableNumber}</td>
-                                    <td>{table.sortOrder}</td>
-                                    <td>
+                                    <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{table.tableNumber}</td>
+                                    <td className="text-nowrap" data-label={t('tables.position')}>{table.sortOrder}</td>
+                                    <td data-label={t('staff.status')}>
                                         <span className={`pos-status ${table.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
                                             {table.isActive ? t('tables.inUse') : t('tables.notInUse')}
                                         </span>
                                     </td>
-                                    <td>
-                                        <button className="btn btn-outline-secondary btn-sm px-3" onClick={() => {
-                                            setMode('edit');
-                                            setCurrent(table);
-                                            setErrors({});
-                                            setForm({ tableNumber: table.tableNumber, sortOrder: String(table.sortOrder), isActive: table.isActive });
-                                        }}>
-                                            {t('tables.edit')}
-                                        </button>
-                                        {!table.used && (
-                                            <button className="btn btn-outline-danger btn-sm px-3 ms-2" onClick={() => setDeleting(table)}>
-                                                {t('tables.delete')}
+                                    <td className="pos-cards-actions-cell">
+                                        <div className="d-flex flex-wrap gap-2 justify-content-end">
+                                            <button className="btn btn-outline-secondary btn-sm px-3" onClick={() => {
+                                                setMode('edit');
+                                                setCurrent(table);
+                                                setErrors({});
+                                                setForm({ tableNumber: table.tableNumber, sortOrder: String(table.sortOrder), isActive: table.isActive });
+                                            }}>
+                                                {t('tables.edit')}
                                             </button>
-                                        )}
+                                            {!table.used && (
+                                                <button className="btn btn-outline-danger btn-sm px-3" onClick={() => setDeleting(table)}>
+                                                    {t('tables.delete')}
+                                                </button>
+                                            )}
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
