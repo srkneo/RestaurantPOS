@@ -12,7 +12,9 @@ test('ST2 recipe on the Menu page takes stock when an order is completed', async
   await signIn(page);
   await page.goto('/admin/menu');
   await page.locator('#menu-search').fill(`Recipe chai ${id}`);
-  await page.getByRole('row', { name: new RegExp(`Recipe chai ${id}`) }).getByRole('button', { name: 'Recipe', exact: true }).click();
+  const row = page.getByRole('row', { name: new RegExp(`Recipe chai ${id}`) });
+  await row.getByRole('button', { name: 'More' }).click();
+  await row.getByRole('button', { name: 'Recipe', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Recipe of Recipe chai ${id}` })).toBeVisible();
   await page.getByLabel('Stock item 1').selectOption(String(milk.id));
   await page.getByLabel('Quantity 1').fill('0.25');

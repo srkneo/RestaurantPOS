@@ -119,10 +119,26 @@ describe('Menu page', () => {
     expect(JSON.parse(post.options.body)).toEqual({ name: 'Breakfast', sortOrder: 2, isActive: true, availableFrom: '07:00', availableTo: '11:00' });
   });
 
+  it('shows Edit and More menu per row with red Delete last and responsive card markers (UX4)', async () => {
+    mockApi();
+    renderPage();
+    const row = (await screen.findByText('Samosa')).closest('tr');
+    expect(within(row).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'More' })).toBeInTheDocument();
+    expect(row.closest('table')).toHaveClass('pos-menu-table');
+    expect(within(row).getByText('Snacks')).toHaveAttribute('data-label', 'Category');
+
+    fireEvent.click(within(row).getByRole('button', { name: 'More' }));
+    const labels = [...row.querySelectorAll('.pos-more-item')].map((b) => b.textContent);
+    expect(labels).toEqual(['Sizes & extras', 'Combo', 'Recipe', 'Sell from stock', 'Delete']);
+    expect(row.querySelector('.pos-more-item.text-danger')?.textContent).toBe('Delete');
+  });
+
   it('asks before deleting an item', async () => {
     const calls = mockApi({ ok: true, status: 204, json: async () => ({}) });
     renderPage();
     const row = (await screen.findByText('Samosa')).closest('tr');
+    fireEvent.click(within(row).getByRole('button', { name: 'More' }));
     fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Delete Samosa?');
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));

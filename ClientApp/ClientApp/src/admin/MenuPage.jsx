@@ -10,6 +10,7 @@ import RecipeDialog from './RecipeDialog';
 import StockLinkDialog from './StockLinkDialog';
 import { useCapabilities } from '../CapabilityContext';
 import FormDialog from '../ui/FormDialog';
+import RowMenu from '../ui/RowMenu';
 import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import { VegMark } from '../components/POSMenu';
@@ -272,8 +273,8 @@ export default function MenuPage() {
           {items.length === 0 ? (
             <StateMessage kind="empty" message={t('menu.empty')} />
           ) : shownItems.length > 0 && (
-            <div className="pos-card table-responsive">
-              <table className="table align-middle">
+            <div className="pos-card table-responsive pos-menu-table-wrap">
+              <table className="table align-middle pos-menu-table">
                 <thead>
                   <tr>
                     <th scope="col">{t('menu.name')}</th>
@@ -287,25 +288,27 @@ export default function MenuPage() {
                 <tbody>
                   {pageItems.map((item) => (
                     <tr key={item.id}>
-                      <td className="fw-semibold"><VegMark isVeg={item.isVeg} />{item.name}</td>
-                      <td>{item.category}</td>
-                      <td className="text-end text-nowrap">{formatMoney(item.price)}</td>
-                      <td className="text-end">{item.taxRate}%</td>
-                      <td>
+                      <td className="fw-semibold pos-menu-name-cell"><VegMark isVeg={item.isVeg} /><span>{item.name}</span></td>
+                      <td className="pos-menu-cat-cell" data-label={t('menu.category')}>{item.category}</td>
+                      <td className="text-end text-nowrap" data-label={t('menu.price')}>{formatMoney(item.price)}</td>
+                      <td className="text-end text-nowrap" data-label={t('menu.taxRate')}>{item.taxRate}%</td>
+                      <td data-label={t('menu.available')}>
                         <div className="form-check form-switch pos-switch">
                           <input className="form-check-input" type="checkbox" role="switch" id={`avail-${item.id}`} checked={item.isAvailable}
                             onChange={() => toggleAvailable(item)} aria-label={`${item.name}: ${t('menu.available')}`} />
                           <label className="form-check-label" htmlFor={`avail-${item.id}`}>{item.isAvailable ? t('menu.available') : t('menu.soldOut')}</label>
                         </div>
                       </td>
-                      <td>
-                        <div className="pos-row-actions">
+                      <td className="pos-menu-actions-cell">
+                        <div className="pos-menu-actions">
                           <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openItem(item)}>{t('menu.edit')}</button>
-                          <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setOptionsFor(item)}>{t('options.button')}</button>
-                          <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setComboFor(item)}>{t('combo.button')}</button>
-                          <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>
-                          {has('stock') && <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setStockLinkFor(item)}>{t('stockLink.button')}</button>}
-                          <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setDeleting(item)}>{t('menu.delete')}</button>
+                          <RowMenu label={t('orders.more')}>
+                            <button type="button" className="pos-more-item" onClick={() => setOptionsFor(item)}>{t('options.button')}</button>
+                            <button type="button" className="pos-more-item" onClick={() => setComboFor(item)}>{t('combo.button')}</button>
+                            <button type="button" className="pos-more-item" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>
+                            {has('stock') && <button type="button" className="pos-more-item" onClick={() => setStockLinkFor(item)}>{t('stockLink.button')}</button>}
+                            <button type="button" className="pos-more-item text-danger" onClick={() => setDeleting(item)}>{t('menu.delete')}</button>
+                          </RowMenu>
                         </div>
                       </td>
                     </tr>

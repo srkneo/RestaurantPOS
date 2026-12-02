@@ -7,7 +7,9 @@ import { addCategory, addItem, ok, ownerApi, signIn, uid } from './support/pos';
 async function openSellFromStock(page: Page, name: string) {
   await page.goto('/admin/menu');
   await page.getByLabel('Search items').fill(name);
-  await page.getByRole('row', { name: new RegExp(name) }).getByRole('button', { name: 'Sell from stock', exact: true }).click();
+  const row = page.getByRole('row', { name: new RegExp(name) });
+  await row.getByRole('button', { name: 'More' }).click();
+  await row.getByRole('button', { name: 'Sell from stock', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Sell ${name} from stock`, exact: true })).toBeVisible();
 }
 

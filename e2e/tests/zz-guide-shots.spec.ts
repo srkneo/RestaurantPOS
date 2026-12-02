@@ -81,7 +81,9 @@ test('guide screenshots', async ({ browser }) => {
   await shot(page, '23-menu', '/admin/menu');
   await shot(page, '24-menu-recipe', '/admin/menu', async () => {
     await page.locator('#menu-search').fill('Masala Tea');
-    await page.getByRole('row', { name: /Masala Tea/ }).getByRole('button', { name: 'Recipe', exact: true }).click();
+    const row = page.getByRole('row', { name: /Masala Tea/ });
+    await row.getByRole('button', { name: 'More' }).click();
+    await row.getByRole('button', { name: 'Recipe', exact: true }).click();
   });
   await shot(page, '25-tables', '/admin/tables');
   await shot(page, '26-reports', '/admin/reports');
