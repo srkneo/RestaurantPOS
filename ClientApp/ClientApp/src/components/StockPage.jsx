@@ -176,8 +176,8 @@ export default function StockPage() {
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && shown.length === 0 && <StateMessage kind="empty" message={t('stock.empty')} />}
       {loadState === 'ready' && shown.length > 0 && (
-        <div className="pos-card table-responsive">
-          <table className="table align-middle">
+        <div className="pos-card table-responsive pos-cards-wrap">
+          <table className="table align-middle pos-cards-table">
             <thead>
               <tr>
                 <th scope="col">{t('stock.name')}</th>
@@ -190,12 +190,12 @@ export default function StockPage() {
             <tbody>
               {shown.map((i) => (
                 <tr key={i.id}>
-                  <td>{i.name} {i.isLow && <span className="badge text-bg-warning"><Icon name="triangle-exclamation" className="me-1" />{t('stock.low')}</span>}</td>
-                  <td className="text-end fw-semibold text-nowrap">{qty(i.quantity)} {i.unit}</td>
-                  <td className="text-end text-nowrap">{i.lowLevel > 0 ? `${qty(i.lowLevel)} ${i.unit}` : '–'}</td>
-                  <td className="text-end text-nowrap">{i.costPerUnit != null ? formatMoney(i.costPerUnit) : '–'}</td>
-                  <td>
-                    <div className="d-flex flex-wrap gap-2">
+                  <td className="fw-semibold pos-cards-head-cell pos-wrap-cell"><span>{i.name}</span> {i.isLow && <span className="badge text-bg-warning"><Icon name="triangle-exclamation" className="me-1" />{t('stock.low')}</span>}</td>
+                  <td className="text-end fw-semibold text-nowrap" data-label={t('stock.quantity')}>{qty(i.quantity)} {i.unit}</td>
+                  <td className="text-end text-nowrap" data-label={t('stock.lowLevel')}>{i.lowLevel > 0 ? `${qty(i.lowLevel)} ${i.unit}` : '–'}</td>
+                  <td className="text-end text-nowrap" data-label={t('stock.cost')}>{i.costPerUnit != null ? formatMoney(i.costPerUnit) : '–'}</td>
+                  <td className="pos-cards-actions-cell">
+                    <div className="d-flex flex-wrap gap-2 justify-content-end">
                       <button type="button" className="btn btn-sm btn-primary" aria-label={t('stock.recordTitle', { name: i.name })} onClick={() => openMove(i)}>{t('stock.record')}</button>
                       <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={t('stock.historyTitle', { name: i.name })} onClick={() => openHistory(i)}>{t('stock.history')}</button>
                       {manager && <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`${t('stock.editBtn')} ${i.name}`} onClick={() => openItem(i)}>{t('stock.editBtn')}</button>}

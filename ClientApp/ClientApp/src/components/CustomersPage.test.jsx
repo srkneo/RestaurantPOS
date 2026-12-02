@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
@@ -52,5 +52,13 @@ describe('Loyalty guests page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
     expect(calls.find((c) => c.method === 'POST').body).toEqual({ name: 'Ravi', phone: '9000000000', consent: true });
+  });
+
+  it('uses shared phone card table markers with nowrap values (UX5)', async () => {
+    mock(() => [200, [asha]]);
+    show();
+    const row = (await screen.findByText('Asha')).closest('tr');
+    expect(row.closest('table')).toHaveClass('pos-cards-table');
+    expect(within(row).getByText('9825012345').closest('td')).toHaveAttribute('data-label', 'Mobile number');
   });
 });

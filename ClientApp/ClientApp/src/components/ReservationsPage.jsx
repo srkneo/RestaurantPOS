@@ -115,8 +115,8 @@ export default function ReservationsPage() {
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && list.length === 0 && <StateMessage kind="empty" message={t('res.empty')} />}
       {loadState === 'ready' && list.length > 0 && (
-        <div className="pos-card table-responsive">
-          <table className="table align-middle">
+        <div className="pos-card table-responsive pos-cards-wrap">
+          <table className="table align-middle pos-cards-table">
             <thead>
               <tr>
                 <th scope="col">{t('res.time')}</th>
@@ -131,22 +131,24 @@ export default function ReservationsPage() {
             <tbody>
               {list.map((r) => (
                 <tr key={r.id}>
-                  <td className="fw-semibold text-nowrap">{r.time}</td>
-                  <td>
-                    <div>{r.customerName}</div>
-                    {r.phone && <a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`} className="small">{r.phone}</a>}
+                  <td className="fw-semibold text-nowrap" data-label={t('res.time')}>{r.time}</td>
+                  <td className="pos-wrap-cell" data-label={t('res.name')}>
+                    <div className="text-end text-md-start">
+                      <div>{r.customerName}</div>
+                      {r.phone && <a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`} className="small text-nowrap d-inline-block">{r.phone}</a>}
+                    </div>
                   </td>
-                  <td>{r.people}</td>
-                  <td>{r.tableNumber ? t('res.tableN', { number: r.tableNumber }) : t('res.anyTable')}</td>
-                  <td>{r.note ?? ''}</td>
-                  <td><span className={`badge ${BADGE[r.status] ?? 'text-bg-secondary'}`}>{t(`res.status.${r.status}`)}</span></td>
-                  <td>
-                    <div className="d-flex flex-wrap gap-2">
+                  <td data-label={t('res.people')}>{r.people}</td>
+                  <td className="text-nowrap" data-label={t('res.table')}>{r.tableNumber ? t('res.tableN', { number: r.tableNumber }) : t('res.anyTable')}</td>
+                  <td className="pos-wrap-cell" data-label={t('res.note')}>{r.note ?? ''}</td>
+                  <td data-label={t('res.statusCol')}><span className={`badge ${BADGE[r.status] ?? 'text-bg-secondary'}`}>{t(`res.status.${r.status}`)}</span></td>
+                  <td className="pos-cards-actions-cell">
+                    <div className="d-flex flex-wrap gap-2 justify-content-end">
                       {r.status === 'Booked' ? (
                         <>
                           <button type="button" className="btn btn-sm btn-primary" aria-label={`${t('res.seat')} ${r.customerName}`} onClick={() => setStatus(r, 'Seated')}><Icon name="chair" className="me-1" />{t('res.seat')}</button>
                           <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`${t('res.editBtn')} ${r.customerName}`} onClick={() => open(r)}><Icon name="pen" className="me-1" />{t('res.editBtn')}</button>
-                          <button type="button" className="btn btn-sm btn-outline-warning" aria-label={`${t('res.noShow')} ${r.customerName}`} onClick={() => setStatus(r, 'NoShow')}><Icon name="user-xmark" className="me-1" />{t('res.noShow')}</button>
+                          <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`${t('res.noShow')} ${r.customerName}`} onClick={() => setStatus(r, 'NoShow')}><Icon name="user-xmark" className="me-1" />{t('res.noShow')}</button>
                           <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`${t('res.cancel')} ${r.customerName}`} onClick={() => setStatus(r, 'Cancelled')}><Icon name="ban" className="me-1" />{t('res.cancel')}</button>
                         </>
                       ) : (

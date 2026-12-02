@@ -186,8 +186,8 @@ export default function CustomersPage() {
       {loadState === 'ready' && list.length > 0 && (
         <>
           <Pager page={paged.page} pageCount={paged.pageCount} total={paged.total} onPage={paged.setPage} pageSize={paged.pageSize} onPageSize={paged.setPageSize} />
-          <div className="pos-card table-responsive">
-            <table className="table align-middle">
+          <div className="pos-card table-responsive pos-cards-wrap">
+            <table className="table align-middle pos-cards-table">
               <thead>
                 <tr>
                   <th scope="col">{t('cust.name')}</th>
@@ -202,14 +202,14 @@ export default function CustomersPage() {
               <tbody>
                 {paged.pageItems.map((c) => (
                   <tr key={c.id}>
-                    <td className="fw-semibold">{c.name}</td>
-                    <td><a href={`tel:${c.phone}`}>{c.phone}</a></td>
-                    <td className="text-end fw-semibold">{c.points}</td>
-                    <td className="text-end">{c.visits}</td>
-                    <td className="text-end">{formatMoney(c.spent)}</td>
-                    <td>{shortDate(c.lastVisitAt)}</td>
-                    <td>
-                      <div className="d-flex flex-wrap gap-2">
+                    <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{c.name}</td>
+                    <td className="text-nowrap" data-label={t('cust.phone')}><a href={`tel:${c.phone}`}>{c.phone}</a></td>
+                    <td className="text-end fw-semibold text-nowrap" data-label={t('cust.points')}>{c.points}</td>
+                    <td className="text-end text-nowrap" data-label={t('cust.visits')}>{c.visits}</td>
+                    <td className="text-end text-nowrap" data-label={t('cust.spent')}>{formatMoney(c.spent)}</td>
+                    <td className="text-nowrap" data-label={t('cust.lastVisit')}>{shortDate(c.lastVisitAt)}</td>
+                    <td className="pos-cards-actions-cell">
+                      <div className="d-flex flex-wrap gap-2 justify-content-end">
                         <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`${t('cust.history')} ${c.name}`} onClick={() => showHistory(c)}><Icon name="receipt" />{t('cust.history')}</button>
                         <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={`${t('cust.edit')} ${c.name}`} onClick={() => open(c)}><Icon name="pen" />{t('cust.edit')}</button>
                         {isManager && (
