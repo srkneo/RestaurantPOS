@@ -253,4 +253,21 @@ describe('POS screen', () => {
     act(() => { handlers.OrderStatusChanged({ orderId: 5, tokenNumber: 12, status: 'Ready' }); });
     expect(screen.getByText('Order 12 is ready')).toBeInTheDocument();
   });
+
+  it('table grid uses the standard dialog header and closes with X or Escape (UX3)', async () => {
+    mockApi();
+    renderPos();
+    fireEvent.click(await screen.findByLabelText('Table'));
+    const grid = screen.getByRole('dialog', { name: 'Tables' });
+    expect(grid).toHaveClass('pos-dialog', 'pos-dialog-wide');
+    expect(grid.parentElement).toHaveClass('pos-overlay');
+
+    fireEvent.click(within(grid).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog', { name: 'Tables' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Table'));
+    expect(screen.getByRole('dialog', { name: 'Tables' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Tables' })).not.toBeInTheDocument();
+  });
 });
