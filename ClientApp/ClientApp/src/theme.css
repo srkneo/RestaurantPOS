@@ -250,3 +250,50 @@ form.pos-card, details.pos-card { padding: 24px; }
   background: var(--pos-surface); border: 1px solid var(--pos-border);
 }
 .pos-login-card h1 { margin: 0; font-size: 28px; }
+
+/* Stacked card tables on phones (UX5/UX6): keep tabular layout on desktop/tablet, convert to readable cards below 768px. */
+.pos-wrap-cell { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+  .pos-card.pos-cards-wrap { background: transparent; border: 0; overflow-x: visible; }
+  .pos-cards-table thead { display: none; }
+  .pos-cards-table, .pos-cards-table tbody, .pos-cards-table tr, .pos-cards-table td { display: block; width: 100%; }
+  .pos-cards-table tbody tr {
+    background: var(--pos-surface);
+    border: 1px solid var(--pos-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .pos-cards-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border: 0;
+    white-space: normal;
+  }
+  .pos-cards-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pos-muted);
+    flex-shrink: 0;
+  }
+  .pos-cards-table td.pos-cards-head-cell {
+    font-size: 17px;
+    padding-top: 0;
+    padding-bottom: 8px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pos-cards-table td.pos-cards-head-cell::before { display: none; }
+  .pos-cards-table td.pos-cards-actions-cell {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--pos-border);
+    justify-content: flex-end;
+  }
+  .pos-cards-table td.pos-cards-actions-cell::before { display: none; }
+}

@@ -96,8 +96,8 @@ export default function ExpensesPage() {
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
       {loadState === 'ready' && data.expenses.length === 0 && <StateMessage kind="empty" message={t('expenses.empty')} />}
       {loadState === 'ready' && data.expenses.length > 0 && (
-        <div className="pos-card table-responsive">
-          <table className="table align-middle">
+        <div className="pos-card table-responsive pos-cards-wrap">
+          <table className="table align-middle pos-cards-table">
             <thead>
               <tr>
                 <th scope="col">{t('expenses.time')}</th>
@@ -110,11 +110,11 @@ export default function ExpensesPage() {
             <tbody>
               {data.expenses.map((e) => (
                 <tr key={e.id}>
-                  <td className="text-nowrap">{parseServerDate(e.at)?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) ?? ''}</td>
-                  <td>{t(`expenses.cat.${e.category}`)}</td>
-                  <td>{t(`expenses.from.${e.paidFrom}`)}</td>
-                  <td>{e.note ?? ''}</td>
-                  <td className="text-end fw-semibold">{formatMoney(e.amount)}</td>
+                  <td className="text-nowrap" data-label={t('expenses.time')}>{parseServerDate(e.at)?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) ?? ''}</td>
+                  <td className="pos-cards-head-cell" data-label={t('expenses.category')}>{t(`expenses.cat.${e.category}`)}</td>
+                  <td data-label={t('expenses.paidFrom')}>{t(`expenses.from.${e.paidFrom}`)}</td>
+                  <td className="pos-wrap-cell" data-label={t('expenses.note')}>{e.note ?? ''}</td>
+                  <td className="text-end fw-semibold text-nowrap" data-label={t('expenses.amount')}>{formatMoney(e.amount)}</td>
                 </tr>
               ))}
             </tbody>

@@ -106,4 +106,10 @@ describe('Close X on every pop-up (FIX9)', () => {
     expect(css).toMatch(/\.btn-outline-primary\s*\{[^}]*--pos-accent/);
     expect(css).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{[^}]*\.pos-header\s*\{/);
   });
+
+  it('theme defines shared stacked phone cards rule .pos-cards-table below 768px (UX5)', () => {
+    const css = readFileSync(resolve(__dirname, '../theme.css'), 'utf8');
+    expect(css).toContain('.pos-card.pos-cards-wrap');
+    expect(css).toContain('.pos-cards-table td[data-label]::before');
+  });
 });
