@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
@@ -69,5 +69,16 @@ describe('Reservations page', () => {
     expect(await screen.findByText('Booked: Mehta at 20:00.')).toBeInTheDocument();
     const post = calls.filter((c) => c.method === 'POST').pop();
     expect(post.body).toMatchObject({ customerName: 'Mehta', people: 6, time: '20:00', tableId: 7, phone: null, note: null });
+  });
+
+  it('uses shared phone card table markers and a neutral No-show button (UX5)', async () => {
+    mock(() => [200, [booked]]);
+    show();
+    const row = (await screen.findByText('Patel family')).closest('tr');
+    expect(row.closest('table')).toHaveClass('pos-cards-table');
+    const noShow = within(row).getByRole('button', { name: 'No-show Patel family' });
+    expect(noShow).toHaveClass('btn-outline-secondary');
+    expect(noShow).not.toHaveClass('btn-outline-warning');
+    expect(row.querySelector('[data-label="Note"]')).toBeInTheDocument();
   });
 });

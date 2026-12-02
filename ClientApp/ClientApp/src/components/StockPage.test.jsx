@@ -93,5 +93,8 @@ describe('Stock page', () => {
     expect(await screen.findByRole('button', { name: 'Record for Milk' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add stock item' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit Milk' })).not.toBeInTheDocument();
+    const table = screen.getByRole('button', { name: 'Record for Milk' }).closest('table');
+    expect(table).toHaveClass('pos-cards-table');
+    expect(table.querySelector('[data-label="In stock"]')).toBeInTheDocument();
   });
 });
