@@ -34,7 +34,9 @@ test('C7c recipes switched off: the Recipe dialog shows the message and cannot s
     route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ message: RECIPES_OFF, capability: 'recipes' }) }));
   await page.goto('/admin/menu');
   await page.locator('#menu-search').fill(`Cap chai ${id}`);
-  await page.getByRole('row', { name: new RegExp(`Cap chai ${id}`) }).getByRole('button', { name: 'Recipe', exact: true }).click();
+  const row = page.getByRole('row', { name: new RegExp(`Cap chai ${id}`) });
+  await row.getByRole('button', { name: 'More' }).click();
+  await row.getByRole('button', { name: 'Recipe', exact: true }).click();
   await expect(page.getByText(RECIPES_OFF)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save recipe' })).toBeDisabled();
 });

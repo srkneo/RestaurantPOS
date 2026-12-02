@@ -15,7 +15,9 @@ test('FIX5 an item sold by kg takes only the amount sold from stock', async ({ p
   await signIn(page);
   await page.goto('/admin/menu');
   await page.locator('#menu-search').fill(`Fix5 paneer ${id}`);
-  await page.getByRole('row', { name: new RegExp(`Fix5 paneer ${id}`) }).getByRole('button', { name: 'Recipe', exact: true }).click();
+  const paneerRow = page.getByRole('row', { name: new RegExp(`Fix5 paneer ${id}`) });
+  await paneerRow.getByRole('button', { name: 'More' }).click();
+  await paneerRow.getByRole('button', { name: 'Recipe', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Recipe of Fix5 paneer ${id}` })).toBeVisible();
   await expect(page.getByText(KG)).toBeVisible();
   await page.getByLabel('Stock item 1').selectOption(String(stock.id));
@@ -48,7 +50,9 @@ test('FIX5 a piece item keeps the one portion text in its Recipe window', async 
   await signIn(page);
   await page.goto('/admin/menu');
   await page.locator('#menu-search').fill(`Fix5 samosa ${id}`);
-  await page.getByRole('row', { name: new RegExp(`Fix5 samosa ${id}`) }).getByRole('button', { name: 'Recipe', exact: true }).click();
+  const samosaRow = page.getByRole('row', { name: new RegExp(`Fix5 samosa ${id}`) });
+  await samosaRow.getByRole('button', { name: 'More' }).click();
+  await samosaRow.getByRole('button', { name: 'Recipe', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Recipe of Fix5 samosa ${id}` })).toBeVisible();
   await expect(page.getByText(PORTION)).toBeVisible();
   await expect(page.getByText(KG)).toHaveCount(0);

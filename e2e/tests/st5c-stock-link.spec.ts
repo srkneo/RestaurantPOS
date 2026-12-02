@@ -6,7 +6,9 @@ import { addCategory, addItem, addOnPos, ok, ownerApi, placedToken, signIn, uid 
 async function openSellFromStock(page: Page, name: string) {
   await page.goto('/admin/menu');
   await page.getByLabel('Search items').fill(name);
-  await page.getByRole('row', { name: new RegExp(name) }).getByRole('button', { name: 'Sell from stock', exact: true }).click();
+  const row = page.getByRole('row', { name: new RegExp(name) });
+  await row.getByRole('button', { name: 'More' }).click();
+  await row.getByRole('button', { name: 'Sell from stock', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Sell ${name} from stock`, exact: true })).toBeVisible();
 }
 
@@ -120,6 +122,7 @@ test('ST5c a business without stock sees no Sell from stock button', async ({ pa
   await page.goto('/admin/menu');
   await page.getByLabel('Search items').fill(name);
   const row = page.getByRole('row', { name: new RegExp(name) });
+  await row.getByRole('button', { name: 'More' }).click();
   await expect(row.getByRole('button', { name: 'Recipe', exact: true })).toBeVisible();
   await expect(row.getByRole('button', { name: 'Sell from stock', exact: true })).toHaveCount(0);
 });

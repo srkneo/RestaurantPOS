@@ -3,3 +3,44 @@
 .pos-switch { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-left: 0; margin: 0; }
 .pos-switch .form-check-input { width: 44px; height: 24px; margin: 0; float: none; }
 .pos-switch .form-check-input:checked { background-color: var(--pos-accent); border-color: var(--pos-accent); }
+.pos-menu-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; }
+.pos-menu-name-cell, .pos-menu-cat-cell { overflow-wrap: anywhere; }
+
+@media (max-width: 767.98px) {
+  .pos-menu-table-wrap { background: transparent; border: 0; }
+  .pos-menu-table thead { display: none; }
+  .pos-menu-table, .pos-menu-table tbody, .pos-menu-table tr, .pos-menu-table td { display: block; width: 100%; }
+  .pos-menu-table tbody tr {
+    background: var(--pos-surface);
+    border: 1px solid var(--pos-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .pos-menu-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border: 0;
+    white-space: normal;
+  }
+  .pos-menu-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pos-muted);
+    flex-shrink: 0;
+  }
+  .pos-menu-table td.pos-menu-name-cell { font-size: 17px; padding-top: 0; padding-bottom: 8px; justify-content: flex-start; gap: 8px; }
+  .pos-menu-table td.pos-menu-name-cell::before { display: none; }
+  .pos-menu-table td.pos-menu-actions-cell {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--pos-border);
+    justify-content: flex-end;
+  }
+  .pos-menu-table td.pos-menu-actions-cell::before { display: none; }
+  .pos-menu-table .pos-switch { min-height: 40px; }
+}
