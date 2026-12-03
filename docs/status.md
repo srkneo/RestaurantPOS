@@ -55,6 +55,7 @@ Rules: one new task per scheduled run (4h), only when tasks/queue has no task fi
 - UX6 admin tables phone cards (Staff, Tables, ActivityLog, ShopLicences; from UX2; CSS and markup only, no behaviour change): stacked card layout below 767.98px, overflow-wrap on staff emails and audit JSON details, consistent flex gap on TablesPage actions; Vitest and Playwright phone viewport checks: done (PR #321, merged 3 Dec 04:00 IST; tests reviewed (Claude's tests, merged unchanged); first-try pass, 28 min)
 
 - DEMO1 screenshots per outlet type for WhatsApp demo videos (Mahesh, 3 Dec 12:20): bakery, dairy, takeaway counter (no grocery until phase 6); SHOTS=1 e2e script + scripts/type-shots.ps1, files to E:\Projects\guide-screens\<type>\ (spec: tasks/specs/DEMO1-type-screenshots.md; does NOT block RELEASE v2.5.5): done (PR #324, merged 3 Dec 12:55 IST, 28 min)
+- FAV1 favourite dishes at the top of the POS menu (Mahesh, 3 Dec 18:08: positions are too complex; one star click on the Menu page makes a dish favourite, favourites first in POS All plus a Favourites chip, owner and manager only, max 24) (spec: tasks/specs/FAV1-favourite-dishes.md): todo
 
 ## Phase 1: rename to AllInOne POS
 - RN1 app name in one i18n key (app.name) on all screens, title, PWA manifest, index.html: done (PR #253)
@@ -93,8 +94,9 @@ Rules: one new task per scheduled run (4h), only when tasks/queue has no task fi
 - RELEASE: v2.5.5 (quick-win outlet types OT2): done (CL5 PR #323; tagged 3 Dec 13:03 IST, release.yml success)
 
 ## Quality guards (after the quick-win outlet types, before phase 3; see "Engineering rules" in docs/architecture.md)
-- QA1 architecture test: a test that fails the build when core code references a module (Reservations, Loyalty, Inventory ...) or a module reads another module's tables; list the allowed directions in the test (spec: tasks/specs/QA1-architecture-test.md): done (v2.5-0QA1-architecture-test.txt, 3 Dec 2026)
-- QA2 capability matrix test: for every capability, with it off every endpoint of that module gives 403 and its menu entries are hidden, with it on they work; driven by the capability list, so new capabilities are covered automatically (spec: tasks/specs/QA2-capability-matrix.md): todo
+- QA1 architecture test: a test that fails the build when core code references a module (Reservations, Loyalty, Inventory ...) or a module reads another module's tables; list the allowed directions in the test (spec: tasks/specs/QA1-architecture-test.md): done (PR #325, merged 3 Dec 17:17 IST, first-try pass, 44 min)
+- QA2 capability matrix test: for every capability, with it off every endpoint of that module gives 403 and its menu entries are hidden, with it on they work; driven by the capability list, so new capabilities are covered automatically (spec: tasks/specs/QA2-capability-matrix.md): done QA2a (v2.5-0QA2a-capability-matrix.txt, 3 Dec 2026)
+  - QA2b combos, shifts, credit notes and expenses behind the capability filter (from QA2a gaps): todo
 - QA4 adapter framework for integrations (needed before online ordering): one interface per outside service (payment gateway, delivery aggregator, WhatsApp, Tally, GST), a fake for tests, contract tests with recorded responses, signed and idempotent webhooks, timeouts and retries, never inside the billing path (billing keeps working when the service is down) (spec: tasks/specs/QA4-adapter-framework.md): todo
 - QA5 release watch: after each release, the hourly check reads the error alerts (aider-logs and GitHub, Sentry if reachable); if errors jump, it pauses new roadmap work, tells Mahesh, and suggests rollback (write rollback steps in the runbook) (spec: tasks/specs/QA5-release-watch.md): todo
 
