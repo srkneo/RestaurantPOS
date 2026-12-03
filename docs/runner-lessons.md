@@ -113,3 +113,6 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## Final check fails on a slow first test, not on the task (DOC13, 30 Nov)
 - DOC13 was docs only; the docs step passed but the final check failed on an unrelated Vitest (CustomersPageRoles 'manager forgets a guest', first test of its file): `findByRole` waits only 1 s by default and the page was still showing Loading... under 117 parallel workers. Not a code bug: give the first wait for loaded data `{ timeout: 5000 }` (third argument of findBy*) and re-queue the task with that one test fix as a first section, the passed steps copied unchanged. New Claude tests: the first `findBy*` after render that waits for fetched data passes `{ timeout: 5000 }`.
+
+## Old negative tests using a newly-added key fail when that key ships (OT2, 3 Dec)
+- C9/C9b used "food-truck" as an unknown outlet type, so OT2 failed on two existing tests (`PlatformFeaturesTests`, `PlatformOutletTypeTests`). When adding an outlet type or capability key, grep master tests for that key and update any old negative test expecting unknown to a non-roadmap key (e.g. "night-club"), and say why in the task title.
