@@ -94,6 +94,7 @@ namespace POSSystem.Data
 
             // Menu: existing items stay available and veg; GST 5% unless set. Sentinels let EF send false/0 explicitly.
             modelBuilder.Entity<MenuItem>().Property(m => m.IsAvailable).HasDefaultValue(true).HasSentinel(true);
+            modelBuilder.Entity<MenuItem>().Property(m => m.IsFavorite).HasDefaultValue(false);
             modelBuilder.Entity<RestaurantTable>().Property(t => t.IsActive).HasDefaultValue(true).HasSentinel(true);
 
             modelBuilder.Entity<OutletLogo>(b =>

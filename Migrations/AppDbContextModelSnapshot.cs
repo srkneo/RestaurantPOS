@@ -1926,6 +1926,11 @@ namespace RestaurantPOS.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsFavorite")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsVeg")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
