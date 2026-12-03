@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.5 (3 Dec 2026): three new outlet types, WhatsApp bill link and phone-friendly screens
+
+- **Three new outlet types**: Food truck (takeaway with token numbers and kitchen screen), Fruit and vegetable shop (sold by kg, simple counter), and Meat and fish shop (sold by kg, simple counter), each with its own demo menu and names in English, Gujarati and Hindi.
+- **WhatsApp bill link**: "Send on WhatsApp" now includes a signed link so customers can open and print their bill without signing in (with phone numbers redacted and an optional feedback link).
+- **Phone-friendly screens and cleaner Menu actions**: Menu, Reservations, Stock, Customers, Expenses, Staff, Tables, Activity log and Shop licences turn into clean cards on phones; Menu rows group extra actions under "More"; the POS header fits phones better and outline buttons match the green theme.
+- **Security update**: updated frontend dependencies to fix a reported ws package advisory.
+
 ## v2.5.4 (1 Dec 2026): pop-up header fix and cleaner Platform Businesses screen
 
 - **Pop-up headers no longer clip buttons or fields**: fixed the sticky top bar in pop-up windows (such as "How much?" for milk, paneer or chaas) so the first row of quick buttons and fields sits cleanly below the header.
