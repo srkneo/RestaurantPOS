@@ -119,3 +119,9 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## Architecture test (QA1)
 - QA1 fails with 'uses X from Y': do not add the line by reflex; call the other module through its service/interface or move the code; only add the line when the design really needs it, with the reason in the title. 'no longer happens': delete the line.
+
+## Capability matrix (QA2)
+- QA2 EveryCapabilityIsCoveredOrListed fails after adding a capability: put its endpoints behind RequireCapability (route or group) or list it as UI-only with a reason.
+
+## One convention per RequireCapability (QA2a, 3 Dec 20:54)
+- QA2a-metadata added the endpoint metadata as a second convention (`builder.Add(...)` + `AddEndpointFilter(...)`). The old test CapabilityFilterTests.RequireCapability_AddsOneFilter_AndReturnsTheSameBuilder asserts exactly ONE convention, so the section failed, its code was dropped, and the final check then failed to compile CapabilityMatrixTests (CapabilityMetadata missing). Fix: add the metadata AND the filter inside one convention (`e.Metadata.Add(...)` and `e.FilterFactories.Add(...)`), exact code in tasks/specs/QA2-capability-matrix.md. Before changing a shared helper, search the tests for the helper's name and read what they assert.

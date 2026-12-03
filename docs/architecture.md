@@ -75,7 +75,7 @@ More outlet types and integrations must not make the system fragile. Every chang
 |---|---|
 | Unit tests with negative cases | wrong input, wrong role, limits, another business's data |
 | Real PostgreSQL tests | column types, JSON, migrations (in-memory tests miss them) |
-| Capability matrix (QA2) | a switched-off feature leaking through |
+| Capability matrix (QA2) | a switched-off feature leaking through (`RestaurantPOS.Tests/CapabilityMatrixTests.cs`, `CapabilityKeysInSyncTests.cs` and `ClientApp/ClientApp/src/CapabilityMatrix.test.jsx`); every new capability must put its endpoints behind `RequireCapability` or list a UI-only reason |
 | E2E per outlet type (QA3) | one type breaking another |
 | Adapter contract tests (QA4) | integration surprises |
 | Upgrade test on a copy of a shop database | shop PC update failures |
