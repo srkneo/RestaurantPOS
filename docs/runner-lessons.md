@@ -116,3 +116,6 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## Old negative tests using a newly-added key fail when that key ships (OT2, 3 Dec)
 - C9/C9b used "food-truck" as an unknown outlet type, so OT2 failed on two existing tests (`PlatformFeaturesTests`, `PlatformOutletTypeTests`). When adding an outlet type or capability key, grep master tests for that key and update any old negative test expecting unknown to a non-roadmap key (e.g. "night-club"), and say why in the task title.
+
+## Architecture test (QA1)
+- QA1 fails with 'uses X from Y': do not add the line by reflex; call the other module through its service/interface or move the code; only add the line when the design really needs it, with the reason in the title. 'no longer happens': delete the line.

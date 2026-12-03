@@ -62,7 +62,7 @@ More outlet types and integrations must not make the system fragile. Every chang
 **1. Every feature in its own box**
 - Each capability is a module behind its switch. Switched off, its code never runs: menus hide it and the server refuses it (403).
 - The core never depends on a module. Modules do not read each other's tables; they talk through small interfaces or events (the event outbox).
-- An architecture test (QA1) fails the build when this is broken.
+- An architecture test (QA1, `RestaurantPOS.Tests/ArchitectureTests.cs`) fails the build when this is broken. A dependency is flagged when a file under `Modules/<X>/`, `Shared/` or `POSSystem/` (counted as `Core`) uses a declared type owned exclusively by another area (comments, strings, member access after `.`, local constants, `Customer` and the kernel types `AppDbContext`, `TenantEntity`, `AppUser`, `AuthSetup`, `RateLimits`, `Capabilities`, `CapabilityFilter`, `PlanCapabilities`, `LicenceService`, `BusinessClock`, `Outlet`, `OutletSettings`, `Tenant`, `TenantStatus`, `AuditLog` are allowed), or when a module reads another area's `DbSet` (except `Tenants`, `Outlets`, `AuditLogs`, `OutletLogos`). Existing cross-module debt is pinned in `RestaurantPOS.Tests/Architecture/allowed-dependencies.txt`, which may only shrink: M2 and later tasks remove lines, and adding a new line requires stating the reason in the task title.
 
 **2. Every integration is a plug-in adapter (QA4)**
 - Payment gateway, delivery aggregators (UrbanPiper for Swiggy and Zomato), WhatsApp, Tally and GST each sit behind one interface, with a fake for tests and contract tests with recorded responses.
