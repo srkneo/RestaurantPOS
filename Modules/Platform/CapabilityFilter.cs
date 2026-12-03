@@ -51,13 +51,22 @@ namespace POSSystem.Platform
         }
     }
 
+    public sealed record CapabilityMetadata(string Key);
+
     public static class CapabilityFilterExtensions
     {
         // endpoint.RequireCapability(Capabilities.Reservations) on a route or a route group.
         public static TBuilder RequireCapability<TBuilder>(this TBuilder builder, string key) where TBuilder : IEndpointConventionBuilder
         {
             if (builder == null) throw new ArgumentException("Endpoint is missing.");
-            return builder.AddEndpointFilter(new CapabilityFilter(key));
+            var filter = new CapabilityFilter(key);
+            // One convention for both (CapabilityFilterTests expects exactly one): metadata for the QA2 matrix and the C6 filter.
+            builder.Add(e =>
+            {
+                e.Metadata.Add(new CapabilityMetadata(key));
+                e.FilterFactories.Add((context, next) => invocation => filter.InvokeAsync(invocation, next));
+            });
+            return builder;
         }
     }
 }
