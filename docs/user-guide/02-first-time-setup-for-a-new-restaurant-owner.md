@@ -36,7 +36,7 @@ What it is for: how bills are calculated and printed.
 
 What it is for: how your outlet works.
 
-- **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy, sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)" in your language; ask your provider to change it.
+- **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy, sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop, food truck, fruit and vegetable shop, meat and fish shop or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)" in your language; ask your provider to change it.
 - **Order types**: dine-in, takeaway or both; which one is the default.
 - **Customer name / phone** for takeaway: off, optional or required.
 - **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
@@ -82,8 +82,10 @@ Your provider can set these outlet types:
 - **Ice-cream parlour**: takeaway only, simple counter. Put cup and cone sizes and toppings under **Sizes & extras** on the Menu page.
 - **Tea and coffee stall** and **Pan shop**: takeaway only, simple counter, the fastest billing.
 - **Juice bar**: takeaway with token numbers and the kitchen screen (the juice is made after the order), no simple counter.
+- **Food truck**: takeaway with token numbers and the kitchen screen, like the juice bar, no simple counter. Where the internet is weak, run it on the Shop PC edition (page 10), which keeps billing without internet.
+- **Fruit and vegetable shop** and **Meat and fish shop**: takeaway only, simple counter. Vegetables, fruit, chicken, mutton and fish are sold by the kg (**Sold by: Per kg**); bananas by the dozen, coconuts and egg trays by the piece.
 
-All of them except the juice bar come with **Simple counter** (no table or customer name, the bill opens right after the order). Only your provider can switch it on or off.
+All of them except the juice bar and the food truck come with **Simple counter** (no table or customer name, the bill opens right after the order). Only your provider can switch it on or off.
 
 ## Sign-in security – Admin ▾ → Security
 

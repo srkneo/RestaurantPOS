@@ -243,7 +243,7 @@ namespace RestaurantPOS.Tests
         }
 
         [Theory]
-        [InlineData("food-truck")]
+        [InlineData("night-club")]
         [InlineData("")]
         [InlineData(null)]
         public async Task Update_WithoutAKnownType_Returns400_AndChangesNothing(string? outletType)

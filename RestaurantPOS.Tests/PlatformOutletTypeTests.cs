@@ -228,7 +228,7 @@ namespace RestaurantPOS.Tests
             using var f = Build();
             var before = InDb(f, db => db.Tenants.IgnoreQueryFilters().Count());
             var email = NewEmail();
-            var response = await Platform(f).PostAsync("/api/platform/tenants", Body(email, "food-truck", null));
+            var response = await Platform(f).PostAsync("/api/platform/tenants", Body(email, "night-club", null));
             Assert.Equal("Choose a known outlet type.", await Refused(response, "outlettype"));
             Assert.Equal(before, InDb(f, db => db.Tenants.IgnoreQueryFilters().Count()));
             Assert.False(InDb(f, db => db.Users.IgnoreQueryFilters().Any(u => u.Email == email)));

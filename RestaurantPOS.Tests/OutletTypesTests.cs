@@ -11,7 +11,7 @@ namespace RestaurantPOS.Tests
     // C2: outlet types owned by the platform. Pure unit tests, no HTTP endpoint yet (C9 adds the platform screen).
     public class OutletTypesTests
     {
-        private static readonly string[] TypeKeys = { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop" };
+        private static readonly string[] TypeKeys = { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop", "food-truck", "fruit-veg-shop", "meat-fish-shop" };
 
         [Fact]
         public void All_ListsTheTypesInOrder()

@@ -82,6 +82,9 @@ namespace RestaurantPOS.Tests
         [InlineData("juice-bar")]
         [InlineData("tea-stall")]
         [InlineData("pan-shop")]
+        [InlineData("food-truck")]
+        [InlineData("fruit-veg-shop")]
+        [InlineData("meat-fish-shop")]
         public async Task DemoData_FitsTheOutletType(string type)
         {
             using var f = Build();

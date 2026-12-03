@@ -81,9 +81,9 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
-        public void All_ListsElevenTypes_OldSixFirst()
+        public void All_ListsTheTypes_OldSixFirst()
         {
-            Assert.Equal(new[] { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop" }, OutletTypes.Keys.ToArray());
+            Assert.Equal(new[] { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop", "food-truck", "fruit-veg-shop", "meat-fish-shop" }, OutletTypes.Keys.ToArray());
         }
 
         [Fact]
