@@ -54,6 +54,8 @@ Rules: one new task per scheduled run (4h), only when tasks/queue has no task fi
 - UX5 operational tables phone cards (Reservations, Stock, Customers, Expenses; from UX2; CSS and markup only, no behaviour change): stacked card layout below 767.98px, text-nowrap on phones/amounts/times, overflow-wrap on long notes/names, neutral No show button; Vitest and Playwright phone viewport checks: done (PR #320, merged 3 Dec 00:08 IST; runner Wait-Merge timed out before CI finished)
 - UX6 admin tables phone cards (Staff, Tables, ActivityLog, ShopLicences; from UX2; CSS and markup only, no behaviour change): stacked card layout below 767.98px, overflow-wrap on staff emails and audit JSON details, consistent flex gap on TablesPage actions; Vitest and Playwright phone viewport checks: done (PR #321, merged 3 Dec 04:00 IST; tests reviewed (Claude's tests, merged unchanged); first-try pass, 28 min)
 
+- DEMO1 screenshots per outlet type for WhatsApp demo videos (Mahesh, 3 Dec 12:20): bakery, dairy, takeaway counter (no grocery until phase 6); SHOTS=1 e2e script + scripts/type-shots.ps1, files to E:\Projects\guide-screens\<type>\ (spec: tasks/specs/DEMO1-type-screenshots.md; does NOT block RELEASE v2.5.5): done (merged by the runner; written by Claude in chat)
+
 ## Phase 1: rename to AllInOne POS
 - RN1 app name in one i18n key (app.name) on all screens, title, PWA manifest, index.html: done (PR #253)
 - RN2 printed and sent texts (bill and KOT footer, licence texts, Telegram and email, authenticator issuer): done (PR #255)
