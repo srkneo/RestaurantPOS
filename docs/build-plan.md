@@ -75,7 +75,7 @@ Today's modules: Billing, Inventory, Loyalty, Menu, Orders, Platform, Reservatio
 The six existing types (restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy) stay exactly as they are. New types, each with capabilities, a settings preset, a demo menu and names in English, Gujarati and Hindi:
 
 - **OT1:** sweet shop / farsan (by kg), ice-cream parlour, juice bar, tea and coffee stall, pan shop. Keys sweet-shop, ice-cream-parlour, juice-bar, tea-stall, pan-shop; all takeaway only; all but the juice bar use the simple counter; the juice bar keeps tokens and the kitchen screen.
-- **OT2:** food truck, fruit and vegetable shop (by kg), meat and fish shop (by kg). Keys food-truck, fruit-veg-shop, meat-fish-shop; all takeaway only; the two shops use the simple counter and sell by weight; the food truck keeps tokens and the kitchen screen; works offline means the Shop PC edition (no new offline code).
+- **OT2:** food truck, fruit and vegetable shop (by kg). Keys food-truck, fruit-veg-shop; both takeaway only; the shop uses the simple counter and sells by weight; the food truck keeps tokens and the kitchen screen; works offline means the Shop PC edition (no new offline code).
 - Release v2.5.1.
 
 Ideas for later (not planned yet): tiffin service or mess (meal subscriptions), caterer or banquet (advance orders and deposits), corporate canteen or food court (employee wallet), clothing and footwear (size and colour variants), mobile and electronics (IMEI and warranty), hardware and stationery, optical store, salon or spa (appointments, staff commission), laundry.

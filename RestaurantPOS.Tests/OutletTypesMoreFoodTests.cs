@@ -18,18 +18,18 @@ using Xunit;
 
 namespace RestaurantPOS.Tests
 {
-    // OT2: three more food outlet types (food truck, fruit and vegetable shop, meat and fish shop). Written by Claude;
+    // OT2: more food outlet types (food truck, fruit and vegetable shop). Written by Claude;
+    // MF1 (Mahesh, 4 Dec 2026): the meat and fish shop type was removed on purpose; it must stay unknown.
     // class, fixture and helpers copied from OutletTypesQuickWinTests (OT1b).
     // Spec (Claude): add three outlet types at the END of OutletTypes.All (the eleven existing types stay exactly as they are):
     //  - food-truck, name 'Food truck': kitchen-screen, tokens, stock, recipes, combos, shifts, credit-notes, expenses; preset takeaway only, no name, no simple counter, kitchen screen on.
     //    'Works offline' = the existing Shop PC edition; no new offline code.
     //  - fruit-veg-shop, name 'Fruit and vegetable shop': stock, sell-by-weight, simple-counter, shifts, credit-notes, expenses; preset takeaway only, simple counter, kitchen screen off.
-    //  - meat-fish-shop, name 'Meat and fish shop': same features and preset as the fruit and vegetable shop.
     //  Demo menus (6 items each, most by kg), names in en/gu/hi, docs. Nothing else changes.
-    // Test cases: exact key order (14 types); older types unchanged; exact features, valid, no tables/reservations/qr/tips, no kitchen screen/tokens for the two shops;
+    // Test cases: exact key order (13 types); older types unchanged; exact features, valid, no tables/reservations/qr/tips, no kitchen screen/tokens for the two shops;
     //  names and descriptions; preset per type; bad keys unknown (case, spaces, near names); unknown preset throws with its message; exact demo items, units and veg flags;
     //  platform lists them, owner and cashier 403; create food truck (tokens + kitchen screen, no tables, no sell by weight); create fruit shop (simple counter, by weight,
-    //  loyalty off so /api/customers is 403); unknown type 400 and nothing added; owner/manager create 403 and nothing added; meat shop demo data by kg, only once (409),
+    //  loyalty off so /api/customers is 403); unknown type 400 and nothing added; owner/manager create 403 and nothing added; fruit and vegetable shop demo data by kg, only once (409),
     //  owner cannot fill (403), business 1 does not see it; Vitest names in en/gu/hi, fallback for an unknown key, Add business options in Gujarati, Settings in Hindi/English;
     //  Playwright: one QA3 flow per new type (create with demo data, switched-off menus hidden, sell and pay; by-kg items through the How much? window) and the refusals (owner 403, stranger refused).
     public class OutletTypesMoreFoodTests : IClassFixture<WebApplicationFactory<Program>>
@@ -92,12 +92,12 @@ namespace RestaurantPOS.Tests
             return scope.ServiceProvider.GetRequiredService<AppDbContext>().Tenants.IgnoreQueryFilters().Count();
         }
 
-        private static readonly string[] NewTypes = { "food-truck", "fruit-veg-shop", "meat-fish-shop" };
+        private static readonly string[] NewTypes = { "food-truck", "fruit-veg-shop" };
 
         [Fact]
-        public void All_ListsFourteenTypes_NewThreeLast()
+        public void All_ListsThirteenTypes_NewTwoLast()
         {
-            Assert.Equal(new[] { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop", "food-truck", "fruit-veg-shop", "meat-fish-shop" }, OutletTypes.Keys.ToArray());
+            Assert.Equal(new[] { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop", "food-truck", "fruit-veg-shop" }, OutletTypes.Keys.ToArray());
         }
 
         [Fact]
@@ -114,7 +114,6 @@ namespace RestaurantPOS.Tests
         {
             Assert.Equal(new[] { "kitchen-screen", "tokens", "stock", "recipes", "combos", "shifts", "credit-notes", "expenses" }, OutletTypes.Find("food-truck")!.Capabilities.ToArray());
             Assert.Equal(new[] { "stock", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" }, OutletTypes.Find("fruit-veg-shop")!.Capabilities.ToArray());
-            Assert.Equal(new[] { "stock", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "expenses" }, OutletTypes.Find("meat-fish-shop")!.Capabilities.ToArray());
 
             foreach (var type in NewTypes)
             {
@@ -126,7 +125,7 @@ namespace RestaurantPOS.Tests
                 Assert.DoesNotContain("tips", capabilities);
             }
 
-            foreach (var type in new[] { "fruit-veg-shop", "meat-fish-shop" })
+            foreach (var type in new[] { "fruit-veg-shop" })
             {
                 Assert.DoesNotContain("kitchen-screen", OutletTypes.Find(type)!.Capabilities);
                 Assert.DoesNotContain("tokens", OutletTypes.Find(type)!.Capabilities);
@@ -138,7 +137,6 @@ namespace RestaurantPOS.Tests
         {
             Assert.Equal("Food truck", OutletTypes.Find("food-truck")!.Name);
             Assert.Equal("Fruit and vegetable shop", OutletTypes.Find("fruit-veg-shop")!.Name);
-            Assert.Equal("Meat and fish shop", OutletTypes.Find("meat-fish-shop")!.Name);
 
             foreach (var type in NewTypes)
                 Assert.False(string.IsNullOrWhiteSpace(OutletTypes.Find(type)!.Description));
@@ -147,7 +145,6 @@ namespace RestaurantPOS.Tests
         [Theory]
         [InlineData("food-truck", false)]
         [InlineData("fruit-veg-shop", true)]
-        [InlineData("meat-fish-shop", true)]
         public void NewTypes_Preset(string type, bool simpleCounter)
         {
             var start = new OutletSettings { MaxItemQuantity = 12, FirstToken = 5, DineInEnabled = true, TakeawayNeedsName = true, SimpleCounter = !simpleCounter };
@@ -170,6 +167,7 @@ namespace RestaurantPOS.Tests
         [InlineData("vegetable-shop")]
         [InlineData("meat-shop")]
         [InlineData("fish-shop")]
+        [InlineData("meat-fish-shop")]
         public void BadKeys_AreUnknown(string key)
         {
             Assert.Null(OutletTypes.Find(key));
@@ -188,7 +186,6 @@ namespace RestaurantPOS.Tests
         {
             Assert.Equal(new[] { "Veg Burger", "Paneer Tikka Burger", "Veg Frankie", "Chicken Frankie", "Masala Fries", "Lemon Iced Tea" }, DemoMenus.For("food-truck").Select(i => i.Name).ToArray());
             Assert.Equal(new[] { "Potato", "Onion", "Tomato", "Apple", "Banana Dozen", "Coconut" }, DemoMenus.For("fruit-veg-shop").Select(i => i.Name).ToArray());
-            Assert.Equal(new[] { "Chicken Curry Cut", "Chicken Boneless", "Mutton Curry Cut", "Pomfret", "Surmai", "Eggs Tray of 30" }, DemoMenus.For("meat-fish-shop").Select(i => i.Name).ToArray());
 
             foreach (var type in NewTypes)
             {
@@ -201,10 +198,8 @@ namespace RestaurantPOS.Tests
 
             Assert.All(DemoMenus.For("food-truck"), i => Assert.Equal("piece", i.SellUnit));
             Assert.Equal(new[] { "kg", "kg", "kg", "kg", "piece", "piece" }, DemoMenus.For("fruit-veg-shop").Select(i => i.SellUnit).ToArray());
-            Assert.Equal(new[] { "kg", "kg", "kg", "kg", "kg", "piece" }, DemoMenus.For("meat-fish-shop").Select(i => i.SellUnit).ToArray());
 
             Assert.All(DemoMenus.For("fruit-veg-shop"), i => Assert.True(i.Veg, i.Name));
-            Assert.All(DemoMenus.For("meat-fish-shop"), i => Assert.False(i.Veg, i.Name));
             Assert.False(DemoMenus.For("food-truck").Single(i => i.Name == "Chicken Frankie").Veg);
             Assert.True(DemoMenus.For("food-truck").Single(i => i.Name == "Veg Burger").Veg);
         }
@@ -219,7 +214,7 @@ namespace RestaurantPOS.Tests
             Assert.Equal(OutletTypes.Keys.ToArray(), types.Select(t => t.GetProperty("key").GetString()!).ToArray());
             Assert.Equal("Food truck", types.Single(t => t.GetProperty("key").GetString() == "food-truck").GetProperty("name").GetString());
             Assert.Equal("Fruit and vegetable shop", types.Single(t => t.GetProperty("key").GetString() == "fruit-veg-shop").GetProperty("name").GetString());
-            Assert.Equal("Meat and fish shop", types.Single(t => t.GetProperty("key").GetString() == "meat-fish-shop").GetProperty("name").GetString());
+            Assert.DoesNotContain(types, t => t.GetProperty("key").GetString() == "meat-fish-shop");
 
             Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "admin", "1").GetAsync("/api/platform/outlet-types")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "cashier", "1").GetAsync("/api/platform/outlet-types")).StatusCode);
@@ -296,31 +291,31 @@ namespace RestaurantPOS.Tests
         {
             using var f = Build();
             var before = TenantCount(f);
-            var response = await As(f, role, "1").PostAsync("/api/platform/tenants", NewBusiness("meat-fish-shop"));
+            var response = await As(f, role, "1").PostAsync("/api/platform/tenants", NewBusiness("fruit-veg-shop"));
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             Assert.Equal(before, TenantCount(f));
         }
 
         [Fact]
-        public async Task DemoData_MeatFishShop_ByKg_OnlyOnce_OnlyItsOwnBusiness()
+        public async Task DemoData_FruitVegShop_ByKg_OnlyOnce_OnlyItsOwnBusiness()
         {
             using var f = Build();
-            var (tenantId, outletId) = await Create(f, "meat-fish-shop");
+            var (tenantId, outletId) = await Create(f, "fruit-veg-shop");
             var platform = As(f, "platform", "0");
             var filled = await platform.PostAsync($"/api/platform/tenants/{tenantId}/demo", Json(new { }));
             Assert.True(filled.IsSuccessStatusCode, await filled.Content.ReadAsStringAsync());
-            Assert.Equal(DemoMenus.For("meat-fish-shop").Count, (await Read(filled)).GetProperty("items").GetInt32());
+            Assert.Equal(DemoMenus.For("fruit-veg-shop").Count, (await Read(filled)).GetProperty("items").GetInt32());
 
             var menuResponse = await As(f, "manager", tenantId.ToString(), outletId.ToString()).GetAsync("/api/menuitems");
             Assert.Equal(HttpStatusCode.OK, menuResponse.StatusCode);
             var menu = await menuResponse.Content.ReadAsStringAsync();
-            Assert.Contains("Chicken Curry Cut", menu);
+            Assert.Contains("Potato", menu);
             Assert.Contains("\"sellUnit\":\"kg\"", menu);
             Assert.DoesNotContain("Gujarati Thali", menu);
 
-            // Business 1 does not see the meat shop's demo menu.
+            // Business 1 does not see the shop's demo menu.
             var otherMenu = await As(f, "manager", "1", "1").GetStringAsync("/api/menuitems");
-            Assert.DoesNotContain("Chicken Curry Cut", otherMenu);
+            Assert.DoesNotContain("Potato", otherMenu);
 
             Assert.Equal(HttpStatusCode.Conflict, (await platform.PostAsync($"/api/platform/tenants/{tenantId}/demo", Json(new { }))).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "admin", tenantId.ToString(), outletId.ToString())

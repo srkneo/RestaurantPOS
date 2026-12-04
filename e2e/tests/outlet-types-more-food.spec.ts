@@ -3,9 +3,9 @@ import { BASE_URL, ownerApi, uid } from './support/pos';
 
 // OT2 negative cases, written by Claude: only the platform may add a business of the new types. Data names start with OTM plus uid().
 
-test('OTM1 an owner cannot add a food truck, fruit shop or meat shop', async () => {
+test('OTM1 an owner cannot add a food truck or a fruit and vegetable shop', async () => {
   const api = await ownerApi();
-  for (const outletType of ['food-truck', 'fruit-veg-shop', 'meat-fish-shop']) {
+  for (const outletType of ['food-truck', 'fruit-veg-shop']) {
     const create = await api.post('/api/platform/tenants', {
       data: {
         restaurantName: `OTM ${outletType} ${uid()}`, outletName: 'Main', ownerName: 'OTM Owner', ownerEmail: `otm-${uid()}@e2e.local`,

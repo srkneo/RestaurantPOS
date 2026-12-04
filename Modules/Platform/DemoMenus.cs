@@ -143,15 +143,6 @@ namespace POSSystem.Platform
             new DemoItem("Fruits", "Coconut", 40, true)
         };
 
-        private static readonly DemoItem[] _meatFishShopMenu = new DemoItem[]
-        {
-            new DemoItem("Chicken", "Chicken Curry Cut", 240, false, "kg"),
-            new DemoItem("Chicken", "Chicken Boneless", 380, false, "kg"),
-            new DemoItem("Mutton", "Mutton Curry Cut", 800, false, "kg"),
-            new DemoItem("Fish", "Pomfret", 900, false, "kg"),
-            new DemoItem("Fish", "Surmai", 750, false, "kg"),
-            new DemoItem("Eggs", "Eggs Tray of 30", 210, false)
-        };
 
         public static IReadOnlyList<DemoItem> For(string? outletType)
         {
@@ -169,7 +160,6 @@ namespace POSSystem.Platform
                 OutletTypes.PanShop => _panShopMenu,
                 OutletTypes.FoodTruck => _foodTruckMenu,
                 OutletTypes.FruitVegShop => _fruitVegShopMenu,
-                OutletTypes.MeatFishShop => _meatFishShopMenu,
                 _ => _restaurantMenu
             };
         }

@@ -7,7 +7,7 @@ Customers who scan the business card QR get a WhatsApp greeting that asks for th
 |---|---|---|
 | 1 | Restaurant / Cafe | `E:\Projects\guide-screens\` (scripts/guide-shots.ps1) |
 | 2 | Bakery / Sweet shop | `E:\Projects\guide-screens\bakery\` |
-| 3 | Dairy / Fruit and vegetables / Meat shop | `E:\Projects\guide-screens\dairy\` |
+| 3 | Dairy / Fruit and vegetables | `E:\Projects\guide-screens\dairy\` |
 | 4 | Takeaway counter / Food truck | `E:\Projects\guide-screens\takeaway\` |
 
 Grocery is not offered until the grocery checkout exists (phase 6).

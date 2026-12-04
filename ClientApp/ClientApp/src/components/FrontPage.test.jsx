@@ -11,7 +11,7 @@ const WHATSAPP_URL = 'https://wa.me/917984106327?text=Hi%2C%20I%20want%20a%20fre
 const TYPES = [
   'Restaurant', 'Cafe', 'Takeaway counter', 'Cloud kitchen', 'Bakery', 'Dairy',
   'Sweet and farsan shop', 'Ice-cream parlour', 'Juice bar', 'Tea and coffee stall',
-  'Pan shop', 'Food truck', 'Fruit and vegetable shop', 'Meat and fish shop',
+  'Pan shop', 'Food truck', 'Fruit and vegetable shop',
 ];
 
 const FEATURES = [
@@ -118,7 +118,7 @@ describe('FrontPage', () => {
     expect(screen.getByRole('img', { name: 'Billing in a few taps' })).toBeInTheDocument();
   });
 
-  it('lists all 14 business types and all 9 feature cards', () => {
+  it('lists all 13 business types and all 9 feature cards', () => {
     show();
     for (const type of TYPES) {
       expect(screen.getByText(type, { exact: true })).toBeInTheDocument();
