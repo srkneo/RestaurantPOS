@@ -25,7 +25,8 @@ namespace POSSystem.Repositories
                 .Where(m => m.OutletId == _context.CurrentOutletId && !m.IsDeleted && m.IsAvailable)
                 .ToListAsync();
             return items
-                .OrderBy(m => m.CategoryId.HasValue && categoryOrder.TryGetValue(m.CategoryId.Value, out var s) ? s : int.MaxValue)
+                .OrderByDescending(m => m.IsFavorite)
+                .ThenBy(m => m.IsFavorite ? 0 : (m.CategoryId.HasValue && categoryOrder.TryGetValue(m.CategoryId.Value, out var s) ? s : int.MaxValue))
                 .ThenBy(m => m.SortOrder)
                 .ThenBy(m => m.Name)
                 .ToList();

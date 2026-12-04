@@ -14,10 +14,11 @@ namespace POSSystem.Menu
     public record CategoryDto(int Id, string Name, int SortOrder, bool IsActive, string? AvailableFrom = null, string? AvailableTo = null);
     public record CategoryRequest(string? Name, int SortOrder, bool IsActive = true, string? AvailableFrom = null, string? AvailableTo = null);
     public record MenuItemAdminDto(int Id, string Name, decimal Price, int? CategoryId, string Category, string? Description,
-        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece");
+        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false);
     public record MenuItemRequest(string? Name, decimal Price, int? CategoryId, string? Description, bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder,
         int? StationId = null, string? SellUnit = null);
     public record AvailabilityRequest(bool IsAvailable);
+    public record FavoriteRequest(bool IsFavorite);
 
     public static class MenuEndpoints
     {
@@ -118,6 +119,21 @@ namespace POSSystem.Menu
                 return Results.Ok(ToDto(item));
             }).WithName("SetMenuItemAvailability").WithSummary("Mark an item sold out or available again");
 
+            admin.MapPut("/items/{id:int}/favorite", async (int id, FavoriteRequest req, AppDbContext db) =>
+            {
+                var item = await db.MenuItems.FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
+                if (item == null) return Results.NotFound();
+                if (req.IsFavorite && !item.IsFavorite)
+                {
+                    var count = await db.MenuItems.CountAsync(m => m.OutletId == db.CurrentOutletId && !m.IsDeleted && m.IsFavorite);
+                    if (count >= 24)
+                        return Results.BadRequest(new { message = "You can have up to 24 favourite dishes. Remove one first." });
+                }
+                item.IsFavorite = req.IsFavorite;
+                await db.SaveChangesAsync();
+                return Results.Ok(new { id = item.Id, isFavorite = item.IsFavorite });
+            }).WithName("SetMenuItemFavorite").WithSummary("Mark or unmark a dish as a favourite (shown first on the POS)");
+
             admin.MapDelete("/items/{id:int}", async (int id, AppDbContext db) =>
             {
                 var item = await db.MenuItems.FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
@@ -136,7 +152,7 @@ namespace POSSystem.Menu
         }
 
         private static MenuItemAdminDto ToDto(MenuItem m) =>
-            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit);
+            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite);
 
         private static void Apply(MenuItem item, MenuItemRequest req, MenuCategory category)
         {
