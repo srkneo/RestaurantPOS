@@ -33,7 +33,7 @@ The menu at the top is grouped so it fits on one line. Tap a group to open its l
 | **Orders ▾** | Orders, Reservations, Day close, Expenses | Today's orders and their status, table bookings, opening/closing the till, money spent |
 | **Kitchen ▾** | Kitchen, Token screen | Kitchen tickets; big screen of ready tokens for guests |
 | **Menu & stock ▾** | Menu, Stock, Tables | Dishes and prices, stock and recipes, tables and QR codes |
-| **Reports ▾** | Reports, Feedback | Sales reports, GST and Tally exports, guest ratings |
+| **Reports ▾** | Day report (Z report), Reports, Feedback | End-of-day Z report, sales reports, GST and Tally exports, guest ratings |
 | **Admin ▾** | Setup, Staff, Store, Settings, Billing, Licence (shop PC only), Activity log | Owner settings |
 
 You only see what your role is allowed to use. If a group has just one page for you, it shows as a plain link.
