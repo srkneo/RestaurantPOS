@@ -15,5 +15,10 @@ namespace POSSystem.Models
         public string? Hours { get; set; }
         public string? Website { get; set; }
         public DateTime UpdatedAt { get; set; }
+
+        // SUB1: where businesses pay their subscription (UPI QR) and the default grace days after the paid-up date.
+        [System.ComponentModel.DataAnnotations.MaxLength(60)] public string? UpiId { get; set; }
+        [System.ComponentModel.DataAnnotations.MaxLength(60)] public string? UpiName { get; set; }
+        public int DefaultGraceDays { get; set; } = 10;
     }
 }

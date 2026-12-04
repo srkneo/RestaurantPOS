@@ -251,6 +251,7 @@ namespace POSSystem.Platform
             var lastOrders = await db.KitchenOrders.IgnoreQueryFilters().AsNoTracking().GroupBy(o => o.TenantId)
                 .Select(g => new { TenantId = g.Key, Last = g.Max(o => o.CreatedAt) }).ToListAsync();
 
+            var grace = await Subscription.DefaultGraceAsync(db);
             return tenants.Select(t => new PlatformTenantDto(
                 t.Id,
                 t.Name,
@@ -259,7 +260,7 @@ namespace POSSystem.Platform
                 outlets.FirstOrDefault(o => o.TenantId == t.Id)?.Count ?? 0,
                 staff.FirstOrDefault(s => s.TenantId == t.Id)?.Count ?? 0,
                 lastOrders.FirstOrDefault(o => o.TenantId == t.Id)?.Last,
-                t.Plan, t.PaidUntil, Subscription.StateOf(t), t.OwnerPhone,
+                t.Plan, t.PaidUntil, Subscription.StateOf(t, grace), t.OwnerPhone,
                 t.OutletType ?? OutletTypes.Custom, TenantCapabilities.Parse(t.Capabilities))).ToList();
         }
 

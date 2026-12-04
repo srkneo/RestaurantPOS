@@ -7,7 +7,8 @@ import { LEGAL } from '../components/legalText';
 
 // v2.4 RN5: users see "business", not "restaurant". Code names, API paths and the {restaurant}
 // placeholder stay. The outlet type "Restaurant with tables" stays, because a restaurant is one type of business.
-const KEEP = ['settings.preset.dine-in', 'outletTypes.restaurant'];
+// SUB1: the price tier "Full restaurant" names outlet types (restaurant, cafe, cloud kitchen), so it stays too.
+const KEEP = ['settings.preset.dine-in', 'outletTypes.restaurant', 'pricing.fullTitle', 'pricing.fullFor'];
 const OLD_WORD = { en: /restaurant/i, gu: /રેસ્ટોરન્ટ/, hi: /रेस्टोरेंट|रेस्तरां/ };
 const DICTS = { en, gu, hi };
 const words = (value) => String(value).replace(/\{restaurant\}/g, '');
