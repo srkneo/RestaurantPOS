@@ -30,6 +30,9 @@ namespace POSSystem.Models
         // Off = sold out for now; the item stays on the owner's menu page.
         public bool IsAvailable { get; set; } = true;
 
+        // FAV1: owner/manager favourite dishes appear first on the POS menu.
+        public bool IsFavorite { get; set; }
+
         // GST rate in percent (restaurants usually 5).
         public decimal TaxRate { get; set; } = 5m;
 

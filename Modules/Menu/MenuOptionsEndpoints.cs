@@ -18,7 +18,7 @@ namespace POSSystem.Menu
     // What the POS gets for each item: the item plus its sizes and extras.
     public record PosMenuItemDto(int Id, string Name, decimal Price, string Category, int? CategoryId, string? Description,
         bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, bool IsDeleted, int OutletId,
-        List<MenuOptionDto> Variants, List<MenuOptionDto> AddOns, string? Includes = null, string SellUnit = "piece");
+        List<MenuOptionDto> Variants, List<MenuOptionDto> AddOns, string? Includes = null, string SellUnit = "piece", bool IsFavorite = false);
 
     public static class MenuOptions
     {
@@ -49,7 +49,7 @@ namespace POSSystem.Menu
             var o = options.TryGetValue(m.Id, out var found) ? found : new MenuOptionsDto(new(), new());
             return new PosMenuItemDto(m.Id, m.Name, m.Price, m.Category, m.CategoryId, m.Description, m.IsVeg, m.IsAvailable,
                 m.TaxRate, m.SortOrder, m.IsDeleted, m.OutletId, o.Variants, o.AddOns,
-                includes != null && includes.TryGetValue(m.Id, out var parts) ? parts : null, m.SellUnit);
+                includes != null && includes.TryGetValue(m.Id, out var parts) ? parts : null, m.SellUnit, m.IsFavorite);
         }
 
         public static Dictionary<string, string[]> Validate(MenuOptionsRequest req)

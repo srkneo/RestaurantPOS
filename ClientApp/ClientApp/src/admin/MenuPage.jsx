@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import CloudMenuBanner from './CloudMenuBanner';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import Icon from '../ui/Icon';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import MenuOptionsDialog from './MenuOptionsDialog';
 import ComboDialog from './ComboDialog';
@@ -50,6 +52,9 @@ function Field({ id, label, error, children }) {
 
 // Owner and manager page: categories, items, prices, GST rate, veg mark, sold out.
 export default function MenuPage() {
+  const auth = useAuth();
+  const roles = auth?.user?.roles ?? [];
+  const canStar = !auth?.user || roles.includes('admin') || roles.includes('manager');
   const t = useT();
   const { showToast } = useToast();
   const [categories, setCategories] = useState([]);
@@ -182,6 +187,22 @@ export default function MenuPage() {
     }
   };
 
+  const toggleFavorite = async (item) => {
+    const next = !item.isFavorite;
+    setItems((list) => list.map((i) => (i.id === item.id ? { ...i, isFavorite: next } : i)));
+    try {
+      const res = await send(`${API}/items/${item.id}/favorite`, 'PUT', { isFavorite: next });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setItems((list) => list.map((i) => (i.id === item.id ? { ...i, isFavorite: item.isFavorite } : i)));
+        showToast(data?.message || t('common.error'), 'error');
+      }
+    } catch {
+      setItems((list) => list.map((i) => (i.id === item.id ? { ...i, isFavorite: item.isFavorite } : i)));
+      showToast(t('common.error'), 'error');
+    }
+  };
+
   const confirmDelete = async () => {
     const item = deleting;
     setDeleting(null);
@@ -301,6 +322,15 @@ export default function MenuPage() {
                       </td>
                       <td className="pos-menu-actions-cell">
                         <div className="pos-menu-actions">
+                          {canStar ? (
+                            <button type="button" className={`btn btn-sm pos-fav-btn${item.isFavorite ? ' active' : ''}`}
+                              aria-label={item.isFavorite ? t('menu.favourite.remove') : t('menu.favourite.add')}
+                              onClick={() => toggleFavorite(item)}>
+                              <Icon name="star" />
+                            </button>
+                          ) : item.isFavorite ? (
+                            <span className="pos-fav-btn active" aria-hidden="true"><Icon name="star" /></span>
+                          ) : null}
                           <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openItem(item)}>{t('menu.edit')}</button>
                           <RowMenu label={t('orders.more')}>
                             <button type="button" className="pos-more-item" onClick={() => setOptionsFor(item)}>{t('options.button')}</button>

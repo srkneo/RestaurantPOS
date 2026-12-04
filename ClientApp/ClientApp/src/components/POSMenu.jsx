@@ -21,6 +21,7 @@ const MAX_QTY = 99;
 // One order line per item, size and set of extras.
 const lineKey = (id, variantId, addOnIds) => `${id}|${variantId ?? ''}|${[...(addOnIds ?? [])].sort((a, b) => a - b).join(',')}`;
 const ALL = '__all__';
+const FAVOURITES = '__favourites__';
 
 export function VegMark({ isVeg }) {
   const t = useT();
@@ -399,11 +400,18 @@ const POSMenu = () => {
     navigate('/pos');
   };
 
-  const categories = useMemo(() => [ALL, ...new Set(menuItems.map((i) => i.category).filter(Boolean))], [menuItems]);
+  const hasFavorites = useMemo(() => menuItems.some((i) => i.isFavorite), [menuItems]);
+  const activeCategory = category === FAVOURITES && !hasFavorites ? ALL : category;
+  const categories = useMemo(
+    () => [ALL, ...(hasFavorites ? [FAVOURITES] : []), ...new Set(menuItems.map((i) => i.category).filter(Boolean))],
+    [menuItems, hasFavorites],
+  );
   const visibleItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return menuItems.filter((i) => (category === ALL || i.category === category) && (!q || i.name.toLowerCase().includes(q)));
-  }, [menuItems, category, search]);
+    const list = menuItems.filter((i) => (activeCategory === ALL || (activeCategory === FAVOURITES ? i.isFavorite : i.category === activeCategory))
+      && (!q || i.name.toLowerCase().includes(q)));
+    return [...list].sort((a, b) => Number(!!b.isFavorite) - Number(!!a.isFavorite));
+  }, [menuItems, activeCategory, search]);
 
   const qtyOf = (id) => cart.filter((l) => l.id === id).reduce((sum, l) => sum + l.quantity, 0);
   const itemCount = cart.reduce((sum, l) => sum + l.quantity, 0);
@@ -481,8 +489,8 @@ const POSMenu = () => {
           <>
             <div className="pos-chips" role="group" aria-label={t('pos.categories')}>
               {categories.map((c) => (
-                <button key={c} type="button" className="pos-chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
-                  {c === ALL ? t('pos.all') : c}
+                <button key={c} type="button" className="pos-chip" aria-pressed={activeCategory === c} onClick={() => setCategory(c)}>
+                  {c === ALL ? t('pos.all') : c === FAVOURITES ? `★ ${t('pos.favourites')}` : c}
                 </button>
               ))}
             </div>
@@ -495,7 +503,7 @@ const POSMenu = () => {
                   return (
                     <button key={item.id} type="button" className={`pos-item${qty ? ' in-cart' : ''}`}
                       aria-label={t('pos.addItem', { name: item.name })} onClick={() => tapItem(item)}>
-                      <span className="pos-item-cat"><VegMark isVeg={item.isVeg} />{item.category}</span>
+                      <span className="pos-item-cat"><VegMark isVeg={item.isVeg} /><span>{item.category}</span>{item.isFavorite && <Icon name="star" className="pos-fav-star ms-auto" />}</span>
                       <span className="pos-item-name">{item.name}</span>
                       {(item.includes || item.description) && (
                         <span className="pos-item-desc">{item.includes ? item.includes.split(', ').join(' · ') : item.description}</span>
