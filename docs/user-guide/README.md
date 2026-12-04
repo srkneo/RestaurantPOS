@@ -26,7 +26,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 ## What is new
 
 - **v2.5.6 (4 Dec 2026)**: new front page at vyompos.in for visitors with Login at the top right; star dishes as favourites on the Menu page so they come first on the POS; Day report (Z report) is now in the Reports menu.
-- **v2.5.5 (3 Dec 2026)**: three new outlet types — food truck, fruit and vegetable shop, and meat and fish shop — with demo menus and Gujarati/Hindi names (pages 2, 3, 11); WhatsApp bill link to view/print without signing in (page 3); phone cards and cleaner actions across Menu, operational and admin screens.
+- **v2.5.5 (3 Dec 2026)**: new outlet types — food truck and fruit and vegetable shop — with demo menus and Gujarati/Hindi names (pages 2, 3, 11); WhatsApp bill link to view/print without signing in (page 3); phone cards and cleaner actions across Menu, operational and admin screens.
 - **v2.5.4 (1 Dec 2026)**: pop-up header spacing fixed on "How much?" and all dialogs; Platform **Businesses** screen shows Outlet type, one **Features** button and a **More** menu, with phone cards (page 11).
 - **v2.5.3 (1 Dec 2026)**: faster cash payment with Exact / quick note buttons (page 3); send bill directly to the customer's WhatsApp number (page 3); owner-configured quick amounts for kg/litre items (pages 2 and 3); counter orders finish on payment (pages 3 and 5); Create stock item popup with opening stock (page 6); sticky Close (X) on popups and Tip section hidden without Tips; cloud Licence page hidden when not needed.
 - **v2.5.2 (30 Nov 2026)**: sell straight from stock from the menu item form (page 6); credit notes put stock back (page 5); Setup checklist and Settings follow your features (page 2).
