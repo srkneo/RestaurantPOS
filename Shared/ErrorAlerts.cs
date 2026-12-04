@@ -1,10 +1,15 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -23,8 +28,10 @@ namespace POSSystem.Alerts
             if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(chat)) return services;
 
             var queue = new ErrorAlertQueue();
+            services.AddHttpContextAccessor();
             services.AddSingleton(queue);
-            services.AddSingleton<ILoggerProvider>(new ErrorAlertLoggerProvider(queue));
+            services.AddSingleton<ILoggerProvider>(sp => new ErrorAlertLoggerProvider(
+                queue, sp.GetService<IHttpContextAccessor>(), config["App:Version"]));
             services.AddHttpClient("telegram-alerts");
             services.AddHostedService(sp => new ErrorAlertSender(
                 queue, sp.GetRequiredService<IHttpClientFactory>(), token, chat, config["Alerts:Name"] ?? ErrorAlertSender.DefaultName));
@@ -61,20 +68,36 @@ namespace POSSystem.Alerts
     public class ErrorAlertLoggerProvider : ILoggerProvider
     {
         private readonly ErrorAlertQueue _queue;
-        public ErrorAlertLoggerProvider(ErrorAlertQueue queue) => _queue = queue;
-        public ILogger CreateLogger(string categoryName) => new ErrorAlertLogger(categoryName, _queue);
+        private readonly IHttpContextAccessor? _http;
+        private readonly string? _version;
+
+        public ErrorAlertLoggerProvider(ErrorAlertQueue queue, IHttpContextAccessor? http = null, string? version = null)
+        {
+            _queue = queue;
+            _http = http;
+            _version = version;
+        }
+
+        public ILogger CreateLogger(string categoryName) => new ErrorAlertLogger(categoryName, _queue, _http, _version);
         public void Dispose() { }
     }
 
     public class ErrorAlertLogger : ILogger
     {
+        private static readonly Regex AsyncMethodRegex = new("^<([^>]+)>d__\\d+$", RegexOptions.Compiled);
+        private static readonly string[] RepoMarkers = ["/Modules/", "/Shared/", "/POSSystem/", "/RestaurantPOS.Tests/"];
+
         private readonly string _category;
         private readonly ErrorAlertQueue _queue;
+        private readonly IHttpContextAccessor? _http;
+        private readonly string? _version;
 
-        public ErrorAlertLogger(string category, ErrorAlertQueue queue)
+        public ErrorAlertLogger(string category, ErrorAlertQueue queue, IHttpContextAccessor? http = null, string? version = null)
         {
             _category = category;
             _queue = queue;
+            _http = http;
+            _version = version;
         }
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
@@ -85,12 +108,84 @@ namespace POSSystem.Alerts
             && !_category.StartsWith("System.Net.Http", StringComparison.Ordinal)
             && !_category.StartsWith("POSSystem.Alerts", StringComparison.Ordinal);
 
+        public static string? FormatWhere(Exception? exception)
+        {
+            if (exception == null) return null;
+            var parts = CollectFrames(exception);
+            if (parts.Count == 0 && exception.InnerException != null)
+                parts = CollectFrames(exception.InnerException);
+            return parts.Count == 0 ? null : string.Join(" < ", parts);
+        }
+
+        public static string FormatFrame(Type type, MethodBase method, string? file, int line)
+        {
+            var asyncMatch = AsyncMethodRegex.Match(type.Name);
+            var methodName = asyncMatch.Success && method.Name == "MoveNext" ? asyncMatch.Groups[1].Value : method.Name;
+            if (!string.IsNullOrWhiteSpace(file) && line > 0)
+                return $"{RepoRelativePath(file)}:{line} {methodName}";
+
+            var typeName = asyncMatch.Success ? (type.DeclaringType?.Name ?? type.Name) : type.Name;
+            return $"{typeName}.{methodName}";
+        }
+
+        public static string? FormatRequest(HttpContext? ctx, string? version)
+        {
+            if (ctx == null) return null;
+            var method = string.IsNullOrWhiteSpace(ctx.Request.Method) ? "HTTP" : ctx.Request.Method;
+            var rawPath = ctx.Request.Path.HasValue ? ctx.Request.Path.Value! : "/";
+            var qIdx = rawPath.IndexOf('?');
+            var path = qIdx >= 0 ? rawPath[..qIdx] : rawPath;
+            var id = string.IsNullOrWhiteSpace(ctx.TraceIdentifier) ? "-" : ctx.TraceIdentifier;
+            var ver = string.IsNullOrWhiteSpace(version) ? ""
+                : version.StartsWith('v') ? $"  {version}" : $"  v{version}";
+            return $"request: {method} {path}  id: {id}{ver}";
+        }
+
+        private static List<string> CollectFrames(Exception ex)
+        {
+            var frames = new StackTrace(ex, true).GetFrames();
+            var result = new List<string>(3);
+            foreach (var frame in frames)
+            {
+                var method = frame.GetMethod();
+                var type = method?.DeclaringType;
+                var ns = type?.Namespace ?? type?.DeclaringType?.Namespace;
+                if (string.IsNullOrEmpty(ns) || !ns.StartsWith("POSSystem", StringComparison.Ordinal)) continue;
+
+                result.Add(FormatFrame(type!, method!, frame.GetFileName(), frame.GetFileLineNumber()));
+                if (result.Count == 3) break;
+            }
+            return result;
+        }
+
+        private static string RepoRelativePath(string path)
+        {
+            var norm = path.Replace('\\', '/');
+            foreach (var marker in RepoMarkers)
+            {
+                var idx = norm.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0) return norm[(idx + 1)..];
+            }
+            if (norm.EndsWith("/Program.cs", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(norm, "Program.cs", StringComparison.OrdinalIgnoreCase))
+                return "Program.cs";
+            return Path.GetFileName(norm);
+        }
+
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             if (!IsEnabled(logLevel)) return;
             var text = $"{logLevel} in {_category}: {formatter(state, exception)}";
             if (exception != null) text += $" | {exception.GetType().Name}: {exception.Message}";
-            _queue.Add(text.Length > 400 ? text[..400] + "..." : text);
+            if (text.Length > 400) text = text[..400] + "...";
+
+            var where = FormatWhere(exception);
+            if (where != null) text += "\n  where: " + where;
+
+            var req = FormatRequest(_http?.HttpContext, _version);
+            if (req != null) text += "\n  " + req;
+
+            _queue.Add(text);
         }
     }
 
@@ -118,7 +213,7 @@ namespace POSSystem.Alerts
         {
             var text = $"⚠️ {name}: {items.Count + dropped} error(s) in the last minute\n\n" + string.Join("\n\n", items.Select(i => "• " + i));
             if (dropped > 0) text += $"\n\n…and {dropped} more. See the server log.";
-            return text.Length > 3900 ? text[..3900] + "…" : text;
+            return text.Length > 3900 ? text[..3899] + "…" : text;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
