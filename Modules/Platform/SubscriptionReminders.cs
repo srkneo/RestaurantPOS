@@ -115,6 +115,8 @@ namespace POSSystem.Platform
             {
                 using var scope = _scopes.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                // SUB1b: claims nobody rejected within 7 days count as confirmed.
+                await SubscriptionPayments.AutoConfirmAsync(db, DateTime.UtcNow);
                 var grace = await Subscription.DefaultGraceAsync(db);
                 var list = (await db.Tenants.IgnoreQueryFilters().AsNoTracking()
                     .Where(t => t.IsActive && t.PaidUntil != null)

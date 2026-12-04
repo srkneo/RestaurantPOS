@@ -37,14 +37,16 @@ namespace POSSystem.Platform
         public DateOnly? PreviousPaidUntil { get; set; }
     }
 
-    public record SubscriptionDto(string? Plan, DateOnly? PaidUntil, string State, int? DaysLeft, int GraceDays, decimal Monthly, decimal Yearly, string Tier, DateOnly? StopsOn);
+    public record SubscriptionDto(string? Plan, DateOnly? PaidUntil, string State, int? DaysLeft, int GraceDays, decimal Monthly, decimal Yearly, string Tier, DateOnly? StopsOn,
+        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim);
     public record PlanTierDto(string Key, decimal Monthly, decimal Yearly);
     // Monthly and Yearly are the full tier, kept for screens that still show one price (platform payment dialog until SUB1c).
     public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly);
     public record SignupRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPhone, string? OwnerPassword, string? Website);
     public record RecordPaymentRequest(string? Plan, decimal? Amount, string? Reference);
     public record SetSubscriptionRequest(string? Plan, DateOnly? PaidUntil, int? GraceDays, bool? AutoSuspend, string? PriceTier);
-    public record TenantPaymentDto(int Id, string Plan, decimal Amount, string? Reference, DateOnly PeriodFrom, DateOnly PeriodTo, DateTime RecordedAt, string? RecordedBy);
+    public record TenantPaymentDto(int Id, string Plan, decimal Amount, string? Reference, DateOnly PeriodFrom, DateOnly PeriodTo, DateTime RecordedAt, string? RecordedBy,
+        string Status, DateTime? ClaimedAt, DateTime? DecidedAt);
 
     // Cloud subscriptions: 30-day free trial at signup, then monthly or yearly, paid by UPI or bank transfer.
     // States: none (no subscription needed), trial, active, overdue (up to the grace days after the paid-up date:
@@ -189,9 +191,11 @@ namespace POSSystem.Platform
                 int? daysLeft = tenant.PaidUntil is { } until ? until.DayNumber - Subscription.Today().DayNumber : null;
                 var grace = await Subscription.DefaultGraceAsync(db);
                 var tier = SubscriptionPricing.TierOf(tenant);
+                var settings = await db.SupportSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1);
+                var pending = await SubscriptionPayments.PendingAsync(db, tenant.Id);
                 return Results.Ok(new SubscriptionDto(tenant.Plan, tenant.PaidUntil, Subscription.StateOf(tenant, grace), daysLeft,
                     Subscription.GraceOf(tenant, grace), SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly"),
-                    tier, Subscription.StopsOn(tenant, grace)));
+                    tier, Subscription.StopsOn(tenant, grace), !string.IsNullOrWhiteSpace(settings?.UpiId), settings?.UpiName, pending));
             }).RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Subscriptions")
               .WithName("GetSubscription").WithSummary("This restaurant's plan, paid-up date and state");
 
@@ -228,7 +232,8 @@ namespace POSSystem.Platform
 
             platform.MapGet("/payments", async (int id, AppDbContext db) =>
                 Results.Ok(await db.TenantPayments.AsNoTracking().Where(p => p.TenantId == id).OrderByDescending(p => p.Id)
-                    .Select(p => new TenantPaymentDto(p.Id, p.Plan, p.Amount, p.Reference, p.PeriodFrom, p.PeriodTo, p.RecordedAt, p.RecordedBy)).ToListAsync()))
+                    .Select(p => new TenantPaymentDto(p.Id, p.Plan, p.Amount, p.Reference, p.PeriodFrom, p.PeriodTo, p.RecordedAt, p.RecordedBy,
+                        p.Status, p.ClaimedAt, p.DecidedAt)).ToListAsync()))
                 .WithName("GetTenantPayments").WithSummary("Payments of one restaurant, newest first");
 
             // Corrections: extend a trial, give a restaurant free use (no date), or set the paid-up date by hand.
@@ -261,6 +266,7 @@ namespace POSSystem.Platform
                 });
             }).WithName("SetTenantSubscription").WithSummary("Set the plan, paid-up date, grace days, automatic stop and price tier by hand (empty date = free use)");
 
+            app.MapSubscriptionPaymentEndpoints();
             return app;
         }
 
