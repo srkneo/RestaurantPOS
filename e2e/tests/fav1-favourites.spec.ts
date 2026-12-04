@@ -24,7 +24,8 @@ test('FAV1 owner stars a dish, sees it first on POS and unstars; cashier is refu
   await ownerPage.goto('/pos');
   const favChip = ownerPage.getByRole('button', { name: '★ Favourites' });
   await expect(favChip).toBeVisible();
-  await ownerPage.getByLabel('Search menu').fill(`Fav ${id}`);
+  // POS search matches dish names only, so search by the unique id that both names end with.
+  await ownerPage.getByLabel('Search menu').fill(id);
   const btnB = ownerPage.getByRole('button', { name: `Add ${dishB}`, exact: true });
   const btnA = ownerPage.getByRole('button', { name: `Add ${dishA}`, exact: true });
   await expect(btnB).toBeVisible();
