@@ -100,7 +100,7 @@ namespace POSSystem.Platform
         public static readonly string[] Tiers = { Full, Shop };
 
         // Outlet types that pay the full price; every other type (bakery, takeaway counter, dairy, sweets, juice, tea,
-        // ice cream, pan, fruit and veg, meat and fish, food truck and any type added later) pays the shop price.
+        // ice cream, pan, fruit and veg, food truck and any type added later) pays the shop price.
         public static readonly string[] FullTypes = { OutletTypes.Restaurant, OutletTypes.Cafe, OutletTypes.CloudKitchen, OutletTypes.Custom };
 
         public static string TierOf(Tenant t)
