@@ -62,6 +62,7 @@ What it is for: the dishes, prices and categories the POS shows.
 - **Fastest way: menu from a photo.** Tap **Scan menu**, take or upload a photo of your paper menu. The app reads the dishes and prices into a table. Check and correct them, then save. Nothing is saved until you confirm.
 - **Categories**: add (e.g. Starters, Thali, Drinks). A category can have serving hours (e.g. Breakfast 7–11 am); outside them its dishes are hidden on the POS.
 - **Items**: name, price, category, GST rate (usually 5%), veg/non-veg, description, kitchen station. The **Available** switch hides an item that is sold out today.
+- **Favourite dishes**: tap the star button beside a dish to pin it at the top of the POS (owner and manager only, up to 24 per outlet; tap again to remove).
 - **Sold by**: Piece (normal), **Per kg** or **Per litre**. For paneer, sweets, farsan or chaas, set the price per kg or litre; the POS then asks how much and works out the line price.
 - **Sizes & extras**: e.g. Pizza Regular/Large, extra cheese +₹30.
 - **Combo**: a set meal made of other items.

@@ -1,6 +1,6 @@
 # 3. Taking orders and billing (cashier and waiter)
 
-Open **POS**. The left side shows the menu (categories, search, dishes); the right side is the current order.
+Open **POS**. The left side shows the menu (categories, search, dishes); the right side is the current order. **Favourites come first**: dishes starred on the Menu page appear first under **All** and search, and a **★ Favourites** category chip appears when at least one favourite exists.
 
 Tables are a feature of the business type (a restaurant has them; a takeaway counter, bakery or dairy may not). Without it the POS opens without a table grid and takes takeaway and counter orders as usual, Move table is refused with **"Tables is not in your plan. Ask your provider to switch it on."**, and Admin → Tables shows that message with no Add table or QR codes button. Your tables and old orders are kept and come back when the provider switches the feature on again.
 
