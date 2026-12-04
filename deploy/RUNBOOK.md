@@ -21,6 +21,7 @@ Never release during restaurant peak hours (lunch 12-15, dinner 19-23). Releases
 2. Find the request in the log by its request ID and look at the lines around it.
 3. Started right after a release: roll back (`./deploy.sh <previous version>`), then fix in a new task.
 4. One restaurant only: check its settings and data first; use support access ("view as this restaurant") only with the owner's permission.
+5. To let the PC fix it with the local model: double-click `E:\Projects\fix-bug.bat` and paste the alert ([Fixing bugs](../docs/fixing-bugs.md)).
 
 ## Site is slow (p95 alert)
 
