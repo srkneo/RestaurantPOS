@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.6 (4 Dec 2026): new front page, favourite dishes and Day report in the menu
+
+- **New front page**: visitors who are not signed in now see a front page at the main web address (vyompos.in) that explains the POS: a slideshow of real screens, the 14 business types, the main features, Start free trial and WhatsApp demo buttons, and Login at the top right. Shop PCs still open the sign-in page.
+- **Favourite dishes first**: owners and managers tap the star next to a dish on the Menu page to make it a favourite (up to 24). Favourites come first in the POS list and get their own Favourites chip, so the best sellers are always one tap away.
+- **Day report (Z report) in the menu**: Reports now has Day report (Z report) for owners and managers, with Print Z report and Share on WhatsApp. Before, it was only reachable from the Day close page.
+- **Behind the scenes**: new automatic checks keep the app's parts cleanly separated and make sure every switched-off feature is really refused for businesses that do not have it.
+
 ## v2.5.5 (3 Dec 2026): three new outlet types, WhatsApp bill link and phone-friendly screens
 
 - **Three new outlet types**: Food truck (takeaway with token numbers and kitchen screen), Fruit and vegetable shop (sold by kg, simple counter), and Meat and fish shop (sold by kg, simple counter), each with its own demo menu and names in English, Gujarati and Hindi.
