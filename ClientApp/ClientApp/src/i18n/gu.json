@@ -1106,6 +1106,7 @@
   "combo.saved": "કોમ્બો {name} સચવાયો.",
   "combo.needItem": "દરેક લાઇનમાં વસ્તુ પસંદ કરો.",
   "combo.badQuantity": "સંખ્યા 1 થી 20 હોય.",
+  "nav.dayReport": "દિવસનો રિપોર્ટ (Z રિપોર્ટ)",
   "nav.reports": "રિપોર્ટ",
   "reports.title": "વેચાણ રિપોર્ટ",
   "reports.from": "થી",

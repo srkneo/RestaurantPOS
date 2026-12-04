@@ -125,3 +125,6 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## One convention per RequireCapability (QA2a, 3 Dec 20:54)
 - QA2a-metadata added the endpoint metadata as a second convention (`builder.Add(...)` + `AddEndpointFilter(...)`). The old test CapabilityFilterTests.RequireCapability_AddsOneFilter_AndReturnsTheSameBuilder asserts exactly ONE convention, so the section failed, its code was dropped, and the final check then failed to compile CapabilityMatrixTests (CapabilityMetadata missing). Fix: add the metadata AND the filter inside one convention (`e.Metadata.Add(...)` and `e.FilterFactories.Add(...)`), exact code in tasks/specs/QA2-capability-matrix.md. Before changing a shared helper, search the tests for the helper's name and read what they assert.
+
+## POS search matches dish names only (FAV1b, 4 Dec 06:57)
+An e2e test searched the POS for the category name ("Fav {id}") and expected dishes "Fav Alpha {id}" to show. POS search (POSMenu.jsx visibleItems) only matches `item.name`. In e2e tests search the POS by a text that is inside the dish NAME (the uid works).

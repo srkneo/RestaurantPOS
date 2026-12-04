@@ -112,6 +112,7 @@ function AppHeader() {
           can(MENU_ROLES) && { to: '/admin/tables', label: t('nav.tables') },
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.reports')} icon="chart-line" items={[
+          can(MENU_ROLES) && { to: '/reports/day', label: t('nav.dayReport') },
           can(MENU_ROLES) && { to: '/admin/reports', label: t('nav.reports') },
           can(MENU_ROLES) && { to: '/admin/feedback', label: t('nav.feedback') },
         ].filter(Boolean)} />

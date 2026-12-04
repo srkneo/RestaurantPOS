@@ -49,6 +49,7 @@ function NavMatrix({ licenceRequired = true }) {
         { to: '/admin/tables', label: t('nav.tables') },
       ]} />
       <NavGroup label={t('nav.group.reports')} items={[
+        { to: '/reports/day', label: t('nav.dayReport') },
         { to: '/admin/reports', label: t('nav.reports') },
         { to: '/admin/feedback', label: t('nav.feedback') },
       ]} />

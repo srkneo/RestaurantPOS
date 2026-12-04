@@ -16,7 +16,7 @@ What it is for: how the business is doing.
 
 ## Day report (Z report)
 
-From Day close or Reports: the end-of-day summary as it prints, with **Print** and **Share on WhatsApp**.
+From **Reports ▾ → Day report (Z report)** or from Day close: the end-of-day summary as it prints, with **Print Z report** and **Share on WhatsApp**.
 
 ## Feedback – Reports ▾ → Feedback
 

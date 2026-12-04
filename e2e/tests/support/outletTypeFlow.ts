@@ -81,8 +81,9 @@ export async function verifyOutletTypeFlow(page: Page, spec: OutletTypeSpec) {
   }
 
   if (!enabled.has('feedback')) {
-    await expect(mainNav.getByRole('button', { name: 'Reports', exact: true })).toHaveCount(0);
+    await mainNav.getByRole('button', { name: 'Reports', exact: true }).click();
     await expect(mainNav.getByRole('link', { name: 'Feedback', exact: true })).toHaveCount(0);
+    await mainNav.getByRole('button', { name: 'Reports', exact: true }).click();
   }
 
   if (!enabled.has('reservations')) {

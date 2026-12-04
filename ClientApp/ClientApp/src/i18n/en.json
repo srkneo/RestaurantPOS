@@ -1106,6 +1106,7 @@
   "combo.saved": "Combo {name} saved.",
   "combo.needItem": "Choose an item in every row.",
   "combo.badQuantity": "Quantities are 1 to 20.",
+  "nav.dayReport": "Day report (Z report)",
   "nav.reports": "Reports",
   "reports.title": "Sales reports",
   "reports.from": "From",

@@ -15,7 +15,7 @@ What it is for: counting the till at the start and end of a shift so cash never 
 1. **Open shift**: type the cash in the drawer (opening cash).
 2. During the day: **Cash in / Cash out** for money added or taken (with reason). Expenses paid from the till also count as cash out.
 3. **Close shift**: count the cash and type it. The screen shows **expected cash** (opening + cash sales + cash in − cash out) and the **difference**.
-4. Print the **Z report** (day report) or tap **Share on WhatsApp** to send the summary to the owner or partner.
+4. Print the **Z report** (day report) or tap **Share on WhatsApp** to send the summary to the owner or partner (owners and managers can also open it anytime from **Reports ▾ → Day report (Z report)**).
 
 The day report shows: bills and sales, payments by Cash/UPI/Card (and small change waived), unpaid bills, GST summary, items sold, voids, expenses, tips per waiter, guest rating and **low stock** items.
 
