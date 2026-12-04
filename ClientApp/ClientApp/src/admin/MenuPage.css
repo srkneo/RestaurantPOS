@@ -3,7 +3,12 @@
 .pos-switch { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-left: 0; margin: 0; }
 .pos-switch .form-check-input { width: 44px; height: 24px; margin: 0; float: none; }
 .pos-switch .form-check-input:checked { background-color: var(--pos-accent); border-color: var(--pos-accent); }
-.pos-menu-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; }
+.pos-menu-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
+.pos-fav-btn {
+  min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--pos-border); border-radius: 8px; background: var(--pos-surface); color: var(--pos-muted);
+}
+.pos-fav-btn.active { color: #f2b01e; border-color: #f2b01e; }
 .pos-menu-name-cell, .pos-menu-cat-cell { overflow-wrap: anywhere; }
 
 @media (max-width: 767.98px) {

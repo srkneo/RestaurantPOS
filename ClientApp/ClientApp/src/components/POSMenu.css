@@ -52,6 +52,7 @@
 .pos-text-large .pos-item-name { font-size: 24px; }
 .pos-text-large .pos-item-foot { font-size: 20px; }
 .pos-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.pos-fav-star { color: #f2b01e; flex-shrink: 0; }
 .pos-badge { padding: 4px 10px; border-radius: 12px; background: var(--pos-accent); color: #FFFFFF; font-size: 13px; font-weight: 600; }
 .pos-order {
   min-height: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px;
