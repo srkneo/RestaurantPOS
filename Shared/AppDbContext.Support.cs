@@ -21,6 +21,10 @@ namespace POSSystem.Data
                 b.Property(x => x.Email).HasMaxLength(200);
                 b.Property(x => x.Hours).HasMaxLength(100);
                 b.Property(x => x.Website).HasMaxLength(200);
+                b.Property(x => x.UpiId).HasMaxLength(60);
+                b.Property(x => x.UpiName).HasMaxLength(60);
+                // SUB1: the existing row gets 10; a 0 saved by the platform owner is kept (sentinel -1 is never used).
+                b.Property(x => x.DefaultGraceDays).HasDefaultValue(10).HasSentinel(-1);
             });
         }
     }

@@ -41,6 +41,9 @@ namespace POSSystem.Data
             {
                 b.Property(t => t.Id).HasIdentityOptions(startValue: 2);
                 b.Property(t => t.Name).HasMaxLength(200);
+                // SUB1: existing businesses keep stopping by themselves after their grace days; false saved by the app is kept.
+                b.Property(t => t.AutoSuspend).HasDefaultValue(true).HasSentinel(true);
+                b.Property(t => t.PriceTier).HasMaxLength(10);
                 b.HasData(new Tenant { Id = 1, Name = "My Restaurant", IsActive = true, CreatedAt = seededAt });
             });
 
@@ -145,6 +148,7 @@ namespace POSSystem.Data
             ConfigureLicence(modelBuilder);
             ConfigureShopLicences(modelBuilder);
             ConfigureSupport(modelBuilder);
+            ConfigureSubscriptions(modelBuilder);
             ConfigureMenuOptions(modelBuilder);
             ConfigureStations(modelBuilder);
             ConfigureTips(modelBuilder);
