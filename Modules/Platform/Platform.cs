@@ -18,6 +18,12 @@ namespace POSSystem.Models
         public DateOnly? PaidUntil { get; set; }
         [MaxLength(20)] public string? OwnerPhone { get; set; }
 
+        // SUB1: grace days after PaidUntil before new orders stop (null = platform default), never stop by itself
+        // when AutoSuspend is false, and the price tier ("full" or "shop"; null = from the outlet type).
+        public int? GraceDays { get; set; }
+        public bool AutoSuspend { get; set; } = true;
+        [MaxLength(10)] public string? PriceTier { get; set; }
+
         // C3: capability keys this restaurant may use, as a JSON list (see TenantCapabilities). Null = every capability (restaurants added before C3).
         [MaxLength(1000)] public string? Capabilities { get; set; }
 

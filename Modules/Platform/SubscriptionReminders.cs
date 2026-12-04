@@ -14,10 +14,12 @@ using POSSystem.Data;
 
 namespace POSSystem.Platform
 {
-    public record ReminderTenant(string Name, string? Plan, DateOnly? PaidUntil, string? OwnerPhone);
+    public record ReminderTenant(string Name, string? Plan, DateOnly? PaidUntil, string? OwnerPhone,
+        int GraceDays = Subscription.DefaultGraceDays, bool AutoSuspend = true);
 
     // Once a day at 10:00 India time the platform owner gets a Telegram list of cloud restaurants whose trial or paid
-    // period ends within 3 days, that are past their paid-up date (the 7 grace days) or that stopped today.
+    // period ends within 3 days, that are past their paid-up date (their grace days; every day when they never stop
+    // by themselves) or that stopped today.
     // Nothing is sent when the list is empty, on shop PCs (Licence:Required) or when no Telegram bot is set up.
     public static class SubscriptionReminders
     {
@@ -43,9 +45,11 @@ namespace POSSystem.Platform
                 var kind = t.Plan == "trial" ? "trial" : $"{t.Plan ?? "plan"} plan";
                 if (left >= 0 && left <= SoonDays)
                     soon.Add($"• {who}: {kind} ends {Day(until)} ({Left(left)})");
-                else if (left < 0 && -left <= Subscription.GraceDays)
-                    due.Add($"• {who}: unpaid since {Day(until)}, stops {Day(until.AddDays(Subscription.GraceDays + 1))}");
-                else if (-left == Subscription.GraceDays + 1)
+                else if (left < 0 && !t.AutoSuspend)
+                    due.Add($"• {who}: unpaid since {Day(until)}, never stops automatically");
+                else if (left < 0 && -left <= t.GraceDays)
+                    due.Add($"• {who}: unpaid since {Day(until)}, stops {Day(until.AddDays(t.GraceDays + 1))}");
+                else if (-left == t.GraceDays + 1)
                     stopped.Add($"• {who}: Stopped today (paid until {Day(until)})");
             }
             if (soon.Count + due.Count + stopped.Count == 0) return null;
@@ -111,10 +115,12 @@ namespace POSSystem.Platform
             {
                 using var scope = _scopes.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var list = await db.Tenants.IgnoreQueryFilters().AsNoTracking()
+                var grace = await Subscription.DefaultGraceAsync(db);
+                var list = (await db.Tenants.IgnoreQueryFilters().AsNoTracking()
                     .Where(t => t.IsActive && t.PaidUntil != null)
-                    .Select(t => new ReminderTenant(t.Name, t.Plan, t.PaidUntil, t.OwnerPhone))
-                    .ToListAsync(stop);
+                    .ToListAsync(stop))
+                    .Select(t => new ReminderTenant(t.Name, t.Plan, t.PaidUntil, t.OwnerPhone, Subscription.GraceOf(t, grace), t.AutoSuspend))
+                    .ToList();
                 var text = SubscriptionReminders.Compose(list, Subscription.Today());
                 if (text != null) await _sender.SendAsync(text, stop);
             }
