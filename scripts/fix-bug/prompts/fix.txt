@@ -1,0 +1,6 @@
+Make the test {TEST_NAME} in {TEST_FILE} pass by fixing the bug.
+Bug: {SUMMARY}
+Edit only: {FILES}
+Never edit any test file. Make the smallest change that fixes the cause. Keep existing code and comments.
+Follow the module rules in context.md (money is decimal, every query stays inside the current business, no new packages).
+If the fix needs one more file, reply only with the line: NEED FILE: <path>   (one of: {ALLOWED})

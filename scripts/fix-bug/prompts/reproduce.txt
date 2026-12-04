@@ -1,0 +1,7 @@
+Write ONE test that reproduces this bug. Create only the file {TEST_FILE}. Test class/file name: {TEST_NAME}.
+Bug: {SUMMARY}
+Module: {MODULE}. Code involved (read only): {FILES}
+Read context.md first: the pasted error, the code around the failing line and the module rules.
+Set-up: {HOW}
+The test must call the real code path and FAIL today{EXPECT}. One or two test methods, no more.
+Do NOT fix the bug. Do NOT change any other file. No new packages.

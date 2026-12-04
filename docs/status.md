@@ -61,6 +61,8 @@ Rules: one new task per scheduled run (4h), only when tasks/queue has no task fi
 - RELEASE: v2.5.6 (FAV1 favourite dishes, ZR1 Day report in the menu, FRONT1 front page, plus QA1/QA2a checks; asked by Mahesh 4 Dec 13:11 IST, done by Claude in chat): changelog CL6 (this task) 4 Dec 13:20 IST; release.req after CL6 merged
 - SUB1 subscription payments (Mahesh, 4 Dec 06:40): UPI QR with the exact plan amount in Admin > Subscription, one tap 'I have paid' (no typing) moves paid-until at once and sends Mahesh a Telegram (business, plan, amount), Mahesh only Rejects if the money did not come (claims auto-confirm after 7 days); grace days per business (default 10) and 'Never stop automatically'; prices full restaurant 500/month 5000/year, all shops 200/month 2000/year (pricing page too). After FRONT1, before QA2b; split SUB1a/b/c (spec: tasks/specs/SUB1-subscription-payments.md): todo
 
+- BUGFIX1 paste a Telegram error, the local LLM fixes it (Mahesh, 4 Dec 13:47): BUGFIX1a better alerts and BUGFIX1b module map/notes by Gemini (todo); BUGFIX1c fix-bug.ps1 + fix-bug.bat + queue-watch bugfix.lock line by Claude in chat 4 Dec (this task; see docs/fixing-bugs.md)
+
 ## Phase 1: rename to AllInOne POS
 - RN1 app name in one i18n key (app.name) on all screens, title, PWA manifest, index.html: done (PR #253)
 - RN2 printed and sent texts (bill and KOT footer, licence texts, Telegram and email, authenticator issuer): done (PR #255)

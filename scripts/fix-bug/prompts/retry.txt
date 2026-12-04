@@ -1,0 +1,5 @@
+The last try did not work: {PROBLEM}
+Output of the run (shortened):
+{OUTPUT}
+
+Try again. {TASK}
