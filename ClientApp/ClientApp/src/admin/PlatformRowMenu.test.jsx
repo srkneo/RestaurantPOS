@@ -46,7 +46,7 @@ describe('UX1 platform Businesses table and More menu', () => {
     const activeMenu = activeRow.querySelector('.pos-more-menu');
     expect(activeMenu).toHaveClass('open');
     const activeItems = Array.from(activeMenu.querySelectorAll('.pos-more-item'));
-    expect(activeItems.map((el) => el.textContent)).toEqual(['Payment', 'Activity log', 'Support login', 'Disable']);
+    expect(activeItems.map((el) => el.textContent)).toEqual(['Payment', 'Subscription', 'Activity log', 'Support login', 'Disable']);
     expect(within(activeMenu).queryByRole('button', { name: 'Demo data' })).not.toBeInTheDocument();
     expect(within(activeMenu).getByRole('button', { name: 'Support login' })).not.toHaveClass('text-danger');
     expect(within(activeMenu).getByRole('button', { name: 'Disable' })).toHaveClass('text-danger');
@@ -56,12 +56,12 @@ describe('UX1 platform Businesses table and More menu', () => {
     fireEvent.click(within(emptyRow).getByRole('button', { name: 'More' }));
     const emptyMenu = emptyRow.querySelector('.pos-more-menu');
     expect(Array.from(emptyMenu.querySelectorAll('.pos-more-item')).map((el) => el.textContent))
-      .toEqual(['Payment', 'Activity log', 'Demo data', 'Support login', 'Disable']);
+      .toEqual(['Payment', 'Subscription', 'Activity log', 'Demo data', 'Support login', 'Disable']);
 
     const disabledRow = screen.getByText('Closed Bakery').closest('tr');
     expect(within(disabledRow).getByText('Custom')).toBeInTheDocument();
     const disabledItems = Array.from(disabledRow.querySelectorAll('.pos-more-menu .pos-more-item'));
-    expect(disabledItems.map((el) => el.textContent)).toEqual(['Payment', 'Activity log', 'Demo data', 'Enable']);
+    expect(disabledItems.map((el) => el.textContent)).toEqual(['Payment', 'Subscription', 'Activity log', 'Demo data', 'Enable']);
   });
 
   it('asks for confirm naming the business before Disable, and Cancel does nothing', async () => {
