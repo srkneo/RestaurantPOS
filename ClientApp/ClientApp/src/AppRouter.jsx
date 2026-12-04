@@ -22,6 +22,7 @@ import StorePage from './admin/StorePage';
 import SetupPage from './admin/SetupPage';
 import SettingsPage from './admin/SettingsPage';
 import BillingSettingsPage from './admin/BillingSettingsPage';
+import SubscriptionPage from './admin/SubscriptionPage';
 import PlatformPage from './admin/PlatformPage';
 import StoreBrand from './ui/StoreBrand';
 import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage } from './print/PrintPages';
@@ -191,6 +192,7 @@ function Layout() {
         <Route path="/admin/setup" element={<RequireRole roles={ADMIN_ROLES}><SetupPage /></RequireRole>} />
         <Route path="/admin/settings" element={<RequireRole roles={ADMIN_ROLES}><SettingsPage /></RequireRole>} />
         <Route path="/admin/billing" element={<RequireRole roles={ADMIN_ROLES}><BillingSettingsPage /></RequireRole>} />
+        <Route path="/admin/subscription" element={<RequireRole roles={MENU_ROLES}><SubscriptionPage /></RequireRole>} />
         <Route path="/admin/licence" element={<RequireRole roles={ADMIN_ROLES}><RequireLicence><LicencePage /></RequireLicence></RequireRole>} />
         <Route path="/admin/activity" element={<RequireRole roles={ADMIN_ROLES}><ActivityLogPage /></RequireRole>} />
         <Route path="/account/security" element={<RequireRole roles={[...MENU_ROLES, 'platform']}><SecurityPage /></RequireRole>} />

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
 import { loadAbout } from '../about/about';
@@ -35,9 +36,12 @@ export default function SubscriptionBanner() {
       : t('sub.suspended');
   const phone = contact?.whatsApp || contact?.phone || '';
   return (
-    <div className={`alert alert-${kind} rounded-0 mb-0 py-2`} role={kind === 'danger' ? 'alert' : 'status'}>
-      <strong>{text}</strong>{' '}
-      {t(phone ? 'sub.howToPay' : 'sub.howToPayNoPhone', { monthly: formatMoney(sub.monthly), yearly: formatMoney(sub.yearly), phone })}
+    <div className={`alert alert-${kind} rounded-0 mb-0 py-2 d-flex flex-wrap align-items-center gap-2`} role={kind === 'danger' ? 'alert' : 'status'}>
+      <span>
+        <strong>{text}</strong>{' '}
+        {t(phone ? 'sub.howToPay' : 'sub.howToPayNoPhone', { monthly: formatMoney(sub.monthly), yearly: formatMoney(sub.yearly), phone })}
+      </span>
+      <Link to="/admin/subscription" className="btn btn-sm btn-primary">{t('sub.payNow')}</Link>
     </div>
   );
 }
