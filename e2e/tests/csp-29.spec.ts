@@ -28,7 +28,7 @@ test('C1 pages send a Content-Security-Policy and break none of its rules', asyn
 
 test('C2 public pages keep the policy too', async ({ page }) => {
   const errors = cspErrors(page);
-  for (const path of ['/login', '/signup', '/pricing', '/terms', '/privacy']) {
+  for (const path of ['/', '/login', '/signup', '/pricing', '/terms', '/privacy']) {
     const res = await page.goto(path);
     expect(res?.headers()['content-security-policy'] ?? '', path).toContain("default-src 'self'");
   }
