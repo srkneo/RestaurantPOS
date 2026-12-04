@@ -6,10 +6,11 @@ import { adminMenuItems } from './adminMenu';
 const t = (key) => key;
 const paths = (roles, licenceRequired) => adminMenuItems(roles, t, licenceRequired).map((i) => i.to);
 const OWNER_SHOP_PC = ['/admin/setup', '/admin/staff', '/admin/store', '/admin/settings', '/admin/billing', '/admin/licence', '/admin/activity', '/account/security'];
-const OWNER_CLOUD = OWNER_SHOP_PC.filter((p) => p !== '/admin/licence');
+const OWNER_CLOUD = ['/admin/setup', '/admin/staff', '/admin/store', '/admin/settings', '/admin/billing', '/admin/subscription', '/admin/activity', '/account/security'];
+const OWNER_LOADING = OWNER_SHOP_PC.filter((p) => p !== '/admin/licence');
 
 describe('Admin menu', () => {
-  it('owner on a shop PC sees every entry with Licence, in the same order as before', () => {
+  it('owner on a shop PC sees every entry with Licence and no Subscription', () => {
     expect(paths(['admin'], true)).toEqual(OWNER_SHOP_PC);
   });
 
@@ -18,18 +19,18 @@ describe('Admin menu', () => {
       ['nav.setup', 'nav.staff', 'nav.store', 'nav.settings', 'nav.billing', 'nav.licence', 'nav.activity', 'nav.security']);
   });
 
-  it('owner on the cloud server has no Licence', () => {
+  it('owner on the cloud server sees Subscription instead of Licence', () => {
     expect(paths(['admin'], false)).toEqual(OWNER_CLOUD);
   });
 
-  it('owner while the licence answer is not known yet has no Licence', () => {
-    expect(paths(['admin'], null)).toEqual(OWNER_CLOUD);
-    expect(paths(['admin'], undefined)).toEqual(OWNER_CLOUD);
+  it('owner while the licence answer is not known yet has neither Licence nor Subscription', () => {
+    expect(paths(['admin'], null)).toEqual(OWNER_LOADING);
+    expect(paths(['admin'], undefined)).toEqual(OWNER_LOADING);
   });
 
-  it('manager on a shop PC gets only Sign-in security, never Licence', () => {
+  it('manager on the cloud gets Subscription and Sign-in security, never on a shop PC', () => {
     expect(paths(['manager'], true)).toEqual(['/account/security']);
-    expect(paths(['manager'], false)).toEqual(['/account/security']);
+    expect(paths(['manager'], false)).toEqual(['/admin/subscription', '/account/security']);
   });
 
   it('cashier, waiter, kitchen and platform get no Admin entries', () => {

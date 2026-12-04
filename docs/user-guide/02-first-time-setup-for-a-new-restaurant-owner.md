@@ -94,6 +94,16 @@ All of them except the juice bar and the food truck come with **Simple counter**
   The entry in the app is called **AllInOne POS**. An entry set up before v2.4 may say Restaurant POS and keeps working.
 - **Change password**: type the current password, then the new one twice. Your other devices are signed out; this one stays signed in.
 
+## Paying for your subscription
+
+New cloud businesses start with a **30-day free trial**; after that your plan continues monthly or yearly (**Full restaurant** ₹500/month or ₹5,000/year; **Shops and counters** ₹200/month or ₹2,000/year).
+
+1. Open **Admin ▾ → Subscription** (owner and manager only; hidden on Shop PC installs).
+2. Choose **Monthly** or **Yearly** to see the UPI QR code with your exact tier amount.
+3. Scan the QR code with any UPI app (or tap **Pay with UPI app** on a phone) and pay.
+4. Tap **I have paid** and confirm. Your paid-until date moves forward right away while support checks your payment.
+5. After the paid-up date, your business stays **overdue** for your grace days (10 by default) with a **Pay now** banner before new orders stop; existing data and **Admin ▾ → Subscription** stay open.
+
 ## 6. Staff – Admin ▾ → Staff
 
 What it is for: a login for every person, so bills and changes show who did them.

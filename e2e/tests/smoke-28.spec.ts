@@ -5,7 +5,7 @@ import { addStaff, ownerApi, pageAs, uid } from './support/pos';
 const OWNER_PAGES = [
   '/pos', '/orders', '/reservations', '/customers', '/day-close', '/expenses', '/kitchen', '/tokens', '/admin/menu', '/stock',
   '/stock/report', '/admin/tables', '/admin/tables/qr', '/admin/reports', '/reports/day', '/admin/feedback', '/admin/setup',
-  '/admin/staff', '/admin/store', '/admin/settings', '/admin/billing', '/about', '/help',
+  '/admin/staff', '/admin/store', '/admin/settings', '/admin/billing', '/admin/subscription', '/about', '/help',
 ];
 
 function watchErrors(page: Page) {

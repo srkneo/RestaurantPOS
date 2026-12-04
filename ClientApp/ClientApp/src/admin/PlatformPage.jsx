@@ -14,6 +14,13 @@ import './StaffPage.css';
 import './PlatformPage.css';
 
 const EMPTY_FORM = { restaurantName: '', outletName: '', ownerName: '', ownerEmail: '', ownerPassword: '', outletType: '', capabilities: [] };
+const rupees = (value) => '₹' + Number(value ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+const formatDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const PAY_STATUS_BADGE = {
+  claimed: 'bg-warning-subtle text-warning-emphasis',
+  confirmed: 'bg-success-subtle text-success-emphasis',
+  rejected: 'bg-secondary-subtle text-secondary-emphasis',
+};
 
 // C9: ticking a feature also ticks what it needs (QR ordering needs tables).
 function withNeeds(all, keys) {
@@ -72,8 +79,13 @@ export default function PlatformPage() {
     const [supportFor, setSupportFor] = useState(null);
     const [search, setSearch] = useState('');
     const [paying, setPaying] = useState(null);
+    const [payments, setPayments] = useState([]);
+    const [paymentsBusy, setPaymentsBusy] = useState(false);
+    const [rejectingPayment, setRejectingPayment] = useState(null);
     const [payForm, setPayForm] = useState({ plan: 'monthly', amount: '', reference: '' });
-    const [prices, setPrices] = useState({ monthly: 1000, yearly: 10000 });
+    const [prices, setPrices] = useState({ monthly: 500, yearly: 5000 });
+    const [editingSub, setEditingSub] = useState(null);
+    const [subForm, setSubForm] = useState({ plan: 'monthly', paidUntil: '', graceDays: '', autoSuspend: true, priceTier: '' });
     const [types, setTypes] = useState(null);
     const [typesState, setTypesState] = useState('idle');
     const [editing, setEditing] = useState(null);
@@ -181,22 +193,79 @@ export default function PlatformPage() {
         return t(`platform.sub.${tenant.state}`, { date });
     };
 
-    // Prices come from the server when the dialog opens (Pricing__Monthly / Pricing__Yearly).
+    const loadPayments = useCallback(async (tenantId) => {
+        setPaymentsBusy(true);
+        try {
+            const res = await fetch(`/api/platform/tenants/${tenantId}/payments`);
+            if (res.ok) {
+                const list = await res.json();
+                setPayments(Array.isArray(list) ? list : []);
+            } else {
+                setPayments([]);
+            }
+        } catch {
+            setPayments([]);
+        } finally {
+            setPaymentsBusy(false);
+        }
+    }, []);
+
+    // Prices come from the server when the dialog opens, matched to the business's tier (full vs shop).
     const openPay = async (tenant) => {
         setPaying(tenant);
+        setPayments([]);
+        setRejectingPayment(null);
         setErrors({});
         let current = prices;
         try {
-            const res = await fetch('/api/signup/plans');
-            if (res.ok) {
-                const data = await res.json();
-                current = { monthly: data.monthly, yearly: data.yearly };
+            const [plansRes] = await Promise.all([
+                fetch('/api/signup/plans'),
+                loadPayments(tenant.id),
+            ]);
+            if (plansRes?.ok) {
+                const data = await plansRes.json();
+                const tierPrices = Array.isArray(data?.tiers) ? data.tiers.find((x) => x.key === (tenant.tier || 'full')) : null;
+                current = { monthly: tierPrices?.monthly ?? data.monthly, yearly: tierPrices?.yearly ?? data.yearly };
                 setPrices(current);
             }
         } catch {
             // keeps the last prices
         }
         setPayForm({ plan: 'monthly', amount: String(current.monthly), reference: '' });
+    };
+
+    const confirmClaimedPayment = async (payment) => {
+        if (!paying) return;
+        setPaymentsBusy(true);
+        const res = await send(`/api/platform/tenants/${paying.id}/payments/${payment.id}/confirm`, 'POST', {});
+        setPaymentsBusy(false);
+        if (res.ok) {
+            showToast(t('platform.payConfirmedToast'));
+            loadPayments(paying.id);
+            load();
+        } else {
+            showToast((await readErrors(res)).general || t('common.error'), 'error');
+        }
+    };
+
+    const rejectClaimedPayment = async () => {
+        const payment = rejectingPayment;
+        const tenant = paying;
+        setRejectingPayment(null);
+        if (!payment || !tenant) return;
+        setPaymentsBusy(true);
+        const res = await send(`/api/platform/tenants/${tenant.id}/payments/${payment.id}/reject`, 'POST', {});
+        setPaymentsBusy(false);
+        if (res.ok) {
+            const data = await res.json();
+            showToast(data.paidUntil
+                ? t('platform.payRejectedToast', { date: formatDate(data.paidUntil) })
+                : t('platform.payRejectedNoneToast'));
+            loadPayments(tenant.id);
+            load();
+        } else {
+            showToast((await readErrors(res)).general || t('common.error'), 'error');
+        }
     };
 
     const changePlan = (plan) => setPayForm({ ...payForm, plan, amount: String(plan === 'yearly' ? prices.yearly : prices.monthly) });
@@ -212,10 +281,47 @@ export default function PlatformPage() {
             return;
         }
         const data = await res.json();
-        const date = new Date(`${data.paidUntil}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const date = formatDate(data.paidUntil);
         showToast(t('platform.paymentSaved', { name: paying.name, date }));
         setPaying(null);
         load();
+    };
+
+    const openSub = (tenant) => {
+        setEditingSub(tenant);
+        setErrors({});
+        setSubForm({
+            plan: tenant.plan || 'monthly',
+            paidUntil: tenant.paidUntil || '',
+            graceDays: tenant.graceDays ?? '',
+            autoSuspend: tenant.autoSuspend !== false,
+            priceTier: tenant.priceTier || '',
+        });
+    };
+
+    const saveSub = async () => {
+        const tenant = editingSub;
+        const paidUntil = subForm.paidUntil.trim() || null;
+        const graceText = String(subForm.graceDays).trim();
+        setBusy(true);
+        try {
+            const res = await send(`/api/platform/tenants/${tenant.id}/subscription`, 'PUT', {
+                plan: paidUntil ? subForm.plan : null,
+                paidUntil,
+                graceDays: graceText === '' ? null : Number(graceText),
+                autoSuspend: subForm.autoSuspend,
+                priceTier: subForm.priceTier || null,
+            });
+            if (!res.ok) {
+                setErrors(await readErrors(res));
+                return;
+            }
+            showToast(t('platform.subSaved', { name: tenant.name }));
+            setEditingSub(null);
+            load();
+        } finally {
+            setBusy(false);
+        }
     };
 
     // C9: the outlet types and every feature come from the server when Add business or Features opens (once).
@@ -355,6 +461,7 @@ export default function PlatformPage() {
                                                 <button type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => openFeatures(tenant)}>{t('platform.editFeatures')}</button>
                                                 <RowMenu label={t('platform.more')}>
                                                     <button type="button" className="pos-more-item" onClick={() => openPay(tenant)}>{t('platform.payment')}</button>
+                                                    <button type="button" className="pos-more-item" onClick={() => openSub(tenant)}>{t('platform.subAction')}</button>
                                                     <a className="pos-more-item" href={`/platform/tenants/${tenant.id}/activity`}>{t('platform.activity')}</a>
                                                     {!tenant.lastOrderAt && (
                                                         <button type="button" className="pos-more-item" onClick={() => setDemoFor(tenant)}>{t('platform.demo')}</button>
@@ -376,9 +483,48 @@ export default function PlatformPage() {
                 </div>
             )}
             {loadState === 'ready' && <Pager page={page} pageCount={pageCount} total={total} onPage={setPage} />}
-            <FormDialog open={!!paying} title={t('platform.paymentTitle', { name: paying?.name ?? '' })} submitLabel={t('platform.paymentSave')} busy={busy}
+            <FormDialog open={!!paying && !rejectingPayment} title={t('platform.paymentTitle', { name: paying?.name ?? '' })} submitLabel={t('platform.paymentSave')} busy={busy}
                 error={errors.general !== undefined ? (errors.general || t('common.error')) : null}
                 onCancel={() => setPaying(null)} onSubmit={savePay}>
+                <div>
+                    <div className="form-label mb-2">{t('platform.payments')}</div>
+                    {paymentsBusy && payments.length === 0 ? (
+                        <p className="text-body-secondary small mb-0">{t('common.loading')}</p>
+                    ) : payments.length === 0 ? (
+                        <p className="text-body-secondary small mb-0">{t('platform.paymentsEmpty')}</p>
+                    ) : (
+                        <div className="d-flex flex-column gap-2" style={{ maxHeight: 220, overflowY: 'auto' }}>
+                            {payments.map((p) => {
+                                const status = p.status || 'confirmed';
+                                return (
+                                    <div key={p.id} className="border rounded p-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div className="fw-semibold">
+                                                {rupees(p.amount)} · {p.plan}
+                                                <span className={`badge ms-2 ${PAY_STATUS_BADGE[status] ?? PAY_STATUS_BADGE.confirmed}`}>
+                                                    {t(`platform.payStatus.${status}`)}
+                                                </span>
+                                            </div>
+                                            <div className="small text-body-secondary">
+                                                {formatDate(p.periodFrom)} – {formatDate(p.periodTo)}{p.reference ? ` · ${p.reference}` : ''}
+                                            </div>
+                                        </div>
+                                        {status === 'claimed' && (
+                                            <div className="d-flex gap-2">
+                                                <button type="button" className="btn btn-outline-primary btn-sm" disabled={paymentsBusy} onClick={() => confirmClaimedPayment(p)}>
+                                                    {t('platform.payConfirm')}
+                                                </button>
+                                                <button type="button" className="btn btn-outline-danger btn-sm" disabled={paymentsBusy} onClick={() => setRejectingPayment(p)}>
+                                                    {t('platform.payReject')}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
                 <Field id="pay-plan" label={t('platform.plan')} error={errors.plan}>
                     <select id="pay-plan" className="form-select" value={payForm.plan} onChange={(e) => changePlan(e.target.value)}>
                         <option value="monthly">{t('platform.planMonthly', { price: prices.monthly })}</option>
@@ -394,6 +540,41 @@ export default function PlatformPage() {
                         onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} />
                 </Field>
             </FormDialog>
+            <FormDialog open={!!editingSub} title={t('platform.subTitle', { name: editingSub?.name ?? '' })} submitLabel={t('platform.subSave')} busy={busy}
+                error={errors.general !== undefined ? (errors.general || t('common.error')) : null}
+                onCancel={() => setEditingSub(null)} onSubmit={saveSub}>
+                <Field id="sub-plan" label={t('platform.plan')} error={errors.plan}>
+                    <select id="sub-plan" className="form-select" value={subForm.plan} onChange={(e) => setSubForm({ ...subForm, plan: e.target.value })}>
+                        <option value="trial">{t('platform.subPlanTrial')}</option>
+                        <option value="monthly">{t('platform.subPlanMonthly')}</option>
+                        <option value="yearly">{t('platform.subPlanYearly')}</option>
+                    </select>
+                </Field>
+                <Field id="sub-paidUntil" label={t('platform.subPaidUntil')} error={errors.paiduntil}>
+                    <input id="sub-paidUntil" type="date" className="form-control" value={subForm.paidUntil}
+                        onChange={(e) => setSubForm({ ...subForm, paidUntil: e.target.value })} />
+                </Field>
+                <Field id="sub-graceDays" label={t('platform.subGraceDays')} error={errors.gracedays}>
+                    <input id="sub-graceDays" type="number" min="0" max="60" className="form-control" value={subForm.graceDays}
+                        onChange={(e) => setSubForm({ ...subForm, graceDays: e.target.value })} />
+                </Field>
+                <div className="form-check">
+                    <input id="sub-neverStop" type="checkbox" className="form-check-input" checked={!subForm.autoSuspend}
+                        onChange={(e) => setSubForm({ ...subForm, autoSuspend: !e.target.checked })} />
+                    <label className="form-check-label" htmlFor="sub-neverStop">{t('platform.subNeverStop')}</label>
+                </div>
+                <Field id="sub-priceTier" label={t('platform.subPriceTier')} error={errors.pricetier}>
+                    <select id="sub-priceTier" className="form-select" value={subForm.priceTier}
+                        onChange={(e) => setSubForm({ ...subForm, priceTier: e.target.value })}>
+                        <option value="">{t('platform.subTierAuto')}</option>
+                        <option value="full">{t('pricing.fullTitle')}</option>
+                        <option value="shop">{t('platform.subTierShop')}</option>
+                    </select>
+                </Field>
+            </FormDialog>
+            <ConfirmDialog open={rejectingPayment !== null} title={t('platform.payRejectTitle')}
+                message={rejectingPayment && paying ? t('platform.payRejectMessage', { amount: rupees(rejectingPayment.amount), name: paying.name }) : ''}
+                confirmLabel={t('platform.payRejectYes')} danger onConfirm={rejectClaimedPayment} onCancel={() => setRejectingPayment(null)} />
             <FormDialog open={adding} title={t('platform.add')} submitLabel={t('platform.create')} busy={busy}
                 error={errors.general !== undefined ? (errors.general || t('common.error')) : null}
                 onCancel={() => setAdding(false)} onSubmit={submit}>
