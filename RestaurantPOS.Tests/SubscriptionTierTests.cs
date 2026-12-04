@@ -235,6 +235,13 @@ namespace RestaurantPOS.Tests
             Assert.Equal(JsonValueKind.Null, sub.GetProperty("stopsOn").ValueKind);
             Assert.Equal(500m, sub.GetProperty("monthly").GetDecimal());
 
+            var row = (await Read(await platform.GetAsync("/api/platform/tenants"))).EnumerateArray()
+                .Single(t => t.GetProperty("id").GetInt32() == id);
+            Assert.Equal(3, row.GetProperty("graceDays").GetInt32());
+            Assert.False(row.GetProperty("autoSuspend").GetBoolean());
+            Assert.Equal("full", row.GetProperty("tier").GetString());
+            Assert.Equal(JsonValueKind.Null, row.GetProperty("priceTier").ValueKind);
+
             // Another business is not touched by these settings.
             Assert.Equal("none", (await Read(await platform.GetAsync("/api/platform/tenants"))).EnumerateArray()
                 .Single(t => t.GetProperty("id").GetInt32() == 1).GetProperty("state").GetString());

@@ -16,7 +16,7 @@ namespace POSSystem.Platform
 {
     public record PlatformTenantDto(int Id, string Name, bool IsActive, DateTime CreatedAt, int OutletCount, int StaffCount, DateTime? LastOrderAt,
         string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null, string? OutletType = null,
-        IReadOnlyList<string>? Capabilities = null);
+        IReadOnlyList<string>? Capabilities = null, int? GraceDays = null, bool AutoSuspend = true, string? PriceTier = null, string Tier = "full");
 
     // C9: OutletType and Capabilities are optional. No type = restaurant (self-signup, older callers); no list = the type's features.
     public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword,
@@ -261,7 +261,8 @@ namespace POSSystem.Platform
                 staff.FirstOrDefault(s => s.TenantId == t.Id)?.Count ?? 0,
                 lastOrders.FirstOrDefault(o => o.TenantId == t.Id)?.Last,
                 t.Plan, t.PaidUntil, Subscription.StateOf(t, grace), t.OwnerPhone,
-                t.OutletType ?? OutletTypes.Custom, TenantCapabilities.Parse(t.Capabilities))).ToList();
+                t.OutletType ?? OutletTypes.Custom, TenantCapabilities.Parse(t.Capabilities),
+                t.GraceDays, t.AutoSuspend, t.PriceTier, SubscriptionPricing.TierOf(t))).ToList();
         }
 
         // All checks before anything is saved, so a bad form never leaves a half-made restaurant.
