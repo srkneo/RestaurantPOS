@@ -6,6 +6,8 @@ This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
+The front page (/) shows visitors what AllInOne POS does; Login is at the top right.
+
 ## Your features come from your provider
 
 Your provider (the platform owner) sets the **outlet type** of your business and its **features** (tables, kitchen screen, tokens, QR ordering, feedback, reservations, loyalty, stock and recipes). Menus show only the features your business has, also in a support session; opening the address of a missing page says "This feature is not in your plan. Ask your provider to switch it on." **Admin ▾ → Settings** shows "Outlet type: ... (set by your provider)". Your saved data is kept when a feature is switched off and comes back when it is switched on.

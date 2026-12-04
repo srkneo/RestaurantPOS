@@ -2,7 +2,7 @@
 
 Screens, messages and bills say **business** (for example **Business name**, **Platform → Businesses**): a restaurant, cafe, bakery or dairy is each one business.
 
-Do these once, in this order. **Admin ▾ → Setup** shows a checklist that ticks itself as you finish each step. It lists only the steps for the features your business has: without the Tables feature there is no **Tables** step, without QR ordering no **QR ordering** step, and a step that is not shown never counts as left to do.
+New cloud owners can sign up from the front page's **Start free trial** button (which opens the 30-day free trial form). Then do these once, in this order. **Admin ▾ → Setup** shows a checklist that ticks itself as you finish each step. It lists only the steps for the features your business has: without the Tables feature there is no **Tables** step, without QR ordering no **QR ordering** step, and a step that is not shown never counts as left to do.
 
 > 📷 Screenshot: Setup checklist
 > 
