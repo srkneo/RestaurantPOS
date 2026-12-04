@@ -118,6 +118,8 @@ uses Platform -> Billing DemoData.cs AddPaymentRequest
 uses Platform -> Billing DemoData.cs BillService
 uses Platform -> Billing DemoData.cs CreateBillRequest
 uses Platform -> Billing Platform.cs TaxMode
+uses Platform -> Billing SubscriptionPayments.cs BillService
+uses Platform -> Core SubscriptionPayments.cs IOtpSender
 uses Platform -> Core SubscriptionReminders.cs IOtpSender
 uses Platform -> Core Subscriptions.cs IOtpSender
 uses Platform -> Menu DemoData.cs MenuCategory
