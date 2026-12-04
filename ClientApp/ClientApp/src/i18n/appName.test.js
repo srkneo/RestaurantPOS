@@ -44,7 +44,7 @@ describe('App name', () => {
     const manifest = JSON.parse(text);
     expect(manifest.name).toBe('AllInOne POS');
     expect(manifest.short_name).toBe('AllInOne POS');
-    expect(manifest.start_url).toBe('/');
+    expect(manifest.start_url).toBe('/pos');
     expect(manifest.icons.length).toBeGreaterThan(0);
     for (const icon of manifest.icons) expect(existsSync(fromApp(`public${icon.src}`))).toBe(true);
     for (const old of OLD_NAMES) expect(text).not.toContain(old);
