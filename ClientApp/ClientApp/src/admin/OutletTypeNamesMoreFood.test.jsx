@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// OT2: names of the food truck, fruit and vegetable shop and meat and fish shop in English, Gujarati and Hindi.
+// OT2: names of the food truck and the fruit and vegetable shop in English, Gujarati and Hindi.
+// MF1 (Mahesh, 4 Dec 2026): the meat and fish shop type was removed on purpose; its texts must stay gone.
 // Written by Claude; mocks copied from OutletTypeNames.test.jsx (OT1b).
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -23,7 +24,6 @@ const TYPES = {
   types: [
     { key: 'food-truck', name: 'Food truck', description: 'd', capabilities: ['stock'] },
     { key: 'fruit-veg-shop', name: 'Fruit and vegetable shop', description: 'd', capabilities: ['stock'] },
-    { key: 'meat-fish-shop', name: 'Meat and fish shop', description: 'd', capabilities: ['stock'] },
     { key: 'food-van', name: 'Food van', description: 'd', capabilities: ['stock'] },
   ],
   capabilities: [{ key: 'stock', name: 'Stock', description: 'd', dependsOn: [] }],
@@ -51,21 +51,21 @@ afterEach(() => {
 });
 
 describe('OutletTypeNamesMoreFood', () => {
-  it('the three new types have exact names in en, gu and hi', () => {
+  it('the new types have exact names in en, gu and hi, and the meat and fish shop has none', () => {
     expect(en['outletTypes.food-truck']).toBe('Food truck');
     expect(en['outletTypes.fruit-veg-shop']).toBe('Fruit and vegetable shop');
-    expect(en['outletTypes.meat-fish-shop']).toBe('Meat and fish shop');
+    expect(en['outletTypes.meat-fish-shop']).toBeUndefined();
     expect(gu['outletTypes.food-truck']).toBe('ફૂડ ટ્રક');
     expect(gu['outletTypes.fruit-veg-shop']).toBe('ફળ અને શાકભાજીની દુકાન');
-    expect(gu['outletTypes.meat-fish-shop']).toBe('માંસ અને માછલીની દુકાન');
+    expect(gu['outletTypes.meat-fish-shop']).toBeUndefined();
     expect(hi['outletTypes.food-truck']).toBe('फ़ूड ट्रक');
     expect(hi['outletTypes.fruit-veg-shop']).toBe('फल और सब्ज़ी की दुकान');
-    expect(hi['outletTypes.meat-fish-shop']).toBe('मीट और मछली की दुकान');
+    expect(hi['outletTypes.meat-fish-shop']).toBeUndefined();
   });
 
   it('outletTypeName uses the language and falls back for an unknown key', () => {
     const tHi = (key) => translate('hi', key);
-    expect(outletTypeName(tHi, 'meat-fish-shop', 'Meat and fish shop')).toBe('मीट और मछली की दुकान');
+    expect(outletTypeName(tHi, 'fruit-veg-shop', 'Fruit and vegetable shop')).toBe('फल और सब्ज़ी की दुकान');
     expect(outletTypeName(tHi, 'food-van', 'Food van')).toBe('Food van');
     const tEn = (key) => translate('en', key);
     expect(outletTypeName(tEn, 'food-truck', 'x')).toBe('Food truck');
@@ -78,7 +78,7 @@ describe('OutletTypeNamesMoreFood', () => {
     const dialog = screen.getByRole('dialog');
     expect(await within(dialog).findByRole('option', { name: 'ફળ અને શાકભાજીની દુકાન' }, { timeout: 5000 })).toBeInTheDocument();
     expect(within(dialog).getByRole('option', { name: 'ફૂડ ટ્રક' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('option', { name: 'માંસ અને માછલીની દુકાન' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('option', { name: 'માંસ અને માછલીની દુકાન' })).not.toBeInTheDocument();
     expect(within(dialog).getByRole('option', { name: 'Food van' })).toBeInTheDocument();
     expect(within(dialog).queryByRole('option', { name: 'Fruit and vegetable shop' })).not.toBeInTheDocument();
   });

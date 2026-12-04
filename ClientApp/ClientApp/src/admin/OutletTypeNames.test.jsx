@@ -43,7 +43,7 @@ function mockSettings(outletType) {
   }));
 }
 
-const KEYS = ['restaurant', 'cafe', 'takeaway-counter', 'cloud-kitchen', 'bakery', 'dairy', 'sweet-shop', 'ice-cream-parlour', 'juice-bar', 'tea-stall', 'pan-shop', 'food-truck', 'fruit-veg-shop', 'meat-fish-shop'];
+const KEYS = ['restaurant', 'cafe', 'takeaway-counter', 'cloud-kitchen', 'bakery', 'dairy', 'sweet-shop', 'ice-cream-parlour', 'juice-bar', 'tea-stall', 'pan-shop', 'food-truck', 'fruit-veg-shop'];
 
 afterEach(() => {
   cleanup();

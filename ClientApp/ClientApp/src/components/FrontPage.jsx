@@ -18,7 +18,7 @@ const SLIDES = [
 const TYPES = [
   'Restaurant', 'Cafe', 'Takeaway counter', 'Cloud kitchen', 'Bakery', 'Dairy',
   'Sweet and farsan shop', 'Ice-cream parlour', 'Juice bar', 'Tea and coffee stall',
-  'Pan shop', 'Food truck', 'Fruit and vegetable shop', 'Meat and fish shop',
+  'Pan shop', 'Food truck', 'Fruit and vegetable shop',
 ];
 
 const FEATURES = [
