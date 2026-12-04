@@ -59,7 +59,7 @@ export default function SignupPage() {
         <h1>{t('signup.title')}</h1>
         {plans && !closed && (
           <p className="pos-hint mb-0">
-            {t('signup.plans', { days: plans.trialDays, monthly: formatMoney(plans.monthly), yearly: formatMoney(plans.yearly) })}
+            {t('signup.plans', { days: plans.trialDays, monthly: formatMoney((plans.tiers?.find((x) => x.key === 'shop') ?? plans).monthly), yearly: formatMoney((plans.tiers?.find((x) => x.key === 'shop') ?? plans).yearly) })}
           </p>
         )}
         {closed ? (

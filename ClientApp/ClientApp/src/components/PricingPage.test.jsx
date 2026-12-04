@@ -19,13 +19,25 @@ const mock = (plans, about) => vi.stubGlobal('fetch', vi.fn(async (url) => {
 
 const show = () => render(<MemoryRouter><I18nProvider><PricingPage /></I18nProvider></MemoryRouter>);
 
+// SUB1 (on purpose): two price tiers instead of one price.
+const PLANS = {
+  trialDays: 30, signupOpen: true, monthly: 500, yearly: 5000,
+  tiers: [{ key: 'full', monthly: 500, yearly: 5000 }, { key: 'shop', monthly: 200, yearly: 2000 }],
+};
+
 describe('Pricing page', () => {
-  it('shows both plans, the yearly saving and the trial button', async () => {
-    mock({ trialDays: 30, monthly: 1000, yearly: 10000, signupOpen: true }, { whatsApp: '98250 12345', phone: '+91 98250 12345' });
+  it('shows the full restaurant and shop prices, the yearly savings and the trial button', async () => {
+    mock(PLANS, { whatsApp: '98250 12345', phone: '+91 98250 12345' });
     show();
-    expect(await screen.findByText('₹1,000 a month')).toBeInTheDocument();
-    expect(screen.getByText('₹10,000 a year')).toBeInTheDocument();
-    expect(screen.getByText(/Save ₹2,000/)).toBeInTheDocument();
+    expect(await screen.findByText('₹500 a month')).toBeInTheDocument();
+    expect(screen.getByText('or ₹5,000 a year')).toBeInTheDocument();
+    expect(screen.getByText('₹200 a month')).toBeInTheDocument();
+    expect(screen.getByText('or ₹2,000 a year')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Full restaurant' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Shops and counters' })).toBeInTheDocument();
+    expect(screen.getByText(/Save ₹1,000/)).toBeInTheDocument();
+    expect(screen.getByText(/Save ₹400/)).toBeInTheDocument();
+    expect(screen.queryByText('₹1,000 a month')).not.toBeInTheDocument();
     expect(screen.getByText(/30 days free trial/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start free trial' })).toHaveAttribute('href', '/signup');
     expect(await screen.findByRole('link', { name: 'Ask for a demo on WhatsApp' })).toHaveAttribute('href', expect.stringContaining('https://wa.me/919825012345?text='));
@@ -34,10 +46,18 @@ describe('Pricing page', () => {
   });
 
   it('hides the trial and WhatsApp buttons when signup is closed and no WhatsApp number is set', async () => {
-    mock({ trialDays: 30, monthly: 1000, yearly: 10000, signupOpen: false }, { whatsApp: null, phone: null });
+    mock({ ...PLANS, signupOpen: false }, { whatsApp: null, phone: null });
     show();
-    expect(await screen.findByText('₹1,000 a month')).toBeInTheDocument();
+    expect(await screen.findByText('₹500 a month')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Start free trial' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Ask for a demo on WhatsApp' })).not.toBeInTheDocument();
+  });
+
+  it('shows no price cards when the prices cannot be loaded', async () => {
+    mock(null, null);
+    show();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Simple pricing, no hidden charges' })).toBeInTheDocument();
+    expect(screen.queryByText(/ a month$/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Full restaurant' })).not.toBeInTheDocument();
   });
 });
