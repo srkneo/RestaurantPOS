@@ -58,6 +58,7 @@ import SupportDayLoginPage from './components/SupportDayLoginPage';
 import SignupPage from './components/SignupPage';
 import LegalPage from './components/LegalPage';
 import PricingPage from './components/PricingPage';
+import FrontPage from './components/FrontPage';
 import SubscriptionBanner from './licence/SubscriptionBanner';
 import SupportBanner from './ui/SupportBanner';
 
@@ -71,13 +72,18 @@ const STOCK_ROLES = ['admin', 'manager', 'cashier', 'kitchen'];
 const PLATFORM_ROLES = ['platform'];
 const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitchen'];
 
-function HomeRedirect() {
+export function HomeRedirect() {
   const { user, loading } = useAuth();
+  const licenceRequired = useLicenceRequired();
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.roles.includes('platform')) return <Navigate to="/platform" replace />;
-  const kitchenOnly = user.roles.length === 1 && user.roles[0] === 'kitchen';
-  return <Navigate to={kitchenOnly ? '/kitchen' : '/pos'} replace />;
+  if (user) {
+    if (user.roles.includes('platform')) return <Navigate to="/platform" replace />;
+    const kitchenOnly = user.roles.length === 1 && user.roles[0] === 'kitchen';
+    return <Navigate to={kitchenOnly ? '/kitchen' : '/pos'} replace />;
+  }
+  if (licenceRequired === null) return null;
+  if (licenceRequired) return <Navigate to="/login" replace />;
+  return <FrontPage />;
 }
 
 function AppHeader() {
@@ -143,10 +149,10 @@ function Layout() {
   const { pathname } = useLocation();
   // /t/<token> (table QR), /feedback/<token> (bill QR) and /bill/<token> (WhatsApp bill) are guest pages: no staff header, footer or server watch.
   const guest = pathname.startsWith('/t/') || pathname.startsWith('/feedback/') || pathname.startsWith('/bill/');
-  const hideHeader = guest || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname.startsWith('/terms') || pathname.startsWith('/privacy') || pathname.startsWith('/pricing') || pathname.startsWith('/print');
+  const hideHeader = guest || pathname === '/' || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname.startsWith('/terms') || pathname.startsWith('/privacy') || pathname.startsWith('/pricing') || pathname.startsWith('/print');
   // The kitchen screen and printouts stay clean; every other screen shows the support line at the bottom.
   // The POS screen fills the window (menu and order side by side), so the footer would push the order buttons off screen.
-  const hideFooter = guest || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/print') || pathname.startsWith('/pos');
+  const hideFooter = guest || pathname === '/' || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/print') || pathname.startsWith('/pos');
   return (
     <>
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}

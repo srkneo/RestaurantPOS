@@ -1,7 +1,7 @@
 {
   "name": "AllInOne POS",
   "short_name": "AllInOne POS",
-  "start_url": "/",
+  "start_url": "/pos",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0F7B5A",
