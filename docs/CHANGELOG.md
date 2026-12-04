@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## Unreleased (SUB1): subscription payments by UPI QR and two price tiers
+
+- **Pay by UPI QR from Admin → Subscription**: owners and managers choose Monthly or Yearly, scan the QR with the exact tier amount (or tap **Pay with UPI app** on a phone), and tap **I have paid** to extend at once while support checks the payment.
+- **Two price tiers and grace controls**: Full restaurant (₹500/month or ₹5,000/year) and Shops and counters (₹200/month or ₹2,000/year), per-business grace days (10 default), **Never stop automatically**, Confirm/Reject on claimed payments, and UPI settings on Platform → Support details.
+
 ## v2.5.6 (4 Dec 2026): new front page, favourite dishes and Day report in the menu
 
 - **New front page**: visitors who are not signed in now see a front page at the main web address (vyompos.in) that explains the POS: a slideshow of real screens, the 14 business types, the main features, Start free trial and WhatsApp demo buttons, and Login at the top right. Shop PCs still open the sign-in page.
