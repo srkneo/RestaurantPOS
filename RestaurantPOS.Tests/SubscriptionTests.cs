@@ -17,8 +17,8 @@ using Xunit;
 
 namespace RestaurantPOS.Tests
 {
-    // Self-signup gives a 30-day trial; the platform owner records payments; 7 days after the paid-up date the
-    // restaurant can still see everything but takes no new orders or bills.
+    // Self-signup gives a 30-day trial; the platform owner records payments; 10 days (default grace, SUB1) after the
+    // paid-up date the restaurant can still see everything but takes no new orders or bills.
     public class SubscriptionTests : IClassFixture<WebApplicationFactory<Program>>
     {
         private const string PlatformEmail = "owner@pos.local";
@@ -74,8 +74,10 @@ namespace RestaurantPOS.Tests
             var anon = f.CreateClient();
             var plans = await Read(await anon.GetAsync("/api/signup/plans"));
             Assert.Equal(30, plans.GetProperty("trialDays").GetInt32());
-            Assert.Equal(1000m, plans.GetProperty("monthly").GetDecimal());
-            Assert.Equal(10000m, plans.GetProperty("yearly").GetDecimal());
+            // SUB1 (on purpose): two price tiers instead of one price; monthly/yearly stay as the full tier.
+            Assert.Equal(500m, plans.GetProperty("monthly").GetDecimal());
+            Assert.Equal(5000m, plans.GetProperty("yearly").GetDecimal());
+            Assert.Equal(2, plans.GetProperty("tiers").GetArrayLength());
 
             var badPhone = await anon.PostAsync("/api/signup", Json(Signup("kiran@cafe.local", "123")));
             Assert.Equal(HttpStatusCode.BadRequest, badPhone.StatusCode);
@@ -110,18 +112,22 @@ namespace RestaurantPOS.Tests
             var expected = trialUntil.AddDays(1).AddMonths(1).AddDays(-1);
             Assert.Equal(expected.ToString("yyyy-MM-dd"), (await Read(paid)).GetProperty("paidUntil").GetString());
             var history = await Read(await platform.GetAsync($"/api/platform/tenants/{id}/payments"));
-            Assert.Equal(1000m, history[0].GetProperty("amount").GetDecimal());
+            Assert.Equal(500m, history[0].GetProperty("amount").GetDecimal()); // SUB1: full tier price (signup = restaurant)
             Assert.Equal("UPI 4521", history[0].GetProperty("reference").GetString());
             Assert.Equal(HttpStatusCode.BadRequest, (await platform.PostAsync($"/api/platform/tenants/{id}/payments", Json(new { plan = "weekly" }))).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await owner.PostAsync($"/api/platform/tenants/{id}/payments", Json(new { plan = "monthly" }))).StatusCode);
 
-            // Overdue (within 7 days): a warning only, orders still go through to their normal checks.
+            // Overdue (within the 10 default grace days): a warning only, orders still go through to their normal checks.
             var overdue = await platform.PutAsync($"/api/platform/tenants/{id}/subscription", Json(new { plan = "monthly", paidUntil = today.AddDays(-3).ToString("yyyy-MM-dd") }));
             Assert.Equal("overdue", (await Read(overdue)).GetProperty("state").GetString());
             Assert.NotEqual((HttpStatusCode)402, (await owner.PostAsync("/api/orders", Json(new { orderType = "Takeaway", items = Array.Empty<object>() }))).StatusCode);
 
+            // Day 10 after the paid-up date is still overdue (SUB1: 10 grace days instead of 7, on purpose).
+            var dayTen = await platform.PutAsync($"/api/platform/tenants/{id}/subscription", Json(new { plan = "monthly", paidUntil = today.AddDays(-10).ToString("yyyy-MM-dd") }));
+            Assert.Equal("overdue", (await Read(dayTen)).GetProperty("state").GetString());
+
             // Suspended: new orders stop, everything stays viewable.
-            var suspended = await platform.PutAsync($"/api/platform/tenants/{id}/subscription", Json(new { plan = "monthly", paidUntil = today.AddDays(-10).ToString("yyyy-MM-dd") }));
+            var suspended = await platform.PutAsync($"/api/platform/tenants/{id}/subscription", Json(new { plan = "monthly", paidUntil = today.AddDays(-11).ToString("yyyy-MM-dd") }));
             Assert.Equal("suspended", (await Read(suspended)).GetProperty("state").GetString());
             var blocked = await owner.PostAsync("/api/orders", Json(new { orderType = "Takeaway", items = Array.Empty<object>() }));
             Assert.Equal((HttpStatusCode)402, blocked.StatusCode);
