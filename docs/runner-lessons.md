@@ -128,3 +128,6 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 
 ## POS search matches dish names only (FAV1b, 4 Dec 06:57)
 An e2e test searched the POS for the category name ("Fav {id}") and expected dishes "Fav Alpha {id}" to show. POS search (POSMenu.jsx visibleItems) only matches `item.name`. In e2e tests search the POS by a text that is inside the dish NAME (the uid works).
+
+## Fake IOtpSender with Ready = true triggers platform 2FA (SUB1b, 4 Dec 17:51)
+- `PlatformOtp.Required` reads `IOtpSender.Ready`. In tests that inject a fake `IOtpSender` to inspect Telegram alerts and sign in as the platform owner with email/password only (no OTP step), set `Ready => false`; otherwise `POST /api/auth/login` returns `{ twoStep: true }` without a cookie and `/api/platform/*` answers 401.
