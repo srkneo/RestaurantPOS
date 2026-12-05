@@ -1,0 +1,39 @@
+# Billing (`Modules/Billing`)
+
+- **What it does**: POS billing (`POST /api/orders/{id}/bill`), payments (cash, UPI, loyalty points), credit notes and voids, cashier shifts and day close (Z report), sales/GST/Tally exports, expenses, tips, manager approvals and guest feedback/public bill links.
+- **Main flow**: `BillEndpoints.cs` validates roles/inputs and delegates to `BillService.cs` inside a DB transaction; `BillCalculator.cs` computes tax/round-off/totals; `DayCloseService.cs` builds shifts and Z report; `ApprovalEndpoints.cs` / `CreditNoteService.cs` handle credit notes and refunds.
+- **Rules**:
+  - Money is `decimal`, rounded with `BillCalculator.Paise(x)`. Never trust client totals.
+  - Paid bills cannot be edited; void or issue a credit note instead.
+  - Business date uses `BillService.Today()` / `BusinessClock`; filter queries by `_db.CurrentOutletId`.
+  - Check `Capabilities.Loyalty` / `Capabilities.Tips` / `Capabilities.Feedback` where applicable.
+- **Test skeleton**:
+```csharp
+public class MyBillingTests : IClassFixture<WebApplicationFactory<Program>> {
+    private readonly WebApplicationFactory<Program> _factory;
+    public MyBillingTests(WebApplicationFactory<Program> f) => _factory = f;
+    private Setup Build() {
+        var dbName = Guid.NewGuid().ToString();
+        var f = _factory.WithWebHostBuilder(b => b.ConfigureServices(s => {
+            s.RemoveAll(typeof(DbContextOptions<AppDbContext>));
+            s.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
+            s.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(dbName));
+            s.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+            s.PostConfigure<AuthenticationOptions>(o => { o.DefaultScheme = o.DefaultAuthenticateScheme = o.DefaultChallengeScheme = "Test"; });
+        }));
+        using var scope = f.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var outlet = db.Outlets.Single(o => o.Id == 1);
+        outlet.BusinessDayStartHour = TestBusinessDay.SafeStartHour(outlet.TimeZone, DateTime.UtcNow);
+        db.SaveChanges();
+        return new Setup(f);
+    }
+    private static HttpClient As(WebApplicationFactory<Program> f, string role, string tenant = "1") {
+        var c = f.CreateClient(); c.DefaultRequestHeaders.Add("X-Test-Role", role); c.DefaultRequestHeaders.Add("X-Test-Tenant", tenant); return c;
+    }
+}
+```
+- **Common mistakes**:
+  - Forgetting `TestBusinessDay.SafeStartHour` makes "today" tests fail at 04:00 IST.
+  - `StockReturnTests` / `LoyaltyOnBillsCapabilityTests` expect loyalty/stock reversals inside the credit note save.
+  - Adding data for another tenant without setting `db.CurrentTenantId = otherTenantId` saves it under tenant 1.
