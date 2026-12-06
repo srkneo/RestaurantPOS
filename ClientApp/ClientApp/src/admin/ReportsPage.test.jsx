@@ -12,7 +12,7 @@ const REPORT = {
   days: [{ date: '2026-11-18', bills: 2, total: 100 }],
   items: [{ itemName: 'Butter Naan', quantity: 2, amount: 80 }, { itemName: 'Tea', quantity: 1, amount: 20 }],
   categories: [{ category: 'Breads', quantity: 2, amount: 80 }, { category: 'Drinks', quantity: 1, amount: 20 }],
-  payments: [{ method: 'Cash', count: 1, amount: 80 }, { method: 'Upi', count: 0, amount: 0 }, { method: 'Card', count: 0, amount: 0 }],
+  payments: [{ method: 'Cash', count: 1, amount: 80 }, { method: 'Upi', count: 0, amount: 0 }],
   hours: [{ hour: 13, bills: 2, total: 100 }],
   staff: [{ name: null, bills: 2, total: 100 }],
   taxSummary: [],
@@ -36,7 +36,9 @@ describe('Reports page', () => {
     expect(within(categories).getByText('Breads')).toBeInTheDocument();
     expect(within(categories).getByText('₹80.00')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Sales by staff' })).getByText('Not recorded')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Payments' })).getByText('Cash')).toBeInTheDocument();
+    const paymentsRegion = screen.getByRole('region', { name: 'Payments' });
+    expect(within(paymentsRegion).getByText('Cash')).toBeInTheDocument();
+    expect(within(paymentsRegion).queryByText('Card')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-11-01' } });
     fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-11-18' } });

@@ -10,7 +10,7 @@ const REPORT = {
   businessDate: '2026-11-15', restaurantName: 'Anand Thali', outletName: 'Main', gstin: '24ABCDE1234F1Z5', generatedAt: '2026-11-15T16:30:00Z',
   firstInvoice: 'INV/26-27/000001', lastInvoice: 'INV/26-27/000004', billCount: 3,
   itemsTotal: 1500, discount: 0, taxableValue: 1500, cgst: 49.2, sgst: 49.2, roundOff: 0.6, total: 1599,
-  payments: [{ method: 'Cash', count: 1, amount: 533 }, { method: 'Upi', count: 1, amount: 533 }, { method: 'Card', count: 0, amount: 0 }],
+  payments: [{ method: 'Cash', count: 1, amount: 533 }, { method: 'Upi', count: 1, amount: 533 }],
   amountReceived: 1066, unpaidCount: 0, amountDue: 0,
   taxSummary: [{ taxRate: 5, taxableValue: 1500, cgst: 49.2, sgst: 49.2 }],
   items: [{ itemName: 'Paneer Tikka', quantity: 6, amount: 1500 }],

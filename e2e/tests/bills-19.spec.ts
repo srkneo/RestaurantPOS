@@ -186,3 +186,18 @@ test('E5 send on WhatsApp opens the customer chat with the bill', async ({ brows
   const url = (await opened(page)).find((u) => u.startsWith('https://wa.me/'))!;
   expect(decodeURIComponent(url)).toContain(`Thali ${id}`);
 });
+
+test('E6 CARD1: bill window shows Cash and UPI only, and Card API payment returns 400', async ({ browser }) => {
+  const order = await apiOrder(api, item.id, `CardRefused ${id}`);
+  const bill = await ok(await api.post(`/api/orders/${order.orderId}/bill`, { data: {} }));
+
+  const cardRes = await api.post(`/api/bills/${bill.id}/payments`, { data: { method: 'card', amount: bill.total, version: bill.version } });
+  expect(cardRes.status()).toBe(400);
+  expect(await cardRes.text()).toContain('Choose Cash or UPI.');
+
+  const page = await staffPage(browser, cashier.email, cashier.password);
+  const dialog = await openBillFromOrders(page, order.tokenNumber);
+  await expect(dialog.getByRole('button', { name: 'Cash', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'UPI', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Card', exact: true })).toHaveCount(0);
+});

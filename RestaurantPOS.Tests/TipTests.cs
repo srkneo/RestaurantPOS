@@ -97,7 +97,7 @@ namespace RestaurantPOS.Tests
             var cashier = As(f, "cashier");
 
             Assert.Equal(HttpStatusCode.Created, (await cashier.PostAsync($"/api/bills/{billId}/tips", Json(new { method = "Upi", amount = 50m, waiterName = "Ravi" }))).StatusCode);
-            Assert.Equal(HttpStatusCode.Created, (await cashier.PostAsync($"/api/bills/{billId}/tips", Json(new { method = "Card", amount = 20m, waiterName = "Ravi" }))).StatusCode);
+            Assert.Equal(HttpStatusCode.Created, (await cashier.PostAsync($"/api/bills/{billId}/tips", Json(new { method = "Cash", amount = 20m, waiterName = "Ravi" }))).StatusCode);
             var shared = await Read(await cashier.PostAsync($"/api/bills/{billId}/tips", Json(new { method = "Upi", amount = 10m })));
             Assert.Equal("Shared", shared.GetProperty("waiterName").GetString());
 

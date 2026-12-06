@@ -119,7 +119,7 @@ test('sample data', async () => {
     if (kind % 4 === 1) {
       paid = await ok(await api.post(`/api/bills/${bill.id}/payments`, { data: { method: 'upi', amount: total, version: bill.version } }));
     } else if (kind % 4 === 2) {
-      paid = await ok(await api.post(`/api/bills/${bill.id}/payments`, { data: { method: 'card', amount: total, version: bill.version } }));
+      paid = await ok(await api.post(`/api/bills/${bill.id}/payments`, { data: { method: 'upi', amount: total, version: bill.version } }));
     } else if (kind % 4 === 3 && total > 100) {
       const half = Math.round(total / 2);
       const first = await ok(await api.post(`/api/bills/${bill.id}/payments`, { data: { method: 'cash', amount: half, tendered: half, version: bill.version } }));

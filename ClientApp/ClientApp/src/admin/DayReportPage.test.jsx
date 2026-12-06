@@ -10,7 +10,7 @@ const REPORT = {
   businessDate: '2026-11-15', restaurantName: 'Anand Thali', outletName: 'Main', gstin: '24ABCDE1234F1Z5', generatedAt: '2026-11-15T16:30:00Z',
   firstInvoice: 'INV/26-27/000001', lastInvoice: 'INV/26-27/000004', billCount: 3,
   itemsTotal: 1500, discount: 0, taxableValue: 1500, cgst: 49.2, sgst: 49.2, roundOff: 0.6, total: 1599,
-  payments: [{ method: 'Cash', count: 1, amount: 533 }, { method: 'Upi', count: 1, amount: 533 }, { method: 'Card', count: 0, amount: 0 }],
+  payments: [{ method: 'Cash', count: 1, amount: 533 }, { method: 'Upi', count: 1, amount: 533 }],
   amountReceived: 1066, unpaidCount: 1, amountDue: 533,
   taxSummary: [{ taxRate: 5, taxableValue: 1320, cgst: 33, sgst: 33 }, { taxRate: 18, taxableValue: 180, cgst: 16.2, sgst: 16.2 }],
   items: [{ itemName: 'Paneer Tikka', quantity: 6, amount: 1320 }, { itemName: 'Cola', quantity: 3, amount: 180 }],
@@ -47,7 +47,25 @@ describe('Day report page', () => {
     const text = decodeURIComponent(url.slice('https://wa.me/?text='.length));
     expect(text).toContain('Anand Thali – Main · 2026-11-15');
     expect(text).toContain('Bills: 3 · Sales ₹1599.00');
+    expect(text).toContain('Cash ₹533.00 · UPI ₹533.00');
+    expect(text).not.toContain('Card');
     expect(text).toContain('Unpaid: 1');
+  });
+
+  it('includes old Card totals in WhatsApp share text only when card amount is above 0 (CARD1)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (url === '/api/print-settings') return { ok: true, status: 200, json: async () => ({ paperWidth: 80, printLanguage: 'en', upiReady: false }) };
+      if (url.startsWith('/api/reports/day')) {
+        return { ok: true, status: 200, json: async () => ({ ...REPORT, payments: [...REPORT.payments, { method: 'Card', count: 1, amount: 250 }] }) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    }));
+    const open = vi.fn();
+    vi.stubGlobal('open', open);
+    render(<I18nProvider><DayReportPage /></I18nProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Share on WhatsApp' }));
+    const text = decodeURIComponent(open.mock.calls[0][0].slice('https://wa.me/?text='.length));
+    expect(text).toContain('Cash ₹533.00 · UPI ₹533.00 · Card ₹250.00');
   });
 
   it('mentions the guest rating in the WhatsApp summary', async () => {

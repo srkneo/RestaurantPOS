@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('Bill dialog', () => {
-  it('makes the bill with a percent discount, then shows what is due', async () => {
+  it('makes the bill with a percent discount, offers Cash and UPI only, then shows what is due', async () => {
     const calls = mockApi({ 'POST /api/orders/3/bill': { status: 201, body: { ...BILL, discount: 50, total: 450, amountDue: 450 } } });
     const onChanged = vi.fn();
     renderDialog({ onChanged });
@@ -58,6 +58,9 @@ describe('Bill dialog', () => {
 
     expect(await screen.findByRole('heading', { name: 'Bill INV/26-27/000007' })).toBeInTheDocument();
     expect(posted(calls, 'POST /api/orders/3/bill')).toEqual([{ discountPercent: 10 }]);
+    expect(screen.getByRole('button', { name: 'Cash' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'UPI' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Card' })).not.toBeInTheDocument();
     expect(screen.getAllByText('₹450.00')).toHaveLength(2);
     expect(screen.getByLabelText('Amount')).toHaveValue('450');
     expect(onChanged).toHaveBeenCalled();
@@ -170,6 +173,8 @@ describe('Bill dialog', () => {
     });
     renderDialog();
     fireEvent.click(await screen.findByRole('button', { name: 'Add tip' }));
+    const tipMethods = Array.from(screen.getByLabelText('Tip paid by').querySelectorAll('option')).map((o) => o.value);
+    expect(tipMethods).toEqual(['Cash', 'Upi']);
     fireEvent.change(screen.getByLabelText('Tip amount'), { target: { value: '50' } });
     fireEvent.change(screen.getByLabelText('Tip paid by'), { target: { value: 'Upi' } });
     fireEvent.change(screen.getByLabelText('Waiter'), { target: { value: 'Ravi' } });
