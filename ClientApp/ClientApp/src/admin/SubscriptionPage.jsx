@@ -103,12 +103,12 @@ export default function SubscriptionPage() {
       {loadState === 'ready' && sub && (
         <div className="d-flex flex-column gap-3" style={{ maxWidth: 680 }}>
           {(!sub.paidUntil || sub.state === 'none') ? (
-            <section className="pos-card">
+            <section className="pos-card p-3">
               <p className="mb-0">{t('subPage.noSub')}</p>
             </section>
           ) : (
             <>
-              <section className="pos-card d-flex flex-column gap-2">
+              <section className="pos-card p-3 d-flex flex-column gap-2">
                 <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
                   <div>
                     <div className="text-body-secondary small">{t('subPage.tier')}</div>
@@ -138,11 +138,11 @@ export default function SubscriptionPage() {
               </section>
 
               {!sub.upiReady ? (
-                <section className="pos-card">
+                <section className="pos-card p-3">
                   <p className="mb-0">{t(phone ? 'subPage.noUpiPhone' : 'subPage.noUpi', { phone })}</p>
                 </section>
               ) : (
-                <section className="pos-card d-flex flex-column gap-3">
+                <section className="pos-card p-3 d-flex flex-column gap-3">
                   <div>
                     <div className="form-label mb-2">{t('subPage.choosePlan')}</div>
                     <div className="d-flex flex-wrap gap-2">
