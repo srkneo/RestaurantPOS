@@ -30,4 +30,6 @@
 
 **Tapping an item sold by kg or litre seems to do nothing.** From v2.5.1 it opens the **How much?** window over the POS (page 3). On an older version, scroll to the bottom of the page.
 
+**Screen shows "Something went wrong on this screen."** Tap **Reload** to refresh the screen (the crash details are already sent to support).
+
 **Need help.** Tap **?** → Help, or call/WhatsApp support (hours shown there).
