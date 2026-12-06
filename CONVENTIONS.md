@@ -8,7 +8,7 @@ Follow these exactly. Copy the pattern of the named example file when one is giv
   Example: `Modules/Billing/DayCloseEndpoints.cs`.
 - Every endpoint has `.RequireAuthorization(p => p.RequireRole(...))`, `.WithName("PascalName")` and `.WithSummary("plain sentence")`.
   Roles: `admin` (owner), `manager`, `cashier`, `kitchen`, `platform` (super admin only).
-- Errors: throw `ArgumentException` (400, `{ message }`), `KeyNotFoundException` (404), `OrderConflictException` (409); form errors use `Results.ValidationProblem` with lowercase keys (`billprefix`, `pin`). Catch them in a private `Run(...)` helper like DayCloseEndpoints.
+- Errors: throw `ArgumentException` (400, `{ message }`), `KeyNotFoundException` (404), `OrderConflictException` (409); form errors use `Results.ValidationProblem` with lowercase keys (`billprefix`, `pin`). Catch them in a private `Run(...)` helper like DayCloseEndpoints. When rethrowing a caught exception, write `throw;`, never `throw ex;` (it erases the original file and line).
 - Request/response types are `record`s at the top of the service file (`CreateXRequest`, `XDto`).
 - Entities with restaurant data inherit `TenantEntity` (TenantId, OutletId, CreatedAt are filled automatically). Always filter outlet data with `_db.CurrentOutletId`; the tenant filter is automatic.
 - EF config goes in a new partial `Shared/AppDbContext.<Area>.cs` with `private void Configure<Area>(ModelBuilder modelBuilder)`, called in `AppDbContext.cs` after `ConfigureShifts(modelBuilder);`. Example: `Shared/AppDbContext.Shifts.cs`.
