@@ -109,4 +109,28 @@ describe('Staff page', () => {
     expect(row.closest('table')).toHaveClass('pos-cards-table');
     expect(row.querySelector('[data-label="Email"]')).toHaveClass('pos-wrap-cell');
   });
+
+  it('shows Unlock button for locked staff and posts unlock request (LOGIN1)', async () => {
+    const lockedUntil = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const calls = [];
+    vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+      calls.push({ url, options });
+      if (options?.method) return { ok: true, status: 200, json: async () => ({}) };
+      return {
+        ok: true,
+        json: async () => [
+          ...STAFF,
+          { id: 'c2', email: 'locked@test.local', displayName: 'Locked Cashier', role: 'cashier', isActive: true, isDevice: false, lockedUntil },
+        ],
+      };
+    }));
+    renderPage();
+    const row = (await screen.findByText('locked@test.local')).closest('tr');
+    expect(within(row).getByText('Locked')).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole('button', { name: 'Unlock' }));
+
+    expect(await screen.findByText('Sign-in unlocked for Locked Cashier.')).toBeInTheDocument();
+    const post = calls.find((c) => c.options?.method === 'POST' && c.url === '/api/staff/c2/unlock');
+    expect(post).toBeTruthy();
+  });
 });

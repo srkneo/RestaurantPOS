@@ -48,8 +48,9 @@ test('A3 five wrong passwords lock the account', async () => {
   const anon = await anonymous();
   expect(await loginStatus(anon, { email: staff.email, password: STAFF_PASSWORD })).toBe(200);
   const fresh = await anonymous();
-  for (let i = 0; i < 5; i++) expect(await loginStatus(fresh, { email: staff.email, password: 'Wrong#pass1' })).toBe(401);
-  expect(await loginStatus(fresh, { email: staff.email, password: STAFF_PASSWORD })).toBe(401);
+  for (let i = 0; i < 4; i++) expect(await loginStatus(fresh, { email: staff.email, password: 'Wrong#pass1' })).toBe(401);
+  expect(await loginStatus(fresh, { email: staff.email, password: 'Wrong#pass1' })).toBe(423);
+  expect(await loginStatus(fresh, { email: staff.email, password: STAFF_PASSWORD })).toBe(423);
   await anon.dispose();
   await fresh.dispose();
 });
