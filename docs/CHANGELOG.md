@@ -2,10 +2,12 @@
 
 What each release gives users, in plain English. Newest first.
 
-## Unreleased (SUB1): subscription payments by UPI QR and two price tiers
+## v2.5.7 (6 Dec 2026): subscription UPI payments, two price tiers and clearer error alerts
 
 - **Pay by UPI QR from Admin → Subscription**: owners and managers choose Monthly or Yearly, scan the QR with the exact tier amount (or tap **Pay with UPI app** on a phone), and tap **I have paid** to extend at once while support checks the payment.
 - **Two price tiers and grace controls**: Full restaurant (₹500/month or ₹5,000/year) and Shops and counters (₹200/month or ₹2,000/year), per-business grace days (10 default), **Never stop automatically**, Confirm/Reject on claimed payments, and UPI settings on Platform → Support details.
+- **13 business types**: removed the meat and fish shop outlet type from the front page, pricing page and Add business list (existing businesses of that type keep working).
+- **Behind the scenes**: server error alerts now pinpoint the exact file, line number, deepest inner failure and request details; added a repository module map (docs/module-map.md) and ix-bug.bat helper for local troubleshooting.
 
 ## v2.5.6 (4 Dec 2026): new front page, favourite dishes and Day report in the menu
 

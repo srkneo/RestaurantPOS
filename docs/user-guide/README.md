@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.6 (4 Dec 2026).
+> Version covered: 2.5.7 (6 Dec 2026).
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -25,6 +25,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 
 ## What is new
 
+- **v2.5.7 (6 Dec 2026)**: UPI QR subscription payments with one-tap "I have paid", two price tiers (₹500/month Full restaurant and ₹200/month Shops and counters), per-business grace days, removed meat & fish shop outlet type (13 types on the front page), and clearer error alerts.
 - **v2.5.6 (4 Dec 2026)**: new front page at vyompos.in for visitors with Login at the top right; star dishes as favourites on the Menu page so they come first on the POS; Day report (Z report) is now in the Reports menu.
 - **v2.5.5 (3 Dec 2026)**: new outlet types — food truck and fruit and vegetable shop — with demo menus and Gujarati/Hindi names (pages 2, 3, 11); WhatsApp bill link to view/print without signing in (page 3); phone cards and cleaner actions across Menu, operational and admin screens.
 - **v2.5.4 (1 Dec 2026)**: pop-up header spacing fixed on "How much?" and all dialogs; Platform **Businesses** screen shows Outlet type, one **Features** button and a **More** menu, with phone cards (page 11).

@@ -131,3 +131,11 @@ An e2e test searched the POS for the category name ("Fav {id}") and expected dis
 
 ## Fake IOtpSender with Ready = true triggers platform 2FA (SUB1b, 4 Dec 17:51)
 - `PlatformOtp.Required` reads `IOtpSender.Ready`. In tests that inject a fake `IOtpSender` to inspect Telegram alerts and sign in as the platform owner with email/password only (no OTP step), set `Ready => false`; otherwise `POST /api/auth/login` returns `{ twoStep: true }` without a cookie and `/api/platform/*` answers 401.
+
+- (5 Dec 2026, BUGFIX1a) The runner knows only @@file and @@replace. An unknown block such as @@create is ignored silently, so the section writes nothing and fails with "no change". Use @@file for new files.
+
+- (6 Dec 2026, PR #340) GitHub auto-merge can fail to fire although all checks passed and the PR is CLEAN. runner2.ps1 now merges such a PR directly (Merge-IfGreen) instead of marking the task failed.
+
+- (6 Dec 2026, BUGFIX1a3) Never @@replace a long line of docs/status.md: the roadmap line changes with every task, so the old text is often gone by the time the task runs. Always write docs/status.md as a full @@file copy of roadmap-status.md.
+
+- (6 Dec 2026, PR #341) "NOT merged ()" with an empty state means GitHub was not reachable (internet dropped), not a failure: check the PR on GitHub; runner2.ps1 now keeps waiting up to 15 minutes while the state is empty.
