@@ -234,7 +234,7 @@ namespace POSSystem.Billing
         public static decimal PaidOf(Bill b) => b.Payments.Sum(p => p.Amount);
         public static decimal DueOf(Bill b) => b.Status == BillStatus.Void ? 0m : Math.Max(b.Total - PaidOf(b), 0m);
 
-        // Records money received. Cash may be more than due (change is given back); UPI and card must be at most what is due.
+        // Records money received. Cash may be more than due (change is given back); UPI must be at most what is due.
         public async Task<Bill> AddPayment(int billId, AddPaymentRequest request)
         {
             var bill = await Load(billId) ?? throw new KeyNotFoundException("Bill not found.");
@@ -242,8 +242,8 @@ namespace POSSystem.Billing
             if (bill.Status == BillStatus.Void) throw new ArgumentException("This bill is void.");
             if (bill.CreditedAt != null) throw new ArgumentException("This bill has a credit note.");
             if (bill.Status == BillStatus.Paid) throw new ArgumentException("This bill is already paid.");
-            if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _))
-                throw new ArgumentException("Choose Cash, UPI or Card.");
+            if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _) || method == PaymentMethod.Card)
+                throw new ArgumentException("Choose Cash or UPI.");
             // C7b2: paying with points needs the loyalty capability; checked before every other points rule.
             if (method == PaymentMethod.Points && !await LoyaltyAllowed())
                 throw new ArgumentException(CapabilityFilter.Message(Capabilities.Loyalty));

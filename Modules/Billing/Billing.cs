@@ -92,7 +92,7 @@ namespace POSSystem.Models
         public decimal Amount { get; set; }        // counts towards the bill
         public decimal? Tendered { get; set; }     // cash handed over by the customer
         public decimal? Change { get; set; }       // cash given back
-        [MaxLength(40)] public string? Reference { get; set; }  // UPI or card reference, optional
+        [MaxLength(40)] public string? Reference { get; set; }  // UPI reference, optional
         public DateTime ReceivedAt { get; set; } = DateTime.UtcNow;
         public string? ReceivedBy { get; set; }
     }
