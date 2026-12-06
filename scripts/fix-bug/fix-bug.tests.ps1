@@ -189,6 +189,63 @@ Assert-True 'dry run: context.md written' (Test-Path $ctx)
 Assert-True 'dry run: context names Billing and BillService.cs' ((Test-Path $ctx) -and ([IO.File]::ReadAllText($ctx) -match 'Module: Billing') -and ([IO.File]::ReadAllText($ctx) -match 'Modules/Billing/BillService.cs'))
 Assert-True 'dry run: bugfix.lock removed' (-not (Test-Path (Join-Path $q2 'bugfix.lock')))
 
+# ---------------- BUGFIX1d3: browser alert parsing, source map resolution and no-maps fallback ----------------
+$brChrome = @"
+Error in BrowserErrors: TypeError: Cannot read properties of undefined (reading 'price') on /pos (error) v2.5.8
+  at addItem (https://shop.example.com/assets/index-abc123.js:1:23456)
+  at render (https://shop.example.com/assets/index-abc123.js:1:11)
+  request: POST /api/client-errors  id: br-1  v2.5.8
+"@
+$pc = ConvertFrom-BugText $brChrome
+Assert-Equal 'browser chrome: category BrowserErrors' 'BrowserErrors' $pc.Category
+Assert-Equal 'browser chrome: TypeError' 'TypeError' $pc.ExceptionShort
+Assert-Equal 'browser chrome: version 2.5.8' '2.5.8' $pc.Version
+Assert-Equal 'browser chrome: page path /pos' '/pos' $pc.PagePath
+Assert-Equal 'browser chrome: 2 JS stack lines' 2 @($pc.JsStackLines).Count
+Assert-True 'browser chrome: marked IsBrowser' $pc.IsBrowser
+
+$brFirefox = @"
+Error in BrowserErrors: ReferenceError: qty is not defined on /pos (error) v2.5.8
+  addItem@https://shop.example.com/assets/index-abc123.js:1:23456
+  render@https://shop.example.com/assets/index-abc123.js:1:11
+"@
+$pf = ConvertFrom-BugText $brFirefox
+Assert-Equal 'browser firefox: ReferenceError' 'ReferenceError' $pf.ExceptionShort
+Assert-Equal 'browser firefox: 2 JS stack lines' 2 @($pf.JsStackLines).Count
+
+$fakeWeb = Join-Path $tmp 'repo-web'
+New-TextFile "$fakeWeb\ClientApp\ClientApp\src\components\POSMenu.jsx" "export function addItem(x) { return x.price; }"
+New-TextFile "$fakeWeb\ClientApp\ClientApp\src\components\StockPage.jsx" "export function StockPage() { return null; }"
+New-TextFile "$fakeWeb\CONVENTIONS.md" "# rules"
+
+$mapsSrc = Join-Path $tmp 'maps-src'
+New-TextFile "$mapsSrc\index-abc123.js.map" '{"version":3,"file":"index-abc123.js","sources":["../../node_modules/react-dom/index.js","../../src/components/POSMenu.jsx"],"names":["render","addItem"],"mappings":"UAiDAA,q5tBCkKAC"}'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$mapsZip = Join-Path $tmp 'maps-2.5.8.zip'
+[IO.Compression.ZipFile]::CreateFromDirectory($mapsSrc, $mapsZip)
+
+$bugsWeb = Join-Path $tmp 'bugs-web'
+$qWeb = Join-Path $tmp 'q-web'
+& $ps -NoProfile -ExecutionPolicy Bypass -File $fixBug -Text $brChrome -MapsDir $mapsZip -DryRun -Repo $fakeWeb -QueueDir $qWeb -BugsDir $bugsWeb -WorkRoot $tmp -LogFile (Join-Path $tmp 'web.log') -RunnerLock $noLock -Id 'web1' | Out-Null
+Assert-Equal 'browser mapped chrome: exit 0' 0 $LASTEXITCODE
+$ctxWeb1 = [IO.File]::ReadAllText((Join-Path $tmp 'pos-bug-web1\context.md'))
+Assert-True 'browser mapped chrome: kind frontend' ($ctxWeb1 -match 'Test kind:\s*frontend')
+Assert-True 'browser mapped chrome: resolved POSMenu.jsx:212 addItem' ($ctxWeb1 -match 'ClientApp/ClientApp/src/components/POSMenu\.jsx:212 addItem')
+Assert-True 'browser mapped chrome: node_modules skipped' (-not ($ctxWeb1 -match 'node_modules/react-dom'))
+
+& $ps -NoProfile -ExecutionPolicy Bypass -File $fixBug -Text $brFirefox -MapsDir $mapsZip -DryRun -Repo $fakeWeb -QueueDir $qWeb -BugsDir $bugsWeb -WorkRoot $tmp -LogFile (Join-Path $tmp 'web.log') -RunnerLock $noLock -Id 'web2' | Out-Null
+Assert-Equal 'browser mapped firefox: exit 0' 0 $LASTEXITCODE
+$ctxWeb2 = [IO.File]::ReadAllText((Join-Path $tmp 'pos-bug-web2\context.md'))
+Assert-True 'browser mapped firefox: resolved POSMenu.jsx:212' ($ctxWeb2 -match 'ClientApp/ClientApp/src/components/POSMenu\.jsx:212 addItem')
+Assert-True 'browser mapped firefox: kind frontend' ($ctxWeb2 -match 'Test kind:\s*frontend')
+
+$emptyMaps = Join-Path $tmp 'empty-maps'
+New-Item -ItemType Directory -Force $emptyMaps | Out-Null
+& $ps -NoProfile -ExecutionPolicy Bypass -File $fixBug -Text $brChrome -MapsDir $emptyMaps -DryRun -Repo $fakeWeb -QueueDir $qWeb -BugsDir $bugsWeb -WorkRoot $tmp -LogFile (Join-Path $tmp 'web.log') -RunnerLock $noLock -Id 'web3' | Out-Null
+Assert-Equal 'browser no-maps fallback: exit 0' 0 $LASTEXITCODE
+$ctxWeb3 = [IO.File]::ReadAllText((Join-Path $tmp 'pos-bug-web3\context.md'))
+Assert-True 'browser no-maps fallback: note in context.md' ($ctxWeb3 -match 'No source maps available' -and $ctxWeb3 -match 'fell back to message keywords and page path /pos')
+Assert-True 'browser no-maps fallback: locates POSMenu.jsx and frontend' ($ctxWeb3 -match 'POSMenu\.jsx' -and $ctxWeb3 -match 'Test kind:\s*frontend')
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 if ($script:failures -gt 0) { Write-Host "$($script:failures) test(s) FAILED"; exit 1 }
 Write-Host "All fix-bug tests passed"
