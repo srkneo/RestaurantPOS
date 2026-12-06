@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -50,6 +51,7 @@ namespace POSSystem.Data
                     o.Password.RequiredLength = 8;
                     o.User.RequireUniqueEmail = true;
                     o.Lockout.MaxFailedAccessAttempts = 5;
+                    o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 })
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders()
@@ -136,21 +138,68 @@ namespace POSSystem.Data
             return app;
         }
 
+        private static IResult InvalidLogin() =>
+            Results.Json(new { code = "invalid", message = "Invalid email or password." }, statusCode: StatusCodes.Status401Unauthorized);
+
+        private static Task<string?> SupportPhoneAsync(AppDbContext db, CancellationToken ct) =>
+            db.SupportSettings.AsNoTracking().Where(x => x.Id == 1).Select(x => x.Phone).FirstOrDefaultAsync(ct);
+
         public static WebApplication MapPosAuth(this WebApplication app)
         {
             app.MapPost("/api/auth/login", async (LoginRequest req, SignInManager<AppUser> signInManager, UserManager<AppUser> userManager, AppDbContext db,
-                PlatformOtp otp, AppTwoFactor appCodes, HttpContext http) =>
+                PlatformOtp otp, AppTwoFactor appCodes, HttpContext http, CancellationToken ct) =>
             {
-                if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrEmpty(req.Password)) return Results.Unauthorized();
+                if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrEmpty(req.Password)) return InvalidLogin();
 
                 var user = await userManager.FindByEmailAsync(req.Email.Trim());
-                if (user is null || !user.IsActive) return Results.Unauthorized();
-                if (!user.IsPlatformAdmin && await db.Tenants.AnyAsync(t => t.Id == user.TenantId && !t.IsActive)) return Results.Unauthorized();
+                if (user is null) return InvalidLogin();
 
                 // OB8: the security log ties this attempt (right or wrong password) to the account.
                 http.Items[POSSystem.Logging.SecurityEvents.UserItem] = user.Id;
                 var check = await signInManager.CheckPasswordSignInAsync(user, req.Password, lockoutOnFailure: true);
-                if (!check.Succeeded) return Results.Unauthorized();
+                if (check.IsLockedOut)
+                {
+                    var now = DateTimeOffset.UtcNow;
+                    var until = await userManager.GetLockoutEndDateAsync(user) ?? now.AddMinutes(15);
+                    if (until <= now) until = now.AddMinutes(15);
+                    var afterIst = TimeZoneInfo.ConvertTime(until, BusinessClock.FindZone(null)).ToString("HH:mm");
+                    var isOwner = user.IsPlatformAdmin || await userManager.IsInRoleAsync(user, "admin");
+                    var phone = isOwner ? await SupportPhoneAsync(db, ct) : null;
+                    var whoType = isOwner ? "support" : "owner";
+                    var who = !isOwner ? "the owner" : string.IsNullOrWhiteSpace(phone) ? "support" : $"support ({phone})";
+                    return Results.Json(new
+                    {
+                        code = "locked-out",
+                        message = $"Too many wrong tries. Try again after {afterIst} or ask {who} to reset the password.",
+                        until,
+                        now,
+                        who,
+                        whoType,
+                        phone
+                    }, statusCode: StatusCodes.Status423Locked);
+                }
+                if (!check.Succeeded) return InvalidLogin();
+
+                // Checked only after the password matches, so callers cannot probe disabled accounts or businesses.
+                if (!user.IsActive)
+                {
+                    return Results.Json(new
+                    {
+                        code = "account-disabled",
+                        message = "This account is switched off. Ask the owner."
+                    }, statusCode: StatusCodes.Status403Forbidden);
+                }
+                if (!user.IsPlatformAdmin && await db.Tenants.AnyAsync(t => t.Id == user.TenantId && !t.IsActive, ct))
+                {
+                    var phone = await SupportPhoneAsync(db, ct);
+                    var phonePart = string.IsNullOrWhiteSpace(phone) ? "" : $" ({phone})";
+                    return Results.Json(new
+                    {
+                        code = "business-disabled",
+                        message = $"This business is switched off. Call support{phonePart}.",
+                        phone
+                    }, statusCode: StatusCodes.Status403Forbidden);
+                }
 
                 // Owners and managers who turned on an authenticator app: a second step with the app's 6-digit code.
                 if (user.TwoFactorEnabled && !user.IsDevice)
