@@ -111,10 +111,41 @@ namespace POSSystem.Alerts
         public static string? FormatWhere(Exception? exception)
         {
             if (exception == null) return null;
-            var parts = CollectFrames(exception);
-            if (parts.Count == 0 && exception.InnerException != null)
-                parts = CollectFrames(exception.InnerException);
-            return parts.Count == 0 ? null : string.Join(" < ", parts);
+            var (_, frames) = FindTarget(exception);
+            return frames.Count == 0 ? null : string.Join(" < ", frames);
+        }
+
+        private static (Exception Target, List<string> Frames) FindTarget(Exception root)
+        {
+            Exception? best = null;
+            List<string>? bestFrames = null;
+            var bestDepth = -1;
+            var visited = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+
+            void Walk(Exception? ex, int depth)
+            {
+                if (ex == null || !visited.Add(ex)) return;
+                var frames = CollectFrames(ex);
+                if (frames.Count > 0 && depth > bestDepth)
+                {
+                    best = ex;
+                    bestFrames = frames;
+                    bestDepth = depth;
+                }
+
+                if (ex is AggregateException agg && agg.InnerExceptions.Count > 0)
+                {
+                    foreach (var inner in agg.InnerExceptions)
+                        Walk(inner, depth + 1);
+                }
+                else
+                {
+                    Walk(ex.InnerException, depth + 1);
+                }
+            }
+
+            Walk(root, 0);
+            return best != null ? (best, bestFrames!) : (root, new List<string>());
         }
 
         public static string FormatFrame(Type type, MethodBase method, string? file, int line)
@@ -176,11 +207,20 @@ namespace POSSystem.Alerts
         {
             if (!IsEnabled(logLevel)) return;
             var text = $"{logLevel} in {_category}: {formatter(state, exception)}";
-            if (exception != null) text += $" | {exception.GetType().Name}: {exception.Message}";
+            Exception? target = null;
+            string? where = null;
+            if (exception != null)
+            {
+                List<string> frames;
+                (target, frames) = FindTarget(exception);
+                text += $" | {target.GetType().Name}: {target.Message}";
+                if (frames.Count > 0) where = string.Join(" < ", frames);
+            }
             if (text.Length > 400) text = text[..400] + "...";
 
-            var where = FormatWhere(exception);
             if (where != null) text += "\n  where: " + where;
+            if (exception != null && target != null && !ReferenceEquals(target, exception) && exception.GetType() != target.GetType())
+                text += "\n  wrapped in: " + exception.GetType().Name;
 
             var req = FormatRequest(_http?.HttpContext, _version);
             if (req != null) text += "\n  " + req;
