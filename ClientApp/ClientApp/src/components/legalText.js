@@ -49,7 +49,6 @@ export const LEGAL = {
     sections: [
       ['What we collect', [
         'Business and owner details (name, email, mobile number), staff accounts (names, sign-in emails; passwords and PINs are stored only as one-way hashes), menus, orders, bills and payment records, customer names or phone numbers if your staff enter them, guest feedback, and technical logs (IP address, browser and error details).',
-        'We never see card numbers: RestaurantPOS does not process card payments itself.',
       ]],
       ['Why we use it', [
         'To run the POS for you, keep sign-in secure, give support, manage your subscription and fix errors. We do not sell data and we do not show ads.',

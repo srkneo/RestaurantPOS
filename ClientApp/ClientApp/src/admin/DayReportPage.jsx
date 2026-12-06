@@ -47,10 +47,14 @@ export default function DayReportPage() {
   const share = () => {
     const r = state.report;
     const paid = (method) => formatMoney(r.payments?.find((p) => p.method === method)?.amount ?? 0);
+    const cardAmount = Number(r.payments?.find((p) => p.method === 'Card')?.amount ?? 0);
+    const paymentsLine = cardAmount > 0
+      ? t('share.paymentsCard', { cash: paid('Cash'), upi: paid('Upi'), card: paid('Card') })
+      : t('share.payments', { cash: paid('Cash'), upi: paid('Upi') });
     const lines = [
       t('share.title', { restaurant: r.restaurantName, outlet: r.outletName, date: r.businessDate }),
       t('share.sales', { count: r.billCount, total: formatMoney(r.total) }),
-      t('share.payments', { cash: paid('Cash'), upi: paid('Upi'), card: paid('Card') }),
+      paymentsLine,
     ];
     if (Number(r.unpaidCount) > 0) lines.push(t('share.unpaid', { count: r.unpaidCount, amount: formatMoney(r.amountDue) }));
     if (Number(r.expenseTotal ?? 0) > 0 || Number(r.tipTotal ?? 0) > 0) {

@@ -56,7 +56,7 @@ export default function DayReport({ report, lang = 'en', width = 80 }) {
 
       <div className="receipt-line" />
       <div className="receipt-title">{t('print.payments')}</div>
-      {r.payments.map((p) => <Row key={p.method} label={`${t(`print.method.${p.method}`)} (${p.count})`} value={money(p.amount)} />)}
+      {r.payments.filter((p) => p.method !== 'Card' || Number(p.amount) > 0).map((p) => <Row key={p.method} label={`${t(`print.method.${p.method}`)} (${p.count})`} value={money(p.amount)} />)}
       <Row label={t('print.received')} value={money(r.amountReceived)} strong />
       {r.unpaidCount > 0 && <Row label={`${t('print.unpaid')} (${r.unpaidCount})`} value={money(r.amountDue)} />}
 

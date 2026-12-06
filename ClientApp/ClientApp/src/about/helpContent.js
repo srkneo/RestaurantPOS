@@ -18,7 +18,7 @@ export const HELP = {
     ] },
     { id: 'bills', title: 'Bills and payments', steps: [
       'Press Bill on the order. Add a discount if needed and make the bill.',
-      'Take Cash, UPI (the QR shows the exact amount) or Card. A bill can be paid in parts.',
+      'Take Cash or UPI (the QR shows the exact amount). A bill can be paid in parts.',
       'Add tip records a tip for the waiter; it is not part of the bill or GST.',
       'A printed bill can be voided only with a reason and a manager PIN.',
     ] },
@@ -65,7 +65,7 @@ export const HELP = {
     ] },
     { id: 'bills', title: 'બિલ અને ચુકવણી', steps: [
       'ઓર્ડર પર બિલ દબાવો. જરૂર હોય તો ડિસ્કાઉન્ટ ઉમેરીને બિલ બનાવો.',
-      'રોકડ, UPI (QR માં ચોક્કસ રકમ) અથવા કાર્ડ લો. બિલ ભાગમાં પણ ચૂકવી શકાય.',
+      'રોકડ અથવા UPI (QR માં ચોક્કસ રકમ) લો. બિલ ભાગમાં પણ ચૂકવી શકાય.',
       'ટિપ ઉમેરો વેઇટરની ટિપ નોંધે છે; તે બિલ કે GST માં નથી.',
       'છપાયેલું બિલ ફક્ત કારણ અને મેનેજર PIN થી જ રદ થઈ શકે.',
     ] },
@@ -113,7 +113,7 @@ export const HELP = {
     ] },
     { id: 'bills', title: 'बिल और भुगतान', steps: [
       'ऑर्डर पर बिल दबाएँ। ज़रूरत हो तो छूट जोड़ें और बिल बनाएँ।',
-      'नकद, UPI (QR में सही रकम दिखती है) या कार्ड लें। एक बिल का भुगतान हिस्सों में भी हो सकता है।',
+      'नकद या UPI (QR में सही रकम दिखती है) लें। एक बिल का भुगतान हिस्सों में भी हो सकता है।',
       'टिप जोड़ें से वेटर की टिप दर्ज होती है; यह बिल या GST का हिस्सा नहीं है।',
       'प्रिंट हुआ बिल सिर्फ़ कारण और मैनेजर PIN से ही रद्द हो सकता है।',
     ] },

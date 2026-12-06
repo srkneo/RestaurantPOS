@@ -135,7 +135,7 @@ export default function ReportsPage() {
           <Table title={t('reports.topItems')} head={[t('reports.item'), t('reports.qty'), t('reports.amount')]} empty={t('reports.empty')}
             rows={report.items.slice(0, 20).map((i) => ({ key: i.itemName, cells: [i.itemName, i.quantity, n(i.amount)] }))} />
           <Table title={t('reports.payments')} head={[t('reports.method'), t('reports.count'), t('reports.amount')]} empty={t('reports.empty')}
-            rows={report.payments.map((p) => ({ key: p.method, cells: [t(`bill.method.${p.method}`), p.count, n(p.amount)] }))} />
+            rows={report.payments.filter((p) => p.method !== 'Card' || Number(p.amount) > 0).map((p) => ({ key: p.method, cells: [t(`bill.method.${p.method}`), p.count, n(p.amount)] }))} />
           <Table title={t('reports.byHour')} head={[t('reports.hour'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
             rows={report.hours.map((h) => ({ key: h.hour, cells: [`${String(h.hour).padStart(2, '0')}:00`, h.bills, n(h.total)] }))} />
           <Table title={t('reports.byStaff')} head={[t('reports.staff'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}

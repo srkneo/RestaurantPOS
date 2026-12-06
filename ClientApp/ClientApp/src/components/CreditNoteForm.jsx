@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { send } from '../ui/forms';
 
-const METHODS = ['Cash', 'Upi', 'Card'];
+const METHODS = ['Cash', 'Upi'];
 
 export default function CreditNoteForm({ bill, needPin, onDone, onCancel }) {
     const t = useT();

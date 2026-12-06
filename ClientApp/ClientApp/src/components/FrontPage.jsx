@@ -9,7 +9,7 @@ const WHATSAPP_HREF = 'https://wa.me/917984106327?text=Hi%2C%20I%20want%20a%20fr
 const SLIDES = [
   { src: '/landing/slide-pos.jpg', title: 'Billing in a few taps', caption: 'Tap or search items, the cart totals itself.' },
   { src: '/landing/slide-weight.jpg', title: 'Sell by kg or litre', caption: '250 g, 500 g, 1 kg - or type any amount.' },
-  { src: '/landing/slide-bill.jpg', title: 'Pay in one tap', caption: 'Cash, UPI or card. Note buttons show the change.' },
+  { src: '/landing/slide-bill.jpg', title: 'Pay in one tap', caption: 'Cash or UPI. Note buttons show the change.' },
   { src: '/landing/slide-kitchen.jpg', title: 'Kitchen screen', caption: 'Orders reach the kitchen live.' },
   { src: '/landing/slide-tokens.jpg', title: 'Token display', caption: 'Customers see when their order is ready.' },
   { src: '/landing/slide-report.jpg', title: 'Z report in one tap', caption: 'Print it or share it on WhatsApp.' },
