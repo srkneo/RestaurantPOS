@@ -8,6 +8,7 @@ All project information lives here as Markdown, in the repo. Notion is no longer
 - [Build plan](build-plan.md): how each phase is built, phases 1 to 3 task by task
 - [Module map](module-map.md): where each feature, endpoint, screen and test lives (`docs/module-map.json`, `NOTES.md`)
 - [Status](status.md): what is done, queued and next (updated with every change)
+- [Handover](handover.md): who runs the queue now, automation, task file format, releases, rollbacks and open STOP decisions
 - [Runner lessons](runner-lessons.md): known failure patterns and test requirements
 - [Supermarket (DMart style) features and needs](supermarket-dmart-style.md): checkout, weighing, pricing, stock, returns, counter control, many stores
 - [Product structure](product-structure.md): core, feature modules, vertical modules, outlet types, accounts plan and recent decisions

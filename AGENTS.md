@@ -5,12 +5,13 @@ AllInOne POS (repo srkneo/RestaurantPOS, being renamed from Restaurant POS): one
 **The `docs/` folder is the single source of truth.** Notion is no longer used. Read these first:
 
 1. [docs/status.md](docs/status.md): what is done, queued and next (copied from the live task list after every change).
-2. [docs/architecture.md](docs/architecture.md): design (modular monolith, capability plugins, outlet templates), catalog and pricing decisions, phases 0 to 10.
-3. [docs/build-plan.md](docs/build-plan.md): how each phase is built, task by task.
-4. [docs/supermarket-dmart-style.md](docs/supermarket-dmart-style.md): supermarket features by phase.
-5. [docs/runner-lessons.md](docs/runner-lessons.md): known failure patterns and test requirements.
-6. [docs/user-guide/README.md](docs/user-guide/README.md): how every screen works, for users.
-7. [deploy/RUNBOOK.md](deploy/RUNBOOK.md): server operations and emergencies.
+2. [docs/handover.md](docs/handover.md): who runs the queue now, automation, task file format, releases, rollbacks and open STOP decisions.
+3. [docs/architecture.md](docs/architecture.md): design (modular monolith, capability plugins, outlet templates), catalog and pricing decisions, phases 0 to 10.
+4. [docs/build-plan.md](docs/build-plan.md): how each phase is built, task by task.
+5. [docs/supermarket-dmart-style.md](docs/supermarket-dmart-style.md): supermarket features by phase.
+6. [docs/runner-lessons.md](docs/runner-lessons.md): known failure patterns and test requirements.
+7. [docs/user-guide/README.md](docs/user-guide/README.md): how every screen works, for users.
+8. [deploy/RUNBOOK.md](deploy/RUNBOOK.md): server operations and emergencies.
 
 ## Stack
 
