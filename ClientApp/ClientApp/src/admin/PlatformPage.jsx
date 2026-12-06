@@ -175,6 +175,18 @@ export default function PlatformPage() {
         else showToast((await readErrors(res)).support ?? t('common.error'), 'danger');
     };
 
+    const isLockedUntil = (until) => !!until && Date.parse(until) > Date.now();
+
+    const unlockOwner = async (tenant) => {
+        const res = await send(`/api/platform/tenants/${tenant.id}/owner/unlock`, 'POST');
+        if (res.ok) {
+            showToast(t('platform.unlockedToast', { name: tenant.name }));
+            load();
+        } else {
+            showToast((await readErrors(res)).general || t('common.error'), 'error');
+        }
+    };
+
     const changeStatus = async (tenant, active) => {
         const res = await send(`/api/platform/tenants/${tenant.id}/${active ? 'enable' : 'disable'}`, 'POST');
         setConfirm(null);
@@ -468,6 +480,9 @@ export default function PlatformPage() {
                                                     )}
                                                     {tenant.isActive && (
                                                         <button type="button" className="pos-more-item" onClick={() => setSupportFor(tenant)}>{t('platform.support')}</button>
+                                                    )}
+                                                    {isLockedUntil(tenant.ownerLockedUntil) && (
+                                                        <button type="button" className="pos-more-item" onClick={() => unlockOwner(tenant)}>{t('platform.unlockOwner')}</button>
                                                     )}
                                                     {tenant.isActive
                                                         ? <button type="button" className="pos-more-item text-danger" onClick={() => setConfirm(tenant)}>{t('platform.disable')}</button>

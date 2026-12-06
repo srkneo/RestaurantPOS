@@ -1507,5 +1507,19 @@
   "paymentSettings.defaultGraceDays": "Default grace days",
   "paymentSettings.defaultGraceHint": "Days from 0 to 60 after paid-until before new orders stop.",
   "paymentSettings.save": "Save payment settings",
-  "paymentSettings.saved": "Payment settings saved."
+  "paymentSettings.saved": "Payment settings saved.",
+  "login.lockedCountdown": "Too many wrong tries. Try again in {time} or ask {who} to reset the password.",
+  "login.lockedButton": "Try again in {time}",
+  "login.lockedReady": "You can try again now.",
+  "login.lockedWho.owner": "the owner",
+  "login.lockedWho.support": "support",
+  "login.lockedWho.supportPhone": "support ({phone})",
+  "login.accountDisabled": "This account is switched off. Ask the owner.",
+  "login.businessDisabled": "This business is switched off. Call support.",
+  "login.businessDisabledPhone": "This business is switched off. Call support ({phone}).",
+  "platform.unlockOwner": "Unlock owner sign-in",
+  "platform.unlockedToast": "Owner sign-in unlocked for {name}.",
+  "staff.unlock": "Unlock",
+  "staff.locked": "Locked",
+  "staff.unlocked": "Sign-in unlocked for {name}."
 }

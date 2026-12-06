@@ -1507,5 +1507,19 @@
   "paymentSettings.defaultGraceDays": "डिफ़ॉल्ट ग्रेस दिन",
   "paymentSettings.defaultGraceHint": "नए ऑर्डर रुकने से पहले भुगतान तिथि के बाद 0 से 60 दिन।",
   "paymentSettings.save": "भुगतान सेटिंग्स सेव करें",
-  "paymentSettings.saved": "भुगतान सेटिंग्स सेव हो गईं।"
+  "paymentSettings.saved": "भुगतान सेटिंग्स सेव हो गईं।",
+  "login.lockedCountdown": "बहुत बार गलत पासवर्ड लिखा गया। {time} बाद फिर कोशिश करें या पासवर्ड रीसेट करने के लिए {who} कहें।",
+  "login.lockedButton": "{time} में फिर कोशिश करें",
+  "login.lockedReady": "अब आप फिर कोशिश कर सकते हैं।",
+  "login.lockedWho.owner": "मालिक से",
+  "login.lockedWho.support": "सपोर्ट से",
+  "login.lockedWho.supportPhone": "सपोर्ट ({phone}) से",
+  "login.accountDisabled": "यह खाता बंद है। मालिक से पूछें।",
+  "login.businessDisabled": "यह व्यवसाय बंद है। सपोर्ट को कॉल करें।",
+  "login.businessDisabledPhone": "यह व्यवसाय बंद है। सपोर्ट ({phone}) को कॉल करें।",
+  "platform.unlockOwner": "मालिक का साइन-इन अनलॉक करें",
+  "platform.unlockedToast": "{name} के लिए मालिक का साइन-इन अनलॉक हुआ।",
+  "staff.unlock": "अनलॉक करें",
+  "staff.locked": "लॉक",
+  "staff.unlocked": "{name} का साइन-इन अनलॉक हुआ।"
 }
