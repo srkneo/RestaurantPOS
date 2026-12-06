@@ -57,6 +57,12 @@ Never release during restaurant peak hours (lunch 12-15, dinner 19-23). Releases
 3. No app and no backup codes: on the server, put a `#` in front of `TELEGRAM_TOKEN` in `~/pos/.env` and run `./deploy.sh <current version>`.
    Sign-in then needs only the password. Sign in, turn on the app, remove the `#` and run deploy.sh again.
 
+## Browser source maps (private)
+
+- Production frontend builds use Vite hidden source maps (`build.sourcemap: 'hidden'`).
+- `.map` files are kept out of the served `nginx` container image and `nginx.conf` returns `404` for `*.map`, so browsers never download them.
+- Each release uploads `maps-<version>.zip` as a GitHub release asset on tag `v<version>` (promoting an `-rc` tag copies its maps asset).
+
 ## Support contacts and hours
 
 Shown on the About page and set from /platform. Support hours: 8-10 AM and 7-10 PM.

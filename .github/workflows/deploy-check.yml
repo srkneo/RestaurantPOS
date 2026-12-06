@@ -33,10 +33,11 @@ jobs:
         run: docker run --rm -e SITE_ADDRESS=example.sslip.io -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: deploy.sh has no syntax errors
         run: bash -n deploy/deploy.sh
-      - name: Web image builds (nginx settings are valid)
+      - name: Web image builds (nginx settings are valid and no source maps leaked)
         run: |
           docker build -t pos-web-check ClientApp/ClientApp
           docker run --rm --add-host api:127.0.0.1 pos-web-check nginx -t
+          docker run --rm pos-web-check sh -c "! find / -name '*.map' -path '*assets*' | grep ."
       - name: Backup and restore scripts work
         run: |
           bash -n deploy/backup.sh

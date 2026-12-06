@@ -29,7 +29,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v7
@@ -54,11 +54,29 @@ jobs:
           fi
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           if [ -n "$rc" ]; then echo "::notice::Reusing the images tested on staging as $rc"; fi
-      - name: Reuse the release candidate's images
+      - name: Reuse the release candidate's images and source maps
         if: steps.v.outputs.rc != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.v.outputs.version }}
+          RC_VERSION: ${{ steps.v.outputs.rc }}
+          REPO: ${{ github.repository }}
         run: |
           for image in "$API_IMAGE" "$WEB_IMAGE"; do
-            docker buildx imagetools create -t "$image:${{ steps.v.outputs.version }}" -t "$image:latest" "$image:${{ steps.v.outputs.rc }}"
+            docker buildx imagetools create -t "$image:$VERSION" -t "$image:latest" "$image:$RC_VERSION"
+          done
+          gh release download "v$RC_VERSION" -R "$REPO" -p "maps-$RC_VERSION.zip" -O "maps-$VERSION.zip"
+          docker pull "$WEB_IMAGE:$VERSION"
+          mkdir -p maps-check
+          unzip -q "maps-$VERSION.zip" -d maps-check
+          js_files=$(docker run --rm "$WEB_IMAGE:$VERSION" sh -c 'ls /usr/share/nginx/html/assets/index-*.js 2>/dev/null || true')
+          test -n "$js_files"
+          for f in $js_files; do
+            base=$(basename "$f")
+            if [ ! -s "maps-check/$base.map" ]; then
+              echo "::error::Missing source map maps-check/$base.map for reused bundle $base"
+              exit 1
+            fi
           done
       - name: Image tags
         if: steps.v.outputs.rc == ''
@@ -85,9 +103,50 @@ jobs:
           context: ClientApp/ClientApp
           push: true
           tags: ${{ steps.tags.outputs.web }}
+          build-args: APP_VERSION=${{ steps.v.outputs.version }}
           labels: org.opencontainers.image.source=https://github.com/srkneo/RestaurantPOS
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+      - name: Export source maps and verify against served image
+        if: steps.v.outputs.rc == ''
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          docker buildx build \
+            --target maps \
+            --build-arg "APP_VERSION=$VERSION" \
+            --cache-from type=gha,scope=web \
+            --output type=local,dest=maps \
+            ClientApp/ClientApp
+          ls -la maps/
+          docker pull "$WEB_IMAGE:$VERSION"
+          docker run --rm "$WEB_IMAGE:$VERSION" sh -c "! find / -name '*.map' -path '*assets*' | grep ."
+          js_files=$(docker run --rm "$WEB_IMAGE:$VERSION" sh -c 'ls /usr/share/nginx/html/assets/index-*.js 2>/dev/null || true')
+          test -n "$js_files"
+          for f in $js_files; do
+            base=$(basename "$f")
+            if [ ! -s "maps/$base.map" ]; then
+              echo "::error::Missing source map maps/$base.map for served bundle $base"
+              exit 1
+            fi
+          done
+          (cd maps && zip -r "$GITHUB_WORKSPACE/maps-$VERSION.zip" .)
+      - name: Upload maps archive to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          tag="v$VERSION"
+          zip="maps-$VERSION.zip"
+          test -s "$zip"
+          if gh release view "$tag" -R "$REPO" > /dev/null 2>&1; then
+            gh release upload "$tag" "$zip" -R "$REPO" --clobber
+          else
+            prerelease=""
+            if [[ "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
+            gh release create "$tag" "$zip" -R "$REPO" --title "$tag" --generate-notes $prerelease
+          fi
 
   deploy:
     needs: images
