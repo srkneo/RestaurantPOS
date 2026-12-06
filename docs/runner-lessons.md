@@ -139,3 +139,6 @@ An e2e test searched the POS for the category name ("Fav {id}") and expected dis
 - (6 Dec 2026, BUGFIX1a3) Never @@replace a long line of docs/status.md: the roadmap line changes with every task, so the old text is often gone by the time the task runs. Always write docs/status.md as a full @@file copy of roadmap-status.md.
 
 - (6 Dec 2026, PR #341) "NOT merged ()" with an empty state means GitHub was not reachable (internet dropped), not a failure: check the PR on GitHub; runner2.ps1 now keeps waiting up to 15 minutes while the state is empty.
+
+
+- (7 Dec 2026, BUGFIX1d3) In Windows PowerShell 5.1, flags before binary operators like Test-Path $p -PathType Leaf -and $cond parse -and as a parameter of Test-Path. Always parenthesize: (Test-Path $p -PathType Leaf) -and ($cond). Also pass --no-audit --no-fund --prefer-offline to npm install in setup steps so cached packages avoid registry ECONNRESET resets.

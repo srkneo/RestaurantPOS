@@ -22,6 +22,7 @@ param(
   [string]$WorkRoot = $env:TEMP,
   [string]$RunnerLock = (Join-Path $env:USERPROFILE "runner.lock"),
   [string]$LogFile = (Join-Path $env:USERPROFILE "aider-logs\fix-bug.log"),
+  [string]$MapsDir,
   [int]$WaitSeconds = 120,
   [int]$MaxWaitMinutes = 120,
   [int]$AiderTimeoutMinutes = 30
@@ -213,8 +214,10 @@ function ConvertFrom-Frame([string]$part) {
 # a pasted .NET stack trace, or a plain sentence.
 function ConvertFrom-BugText([string]$text) {
   $r = @{ Kind = 'sentence'; Category = $null; Message = $null; ExceptionType = $null; ExceptionShort = $null; ExceptionMessage = $null
-          Frames = @(); HttpMethod = $null; Path = $null; RequestId = $null; Version = $null; Text = ("" + $text).Trim() }
+          Frames = @(); JsStackLines = @(); PagePath = $null; IsBrowser = $false; MapNote = $null
+          HttpMethod = $null; Path = $null; RequestId = $null; Version = $null; Text = ("" + $text).Trim() }
   $frames = New-Object System.Collections.ArrayList
+  $jsStack = New-Object System.Collections.ArrayList
   foreach ($raw in @($r.Text -split "\r?\n")) {
     $l = $raw.Trim()
     if (-not $l) { continue }
@@ -230,6 +233,17 @@ function ConvertFrom-BugText([string]$text) {
             $r.ExceptionType = $em.Groups['type'].Value
             $r.ExceptionMessage = $em.Groups['msg'].Value.Trim()
             $rest = $rest.Substring(0, $i)
+          }
+        }
+        $bp = [regex]::Match($rest, '\s+on\s+(?<bp>/\S*)\s+\((?:error|promise|react)\)')
+        if ($bp.Success) { $r.PagePath = ($bp.Groups['bp'].Value -split '\?')[0] }
+        if (-not $r.ExceptionType) {
+          $jem = [regex]::Match($rest, '^(?<jt>(?:Type|Reference|Range|Syntax|URI|Eval|Aggregate|ChunkLoad)?Error)\s*:\s*(?<jm>.*)$')
+          if ($jem.Success) {
+            $r.ExceptionType = $jem.Groups['jt'].Value
+            $msgPart = $jem.Groups['jm'].Value.Trim()
+            if ($bp.Success) { $msgPart = $msgPart.Substring(0, [Math]::Max(0, $msgPart.IndexOf($bp.Value))).Trim() }
+            $r.ExceptionMessage = $msgPart
           }
         }
         $r.Message = $rest.Trim()
@@ -255,6 +269,11 @@ function ConvertFrom-BugText([string]$text) {
       }
       continue
     }
+    if ($l -match '^at\s+(?:async\s+)?(?:.+?\s+\()?(?:https?://[^\s)]+|/[^\s)]+\.(?:jsx?|tsx?)):\d+:\d+\)?$' -or
+        $l -match '^[^@\s]*@(?:https?://\S+|/\S+\.(?:jsx?|tsx?)):\d+:\d+$') {
+      [void]$jsStack.Add($l)
+      continue
+    }
     $rq = [regex]::Match($l, '^request\s*:\s*(?<m>GET|POST|PUT|PATCH|DELETE)\s+(?<p>/\S*)', 'IgnoreCase')
     if ($rq.Success) {
       $r.HttpMethod = $rq.Groups['m'].Value.ToUpper()
@@ -268,15 +287,25 @@ function ConvertFrom-BugText([string]$text) {
     if ($pm.Success) { $r.HttpMethod = $pm.Groups['m'].Value; $r.Path = $pm.Groups['p'].Value }
   }
   if ($r.Path) { $r.Path = ($r.Path -split '\?')[0] }
-  $vm = [regex]::Match($r.Text, '(?<![\w.])v(?<v>\d+\.\d+\.\d+)\b')
+  $vm = [regex]::Match($r.Text, '(?<![\w.])v(?<v>\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)\b')
   if ($vm.Success) { $r.Version = $vm.Groups['v'].Value }
   if (-not $r.ExceptionType) {
     $xm = [regex]::Match($r.Text, '\b(?<t>(?:[A-Za-z_]\w*\.)*[A-Z]\w*Exception)\b')
     if ($xm.Success) { $r.ExceptionType = $xm.Groups['t'].Value }
   }
+  if (-not $r.ExceptionType) {
+    $jxm = [regex]::Match($r.Text, '\b(?<t>(?:Type|Reference|Range|Syntax|URI|Eval|Aggregate|ChunkLoad)Error)\b')
+    if ($jxm.Success) { $r.ExceptionType = $jxm.Groups['t'].Value }
+    elseif ($jsStack.Count -gt 0 -and $r.Text -match '(?m)^Error\s*:\s*(?<jm>.+)$') {
+      $r.ExceptionType = 'Error'
+      if (-not $r.ExceptionMessage) { $r.ExceptionMessage = $Matches['jm'].Trim() }
+    }
+  }
   if ($r.ExceptionType) { $r.ExceptionShort = ($r.ExceptionType -split '\.')[-1] }
   $r.Frames = @($frames)
-  if ($r.Category -or $r.ExceptionType -or $r.Frames.Count -gt 0) { $r.Kind = 'alert' }
+  $r.JsStackLines = @($jsStack)
+  $r.IsBrowser = ($r.Category -eq 'BrowserErrors' -or $r.JsStackLines.Count -gt 0 -or $r.ExceptionType -match '^(?:Type|Reference|Range|Syntax|URI|Eval|ChunkLoad)Error$')
+  if ($r.IsBrowser -or $r.Category -or $r.ExceptionType -or $r.Frames.Count -gt 0) { $r.Kind = 'alert' }
   return $r
 }
 
@@ -336,7 +365,76 @@ function Get-ModuleMap([string]$repoDir) {
   return @{ Source = 'folders (no docs/module-map.json yet)'; Entries = $entries }
 }
 
+function Expand-MapsArchive([string]$zipPath, [string]$destDir) {
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  if (Test-Path $destDir) { Remove-Item $destDir -Recurse -Force -ErrorAction SilentlyContinue }
+  New-Item -ItemType Directory -Force $destDir | Out-Null
+  [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $destDir)
+}
+
+function Resolve-BrowserFrames($parsed, [string]$workDir, [string]$explicitMapsDir) {
+  if (-not $parsed -or -not $parsed.IsBrowser -or @($parsed.JsStackLines).Count -eq 0) { return }
+  $mapsFolder = $null
+  if ($explicitMapsDir) {
+    if ((Test-Path $explicitMapsDir -PathType Leaf) -and ($explicitMapsDir -match '\.zip$')) {
+      $mapsFolder = Join-Path $workDir 'maps'
+      Expand-MapsArchive $explicitMapsDir $mapsFolder
+    } elseif (Test-Path $explicitMapsDir -PathType Container) {
+      $hasMaps = @(Get-ChildItem $explicitMapsDir -Recurse -Filter *.map -File -ErrorAction SilentlyContinue).Count -gt 0
+      if ($hasMaps) {
+        $mapsFolder = $explicitMapsDir
+      } else {
+        $zip = Get-ChildItem $explicitMapsDir -Filter *.zip -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($zip) {
+          $mapsFolder = Join-Path $workDir 'maps'
+          Expand-MapsArchive $zip.FullName $mapsFolder
+        }
+      }
+    }
+  } elseif ($parsed.Version) {
+    $dlDir = Join-Path $workDir 'maps-zip'
+    New-Item -ItemType Directory -Force $dlDir | Out-Null
+    $zipName = "maps-$($parsed.Version).zip"
+    [void](Invoke-Cmd $workDir "gh release download v$($parsed.Version) -p `"$zipName`" -R srkneo/RestaurantPOS -D `"$dlDir`"")
+    $zipPath = Join-Path $dlDir $zipName
+    if (Test-Path $zipPath) {
+      $mapsFolder = Join-Path $workDir 'maps'
+      Expand-MapsArchive $zipPath $mapsFolder
+    }
+  }
+
+  $mappedFrames = @()
+  if ($mapsFolder -and @(Get-ChildItem $mapsFolder -Recurse -Filter *.map -File -ErrorAction SilentlyContinue).Count -gt 0) {
+    $stackFile = Join-Path $workDir 'stack.txt'
+    Write-Utf8 $stackFile ($parsed.JsStackLines -join "`n")
+    $mapper = Join-Path $PSScriptRoot 'fix-bug\map-stack.mjs'
+    if (Test-Path $mapper) {
+      $res = Invoke-Cmd $workDir "node `"$mapper`" `"$mapsFolder`" `"$stackFile`""
+      if ($res.code -eq 0 -and $res.out) {
+        foreach ($line in @($res.out -split "\r?\n")) {
+          $f = ConvertFrom-Frame $line
+          if ($f -and $f.File) { $mappedFrames += $f }
+        }
+      }
+    }
+  }
+
+  if ($mappedFrames.Count -gt 0) {
+    $parsed.Frames = @($mappedFrames) + @($parsed.Frames)
+    $parsed.MapNote = "Mapped $(@($mappedFrames).Count) browser stack frame(s) via source maps."
+  } else {
+    $verLabel = if ($parsed.Version) { "v$($parsed.Version)" } else { "unknown version" }
+    $pathLabel = if ($parsed.PagePath) { $parsed.PagePath } else { "(none)" }
+    $parsed.MapNote = "No source maps available for $verLabel (or no repo frames in maps); fell back to message keywords and page path $pathLabel."
+  }
+}
+
 function Get-EntryForPath($entries, [string]$rel) {
+  foreach ($e in $entries) {
+    foreach ($fe in @($e.Frontend)) {
+      if ($rel -ieq $fe) { return $e }
+    }
+  }
   $best = $null; $len = -1
   foreach ($e in $entries) {
     if (-not $e.Folder) { continue }
@@ -399,7 +497,7 @@ function Find-BugModule($parsed, $map, [string]$repoDir) {
     }
     if ($best) { return @{ Entry = $best; Reason = "category $t (namespace)"; ClassFile = $null; Hits = @() } }
   }
-  if ($parsed.Path) {
+  if ($parsed.Path -and -not ($parsed.Category -eq 'BrowserErrors' -and $parsed.Path -eq '/api/client-errors')) {
     $best = $null; $len = -1
     foreach ($e in $entries) {
       foreach ($p in $e.ApiPrefixes) {
@@ -409,26 +507,66 @@ function Find-BugModule($parsed, $map, [string]$repoDir) {
     }
     if ($best) { return @{ Entry = $best; Reason = "API path $($parsed.Path)"; ClassFile = $null; Hits = @() } }
   }
+  if ($parsed.IsBrowser -and $parsed.PagePath) {
+    $pageSegs = @($parsed.PagePath.ToLower().Split('/', [StringSplitOptions]::RemoveEmptyEntries) | Where-Object { $_ -notin @('admin', 'reports', 'print') })
+    foreach ($seg in $pageSegs) {
+      foreach ($e in $entries) {
+        foreach ($fe in @($e.Frontend)) {
+          if ([IO.Path]::GetFileNameWithoutExtension($fe).ToLower().Contains($seg) -and (Test-Path (Join-Path $repoDir $fe))) {
+            return @{ Entry = $e; Reason = "page path $($parsed.PagePath)"; ClassFile = $null; Hits = @($seg) }
+          }
+        }
+      }
+    }
+  }
+  $kwText = $parsed.Text
+  if ($parsed.IsBrowser) {
+    $kwText = (@($parsed.Message, $parsed.ExceptionMessage, $parsed.PagePath) | Where-Object { $_ }) -join ' '
+  }
   $best = $null; $top = 0; $bestHits = @()
   foreach ($e in $entries) {
-    $s = Get-KeywordScore $parsed.Text $e.Keywords
+    $s = Get-KeywordScore $kwText $e.Keywords
     if ($s.Score -gt $top) { $best = $e; $top = $s.Score; $bestHits = $s.Hits }
   }
   if ($best) { return @{ Entry = $best; Reason = "keywords: $($bestHits -join ', ')"; ClassFile = $null; Hits = $bestHits } }
+  if ($parsed.IsBrowser) {
+    $clientEntry = $entries | Where-Object { $_.Module -eq 'ClientApp' } | Select-Object -First 1
+    if ($clientEntry) {
+      $stubLoc = @{ Entry = $clientEntry; Reason = "browser path $($parsed.PagePath)"; ClassFile = $null; Hits = @() }
+      $feHits = @(Find-FrontendFiles $repoDir $stubLoc $kwText $parsed)
+      if ($feHits.Count -gt 0) { return $stubLoc }
+    }
+  }
   return $null
 }
 
-function Find-FrontendFiles([string]$repoDir, $located, [string]$text) {
+function Find-FrontendFiles([string]$repoDir, $located, [string]$text, $parsed = $null) {
+  $pathWords = @()
+  if ($parsed -and $parsed.PagePath) {
+    $pathWords = @($parsed.PagePath.ToLower().Split('/', [StringSplitOptions]::RemoveEmptyEntries) | Where-Object { $_ -notin @('admin', 'print') })
+  }
+  $rawWords = @($pathWords) + @($located.Hits) + @([regex]::Matches($text.ToLower(), '[a-z]{3,}') | ForEach-Object { $_.Value })
+  $words = @($rawWords | ForEach-Object { $_ -replace '[\s-]', '' } | Where-Object { $_.Length -ge 3 } | Select-Object -Unique)
+
   $have = @($located.Entry.Frontend | Where-Object { $_ -notmatch $script:TestPathPattern -and (Test-Path (Join-Path $repoDir $_)) })
-  if ($have.Count -gt 0) { return @($have | Select-Object -First 2) }
+  if ($have.Count -gt 0) {
+    if ($pathWords.Count -gt 0) {
+      $rankedHave = @($have | Sort-Object {
+        $n = [IO.Path]::GetFileNameWithoutExtension($_).ToLower()
+        (@($pathWords | Where-Object { $n.Contains($_) }).Count * -10) - (@($words | Where-Object { $n.Contains($_) }).Count)
+      })
+      return @($rankedHave | Select-Object -First 2)
+    }
+    return @($have | Select-Object -First 2)
+  }
   $src = Join-Path $repoDir 'ClientApp/ClientApp/src'
   if (-not (Test-Path $src)) { return @() }
-  $words = @($located.Hits) + @([regex]::Matches($text.ToLower(), '[a-z]{4,}') | ForEach-Object { $_.Value })
-  $words = @($words | ForEach-Object { $_ -replace '[\s-]', '' } | Where-Object { $_.Length -ge 3 } | Select-Object -Unique)
   $scored = @()
   foreach ($f in @(Get-ChildItem $src -Recurse -File -Include *.jsx, *.js -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'node_modules' -and $_.Name -notmatch '\.test\.' })) {
     $name = $f.BaseName.ToLower()
-    $s = @($words | Where-Object { $name.Contains($_) }).Count
+    $pScore = @($pathWords | Where-Object { $name.Contains($_) }).Count * 5
+    $wScore = @($words | Where-Object { $name.Contains($_) }).Count
+    $s = $pScore + $wScore
     if ($s -gt 0) { $scored += [pscustomobject]@{ Path = (Get-RelPath $repoDir $f.FullName); Score = $s; Size = $f.Length } }
   }
   return @($scored | Sort-Object @{ Expression = 'Score'; Descending = $true }, @{ Expression = 'Size'; Descending = $true } | Select-Object -First 2 | ForEach-Object { $_.Path })
@@ -436,10 +574,11 @@ function Find-FrontendFiles([string]$repoDir, $located, [string]$text) {
 
 function Get-BugKind($parsed, $located, [string]$repoDir) {
   if ($located.Entry.Module -eq 'ClientApp') { return 'frontend' }
+  if ($parsed.IsBrowser) { return 'frontend' }
   $jsFrame = @($parsed.Frames | Where-Object { $_.File -and $_.File -match '\.(jsx?|tsx?)$' }).Count -gt 0
   if ($jsFrame) { return 'frontend' }
   if ($parsed.Kind -eq 'alert') { return 'backend' }
-  if ($parsed.Text -match $script:ScreenWords -and @(Find-FrontendFiles $repoDir $located $parsed.Text).Count -gt 0) { return 'frontend' }
+  if ($parsed.Text -match $script:ScreenWords -and @(Find-FrontendFiles $repoDir $located $parsed.Text $parsed).Count -gt 0) { return 'frontend' }
   return 'backend'
 }
 
@@ -448,8 +587,13 @@ function Select-BugFiles($parsed, $located, [string]$kind, [string]$repoDir) {
   $list = @()
   foreach ($f in @($parsed.Frames)) { if ($f.File) { $list += $f.File } }
   if ($located.ClassFile) { $list += $located.ClassFile }
-  if ($kind -eq 'frontend') { $list += @(Find-FrontendFiles $repoDir $located $parsed.Text) }
-  $list += @($located.Entry.Files | Select-Object -First 6)
+  if ($kind -eq 'frontend') {
+    $search = if ($parsed.IsBrowser) { (@($parsed.PagePath, $parsed.Message, $parsed.ExceptionMessage) | Where-Object { $_ }) -join ' ' } else { $parsed.Text }
+    $list += @(Find-FrontendFiles $repoDir $located $search $parsed)
+  }
+  if (-not ($kind -eq 'frontend' -and $parsed.IsBrowser -and $list.Count -gt 0)) {
+    $list += @($located.Entry.Files | Select-Object -First 6)
+  }
   $out = @()
   foreach ($p in $list) {
     if ($out -contains $p) { continue }
@@ -492,7 +636,8 @@ function Format-Parsed($p) {
     "- Message: $($p.Message)",
     "- Where: $fr",
     "- Request: $($p.HttpMethod) $($p.Path) id $($p.RequestId)",
-    "- Version: $($p.Version)"
+    "- Page path: $($p.PagePath)",
+    "- Version: $($p.Version)" + ($(if ($p.MapNote) { "`n- Source maps: $($p.MapNote)" } else { "" }))
   ) -join "`n"
 }
 
@@ -873,9 +1018,10 @@ function Invoke-FixBug {
 
     $S.Step = 'parse'
     $S.Parsed = ConvertFrom-BugText $S.Input
-    Write-StepLog 'parse' "$($S.Parsed.Kind) $($S.Parsed.ExceptionType) frames=$(@($S.Parsed.Frames).Count) path=$($S.Parsed.Path)"
+    Write-StepLog 'parse' "$($S.Parsed.Kind) $($S.Parsed.ExceptionType) frames=$(@($S.Parsed.Frames).Count) jsFrames=$(@($S.Parsed.JsStackLines).Count) path=$($S.Parsed.Path)"
 
     $S.Step = 'locate'
+    Resolve-BrowserFrames $S.Parsed $S.Dir $MapsDir
     $map = Get-ModuleMap $Repo
     $S.Located = Find-BugModule $S.Parsed $map $Repo
     if (-not $S.Located) { Stop-Bug "no module matched (no file, class, namespace, API path or keyword; map: $($map.Source))" }
