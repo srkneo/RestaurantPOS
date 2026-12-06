@@ -15,7 +15,7 @@ describe('browser error reporting', () => {
     vi.unstubAllGlobals()
   })
 
-  it('posts message, path and stack to /api/client-errors', () => {
+  it('posts message, path, stack and version to /api/client-errors', () => {
     reportError('boom', 'at x', 'error')
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [url, opts] = fetchMock.mock.calls[0]
@@ -25,6 +25,7 @@ describe('browser error reporting', () => {
     expect(body.message).toBe('boom')
     expect(body.stack).toBe('at x')
     expect(body.url).toBe(location.pathname)
+    expect(body.version).toBe('dev')
   })
 
   it('sends the same error only once', () => {
@@ -65,5 +66,19 @@ describe('browser error reporting', () => {
     const second = JSON.parse(fetchMock.mock.calls[1][1].body)
     expect(second.message).toBe('promise broke')
     expect(second.source).toBe('promise')
+  })
+
+  it('treats chunk-load failures as a new-version reload signal without posting', () => {
+    const onChunk = vi.fn()
+    window.addEventListener('pos:chunk-error', onChunk)
+    try {
+      reportError('TypeError: Failed to fetch dynamically imported module: https://x/assets/a.js')
+      reportError('ChunkLoadError: Loading chunk 3 failed')
+      reportError('TypeError: Importing a module script failed.')
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(onChunk).toHaveBeenCalledTimes(3)
+    } finally {
+      window.removeEventListener('pos:chunk-error', onChunk)
+    }
   })
 })
