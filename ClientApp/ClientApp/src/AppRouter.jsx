@@ -62,6 +62,7 @@ import PricingPage from './components/PricingPage';
 import FrontPage from './components/FrontPage';
 import SubscriptionBanner from './licence/SubscriptionBanner';
 import SupportBanner from './ui/SupportBanner';
+import ErrorBoundary from './ui/ErrorBoundary';
 
 const POS_ROLES = ['cashier', 'manager', 'admin'];
 // Captain mode: waiters use only the POS screen (take orders, add rounds), never billing.
@@ -158,6 +159,7 @@ function Layout() {
     <>
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}
       {!hideHeader && <AppHeader />}
+      <ErrorBoundary>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -209,6 +211,7 @@ function Layout() {
         <Route path="/print/credit-note/:id" element={<RequireRole roles={POS_ROLES}><PrintCreditNotePage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </ErrorBoundary>
       {!hideFooter && <AppFooter />}
     </>
   );
