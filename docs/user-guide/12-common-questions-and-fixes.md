@@ -22,6 +22,8 @@
 
 **Forgot password.** Owner: Forgot password? on sign-in. Staff: the owner resets it on Admin ▾ → Staff.
 
+**"Too many wrong tries. Try again in mm:ss" or "This account is switched off" or "This business is switched off."** Five wrong passwords lock sign-in for 15 minutes with a live countdown. Wait until `00:00` or ask the owner to tap **Unlock** on **Admin ▾ → Staff** (owners ask support). If an account or business is switched off, the message shows after typing the right password — ask the owner or support to enable it again. An expired subscription never blocks sign-in (only new orders and bills stop).
+
 **Subscription stopped banner.** Pay by UPI/bank transfer and send the reference to support; service resumes as soon as the payment is recorded.
 
 **A menu item is missing, or a page says "This feature is not in your plan. Ask your provider to switch it on."** The features of your business (tables, QR ordering, feedback, reservations, expenses, kitchen and token screens, stock) are set by your provider for your business type and plan. Pages of a feature you do not have are left out of the menu, and opening their address shows this message. Ask your provider to switch the feature on; your saved data is kept and comes back.
