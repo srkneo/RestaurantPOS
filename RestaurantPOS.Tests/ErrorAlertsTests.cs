@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using POSSystem.Alerts;
@@ -40,6 +42,55 @@ namespace POSSystem.Tests.AlertHelpers
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void Four() => throw new InvalidOperationException("deep-boom");
+    }
+
+    internal static class WrappedThrower
+    {
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void OuterWrap()
+        {
+            try
+            {
+                MiddleWrap();
+            }
+            catch (Exception ex)
+            {
+                throw new ApplicationException("outer-wrap-msg", ex);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void MiddleWrap()
+        {
+            try
+            {
+                InnerCaller();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDataException("middle-wrap-msg", ex);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void InnerCaller() => InnerRealBug();
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void InnerRealBug() => throw new InvalidOperationException("inner-root-boom");
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void ThrowWithUnthrownInner() =>
+            throw new ApplicationException("outer-caught", new InvalidCastException("unthrown-inner"));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static async Task FailingTaskAsync()
+        {
+            await Task.Yield();
+            InnerAsyncBug();
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void InnerAsyncBug() => throw new InvalidOperationException("whenall-boom");
     }
 }
 
@@ -164,6 +215,83 @@ namespace RestaurantPOS.Tests
 
             var composed = ErrorAlertSender.Compose("AllInOne POS", items, dropped + 3);
             Assert.True(composed.Length <= 3900);
+        }
+
+        [Fact]
+        public void Wrapped_Exception_Uses_Deepest_PosSystem_Frame_Type_Message_And_WrappedIn()
+        {
+            var queue = new ErrorAlertQueue();
+            var logger = new ErrorAlertLogger("POSSystem.Modules.Billing.BillService", queue);
+
+            Exception? caught = null;
+            try { WrappedThrower.OuterWrap(); }
+            catch (Exception ex) { caught = ex; }
+
+            logger.Log(LogLevel.Error, new EventId(1), "Save failed", caught, (s, _) => s);
+
+            var item = Assert.Single(queue.Take(10).Items);
+            var lines = item.Split('\n');
+            Assert.Contains("InvalidOperationException: inner-root-boom", lines[0]);
+            Assert.DoesNotContain("outer-wrap-msg", lines[0]);
+            Assert.DoesNotContain("middle-wrap-msg", lines[0]);
+
+            var whereLine = lines.Single(l => l.Contains("where:"));
+            Assert.Contains("RestaurantPOS.Tests/ErrorAlertsTests.cs:", whereLine);
+            Assert.StartsWith("  where: RestaurantPOS.Tests/ErrorAlertsTests.cs:", whereLine);
+            Assert.Contains("InnerRealBug", whereLine);
+            Assert.Contains("InnerCaller", whereLine);
+            Assert.Contains("MiddleWrap", whereLine);
+            Assert.Contains("wrapped in: ApplicationException", item);
+        }
+
+        [Fact]
+        public async Task AggregateException_From_TaskWhenAll_Points_To_Inner_Failure()
+        {
+            var queue = new ErrorAlertQueue();
+            var logger = new ErrorAlertLogger("POSSystem.Modules.Billing.BillService", queue);
+
+            AggregateException? caught = null;
+            var all = Task.WhenAll(WrappedThrower.FailingTaskAsync());
+            try { await all; }
+            catch { caught = all.Exception; }
+
+            Assert.NotNull(caught);
+            logger.Log(LogLevel.Error, new EventId(1), "Batch failed", caught, (s, _) => s);
+
+            var item = Assert.Single(queue.Take(10).Items);
+            Assert.Contains("InvalidOperationException: whenall-boom", item.Split('\n')[0]);
+            var whereLine = item.Split('\n').Single(l => l.Contains("where:"));
+            Assert.Contains("RestaurantPOS.Tests/ErrorAlertsTests.cs:", whereLine);
+            Assert.Contains("InnerAsyncBug", whereLine);
+            Assert.Contains("FailingTaskAsync", whereLine);
+            Assert.Contains("wrapped in: AggregateException", item);
+        }
+
+        [Fact]
+        public void Unwrapped_Exception_Has_No_WrappedIn_And_Outer_With_NoPosInner_Keeps_Outer()
+        {
+            var queue = new ErrorAlertQueue();
+            var logger = new ErrorAlertLogger("POSSystem.Modules.Billing.BillService", queue);
+
+            Exception? caught = null;
+            try { DeepChainThrower.One(); }
+            catch (Exception ex) { caught = ex; }
+
+            logger.Log(LogLevel.Error, new EventId(1), "Plain failure", caught, (s, _) => s);
+            var plain = Assert.Single(queue.Take(10).Items);
+            Assert.DoesNotContain("wrapped in:", plain);
+            Assert.Contains("InvalidOperationException: deep-boom", plain);
+
+            Exception? wrappedNoStackInner = null;
+            try { WrappedThrower.ThrowWithUnthrownInner(); }
+            catch (Exception ex) { wrappedNoStackInner = ex; }
+
+            logger.Log(LogLevel.Error, new EventId(1), "Wrapped no inner frames", wrappedNoStackInner, (s, _) => s);
+            var item = Assert.Single(queue.Take(10).Items);
+            Assert.Contains("ApplicationException: outer-caught", item);
+            Assert.DoesNotContain("wrapped in:", item);
+            Assert.Contains("where: RestaurantPOS.Tests/ErrorAlertsTests.cs:", item);
+            Assert.Contains("ThrowWithUnthrownInner", item);
         }
     }
 }
