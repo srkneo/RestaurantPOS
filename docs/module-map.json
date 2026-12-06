@@ -1,0 +1,407 @@
+[
+  {
+    "module": "Billing",
+    "folder": "Modules/Billing",
+    "namespaces": ["POSSystem.Billing", "POSSystem.Models"],
+    "apiPrefixes": [
+      "/api/bills",
+      "/api/credit-notes",
+      "/api/shifts",
+      "/api/reports",
+      "/api/expenses",
+      "/api/tips",
+      "/api/approvals",
+      "/api/feedback",
+      "/api/public/bill",
+      "/api/review-qr.svg",
+      "/api/print-settings",
+      "/api/admin/billing-settings",
+      "/api/admin/approval-rules",
+      "/api/admin/discount-limit",
+      "/api/admin/feedback",
+      "/api/admin/feedback.csv",
+      "/api/admin/feedback-setting",
+      "/api/admin/review-link"
+    ],
+    "files": [
+      "Modules/Billing/BillService.cs",
+      "Modules/Billing/DayCloseService.cs",
+      "Modules/Billing/GuestFeedback.cs",
+      "Modules/Billing/BillEndpoints.cs",
+      "Modules/Billing/SalesReports.cs",
+      "Modules/Billing/Tips.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/BillApiTests.cs",
+      "RestaurantPOS.Tests/BillPaymentTests.cs",
+      "RestaurantPOS.Tests/DayCloseTests.cs",
+      "RestaurantPOS.Tests/ApprovalAndCreditNoteTests.cs",
+      "RestaurantPOS.Tests/ExpenseTests.cs",
+      "RestaurantPOS.Tests/TipTests.cs",
+      "RestaurantPOS.Tests/SalesReportTests.cs",
+      "RestaurantPOS.Tests/GuestFeedbackTests.cs",
+      "RestaurantPOS.Tests/PublicBillTests.cs",
+      "ClientApp/ClientApp/src/components/BillDialog.test.jsx",
+      "ClientApp/ClientApp/src/components/DayClosePage.test.jsx",
+      "ClientApp/ClientApp/src/admin/DayReportPage.test.jsx",
+      "ClientApp/ClientApp/src/admin/ReportsPage.test.jsx",
+      "e2e/tests/bills-19.spec.ts",
+      "e2e/tests/zr1-day-report-menu.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/components/BillDialog.jsx",
+      "ClientApp/ClientApp/src/components/CreditNoteForm.jsx",
+      "ClientApp/ClientApp/src/components/DayClosePage.jsx",
+      "ClientApp/ClientApp/src/admin/DayReportPage.jsx",
+      "ClientApp/ClientApp/src/admin/ReportsPage.jsx",
+      "ClientApp/ClientApp/src/components/ExpensesPage.jsx",
+      "ClientApp/ClientApp/src/admin/BillingSettingsPage.jsx",
+      "ClientApp/ClientApp/src/admin/FeedbackListPage.jsx",
+      "ClientApp/ClientApp/src/components/FeedbackPage.jsx",
+      "ClientApp/ClientApp/src/print/BillReceipt.jsx",
+      "ClientApp/ClientApp/src/print/DayReport.jsx",
+      "ClientApp/ClientApp/src/print/PublicBillPage.jsx"
+    ],
+    "keywords": [
+      "bill", "bills", "invoice", "payment", "pay", "paid", "upi", "gst", "cgst", "sgst",
+      "tax", "credit note", "refund", "void", "day close", "z report", "day report", "report",
+      "reports", "total", "round off", "discount", "receipt", "shift", "cash", "expense",
+      "expenses", "tip", "tips", "tally", "approval", "feedback", "whatsapp"
+    ]
+  },
+  {
+    "module": "Inventory",
+    "folder": "Modules/Inventory",
+    "namespaces": ["POSSystem.Inventory"],
+    "apiPrefixes": ["/api/stock", "/api/menu"],
+    "files": [
+      "Modules/Inventory/Stock.cs",
+      "Modules/Inventory/Recipes.cs",
+      "Modules/Inventory/StockLinkEndpoints.cs",
+      "Modules/Inventory/StockLink.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/StockTests.cs",
+      "RestaurantPOS.Tests/StockCapabilityTests.cs",
+      "RestaurantPOS.Tests/RecipeTests.cs",
+      "RestaurantPOS.Tests/StockLinkTests.cs",
+      "RestaurantPOS.Tests/StockReturnTests.cs",
+      "RestaurantPOS.Tests/StockReportTests.cs",
+      "RestaurantPOS.Tests/StockByWeightPostgresTests.cs",
+      "ClientApp/ClientApp/src/components/StockPage.test.jsx",
+      "ClientApp/ClientApp/src/admin/RecipeDialog.test.jsx",
+      "ClientApp/ClientApp/src/admin/StockLinkDialog.test.jsx",
+      "e2e/tests/stock-24.spec.ts",
+      "e2e/tests/st5c-stock-link.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/components/StockPage.jsx",
+      "ClientApp/ClientApp/src/components/StockReportPage.jsx",
+      "ClientApp/ClientApp/src/admin/RecipeDialog.jsx",
+      "ClientApp/ClientApp/src/admin/StockLinkDialog.jsx",
+      "ClientApp/ClientApp/src/admin/StockCreateDialog.jsx"
+    ],
+    "keywords": [
+      "stock", "recipe", "recipes", "inventory", "ingredient", "purchase", "supplier",
+      "low stock", "warn level", "stock link", "opening stock"
+    ]
+  },
+  {
+    "module": "Loyalty",
+    "folder": "Modules/Loyalty",
+    "namespaces": ["POSSystem.Loyalty"],
+    "apiPrefixes": ["/api/customers"],
+    "files": ["Modules/Loyalty/Loyalty.cs"],
+    "tests": [
+      "RestaurantPOS.Tests/LoyaltyTests.cs",
+      "RestaurantPOS.Tests/LoyaltyCapabilityTests.cs",
+      "RestaurantPOS.Tests/LoyaltyOnBillsCapabilityTests.cs",
+      "RestaurantPOS.Tests/LoyaltyRedeemTests.cs",
+      "RestaurantPOS.Tests/LoyaltyNegativeTests.cs",
+      "ClientApp/ClientApp/src/components/CustomersPage.test.jsx",
+      "ClientApp/ClientApp/src/components/LoyaltyPanel.test.jsx",
+      "e2e/tests/loyalty-26.spec.ts",
+      "e2e/tests/loyalty-capability.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/components/CustomersPage.jsx",
+      "ClientApp/ClientApp/src/components/LoyaltyPanel.jsx"
+    ],
+    "keywords": ["loyalty", "points", "reward", "rewards", "redeem", "customer", "guest", "guests"]
+  },
+  {
+    "module": "Menu",
+    "folder": "Modules/Menu",
+    "namespaces": [
+      "POSSystem.Menu",
+      "POSSystem.Models",
+      "POSSystem.Repositories",
+      "POSSystem.Services",
+      "POSSystem.Interfaces"
+    ],
+    "apiPrefixes": ["/api/menuitems", "/api/admin/menu", "/api/stations"],
+    "files": [
+      "Modules/Menu/MenuScan.cs",
+      "Modules/Menu/MenuOptionsEndpoints.cs",
+      "Modules/Menu/MenuEndpoints.cs",
+      "Modules/Menu/MenuImportEndpoints.cs",
+      "Modules/Menu/Combos.cs",
+      "Modules/Menu/StationEndpoints.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/OrderAndMenuTests.cs",
+      "RestaurantPOS.Tests/MenuOptionsTests.cs",
+      "RestaurantPOS.Tests/ComboTests.cs",
+      "RestaurantPOS.Tests/MenuFavoriteTests.cs",
+      "RestaurantPOS.Tests/MenuImportTests.cs",
+      "RestaurantPOS.Tests/StationTests.cs",
+      "ClientApp/ClientApp/src/admin/MenuPage.test.jsx",
+      "ClientApp/ClientApp/src/admin/ComboDialog.test.jsx",
+      "ClientApp/ClientApp/src/admin/MenuOptionsDialog.test.jsx",
+      "e2e/tests/menu-19.spec.ts",
+      "e2e/tests/fav1-favourites.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/admin/MenuPage.jsx",
+      "ClientApp/ClientApp/src/admin/MenuScanPage.jsx",
+      "ClientApp/ClientApp/src/admin/MenuOptionsDialog.jsx",
+      "ClientApp/ClientApp/src/admin/ComboDialog.jsx",
+      "ClientApp/ClientApp/src/components/ItemOptionsDialog.jsx"
+    ],
+    "keywords": [
+      "menu", "dish", "dishes", "item", "items", "category", "categories", "favourite",
+      "favorite", "combo", "combos", "size", "sizes", "extra", "extras", "add-on",
+      "price", "station", "menu scan", "sell by weight", "portion"
+    ]
+  },
+  {
+    "module": "Orders",
+    "folder": "Modules/Orders",
+    "namespaces": [
+      "POSSystem.Orders",
+      "POSSystem.Services",
+      "POSSystem.Models",
+      "POSSystem.Repositories",
+      "POSSystem.Dtos",
+      "POSSystem.Interfaces",
+      "POSSystem.Hubs"
+    ],
+    "apiPrefixes": ["/api/orders", "/api/tables", "/api/qr", "/api/admin/tables"],
+    "files": [
+      "Modules/Orders/OrderService.cs",
+      "Modules/Orders/QrOrdering.cs",
+      "Modules/Orders/OrderEndpoints.cs",
+      "Modules/Orders/TableEndpoints.cs",
+      "Modules/Orders/TableBoard.cs",
+      "Modules/Orders/KitchenOrder.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/OrderServiceTests.cs",
+      "RestaurantPOS.Tests/OrderApiIntegrationTests.cs",
+      "RestaurantPOS.Tests/MergeSplitTests.cs",
+      "RestaurantPOS.Tests/TableTests.cs",
+      "RestaurantPOS.Tests/TableCapabilityTests.cs",
+      "RestaurantPOS.Tests/QrOrderingTests.cs",
+      "RestaurantPOS.Tests/CounterOrderCompletionTests.cs",
+      "ClientApp/ClientApp/src/components/POSMenu.test.jsx",
+      "ClientApp/ClientApp/src/components/OrderHistory.test.jsx",
+      "ClientApp/ClientApp/src/components/KitchenDisplay.test.jsx",
+      "e2e/tests/order-flow.spec.ts",
+      "e2e/tests/orders.spec.ts",
+      "e2e/tests/restaurant-smoke.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/components/POSMenu.jsx",
+      "ClientApp/ClientApp/src/components/OrderHistory.jsx",
+      "ClientApp/ClientApp/src/components/KitchenDisplay.jsx",
+      "ClientApp/ClientApp/src/components/TokenDisplay.jsx",
+      "ClientApp/ClientApp/src/components/WeightDialog.jsx",
+      "ClientApp/ClientApp/src/components/GuestOrderPage.jsx",
+      "ClientApp/ClientApp/src/admin/TablesPage.jsx",
+      "ClientApp/ClientApp/src/admin/QrSheetPage.jsx"
+    ],
+    "keywords": [
+      "order", "orders", "kot", "kitchen", "token", "tokens", "table", "tables",
+      "takeaway", "dine-in", "qr", "merge", "split", "running tab", "food delivered",
+      "handed over", "pos", "weight", "how much"
+    ]
+  },
+  {
+    "module": "Platform",
+    "folder": "Modules/Platform",
+    "namespaces": ["POSSystem.Platform", "POSSystem.Models"],
+    "apiPrefixes": [
+      "/api/platform",
+      "/api/licence",
+      "/api/subscription",
+      "/api/signup",
+      "/api/me/capabilities",
+      "/api/about",
+      "/api/admin/audit",
+      "/api/admin/settings",
+      "/api/admin/store",
+      "/api/admin/menu/sync",
+      "/api/store",
+      "/api/auth/support-day-login",
+      "/api/auth/owner-reset"
+    ],
+    "files": [
+      "Modules/Platform/PlatformEndpoints.cs",
+      "Modules/Platform/MenuSyncShop.cs",
+      "Modules/Platform/Subscriptions.cs",
+      "Modules/Platform/LicenceService.cs",
+      "Modules/Platform/SubscriptionPayments.cs",
+      "Modules/Platform/Platform.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/PlatformTests.cs",
+      "RestaurantPOS.Tests/PlatformFeaturesTests.cs",
+      "RestaurantPOS.Tests/PlatformOutletTypeTests.cs",
+      "RestaurantPOS.Tests/OutletTypesTests.cs",
+      "RestaurantPOS.Tests/CapabilitiesTests.cs",
+      "RestaurantPOS.Tests/CapabilityFilterTests.cs",
+      "RestaurantPOS.Tests/CapabilityMatrixTests.cs",
+      "RestaurantPOS.Tests/LicenceTests.cs",
+      "RestaurantPOS.Tests/SubscriptionTests.cs",
+      "RestaurantPOS.Tests/SubscriptionPaymentTests.cs",
+      "RestaurantPOS.Tests/SettingsTests.cs",
+      "ClientApp/ClientApp/src/admin/PlatformPage.test.jsx",
+      "ClientApp/ClientApp/src/admin/SettingsPage.test.jsx",
+      "ClientApp/ClientApp/src/admin/SubscriptionPage.test.jsx",
+      "e2e/tests/platform-features.spec.ts",
+      "e2e/tests/sub1-pay.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/admin/PlatformPage.jsx",
+      "ClientApp/ClientApp/src/admin/PlatformSupportPage.jsx",
+      "ClientApp/ClientApp/src/admin/ShopLicencesPage.jsx",
+      "ClientApp/ClientApp/src/admin/SettingsPage.jsx",
+      "ClientApp/ClientApp/src/admin/SetupPage.jsx",
+      "ClientApp/ClientApp/src/admin/StorePage.jsx",
+      "ClientApp/ClientApp/src/admin/SubscriptionPage.jsx",
+      "ClientApp/ClientApp/src/admin/LicencePage.jsx",
+      "ClientApp/ClientApp/src/admin/ActivityLogPage.jsx",
+      "ClientApp/ClientApp/src/components/SignupPage.jsx",
+      "ClientApp/ClientApp/src/components/PricingPage.jsx",
+      "ClientApp/ClientApp/src/components/FrontPage.jsx"
+    ],
+    "keywords": [
+      "platform", "business", "businesses", "outlet", "outlets", "outlet type", "licence",
+      "license", "subscription", "plan", "support", "support login", "day code", "demo",
+      "signup", "sign up", "trial", "capability", "capabilities", "feature", "settings",
+      "shop pc", "backup", "activity log", "audit", "pricing", "front page", "menu sync"
+    ]
+  },
+  {
+    "module": "Reservations",
+    "folder": "Modules/Reservations",
+    "namespaces": ["POSSystem.Reservations"],
+    "apiPrefixes": ["/api/reservations"],
+    "files": ["Modules/Reservations/Reservations.cs"],
+    "tests": [
+      "RestaurantPOS.Tests/ReservationTests.cs",
+      "RestaurantPOS.Tests/ReservationCapabilityTests.cs",
+      "ClientApp/ClientApp/src/components/ReservationsPage.test.jsx",
+      "e2e/tests/reserve-25.spec.ts",
+      "e2e/tests/reservations-capability.spec.ts"
+    ],
+    "frontend": ["ClientApp/ClientApp/src/components/ReservationsPage.jsx"],
+    "keywords": ["reservation", "reservations", "booking", "bookings", "advance", "pickup", "party order"]
+  },
+  {
+    "module": "Staff",
+    "folder": "Modules/Staff",
+    "namespaces": ["POSSystem.Staff"],
+    "apiPrefixes": ["/api/staff"],
+    "files": ["Modules/Staff/StaffEndpoints.cs"],
+    "tests": [
+      "RestaurantPOS.Tests/StaffTests.cs",
+      "ClientApp/ClientApp/src/admin/StaffPage.test.jsx",
+      "ClientApp/ClientApp/src/admin/StaffPinDialog.test.jsx",
+      "e2e/tests/staff.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/admin/StaffPage.jsx",
+      "ClientApp/ClientApp/src/admin/StaffPinDialog.jsx"
+    ],
+    "keywords": ["staff", "waiter", "waiters", "cashier", "manager", "kitchen role", "pin", "team"]
+  },
+  {
+    "module": "Shared",
+    "folder": "Shared",
+    "namespaces": ["POSSystem.Data", "POSSystem.Logging", "POSSystem.Alerts", "POSSystem.Models"],
+    "apiPrefixes": [
+      "/api/auth",
+      "/api/client-errors",
+      "/api/platform/diagnostics",
+      "/api/platform/security-events"
+    ],
+    "files": [
+      "Shared/AuthSetup.cs",
+      "Shared/ErrorAlerts.cs",
+      "Shared/AppDbContext.cs",
+      "Shared/SecurityEvents.cs",
+      "Shared/AppTwoFactor.cs",
+      "Shared/AppDbContext.Recipes.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/ArchitectureTests.cs",
+      "RestaurantPOS.Tests/AuthAndTenantTests.cs",
+      "RestaurantPOS.Tests/ErrorAlertsTests.cs",
+      "RestaurantPOS.Tests/RequestIdTests.cs",
+      "RestaurantPOS.Tests/SecurityEventTests.cs",
+      "RestaurantPOS.Tests/TwoFactorTests.cs",
+      "RestaurantPOS.Tests/PasswordChangeTests.cs",
+      "RestaurantPOS.Tests/DiagnosticsTests.cs",
+      "RestaurantPOS.Tests/ClientErrorTests.cs",
+      "e2e/tests/auth-27.spec.ts"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/components/Login.jsx",
+      "ClientApp/ClientApp/src/admin/SecurityPage.jsx",
+      "ClientApp/ClientApp/src/components/ResetPasswordPage.jsx",
+      "ClientApp/ClientApp/src/admin/PlatformDiagnosticsPage.jsx"
+    ],
+    "keywords": [
+      "login", "log in", "sign in", "logout", "password", "two-factor", "2fa",
+      "authenticator", "2-step", "security event", "error alert", "telegram",
+      "request id", "diagnostics", "dbcontext", "tenant filter", "migration",
+      "sentry", "telemetry"
+    ]
+  },
+  {
+    "module": "ClientApp",
+    "folder": "ClientApp/ClientApp/src",
+    "namespaces": [],
+    "apiPrefixes": [],
+    "files": [
+      "ClientApp/ClientApp/src/AppRouter.jsx",
+      "ClientApp/ClientApp/src/CapabilityContext.jsx",
+      "ClientApp/ClientApp/src/AuthContext.jsx",
+      "ClientApp/ClientApp/src/i18n/I18nContext.jsx",
+      "ClientApp/ClientApp/src/ui/forms.jsx",
+      "ClientApp/ClientApp/src/offline/orderQueue.js"
+    ],
+    "tests": [
+      "ClientApp/ClientApp/src/CapabilityContext.test.jsx",
+      "ClientApp/ClientApp/src/CapabilityMatrix.test.jsx",
+      "ClientApp/ClientApp/src/ui/NavGroupCapability.test.jsx",
+      "ClientApp/ClientApp/src/ui/DialogClose.test.jsx",
+      "ClientApp/ClientApp/src/offline/orderQueue.test.js",
+      "ClientApp/ClientApp/src/ui/adminMenu.test.js"
+    ],
+    "frontend": [
+      "ClientApp/ClientApp/src/AppRouter.jsx",
+      "ClientApp/ClientApp/src/CapabilityContext.jsx",
+      "ClientApp/ClientApp/src/AuthContext.jsx",
+      "ClientApp/ClientApp/src/ui/NavGroup.jsx",
+      "ClientApp/ClientApp/src/ui/DialogHeader.jsx",
+      "ClientApp/ClientApp/src/offline/OfflineBanner.jsx"
+    ],
+    "keywords": [
+      "screen", "router", "route", "navigation", "navbar", "menu bar", "header",
+      "footer", "dialog", "modal", "close button", "offline", "pwa", "i18n",
+      "gujarati", "hindi", "translation", "css", "theme", "phone layout", "card layout"
+    ]
+  }
+]

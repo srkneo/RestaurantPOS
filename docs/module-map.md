@@ -1,0 +1,134 @@
+# Module map
+
+Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in sync with `docs/module-map.json` by `ModuleMapTests` for bug locating (`scripts/fix-bug.ps1`). Update this map and `docs/module-map.json` in the same PR when adding a module or moving files.
+
+## Billing
+
+- **Purpose**: Bills, payments (cash/UPI/points), credit notes, voids, shifts, day close (Z report), sales/GST/Tally exports, expenses, tips, manager approvals and guest feedback.
+- **Namespaces**: `POSSystem.Billing`, `POSSystem.Models` (`Modules/Billing/NOTES.md`).
+- **API paths**: `/api/bills`, `/api/credit-notes`, `/api/shifts`, `/api/reports`, `/api/expenses`, `/api/tips`, `/api/approvals`, `/api/feedback`, `/api/public/bill`, `/api/review-qr.svg`, `/api/print-settings`, `/api/admin/billing-settings`, `/api/admin/approval-rules`, `/api/admin/discount-limit`, `/api/admin/feedback`, `/api/admin/feedback.csv`, `/api/admin/feedback-setting`, `/api/admin/review-link`.
+- **Main files**: `Modules/Billing/BillService.cs`, `DayCloseService.cs`, `GuestFeedback.cs`, `BillEndpoints.cs`, `SalesReports.cs`, `Tips.cs`.
+- **Screens**: `BillDialog.jsx`, `CreditNoteForm.jsx`, `DayClosePage.jsx` (`/day-close`), `DayReportPage.jsx` (`/reports/day`), `ReportsPage.jsx` (`/admin/reports`), `ExpensesPage.jsx` (`/expenses`), `BillingSettingsPage.jsx` (`/admin/billing`), `FeedbackListPage.jsx` (`/admin/feedback`), `FeedbackPage.jsx` (`/feedback/:token`), `PublicBillPage.jsx` (`/bill/:token`), `print/BillReceipt.jsx` (`/print/bill/:id`), `print/DayReport.jsx` (`/print/day`).
+- **Tests**: `BillApiTests.cs`, `BillPaymentTests.cs`, `DayCloseTests.cs`, `ApprovalAndCreditNoteTests.cs`, `ExpenseTests.cs`, `TipTests.cs`, `SalesReportTests.cs`, `GuestFeedbackTests.cs`, `PublicBillTests.cs`; Vitest `BillDialog.test.jsx`, `DayClosePage.test.jsx`, `DayReportPage.test.jsx`, `ReportsPage.test.jsx`; Playwright `bills-19.spec.ts`, `zr1-day-report-menu.spec.ts`.
+- **Keywords**: bill, invoice, payment, pay, upi, gst, cgst, sgst, tax, credit note, refund, void, day close, z report, day report, report, total, round off, discount, receipt, shift, cash, expense, tip, tally, approval, feedback, whatsapp.
+- **Watch out**:
+  - Money is `decimal` rounded with `BillCalculator.Paise(x)`; paid bills are immutable (void or credit note only).
+  - Business day comes from `BillService.Today()` / `BusinessClock`; day/shift/expense tests must call `TestBusinessDay.SafeStartHour(...)`.
+  - Loyalty points earn/redeem and reverse via `LoyaltyRules` (`Modules/Loyalty/`) respecting `PlanCapabilities.Has`.
+
+## Inventory
+
+- **Purpose**: Stock items, manual adjustments, opening stock, recipes (portions deducted on sale), direct item-to-stock links and stock valuation reports.
+- **Namespaces**: `POSSystem.Inventory` (`Modules/Inventory/NOTES.md`).
+- **API paths**: `/api/stock`, `/api/menu/{id}/recipe`, `/api/menu/{id}/stock-link`.
+- **Main files**: `Modules/Inventory/Stock.cs`, `Recipes.cs`, `StockLinkEndpoints.cs`, `StockLink.cs`.
+- **Screens**: `StockPage.jsx` (`/stock`), `StockReportPage.jsx` (`/stock/report`), `RecipeDialog.jsx`, `StockLinkDialog.jsx`, `StockCreateDialog.jsx`.
+- **Tests**: `StockTests.cs`, `StockCapabilityTests.cs`, `RecipeTests.cs`, `StockLinkTests.cs`, `StockReturnTests.cs`, `StockReportTests.cs`, `StockByWeightPostgresTests.cs`; Vitest `StockPage.test.jsx`, `RecipeDialog.test.jsx`, `StockLinkDialog.test.jsx`; Playwright `stock-24.spec.ts`, `st5c-stock-link.spec.ts`.
+- **Keywords**: stock, recipe, recipes, inventory, ingredient, purchase, supplier, low stock, warn level, stock link, opening stock.
+- **Watch out**:
+  - Stock deductions on order completion happen inside `Shared/AppDbContext.Recipes.cs`; credit notes return stock in `Shared/AppDbContext.StockReturns.cs`.
+  - All `/api/stock` routes require `Capabilities.Stock`; recipes require `Capabilities.Recipes`; an item cannot have both a recipe and a stock link (400).
+
+## Loyalty
+
+- **Purpose**: Loyalty guests, visit counts, points earning/redemption and forget-guest privacy erasure.
+- **Namespaces**: `POSSystem.Loyalty` (`Modules/Loyalty/NOTES.md`).
+- **API paths**: `/api/customers`.
+- **Main files**: `Modules/Loyalty/Loyalty.cs`.
+- **Screens**: `CustomersPage.jsx` (`/customers`), `LoyaltyPanel.jsx`.
+- **Tests**: `LoyaltyTests.cs`, `LoyaltyCapabilityTests.cs`, `LoyaltyOnBillsCapabilityTests.cs`, `LoyaltyRedeemTests.cs`, `LoyaltyNegativeTests.cs`; Vitest `CustomersPage.test.jsx`, `LoyaltyPanel.test.jsx`; Playwright `loyalty-26.spec.ts`, `loyalty-capability.spec.ts`.
+- **Keywords**: loyalty, points, reward, rewards, redeem, customer, guest, guests.
+- **Watch out**:
+  - Whole `/api/customers` group requires `Capabilities.Loyalty`; `BillService` calls `LoyaltyRules` for earn/redeem/reverse inside the bill transaction.
+  - Only managers and owners may forget a guest or edit loyalty settings.
+
+## Menu
+
+- **Purpose**: Categories, dishes, sell units (piece/kg/litre), favourites, combos, sizes/add-ons, kitchen stations, AI/file menu scan and CSV import.
+- **Namespaces**: `POSSystem.Menu`, `POSSystem.Models`, `POSSystem.Repositories`, `POSSystem.Services`, `POSSystem.Interfaces` (`Modules/Menu/NOTES.md`).
+- **API paths**: `/api/menuitems`, `/api/admin/menu`, `/api/stations`.
+- **Main files**: `Modules/Menu/MenuScan.cs`, `MenuOptionsEndpoints.cs`, `MenuEndpoints.cs`, `MenuImportEndpoints.cs`, `Combos.cs`, `StationEndpoints.cs`.
+- **Screens**: `MenuPage.jsx` (`/admin/menu`), `MenuScanPage.jsx` (`/admin/menu/scan`), `MenuOptionsDialog.jsx`, `ComboDialog.jsx`, `ItemOptionsDialog.jsx`.
+- **Tests**: `OrderAndMenuTests.cs`, `MenuOptionsTests.cs`, `ComboTests.cs`, `MenuFavoriteTests.cs`, `MenuImportTests.cs`, `StationTests.cs`; Vitest `MenuPage.test.jsx`, `ComboDialog.test.jsx`, `MenuOptionsDialog.test.jsx`; Playwright `menu-19.spec.ts`, `fav1-favourites.spec.ts`.
+- **Keywords**: menu, dish, dishes, item, items, category, categories, favourite, favorite, combo, combos, size, extra, add-on, price, station, menu scan, sell by weight, portion.
+- **Watch out**:
+  - In-memory test DB has 0 menu items by default (only 10 tables are seeded): tests create categories and items explicitly.
+  - Favourites cap at 24 per outlet; `IsFavorite` updates invalidate shop menu sync stamps.
+
+## Orders
+
+- **Purpose**: POS ordering, kitchen/token workflows, counter auto-complete, tables board, merge/split, table QR self-ordering and SignalR live updates.
+- **Namespaces**: `POSSystem.Orders`, `POSSystem.Services`, `POSSystem.Models`, `POSSystem.Repositories`, `POSSystem.Dtos`, `POSSystem.Interfaces`, `POSSystem.Hubs` (`Modules/Orders/NOTES.md`).
+- **API paths**: `/api/orders`, `/api/tables`, `/api/qr`, `/api/admin/tables`.
+- **Main files**: `Modules/Orders/OrderService.cs`, `QrOrdering.cs`, `OrderEndpoints.cs`, `TableEndpoints.cs`, `TableBoard.cs`, `KitchenOrder.cs`.
+- **Screens**: `POSMenu.jsx` (`/pos`), `OrderHistory.jsx` (`/orders`), `KitchenDisplay.jsx` (`/kitchen`), `TokenDisplay.jsx` (`/tokens`), `WeightDialog.jsx`, `GuestOrderPage.jsx` (`/t/:token`), `TablesPage.jsx` (`/admin/tables`), `QrSheetPage.jsx` (`/admin/tables/qr`).
+- **Tests**: `OrderServiceTests.cs`, `OrderApiIntegrationTests.cs`, `MergeSplitTests.cs`, `TableTests.cs`, `TableCapabilityTests.cs`, `QrOrderingTests.cs`, `CounterOrderCompletionTests.cs`; Vitest `POSMenu.test.jsx`, `OrderHistory.test.jsx`, `KitchenDisplay.test.jsx`; Playwright `order-flow.spec.ts`, `orders.spec.ts`, `restaurant-smoke.spec.ts`.
+- **Keywords**: order, orders, kot, kitchen, token, tokens, table, tables, takeaway, dine-in, qr, merge, split, running tab, food delivered, handed over, pos, weight, how much.
+- **Watch out**:
+  - For counter shops (neither `kitchen-screen` nor `tokens` capability), full bill payment completes the order (`Completed`) immediately and deducts stock.
+  - Startup seeds tables 1–10; tests counting tables must clear seeded tables first in `Build()`.
+
+## Platform
+
+- **Purpose**: Multi-tenant onboarding, outlet types, capabilities registry/filter, plans, subscription claims/reminders, offline shop PC licences/leases, cloud menu sync, backups, settings, support login/day codes and audit queries.
+- **Namespaces**: `POSSystem.Platform`, `POSSystem.Models` (`Modules/Platform/NOTES.md`).
+- **API paths**: `/api/platform`, `/api/licence`, `/api/subscription`, `/api/signup`, `/api/me/capabilities`, `/api/about`, `/api/admin/audit`, `/api/admin/settings`, `/api/admin/store`, `/api/admin/menu/sync`, `/api/store`, `/api/auth/support-day-login`, `/api/auth/owner-reset`.
+- **Main files**: `Modules/Platform/PlatformEndpoints.cs`, `MenuSyncShop.cs`, `Subscriptions.cs`, `LicenceService.cs`, `SubscriptionPayments.cs`, `Platform.cs`.
+- **Screens**: `PlatformPage.jsx` (`/platform`), `PlatformSupportPage.jsx` (`/platform/support`), `ShopLicencesPage.jsx` (`/platform/licences`), `SettingsPage.jsx` (`/admin/settings`), `SetupPage.jsx` (`/admin/setup`), `StorePage.jsx` (`/admin/store`), `SubscriptionPage.jsx` (`/admin/subscription`), `LicencePage.jsx` (`/admin/licence`), `ActivityLogPage.jsx` (`/admin/activity`), `SignupPage.jsx` (`/signup`), `PricingPage.jsx` (`/pricing`), `FrontPage.jsx` (`/`).
+- **Tests**: `PlatformTests.cs`, `PlatformFeaturesTests.cs`, `PlatformOutletTypeTests.cs`, `OutletTypesTests.cs`, `CapabilitiesTests.cs`, `CapabilityFilterTests.cs`, `CapabilityMatrixTests.cs`, `LicenceTests.cs`, `SubscriptionTests.cs`, `SubscriptionPaymentTests.cs`, `SettingsTests.cs`; Vitest `PlatformPage.test.jsx`, `SettingsPage.test.jsx`, `SubscriptionPage.test.jsx`; Playwright `platform-features.spec.ts`, `sub1-pay.spec.ts`.
+- **Keywords**: platform, business, businesses, outlet, outlet type, licence, subscription, plan, support, support login, day code, demo, signup, trial, capability, feature, settings, shop pc, backup, activity log, audit, pricing, front page, menu sync.
+- **Watch out**:
+  - `CapabilityFilter.RequireCapability` checks tenant list, plan list AND shop PC lease; keep metadata + filter inside ONE convention.
+  - Tests injecting a fake `IOtpSender` to log in as platform without OTP must return `Ready => false`.
+
+## Reservations
+
+- **Purpose**: Upcoming advance table/party bookings and booking status management behind `Capabilities.Reservations`.
+- **Namespaces**: `POSSystem.Reservations` (`Modules/Reservations/NOTES.md`).
+- **API paths**: `/api/reservations`.
+- **Main files**: `Modules/Reservations/Reservations.cs`.
+- **Screens**: `ReservationsPage.jsx` (`/reservations`).
+- **Tests**: `ReservationTests.cs`, `ReservationCapabilityTests.cs`; Vitest `ReservationsPage.test.jsx`; Playwright `reserve-25.spec.ts`, `reservations-capability.spec.ts`.
+- **Keywords**: reservation, reservations, booking, bookings, advance, pickup, party order.
+- **Watch out**:
+  - Entire `/api/reservations` group requires `Capabilities.Reservations`; POS table board ignores 403 on `/upcoming` when switched off.
+  - All datetimes are stored/compared as UTC.
+
+## Staff
+
+- **Purpose**: Creating, listing, updating and disabling staff accounts (`admin`, `manager`, `cashier`, `waiter`, `kitchen`) per business/outlet.
+- **Namespaces**: `POSSystem.Staff` (`Modules/Staff/NOTES.md`).
+- **API paths**: `/api/staff`.
+- **Main files**: `Modules/Staff/StaffEndpoints.cs`.
+- **Screens**: `StaffPage.jsx` (`/admin/staff`), `StaffPinDialog.jsx`.
+- **Tests**: `StaffTests.cs`; Vitest `StaffPage.test.jsx`, `StaffPinDialog.test.jsx`; Playwright `staff.spec.ts`.
+- **Keywords**: staff, waiter, waiters, cashier, manager, kitchen role, pin, team.
+- **Watch out**:
+  - Owners (`admin`) only; staff queries filter by `CurrentTenantId` and never leak other businesses' users.
+  - Manager approval PIN updates (`PUT /api/staff/{id}/pin`) live in `Modules/Billing/ApprovalEndpoints.cs`.
+
+## Shared
+
+- **Purpose**: Core `AppDbContext` partials and tenant isolation, Identity cookie auth, 2FA/OTP, passwords, rate limiting, request IDs, Telegram error alerts, security events, diagnostics, Sentry/OpenTelemetry and seed data.
+- **Namespaces**: `POSSystem.Data`, `POSSystem.Logging`, `POSSystem.Alerts`, `POSSystem.Models` (`Shared/NOTES.md`).
+- **API paths**: `/api/auth`, `/api/client-errors`, `/api/platform/diagnostics`, `/api/platform/security-events`.
+- **Main files**: `Shared/AuthSetup.cs`, `ErrorAlerts.cs`, `AppDbContext.cs`, `SecurityEvents.cs`, `AppTwoFactor.cs`, `AppDbContext.Recipes.cs`.
+- **Screens**: `Login.jsx` (`/login`), `SecurityPage.jsx` (`/account/security`), `ResetPasswordPage.jsx` (`/reset-password`), `PlatformDiagnosticsPage.jsx` (`/platform/diagnostics`).
+- **Tests**: `ArchitectureTests.cs`, `AuthAndTenantTests.cs`, `ErrorAlertsTests.cs`, `RequestIdTests.cs`, `SecurityEventTests.cs`, `TwoFactorTests.cs`, `PasswordChangeTests.cs`, `DiagnosticsTests.cs`, `ClientErrorTests.cs`; Playwright `auth-27.spec.ts`.
+- **Keywords**: login, sign in, logout, password, two-factor, 2fa, authenticator, 2-step, security event, error alert, telegram, request id, diagnostics, dbcontext, tenant filter, migration, sentry, telemetry.
+- **Watch out**:
+  - `SaveChanges` stamps `TenantId` and `OutletId` from `CurrentTenantId` / `CurrentOutletId`; tests adding another tenant's rows must set `db.CurrentTenantId = otherId` BEFORE `Add(...)`.
+  - `AuditLogs.Details` and `Platform.Capabilities` are `jsonb` on PostgreSQL (`JsonSerializer.Serialize(...)` required).
+
+## ClientApp
+
+- **Purpose**: React/Vite SPA shell: routing, auth and capability guards, trilingual i18n (`en`, `gu`, `hi`), shared dialog/form/table UI primitives and offline order queue.
+- **Namespaces**: none (`ClientApp/ClientApp/src/NOTES.md`).
+- **API paths**: none (consumes module APIs).
+- **Main files**: `ClientApp/ClientApp/src/AppRouter.jsx`, `CapabilityContext.jsx`, `AuthContext.jsx`, `i18n/I18nContext.jsx`, `ui/forms.jsx`, `offline/orderQueue.js`.
+- **Screens**: `/` (`HomeRedirect` -> `FrontPage`), `/pos`, `/orders`, `/day-close`, `/admin/*`, `/platform/*`, `/print/*`, `/t/:token`, `/feedback/:token`, `/bill/:token`.
+- **Tests**: `CapabilityContext.test.jsx`, `CapabilityMatrix.test.jsx`, `NavGroupCapability.test.jsx`, `DialogClose.test.jsx`, `orderQueue.test.js`, `adminMenu.test.js`.
+- **Keywords**: screen, router, route, navigation, navbar, menu bar, header, footer, dialog, modal, close button, offline, pwa, i18n, gujarati, hindi, translation, css, theme, phone layout, card layout.
+- **Watch out**:
+  - `i18n/businessWords.test.js` forbids `"restaurant"` in customer/owner-visible strings outside allowed keys (`outletTypes.*`, etc.).
+  - First `findBy*` waiting on fetched page data in Vitest should pass `{ timeout: 5000 }`.

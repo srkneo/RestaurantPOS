@@ -1,0 +1,27 @@
+# Platform (`Modules/Platform`)
+
+- **What it does**: Super-admin (`platform` role) control plane and tenant lifecycle: capabilities (`Capabilities.cs`, `CapabilityFilter.cs`, `PlanCapabilities.cs`), outlet types (`OutletTypes.cs`, `DemoMenus.cs`), signup/subscriptions/UPI claims (`Subscriptions.cs`, `SubscriptionPayments.cs`), shop PC licences/sync/backups (`LicenceService.cs`, `MenuSyncShop.cs`), settings (`SettingsEndpoints.cs`), audit log (`LogoAndAuditEndpoints.cs`) and support impersonation/day codes (`SupportAccess.cs`, `SupportDayLogin.cs`).
+- **Main flow**: Platform endpoints require `AuthSetup.PlatformRole`; `CapabilityFilter` enforces per-request capabilities across modules; `LicenceService` verifies signed offline lease tokens when `Licence:Required=true`.
+- **Rules**:
+  - `RequireCapability` keeps metadata + filter inside ONE convention (`CapabilityFilterTests`).
+  - Outlet types never drop capabilities without checking `Capabilities.WithDependencies`; owners get 403 changing platform-controlled settings (`SettingsEndpoints.cs`).
+  - New UPI payment settings use `/api/platform/payment-settings` (never `/api/about` or support details).
+- **Test skeleton**:
+```csharp
+public class MyPlatformTests : IClassFixture<WebApplicationFactory<Program>> {
+    private sealed class FakeSender : IOtpSender { public bool Ready => false; public Task SendAsync(string m, CancellationToken ct) => Task.CompletedTask; }
+    private readonly WebApplicationFactory<Program> _factory;
+    public MyPlatformTests(WebApplicationFactory<Program> f) => _factory = f;
+    private static HttpClient As(WebApplicationFactory<Program> f, string role, string tenant = "1") {
+        var c = f.CreateClient(); c.DefaultRequestHeaders.Add("X-Test-Role", role); c.DefaultRequestHeaders.Add("X-Test-Tenant", tenant); return c;
+    }
+    private static void SetTenant(WebApplicationFactory<Program> f, int id, string? caps) {
+        using var scope = f.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Tenants.IgnoreQueryFilters().Single(t => t.Id == id).Capabilities = caps; db.SaveChanges();
+    }
+}
+```
+- **Common mistakes**:
+  - A fake `IOtpSender` returning `Ready => true` turns on platform 2FA and breaks password-only test sign-ins (`401`).
+  - E2E server has NO platform account: E2E specs use `ownerApi()` (or mocked APIs in Vitest).
+  - Never call external payment/OTP services inside billing transactions.
