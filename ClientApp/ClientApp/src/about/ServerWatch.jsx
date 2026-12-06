@@ -31,9 +31,15 @@ export default function ServerWatch({ checkEvery = 10000, downAfter = 2, version
       if (started.current === null && about.version) started.current = about.version;
       setShopPc(about.shopPc === true);
     });
+    const onChunkError = async () => {
+      await checkVersion();
+      if (alive) setNewVersion((prev) => prev || started.current || 'new');
+    };
+    window.addEventListener('pos:chunk-error', onChunkError);
     const timer = setInterval(checkVersion, versionEvery);
     return () => {
       alive = false;
+      window.removeEventListener('pos:chunk-error', onChunkError);
       clearInterval(timer);
     };
   }, [checkVersion, versionEvery]);

@@ -65,4 +65,16 @@ describe('Server watch', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
   });
+
+  it('shows the reload bar immediately on a chunk-load error', async () => {
+    const state = { up: true, version: '1.7.6', shopPc: false };
+    mockServer(state);
+    renderWatch();
+    await wait(60);
+
+    state.version = '1.7.8';
+    window.dispatchEvent(new CustomEvent('pos:chunk-error'));
+    expect(await screen.findByText('Version v1.7.8 is ready. Reload the page when the current order is done.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
 });

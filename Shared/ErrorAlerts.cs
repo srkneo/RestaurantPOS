@@ -206,7 +206,18 @@ namespace POSSystem.Alerts
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             if (!IsEnabled(logLevel)) return;
-            var text = $"{logLevel} in {_category}: {formatter(state, exception)}";
+            var formatted = formatter(state, exception);
+            string? extraLines = null;
+            if (exception == null && string.Equals(_category, "BrowserErrors", StringComparison.Ordinal))
+            {
+                var nl = formatted.IndexOf('\n');
+                if (nl >= 0)
+                {
+                    extraLines = formatted[(nl + 1)..];
+                    formatted = formatted[..nl];
+                }
+            }
+            var text = $"{logLevel} in {_category}: {formatted}";
             Exception? target = null;
             string? where = null;
             if (exception != null)
@@ -218,6 +229,7 @@ namespace POSSystem.Alerts
             }
             if (text.Length > 400) text = text[..400] + "...";
 
+            if (!string.IsNullOrEmpty(extraLines)) text += "\n" + extraLines;
             if (where != null) text += "\n  where: " + where;
             if (exception != null && target != null && !ReferenceEquals(target, exception) && exception.GetType() != target.GetType())
                 text += "\n  wrapped in: " + exception.GetType().Name;

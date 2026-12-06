@@ -941,6 +941,8 @@
   "watch.downText": "An update or a restart is running on the shop PC. This usually takes about a minute; this screen comes back by itself.",
   "watch.newVersion": "Version {version} is ready. Reload the page when the current order is done.",
   "watch.reload": "Reload",
+  "errorBoundary.message": "Something went wrong on this screen.",
+  "errorBoundary.reload": "Reload",
   "login.forgot": "Forgot password?",
   "login.supportDayCode": "Support: sign in with today's code",
   "dayLogin.title": "Support sign-in",

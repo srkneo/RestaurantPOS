@@ -293,5 +293,29 @@ namespace RestaurantPOS.Tests
             Assert.Contains("where: RestaurantPOS.Tests/ErrorAlertsTests.cs:", item);
             Assert.Contains("ThrowWithUnthrownInner", item);
         }
+
+        [Fact]
+        public void BrowserErrors_Headline_CappedAt400_KeepsRawStackFrames_AndRequestVersion()
+        {
+            var ctx = new DefaultHttpContext();
+            ctx.Request.Method = "POST";
+            ctx.Request.Path = "/api/client-errors";
+            ctx.TraceIdentifier = "br-1";
+            var accessor = new HttpContextAccessor { HttpContext = ctx };
+
+            var queue = new ErrorAlertQueue();
+            var logger = new ErrorAlertLogger("BrowserErrors", queue, accessor, "2.5.8");
+
+            var msg = new string('B', 450) + " on /pos (error) v2.5.8\n  at addItem (https://pos/assets/index-x.js:1:23456)\n  at onClick (https://pos/assets/index-x.js:1:24000)";
+            logger.Log(LogLevel.Error, new EventId(1), msg, null, (s, _) => s);
+
+            var item = Assert.Single(queue.Take(10).Items);
+            var lines = item.Split('\n');
+            Assert.True(lines[0].Length <= 403);
+            Assert.EndsWith("...", lines[0]);
+            Assert.Contains("at addItem (https://pos/assets/index-x.js:1:23456)", item);
+            Assert.Contains("at onClick (https://pos/assets/index-x.js:1:24000)", item);
+            Assert.Contains("request: POST /api/client-errors  id: br-1  v2.5.8", item);
+        }
     }
 }
