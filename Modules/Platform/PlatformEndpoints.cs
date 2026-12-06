@@ -16,7 +16,8 @@ namespace POSSystem.Platform
 {
     public record PlatformTenantDto(int Id, string Name, bool IsActive, DateTime CreatedAt, int OutletCount, int StaffCount, DateTime? LastOrderAt,
         string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null, string? OutletType = null,
-        IReadOnlyList<string>? Capabilities = null, int? GraceDays = null, bool AutoSuspend = true, string? PriceTier = null, string Tier = "full");
+        IReadOnlyList<string>? Capabilities = null, int? GraceDays = null, bool AutoSuspend = true, string? PriceTier = null, string Tier = "full",
+        DateTimeOffset? OwnerLockedUntil = null);
 
     // C9: OutletType and Capabilities are optional. No type = restaurant (self-signup, older callers); no list = the type's features.
     public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword,
@@ -67,6 +68,43 @@ namespace POSSystem.Platform
 
             group.MapPost("/tenants/{id:int}/enable", (int id, AppDbContext db, TenantStatus status) => SetActive(id, true, db, status))
                 .WithName("EnablePlatformTenant").WithSummary("Let a disabled restaurant sign in again");
+
+            group.MapPost("/tenants/{id:int}/owner/unlock", async (int id, AppDbContext db, UserManager<AppUser> users) =>
+            {
+                var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == id);
+                if (tenant == null) return Results.NotFound();
+
+                var owners = (await users.GetUsersInRoleAsync("admin"))
+                    .Where(u => u.TenantId == id && !u.IsPlatformAdmin
+                        && !(u.Email?.StartsWith("support-", StringComparison.OrdinalIgnoreCase) ?? false))
+                    .ToList();
+                if (owners.Count == 0) return Results.NotFound();
+
+                var tenantBefore = db.CurrentTenantId;
+                db.CurrentTenantId = tenant.Id;
+                try
+                {
+                    foreach (var owner in owners)
+                    {
+                        await users.SetLockoutEndDateAsync(owner, null);
+                        await users.ResetAccessFailedCountAsync(owner);
+                        db.AuditLogs.Add(new AuditLog
+                        {
+                            TenantId = tenant.Id,
+                            Action = "Sign-in unlocked",
+                            EntityType = nameof(AppUser),
+                            EntityId = owner.Id,
+                            Details = JsonSerializer.Serialize(new { email = owner.Email })
+                        });
+                    }
+                    await db.SaveChangesAsync();
+                }
+                finally
+                {
+                    db.CurrentTenantId = tenantBefore;
+                }
+                return Results.Ok((await ListAsync(db)).First(t => t.Id == id));
+            }).WithName("UnlockPlatformTenantOwner").WithSummary("Clear sign-in lockout for a business's owner");
 
             return app;
         }
@@ -251,6 +289,18 @@ namespace POSSystem.Platform
             var lastOrders = await db.KitchenOrders.IgnoreQueryFilters().AsNoTracking().GroupBy(o => o.TenantId)
                 .Select(g => new { TenantId = g.Key, Last = g.Max(o => o.CreatedAt) }).ToListAsync();
 
+            var now = DateTimeOffset.UtcNow;
+            var adminRoleId = await db.Roles.AsNoTracking().Where(r => r.Name == "admin").Select(r => r.Id).FirstOrDefaultAsync();
+            var lockedOwners = adminRoleId == null
+                ? new Dictionary<int, DateTimeOffset>()
+                : (await (from u in db.Users.AsNoTracking()
+                          join ur in db.UserRoles.AsNoTracking() on u.Id equals ur.UserId
+                          where !u.IsPlatformAdmin && ur.RoleId == adminRoleId && u.LockoutEnd != null && u.LockoutEnd > now
+                          select new { u.TenantId, u.LockoutEnd })
+                    .ToListAsync())
+                    .GroupBy(x => x.TenantId)
+                    .ToDictionary(g => g.Key, g => g.Max(x => x.LockoutEnd!.Value));
+
             var grace = await Subscription.DefaultGraceAsync(db);
             return tenants.Select(t => new PlatformTenantDto(
                 t.Id,
@@ -262,7 +312,8 @@ namespace POSSystem.Platform
                 lastOrders.FirstOrDefault(o => o.TenantId == t.Id)?.Last,
                 t.Plan, t.PaidUntil, Subscription.StateOf(t, grace), t.OwnerPhone,
                 t.OutletType ?? OutletTypes.Custom, TenantCapabilities.Parse(t.Capabilities),
-                t.GraceDays, t.AutoSuspend, t.PriceTier, SubscriptionPricing.TierOf(t))).ToList();
+                t.GraceDays, t.AutoSuspend, t.PriceTier, SubscriptionPricing.TierOf(t),
+                lockedOwners.TryGetValue(t.Id, out var lockedUntil) ? lockedUntil : (DateTimeOffset?)null)).ToList();
         }
 
         // All checks before anything is saved, so a bad form never leaves a half-made restaurant.

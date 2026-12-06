@@ -202,8 +202,11 @@ namespace RestaurantPOS.Tests
             Assert.Contains("\"isActive\":false", await disable.Content.ReadAsStringAsync());
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await owner.GetAsync("/api/tables")).StatusCode);
+            var wrong = await f.CreateClient().PostAsync("/api/auth/login", Json(new { email = "ravi@thali.local", password = "Wrong#password1" }));
+            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
             var login = await f.CreateClient().PostAsync("/api/auth/login", Json(new { email = "ravi@thali.local", password = OwnerPassword }));
-            Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, login.StatusCode);
+            Assert.Contains("business-disabled", await login.Content.ReadAsStringAsync());
 
             // The platform owner keeps working while a restaurant is disabled.
             Assert.Equal(HttpStatusCode.OK, (await platform.GetAsync("/api/platform/tenants")).StatusCode);

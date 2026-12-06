@@ -192,7 +192,7 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.Unauthorized, (await Code(f, "not-a-challenge", Totp(key))).StatusCode);
 
             // Five wrong codes locked the account, like five wrong passwords.
-            Assert.Equal(HttpStatusCode.Unauthorized, (await Login(f, "ravi@test.local")).StatusCode);
+            Assert.Equal(HttpStatusCode.Locked, (await Login(f, "ravi@test.local")).StatusCode);
         }
 
         [Fact]

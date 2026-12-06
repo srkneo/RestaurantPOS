@@ -46,5 +46,5 @@ test('owner adds a cashier who can sign in, then deactivates them', async ({ bro
 
   const again = await (await browser.newContext()).newPage();
   await signIn(again, staffEmail, staffPassword);
-  await expect(again.getByRole('alert')).toHaveText('Invalid email or password');
+  await expect(again.getByRole('alert')).toHaveText('This account is switched off. Ask the owner.');
 });

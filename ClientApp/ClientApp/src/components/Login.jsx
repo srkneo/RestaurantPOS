@@ -3,17 +3,82 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 
+const LOCK_PREFIX = 'pos-login-lock:';
+const LOCK_LAST = 'pos-login-lock-last';
+
+const lockKey = (email) => `${LOCK_PREFIX}${String(email ?? '').trim().toLowerCase()}`;
+
+function readLock(email) {
+  const key = lockKey(email);
+  if (key === LOCK_PREFIX) return null;
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.unlockAtMs !== 'number' || parsed.unlockAtMs <= Date.now()) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveLock(email, lock) {
+  const normalized = String(email ?? '').trim().toLowerCase();
+  if (!normalized) return;
+  const key = `${LOCK_PREFIX}${normalized}`;
+  try {
+    if (lock) {
+      sessionStorage.setItem(key, JSON.stringify(lock));
+      sessionStorage.setItem(LOCK_LAST, normalized);
+    } else {
+      sessionStorage.removeItem(key);
+      if (sessionStorage.getItem(LOCK_LAST) === normalized) sessionStorage.removeItem(LOCK_LAST);
+    }
+  } catch {
+    // storage blocked: countdown stays active for the current tab
+  }
+}
+
+function readInitialLock() {
+  try {
+    const last = sessionStorage.getItem(LOCK_LAST);
+    if (!last) return { email: '', lock: null };
+    const lock = readLock(last);
+    if (!lock) {
+      sessionStorage.removeItem(LOCK_LAST);
+      return { email: '', lock: null };
+    }
+    return { email: lock.email || last, lock };
+  } catch {
+    return { email: '', lock: null };
+  }
+}
+
+function formatCountdown(seconds) {
+  const total = Math.max(0, Math.ceil(seconds));
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 // Sign in. The platform owner gets a second step: the 6-digit code the server sends to Telegram.
 const Login = () => {
   const { login, loginCode } = useAuth();
   const t = useT();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [initial] = useState(() => readInitialLock());
+  const [email, setEmail] = useState(initial.email);
   const [password, setPassword] = useState('');
   const [challenge, setChallenge] = useState(null);
   const [code, setCode] = useState('');
-  const [method, setMethod] = useState('telegram');   // telegram (platform owner) or app (authenticator app)
+  const [method, setMethod] = useState('telegram'); // telegram (platform owner) or app (authenticator app)
   const [error, setError] = useState(null);
+  const [lock, setLock] = useState(initial.lock);
+  const [lockExpired, setLockExpired] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);
 
@@ -27,9 +92,51 @@ const Login = () => {
     return () => { alive = false; };
   }, []);
 
+  useEffect(() => {
+    if (!lock) return undefined;
+    const tick = () => {
+      const current = Date.now();
+      setNowMs(current);
+      if (current >= lock.unlockAtMs) {
+        saveLock(lock.email, null);
+        setLock(null);
+        setLockExpired(true);
+      }
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [lock]);
+
+  const onEmailChange = (nextEmail) => {
+    setEmail(nextEmail);
+    setLockExpired(false);
+    const existing = readLock(nextEmail);
+    setLock(existing);
+    if (existing) setNowMs(Date.now());
+  };
+
+  const remainingSeconds = lock ? Math.max(0, Math.ceil((lock.unlockAtMs - nowMs) / 1000)) : 0;
+  const isLocked = !!lock && remainingSeconds > 0;
+
+  const lockWhoText = () => {
+    if (!lock) return '';
+    if (lock.whoType === 'support') {
+      return lock.phone ? t('login.lockedWho.supportPhone', { phone: lock.phone }) : t('login.lockedWho.support');
+    }
+    if (lock.whoType === 'owner') return t('login.lockedWho.owner');
+    return lock.who || t('login.lockedWho.owner');
+  };
+
+  const alertMessage = isLocked
+    ? t('login.lockedCountdown', { time: formatCountdown(remainingSeconds), who: lockWhoText() })
+    : error || (lockExpired ? t('login.lockedReady') : null);
+
   const submit = async (e) => {
     e.preventDefault();
+    if (isLocked && !challenge) return;
     setError(null);
+    setLockExpired(false);
     setBusy(true);
     let result = false;
     try {
@@ -38,6 +145,8 @@ const Login = () => {
       setBusy(false);
     }
     if (result === true) {
+      saveLock(email, null);
+      setLock(null);
       navigate('/', { replace: true });
     } else if (result?.twoStep) {
       setChallenge(result.challenge);
@@ -45,6 +154,29 @@ const Login = () => {
       setCode('');
     } else if (result?.sendFailed) {
       setError(t('login.sendFailed'));
+    } else if (result?.status === 423 || result?.code === 'locked-out') {
+      const untilMs = Date.parse(result.until);
+      const serverNowMs = result.now ? Date.parse(result.now) : NaN;
+      const remainingMs = Number.isFinite(untilMs) && Number.isFinite(serverNowMs)
+        ? Math.max(1000, untilMs - serverNowMs)
+        : Number.isFinite(untilMs)
+          ? Math.max(1000, untilMs - Date.now())
+          : 15 * 60 * 1000;
+      const now = Date.now();
+      const nextLock = {
+        email: email.trim(),
+        unlockAtMs: now + remainingMs,
+        who: result.who || null,
+        whoType: result.whoType || null,
+        phone: result.phone || null,
+      };
+      saveLock(email, nextLock);
+      setNowMs(now);
+      setLock(nextLock);
+    } else if (result?.status === 403) {
+      if (result.code === 'account-disabled') setError(t('login.accountDisabled'));
+      else if (result.code === 'business-disabled') setError(result.phone ? t('login.businessDisabledPhone', { phone: result.phone }) : t('login.businessDisabled'));
+      else setError(result.message || t('login.error'));
     } else {
       setError(challenge ? t('login.codeError') : t('login.error'));
     }
@@ -56,6 +188,8 @@ const Login = () => {
     setPassword('');
     setError(null);
   };
+
+  const lockedBtnLabel = isLocked ? t('login.lockedButton', { time: formatCountdown(remainingSeconds) }) : null;
 
   return (
     <main className="pos-login">
@@ -70,7 +204,7 @@ const Login = () => {
             <div>
               <label htmlFor="login-email" className="form-label">{t('login.email')}</label>
               <input id="login-email" type="email" className="form-control" autoComplete="username" autoFocus required
-                value={email} onChange={(e) => setEmail(e.target.value)} />
+                value={email} onChange={(e) => onEmailChange(e.target.value)} />
             </div>
             <div>
               <label htmlFor="login-password" className="form-label">{t('login.password')}</label>
@@ -88,9 +222,13 @@ const Login = () => {
             <div className="form-text">{method === 'app' ? t('login.appCodeHint') : t('login.codeHint')}</div>
           </div>
         )}
-        {error && <p className="text-danger mb-0" role="alert">{error}</p>}
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
-          {busy ? t('login.submitting') : challenge ? t('login.verify') : t('login.submit')}
+        {alertMessage && (
+          <p className={lockExpired && !error && !isLocked ? 'text-success mb-0' : 'text-danger mb-0'} role="alert">
+            {alertMessage}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary btn-lg" disabled={busy || (!challenge && isLocked)}>
+          {busy ? t('login.submitting') : challenge ? t('login.verify') : (lockedBtnLabel || t('login.submit'))}
         </button>
         {challenge
           ? <button type="button" className="btn btn-link" onClick={startAgain}>{t('login.startAgain')}</button>

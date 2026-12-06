@@ -1507,5 +1507,19 @@
   "paymentSettings.defaultGraceDays": "ડિફોલ્ટ ગ્રેસ દિવસો",
   "paymentSettings.defaultGraceHint": "નવા ઓર્ડર બંધ થતાં પહેલાં ચૂકવેલ તારીખ પછીના 0 થી 60 દિવસો.",
   "paymentSettings.save": "ચુકવણી સેટિંગ્સ સાચવો",
-  "paymentSettings.saved": "ચુકવણી સેટિંગ્સ સચવાયાં."
+  "paymentSettings.saved": "ચુકવણી સેટિંગ્સ સચવાયાં.",
+  "login.lockedCountdown": "ખોટા પ્રયાસો બહુ થયા. {time} પછી ફરી પ્રયાસ કરો અથવા પાસવર્ડ રીસેટ કરવા {who} કહો.",
+  "login.lockedButton": "{time} માં ફરી પ્રયાસ કરો",
+  "login.lockedReady": "હવે તમે ફરી પ્રયાસ કરી શકો છો.",
+  "login.lockedWho.owner": "માલિકને",
+  "login.lockedWho.support": "સપોર્ટને",
+  "login.lockedWho.supportPhone": "સપોર્ટ ({phone}) ને",
+  "login.accountDisabled": "આ ખાતું બંધ છે. માલિકને પૂછો.",
+  "login.businessDisabled": "આ બિઝનેસ બંધ છે. સપોર્ટને કૉલ કરો.",
+  "login.businessDisabledPhone": "આ બિઝનેસ બંધ છે. સપોર્ટ ({phone}) ને કૉલ કરો.",
+  "platform.unlockOwner": "માલિકનું સાઇન-ઇન અનલૉક કરો",
+  "platform.unlockedToast": "{name} માટે માલિકનું સાઇન-ઇન અનલૉક થયું.",
+  "staff.unlock": "અનલૉક કરો",
+  "staff.locked": "લૉક",
+  "staff.unlocked": "{name} માટે સાઇન-ઇન અનલૉક થયું."
 }

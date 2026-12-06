@@ -78,4 +78,21 @@ describe('UX1 platform Businesses table and More menu', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(calls.some((c) => c.options?.method === 'POST')).toBe(false);
   });
+
+  it('shows Unlock owner sign-in in More menu when owner is locked and calls unlock endpoint (LOGIN1)', async () => {
+    const lockedUntil = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const calls = mockApi([
+      ...TENANTS,
+      { id: 4, name: 'Locked Dairy', isActive: true, createdAt: '2026-12-01T00:00:00Z', outletCount: 1, staffCount: 1, lastOrderAt: null, outletType: 'dairy', ownerLockedUntil: lockedUntil },
+    ]);
+    renderPage();
+
+    const row = (await screen.findByText('Locked Dairy', {}, { timeout: 5000 })).closest('tr');
+    fireEvent.click(within(row).getByRole('button', { name: 'More' }));
+    fireEvent.click(within(row).getByRole('button', { name: 'Unlock owner sign-in' }));
+
+    expect(await screen.findByText('Owner sign-in unlocked for Locked Dairy.')).toBeInTheDocument();
+    const unlockCall = calls.find((c) => c.url === '/api/platform/tenants/4/owner/unlock' && c.options?.method === 'POST');
+    expect(unlockCall).toBeTruthy();
+  });
 });

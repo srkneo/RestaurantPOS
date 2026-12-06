@@ -70,6 +70,25 @@ export default function StaffPage() {
     setForm((f) => ({ ...f, [field]: value, ...(field === 'isDevice' && value ? { role: 'kitchen' } : {}) }));
   };
 
+  const isLockedUntil = (until) => !!until && Date.parse(until) > Date.now();
+
+  const unlockStaff = async (member) => {
+    setBusy(true);
+    try {
+      const res = await send(`/api/staff/${member.id}/unlock`, 'POST', {});
+      if (!res.ok) {
+        showToast((await readErrors(res)).general || t('common.error'), 'error');
+        return;
+      }
+      showToast(t('staff.unlocked', { name: member.displayName }));
+      load();
+    } catch {
+      showToast(t('pos.networkError'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const open = (nextMode, member, values) => {
     setCurrent(member);
     setForm(values);
@@ -167,6 +186,9 @@ export default function StaffPage() {
                     <span className={`pos-status ${s.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
                       {s.isActive ? t('staff.active') : t('staff.inactive')}
                     </span>
+                    {isLockedUntil(s.lockedUntil) && (
+                      <span className="badge text-bg-warning ms-1">{t('staff.locked')}</span>
+                    )}
                   </td>
                   <td className="pos-cards-actions-cell">
                     <div className="pos-staff-actions">
@@ -177,6 +199,11 @@ export default function StaffPage() {
                       <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => open('password', s, { password: '' })}>
                         {t('staff.resetPassword')}
                       </button>
+                      {isLockedUntil(s.lockedUntil) && (
+                        <button type="button" className="btn btn-outline-warning btn-sm px-3" onClick={() => unlockStaff(s)} disabled={busy}>
+                          {t('staff.unlock')}
+                        </button>
+                      )}
                       {(s.role === 'manager' || s.role === 'admin') && !s.isDevice && (
                         <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setPinFor(s)}>{t('staff.pinButton')}</button>
                       )}

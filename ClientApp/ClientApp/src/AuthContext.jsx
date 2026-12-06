@@ -43,8 +43,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => { refresh(); }, []);
 
-  // Returns true when signed in, false for a wrong password, { twoStep, challenge } when a code was sent
-  // to Telegram (platform owner), or { sendFailed: true } when that code could not be sent.
+  // Returns true when signed in, false for a wrong password, { status, code, ... } for 403/423 reasons,
+  // { twoStep, challenge } when a second-step code is needed, or { sendFailed: true } when OTP sending failed.
   const login = async (email, password) => {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
@@ -52,8 +52,11 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ email, password }),
     });
     if (res.status === 503) return { sendFailed: true };
-    if (!res.ok) return false;
     const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      if (res.status === 423 || res.status === 403) return { status: res.status, ...(data ?? {}) };
+      return false;
+    }
     if (data?.twoStep) return { twoStep: true, challenge: data.challenge, method: data.method ?? 'telegram' };
     await refresh();
     return true;

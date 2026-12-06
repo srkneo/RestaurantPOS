@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -10,10 +11,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Staff
 {
-    public record StaffDto(string Id, string Email, string DisplayName, string Role, bool IsActive, bool IsDevice, bool HasPin = false);
+    public record StaffDto(string Id, string Email, string DisplayName, string Role, bool IsActive, bool IsDevice, bool HasPin = false, DateTimeOffset? LockedUntil = null);
     public record CreateStaffRequest(string? Email, string? DisplayName, string? Role, string? Password, bool IsDevice);
     public record UpdateStaffRequest(string? DisplayName, string? Role, bool IsActive);
     public record ResetPasswordRequest(string? Password);
@@ -110,6 +112,25 @@ namespace POSSystem.Staff
                 return Results.NoContent();
             }).WithName("ResetStaffPassword").WithSummary("Set a new password for a staff member");
 
+            group.MapPost("/{id}/unlock", async (string id, ClaimsPrincipal caller, UserManager<AppUser> users, AppDbContext db) =>
+            {
+                var user = await FindInTenant(users, id, caller);
+                if (user is null) return Results.NotFound();
+
+                await users.SetLockoutEndDateAsync(user, null);
+                await users.ResetAccessFailedCountAsync(user);
+                db.AuditLogs.Add(new AuditLog
+                {
+                    TenantId = user.TenantId,
+                    Action = "Sign-in unlocked",
+                    EntityType = nameof(AppUser),
+                    EntityId = user.Id,
+                    Details = JsonSerializer.Serialize(new { email = user.Email })
+                });
+                await db.SaveChangesAsync();
+                return Results.Ok(await ToDto(users, user));
+            }).WithName("UnlockStaff").WithSummary("Clear sign-in lockout for a staff member");
+
             return app;
         }
 
@@ -126,8 +147,10 @@ namespace POSSystem.Staff
         private static async Task<StaffDto> ToDto(UserManager<AppUser> users, AppUser u)
         {
             var roles = await users.GetRolesAsync(u);
+            var now = DateTimeOffset.UtcNow;
+            DateTimeOffset? lockedUntil = u.LockoutEnd.HasValue && u.LockoutEnd.Value > now ? u.LockoutEnd.Value : null;
             return new StaffDto(u.Id, u.Email ?? string.Empty, u.DisplayName ?? string.Empty, roles.FirstOrDefault() ?? string.Empty, u.IsActive, u.IsDevice,
-                u.PinHash != null);
+                u.PinHash != null, lockedUntil);
         }
 
         private static Dictionary<string, string[]> Validate(string? email, string? displayName, string? role, bool isDevice)

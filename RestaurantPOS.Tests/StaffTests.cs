@@ -115,7 +115,10 @@ namespace RestaurantPOS.Tests
             var update = await As(f, "admin", "1").PutAsync($"/api/staff/{id}", Json(new { displayName = "Asha", role = "cashier", isActive = false }));
             Assert.Equal(HttpStatusCode.OK, update.StatusCode);
 
-            Assert.Equal(HttpStatusCode.Unauthorized, (await Login(f, "leaver@test.local", GoodPassword)).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await Login(f, "leaver@test.local", "Wrong#pass1")).StatusCode);
+            var disabled = await Login(f, "leaver@test.local", GoodPassword);
+            Assert.Equal(HttpStatusCode.Forbidden, disabled.StatusCode);
+            Assert.Contains("account-disabled", await disabled.Content.ReadAsStringAsync());
         }
 
         [Fact]
