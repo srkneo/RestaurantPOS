@@ -32,7 +32,9 @@ const OrderHistory = () => {
   const { has } = useCapabilities();
   // FIX10: simple counter shops without a kitchen screen or tokens complete orders on full payment, so no Handed over or KOT buttons.
   const showKitchenOrTokens = has('kitchen-screen') || has('tokens');
+  const tokensOn = has('tokens');
   const [orders, setOrders] = useState([]);
+  const [callingId, setCallingId] = useState(null);
   const [loadState, setLoadState] = useState('loading');
   const [date, setDate] = useState('');
   const [search, setSearch] = useState('');
@@ -84,6 +86,23 @@ const OrderHistory = () => {
       showToast(t('common.error'), 'error');
     }
     load();
+  };
+
+  const callAgain = async (order) => {
+    setCallingId(order.id);
+    try {
+      const res = await fetch(`/api/tokens/${order.id}/call`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data?.message || t('common.error'), 'error');
+        return;
+      }
+      showToast(t('tokens.calledToast', { token: order.tokenNumber }));
+    } catch {
+      showToast(t('common.error'), 'error');
+    } finally {
+      setCallingId(null);
+    }
   };
 
   const openCancel = (order) => {
@@ -306,6 +325,11 @@ const OrderHistory = () => {
                               <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => printDocument({ kind: 'kot', id: order.id, showToast, t })}>{t('bill.kot')}</button>
                             )}
                           </>
+                        )}
+                        {tokensOn && order.orderType === 'Takeaway' && order.status === 'Ready' && (
+                          <button type="button" className="btn btn-outline-primary btn-sm px-3" disabled={callingId === order.id} onClick={() => callAgain(order)}>
+                            {t('tokens.callAgain')}
+                          </button>
                         )}
                         {showKitchenOrTokens && CAN_FINISH.includes(order.status) && (
                           <button type="button" className="btn btn-success btn-sm px-3" onClick={() => markDone(order)}>

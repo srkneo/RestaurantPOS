@@ -197,19 +197,53 @@ export default function SettingsPage() {
                         {checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
                         <h2 className="h5 mb-0">{t(tokensOn ? 'settings.tokens' : 'settings.businessDay')}</h2>
                         {tokensOn && (
-                            <Field
-                                id="set-firsttoken"
-                                label={t('settings.firstToken')}
-                                error={errors.firsttoken}
-                            >
-                                <input
+                            <>
+                                <Field
                                     id="set-firsttoken"
-                                    type="number"
-                                    className="form-control"
-                                    value={form.firstToken}
-                                    onChange={text('firstToken')}
-                                />
-                            </Field>
+                                    label={t('settings.firstToken')}
+                                    error={errors.firsttoken}
+                                >
+                                    <input
+                                        id="set-firsttoken"
+                                        type="number"
+                                        className="form-control"
+                                        value={form.firstToken}
+                                        onChange={text('firstToken')}
+                                    />
+                                </Field>
+                                <Field
+                                    id="set-token-sound"
+                                    label={t('settings.tokenSound')}
+                                    error={errors.tokensound}
+                                >
+                                    <select
+                                        id="set-token-sound"
+                                        className="form-select"
+                                        value={form.tokenSound ?? 'voice'}
+                                        onChange={text('tokenSound')}
+                                    >
+                                        <option value="off">{t('settings.tokenSoundOff')}</option>
+                                        <option value="chime">{t('settings.tokenSoundChime')}</option>
+                                        <option value="voice">{t('settings.tokenSoundVoice')}</option>
+                                    </select>
+                                </Field>
+                                <Field
+                                    id="set-token-voice-lang"
+                                    label={t('settings.tokenVoiceLanguage')}
+                                    error={errors.tokenvoicelanguage}
+                                >
+                                    <select
+                                        id="set-token-voice-lang"
+                                        className="form-select"
+                                        value={form.tokenVoiceLanguage ?? 'en'}
+                                        onChange={text('tokenVoiceLanguage')}
+                                    >
+                                        <option value="en">{t('billing.lang.en')}</option>
+                                        <option value="hi">{t('billing.lang.hi')}</option>
+                                        <option value="gu">{t('billing.lang.gu')}</option>
+                                    </select>
+                                </Field>
+                            </>
                         )}
                         <Field
                             id="set-dayhour"

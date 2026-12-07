@@ -14,6 +14,18 @@
 .tokens-ready { background: #0F3D2E; }
 .tokens-ready h2 { color: #9FE3C4; }
 .tokens-ready li { background: #0F7B5A; color: #FFFFFF; }
+@keyframes token-flash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px #F2C14E; background: #149E75; transform: scale(1.06); }
+}
+.tokens-col li.tokens-flash { animation: token-flash 1s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) {
+  .tokens-col li.tokens-flash { animation: none; outline: 4px solid #F2C14E; }
+}
+.tokens-sound-btn {
+  min-height: 48px; padding: 10px 20px; border: 0; border-radius: 24px;
+  background: #F2C14E; color: #121A17; font-size: 18px; font-weight: 700; cursor: pointer;
+}
 .tokens-empty { text-align: center; font-size: 24px; color: #C9D6D0; }
 /* Phone: Ready to collect first (what guests look for), and each list scrolls inside its box so both stay on screen. */
 @media (max-width: 700px) {

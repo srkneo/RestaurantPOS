@@ -5,10 +5,12 @@ import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
+import { useCapabilities } from '../CapabilityContext';
 import { kitchenStage, minutesSince, parseServerDate } from '../ui/format';
 import './KitchenDisplay.css';
 
 const ACTIVE = ['Received', 'Preparing'];
+const KITCHEN_STATES = [...ACTIVE, 'Ready'];
 const POS_ROLES = ['cashier', 'manager', 'admin'];
 const STATION_KEY = 'pos.kitchenStation';
 
@@ -32,11 +34,14 @@ const KitchenDisplay = () => {
   const t = useT();
   const auth = useAuth();
   const { showToast } = useToast();
+  const { has } = useCapabilities();
+  const tokensOn = has('tokens');
   const [orders, setOrders] = useState([]);
   const [loadState, setLoadState] = useState('loading');
   const [live, setLive] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [busyId, setBusyId] = useState(null);
+  const [callingId, setCallingId] = useState(null);
   const loaded = useRef(false);
   const tRef = useRef(t);
   const ordersRef = useRef([]);
@@ -78,7 +83,7 @@ const KitchenDisplay = () => {
       const res = await fetch('/api/orders');
       if (!res.ok) throw new Error('load failed');
       const data = await res.json();
-      setOrders(data.filter((o) => ACTIVE.includes(o.status)));
+      setOrders(data.filter((o) => KITCHEN_STATES.includes(o.status)));
       loaded.current = true;
       setLoadState('ready');
     } catch {
@@ -105,8 +110,10 @@ const KitchenDisplay = () => {
       if (data.status === 'Cancelled' && !data.mergedInto && ordersRef.current.some((o) => o.id === data.orderId)) {
         showToast(tRef.current('kitchen.cancelled', { token: data.tokenNumber }), 'error');
       }
-      if (ACTIVE.includes(data.status)) {
-        setOrders((prev) => prev.map((o) => (o.id === data.orderId ? { ...o, status: data.status, version: data.version ?? o.version } : o)));
+      if (KITCHEN_STATES.includes(data.status)) {
+        setOrders((prev) => prev.map((o) => (o.id === data.orderId
+          ? { ...o, status: data.status, version: data.version ?? o.version, readyAt: data.status === 'Ready' ? (o.readyAt ?? new Date().toISOString()) : o.readyAt }
+          : o)));
       } else {
         setOrders((prev) => prev.filter((o) => o.id !== data.orderId));
       }
@@ -147,9 +154,9 @@ const KitchenDisplay = () => {
         throw new Error('changed');
       }
       if (!res.ok) throw new Error('update failed');
-      setOrders((prev) => (status === 'Ready'
-        ? prev.filter((o) => o.id !== order.id)
-        : prev.map((o) => (o.id === order.id ? { ...o, status, version: Math.max(o.version ?? 0, (order.version ?? 0) + 1) } : o))));
+      setOrders((prev) => prev.map((o) => (o.id === order.id
+        ? { ...o, status, version: Math.max(o.version ?? 0, (order.version ?? 0) + 1), readyAt: status === 'Ready' ? new Date().toISOString() : o.readyAt }
+        : o)));
     } catch {
       showToast(t('kitchen.markFailed', { token: order.tokenNumber }), 'error');
     } finally {
@@ -157,11 +164,31 @@ const KitchenDisplay = () => {
     }
   };
 
+  const callAgain = async (order) => {
+    setCallingId(order.id);
+    try {
+      const res = await fetch(`/api/tokens/${order.id}/call`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data?.message || t('common.error'), 'error');
+        return;
+      }
+      showToast(t('tokens.calledToast', { token: order.tokenNumber }));
+    } catch {
+      showToast(t('common.error'), 'error');
+    } finally {
+      setCallingId(null);
+    }
+  };
+
   // A station that was removed or switched off falls back to showing everything.
   const shown = stations.length === 0 ? 'all'
     : (station === 'all' || station === 'main' || stations.some((s) => String(s.id) === station) ? station : 'all');
-  const sorted = [...orders].filter((o) => shown === 'all' || itemsFor(o, shown).length > 0).sort(
+  const sorted = [...orders].filter((o) => ACTIVE.includes(o.status) && (shown === 'all' || itemsFor(o, shown).length > 0)).sort(
     (a, b) => (parseServerDate(a.createdAt)?.getTime() ?? 0) - (parseServerDate(b.createdAt)?.getTime() ?? 0),
+  );
+  const readyOrders = [...orders].filter((o) => o.status === 'Ready' && (shown === 'all' || itemsFor(o, shown).length > 0)).sort(
+    (a, b) => (parseServerDate(b.readyAt ?? b.createdAt)?.getTime() ?? 0) - (parseServerDate(a.readyAt ?? a.createdAt)?.getTime() ?? 0),
   );
   const user = auth?.user;
   const canUsePos = user && POS_ROLES.some((r) => user.roles.includes(r));
@@ -240,6 +267,22 @@ const KitchenDisplay = () => {
           );
         })}
       </div>
+
+      {loadState === 'ready' && tokensOn && readyOrders.length > 0 && (
+        <section className="kds-ready-strip" aria-label={t('kitchen.readyTokens')}>
+          <h2>{t('kitchen.readyTokens')}</h2>
+          <ul className="kds-ready-list">
+            {readyOrders.map((order) => (
+              <li key={order.id} className="kds-ready-item">
+                <span className="kds-ready-token">{t('kitchen.ticket', { token: order.tokenNumber })}</span>
+                <button type="button" className="kds-call-again" disabled={callingId === order.id} onClick={() => callAgain(order)}>
+                  {t('tokens.callAgain')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 };
