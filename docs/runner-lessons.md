@@ -142,3 +142,7 @@ An e2e test searched the POS for the category name ("Fav {id}") and expected dis
 
 
 - (7 Dec 2026, BUGFIX1d3) In Windows PowerShell 5.1, flags before binary operators like Test-Path $p -PathType Leaf -and $cond parse -and as a parameter of Test-Path. Always parenthesize: (Test-Path $p -PathType Leaf) -and ($cond). Also pass --no-audit --no-fund --prefer-offline to npm install in setup steps so cached packages avoid registry ECONNRESET resets.
+
+- (7 Dec 2026, PRN0b) Vite 8 / Rolldown rejects JSX syntax inside `.js` and `.test.js` files (`Unexpected JSX expression`). Either name JSX-containing files `.jsx` / `.test.jsx`, or use `React.createElement(...)` when the spec mandates a `.js` / `.test.js` path.
+
+- (7 Dec 2026, PRN0c) Adding a package to `ClientApp/ClientApp/package.json` `dependencies` requires adding its MIT/free entry to `ClientApp/ClientApp/src/about/licences.js` (`licences.test.js` asserts every dependency is listed). Also in jsdom Vitest, `document.createElement('canvas').getContext('2d')` returns `null`, so canvas helpers (such as `getGreyPixels`) must fall back when `ctx` is null.
