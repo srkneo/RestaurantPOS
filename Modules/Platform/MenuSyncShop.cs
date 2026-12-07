@@ -28,6 +28,7 @@ namespace POSSystem.Platform
     public interface IMenuCloud
     {
         Task<(MenuSnapshot? Snapshot, string? Error)> GetMenu(MenuSyncRequest request, CancellationToken ct);
+        Task<SyncPhotoDto?> GetItemPhoto(MenuSyncRequest request, int cloudItemId, CancellationToken ct) => Task.FromResult<SyncPhotoDto?>(null);
     }
 
     public class HttpMenuCloud : IMenuCloud
@@ -55,6 +56,20 @@ namespace POSSystem.Platform
                 return (null, "Could not reach the licence server for the menu. Check the internet connection.");
             }
         }
+
+        public async Task<SyncPhotoDto?> GetItemPhoto(MenuSyncRequest request, int cloudItemId, CancellationToken ct)
+        {
+            if (_url.Length == 0) return null;
+            try
+            {
+                using var res = await _http.PostAsJsonAsync($"{_url}/api/licence/menu/photos/{cloudItemId}", request, ct);
+                return res.IsSuccessStatusCode ? await res.Content.ReadFromJsonAsync<SyncPhotoDto>(ct) : null;
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                return null;
+            }
+        }
     }
 
     public static class MenuSyncApplier
@@ -65,7 +80,10 @@ namespace POSSystem.Platform
         // Makes this PC's menu the same as the snapshot. Rows the cloud no longer has are hidden, never removed,
         // because old orders and bills point at them. Saved in steps (new ids are needed for the next step);
         // if it stops half way the version is not stored, so the next sync simply applies it again.
-        public static async Task Apply(AppDbContext db, MenuSnapshot s, CancellationToken ct)
+        public static Task Apply(AppDbContext db, MenuSnapshot s, CancellationToken ct) =>
+            Apply(db, s, ct, null);
+
+        public static async Task Apply(AppDbContext db, MenuSnapshot s, CancellationToken ct, Func<int, Task<SyncPhotoDto?>>? fetchPhoto)
         {
             var tenant = db.CurrentTenantId;
 
@@ -150,6 +168,47 @@ namespace POSSystem.Platform
                 }
             }
 
+            // Photos: copy only changed photos by MenuItemId + PhotoVersion; remove photos deleted in the cloud.
+            var localPhotos = await db.MenuItemPhotos.IgnoreQueryFilters().Where(x => x.TenantId == tenant).ToDictionaryAsync(x => x.MenuItemId, ct);
+            var activeLocalIds = new HashSet<int>();
+            foreach (var c in s.Items)
+            {
+                if (!itemIds.TryGetValue(c.Id, out var localItemId)) continue;
+                activeLocalIds.Add(localItemId);
+                localPhotos.TryGetValue(localItemId, out var existing);
+
+                if (c.PhotoVersion is not long cloudVersion)
+                {
+                    if (existing is not null) db.MenuItemPhotos.Remove(existing);
+                    continue;
+                }
+
+                if (existing is not null && existing.UpdatedAt.Ticks == cloudVersion) continue;
+                if (fetchPhoto is null) continue;
+
+                var fetched = await fetchPhoto(c.Id);
+                if (fetched is null) continue;
+
+                var localItem = items.First(x => x.Id == localItemId);
+                if (existing is null)
+                {
+                    existing = new MenuItemPhoto
+                    {
+                        MenuItemId = localItemId,
+                        TenantId = tenant,
+                        OutletId = localItem.OutletId,
+                    };
+                    db.MenuItemPhotos.Add(existing);
+                }
+                existing.ContentType = fetched.ContentType;
+                existing.Bytes = Convert.FromBase64String(fetched.BytesBase64);
+                existing.Credit = fetched.Credit;
+                existing.CreditUrl = fetched.CreditUrl;
+                existing.UpdatedAt = new DateTime(fetched.UpdatedAtTicks, DateTimeKind.Utc);
+            }
+            foreach (var kv in localPhotos.Where(kv => !activeLocalIds.Contains(kv.Key)))
+                db.MenuItemPhotos.Remove(kv.Value);
+
             // Combo contents are only settings (orders copy them when placed), so they are simply rebuilt.
             db.ComboParts.RemoveRange(await db.ComboParts.IgnoreQueryFilters().Where(x => x.TenantId == tenant).ToListAsync(ct));
             foreach (var c in s.ComboParts.Where(p => itemIds.ContainsKey(p.ComboItemId) && itemIds.ContainsKey(p.PartItemId)))
@@ -213,7 +272,8 @@ namespace POSSystem.Platform
                 {
                     if (snapshot.Version != record.MenuVersion)
                     {
-                        await MenuSyncApplier.Apply(db, snapshot, ct);
+                        await MenuSyncApplier.Apply(db, snapshot, ct,
+                            cloudItemId => _cloud.GetItemPhoto(new MenuSyncRequest(key, deviceId), cloudItemId, ct));
                         record.MenuVersion = snapshot.Version;
                     }
                     record.MenuFromCloud = true;
