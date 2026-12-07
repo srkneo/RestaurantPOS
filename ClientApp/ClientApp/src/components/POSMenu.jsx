@@ -383,7 +383,7 @@ const POSMenu = () => {
         setLastPlaced({ id: data.orderId, tokenNumber: data.tokenNumber });
         refreshTables();
         resetOrder();
-        if (simple && !isWaiter) setBillOrderId(data.orderId);
+        if ((simple || orderSettings?.payFirst === true) && !isWaiter) setBillOrderId(data.orderId);
       }
     } catch {
       if (!editing) {

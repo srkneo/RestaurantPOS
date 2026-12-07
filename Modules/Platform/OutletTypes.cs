@@ -57,39 +57,39 @@ namespace POSSystem.Platform
             switch (key)
             {
                 case Restaurant:
-                    Set(s, dineIn: true, defaultType: OrderType.DineIn, takeawayNeedsName: true, simpleCounter: false);
+                    Set(s, dineIn: true, defaultType: OrderType.DineIn, takeawayNeedsName: true, simpleCounter: false, payFirst: false);
                     break;
                 case Cafe:
-                    Set(s, dineIn: true, defaultType: OrderType.Takeaway, takeawayNeedsName: true, simpleCounter: false);
+                    Set(s, dineIn: true, defaultType: OrderType.Takeaway, takeawayNeedsName: true, simpleCounter: false, payFirst: false);
                     break;
                 case TakeawayCounter:
-                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: false);
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: false, payFirst: true);
                     break;
                 case CloudKitchen:
-                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: true, simpleCounter: false);
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: true, simpleCounter: false, payFirst: true);
                     break;
                 case Bakery:
-                    Set(s, dineIn: true, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true);
+                    Set(s, dineIn: true, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true, payFirst: null);
                     break;
                 case SweetShop:
                 case IceCreamParlour:
                 case TeaStall:
                 case PanShop:
                 case FruitVegShop:
-                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true);
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true, payFirst: null);
                     break;
                 case JuiceBar:
                 case FoodTruck:
-                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: false);
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: false, payFirst: true);
                     break;
                 case Dairy:
-                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true);
+                    Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true, payFirst: null);
                     break;
             }
             return s;
         }
 
-        private static void Set(OutletSettings s, bool dineIn, OrderType defaultType, bool takeawayNeedsName, bool simpleCounter)
+        private static void Set(OutletSettings s, bool dineIn, OrderType defaultType, bool takeawayNeedsName, bool simpleCounter, bool? payFirst = null)
         {
             s.DineInEnabled = dineIn;
             s.TakeawayEnabled = true;
@@ -98,6 +98,7 @@ namespace POSSystem.Platform
             // Counter types (bakery, dairy, sweet shop, etc.) have no kitchen screen or tokens by default (FIX10).
             s.KitchenScreenEnabled = !simpleCounter;
             s.SimpleCounter = simpleCounter;
+            s.PayFirst = payFirst;
         }
     }
 }

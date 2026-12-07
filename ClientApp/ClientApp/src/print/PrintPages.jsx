@@ -94,7 +94,8 @@ export function PrintBillPage() {
     <>
       <Toolbar onPrint={doPrint} />
       <BillReceipt bill={state.bill} lang={state.settings.printLanguage} width={state.settings.paperWidth}
-        duplicate={state.duplicate} qrUrl={state.qrUrl} reviewQrUrl={state.reviewQrUrl} feedbackQrUrl={state.feedbackQrUrl} />
+        duplicate={state.duplicate} qrUrl={state.qrUrl} reviewQrUrl={state.reviewQrUrl} feedbackQrUrl={state.feedbackQrUrl}
+        bigToken={state.settings.tokensReady} />
     </>
   );
 }

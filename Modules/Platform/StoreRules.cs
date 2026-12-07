@@ -13,7 +13,7 @@ namespace POSSystem.Platform
     public record StoreSummaryDto(string RestaurantName, string OutletName, bool HasLogo);
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
-        bool? AllowSupportAccess = null)
+        bool? AllowSupportAccess = null, bool? PayFirst = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -141,11 +141,12 @@ namespace POSSystem.Platform
         private static JsonElement? ToQuickElement(int[]? values) =>
             values is { Length: > 0 } ? JsonSerializer.SerializeToElement(values.OrderBy(x => x).ToArray()) : null;
 
-        public static OutletSettingsDto ToSettings(Outlet outlet)
+        public static OutletSettingsDto ToSettings(Outlet outlet, string? outletType = null)
         {
             var s = outlet.GetSettings();
             return new OutletSettingsDto(outlet.TimeZone, outlet.BusinessDayStartHour, s.DineInEnabled, s.TakeawayEnabled, s.DefaultOrderType,
-                s.TakeawayNeedsName, s.MaxItemQuantity, s.FirstToken, s.KitchenScreenEnabled, s.MenuTextSize, s.SimpleCounter, s.AllowSupportAccess)
+                s.TakeawayNeedsName, s.MaxItemQuantity, s.FirstToken, s.KitchenScreenEnabled, s.MenuTextSize, s.SimpleCounter, s.AllowSupportAccess,
+                s.PayFirstFor(outletType))
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -166,6 +167,7 @@ namespace POSSystem.Platform
             if (dto.MenuTextSize != null) s.MenuTextSize = dto.MenuTextSize;
             if (dto.SimpleCounter is bool simpleCounter) s.SimpleCounter = simpleCounter;
             if (dto.AllowSupportAccess is bool allowSupport) s.AllowSupportAccess = allowSupport;
+            if (dto.PayFirst is bool payFirst) s.PayFirst = payFirst;
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)

@@ -80,6 +80,7 @@ async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
         qrUrl,
         reviewQrUrl,
         feedbackQrUrl,
+        bigToken: settings.tokensReady,
       }),
     };
   }
