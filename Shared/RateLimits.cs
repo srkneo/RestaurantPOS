@@ -17,6 +17,9 @@ namespace POSSystem.Data
         // Guests ordering by table QR code (no sign-in): 30 requests a minute per network address.
         public const string Qr = "qr";
         public const int DefaultQrPerMinute = 30;
+        // Photo search (Pixabay): 30 searches per minute per business.
+        public const string PhotoSearch = "photo-search";
+        public const int DefaultPhotoSearchPerMinute = 30;
 
         // Limits can be raised by configuration (RateLimits__LoginPerMinute), e.g. for the E2E test setup only.
         public static IServiceCollection AddPosRateLimits(this IServiceCollection services, IConfiguration config)
@@ -33,6 +36,11 @@ namespace POSSystem.Data
                 o.AddPolicy(Qr, ctx => RateLimitPartition.GetFixedWindowLimiter(
                     "qr:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = qrPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+
+                var photoSearchPerMinute = int.TryParse(config["RateLimits:PhotoSearchPerMinute"], out var ps) && ps > 0 ? ps : DefaultPhotoSearchPerMinute;
+                o.AddPolicy(PhotoSearch, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                    "photo:" + (ctx.User.FindFirst("tenant_id")?.Value ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = photoSearchPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 
                 o.AddPolicy(Login, ctx => RateLimitPartition.GetFixedWindowLimiter(
                     "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),

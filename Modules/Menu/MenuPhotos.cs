@@ -35,14 +35,22 @@ namespace POSSystem.Menu
             return previousTicks.HasValue && nowUs <= previousTicks.Value ? previousTicks.Value + 10 : nowUs;
         }
 
-        public static async Task<Dictionary<int, long>> VersionsFor(AppDbContext db, IReadOnlyCollection<int> itemIds)
+        public sealed record PhotoMeta(long Version, string? Credit, string? CreditUrl);
+
+        public static async Task<Dictionary<int, PhotoMeta>> MetaFor(AppDbContext db, IReadOnlyCollection<int> itemIds)
         {
-            if (itemIds.Count == 0) return new Dictionary<int, long>();
+            if (itemIds.Count == 0) return new Dictionary<int, PhotoMeta>();
             var rows = await db.MenuItemPhotos.AsNoTracking()
                 .Where(p => itemIds.Contains(p.MenuItemId))
-                .Select(p => new { p.MenuItemId, p.UpdatedAt })
+                .Select(p => new { p.MenuItemId, p.UpdatedAt, p.Credit, p.CreditUrl })
                 .ToListAsync();
-            return rows.ToDictionary(x => x.MenuItemId, x => x.UpdatedAt.Ticks);
+            return rows.ToDictionary(x => x.MenuItemId, x => new PhotoMeta(x.UpdatedAt.Ticks, x.Credit, x.CreditUrl));
+        }
+
+        public static async Task<Dictionary<int, long>> VersionsFor(AppDbContext db, IReadOnlyCollection<int> itemIds)
+        {
+            var meta = await MetaFor(db, itemIds);
+            return meta.ToDictionary(kv => kv.Key, kv => kv.Value.Version);
         }
 
         public static async Task<MenuItemPhoto?> FindPhotoForOutlet(AppDbContext db, int itemId, int outletId) =>

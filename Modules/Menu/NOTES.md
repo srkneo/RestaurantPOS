@@ -1,7 +1,7 @@
 # Menu (`Modules/Menu`)
 
-- **What it does**: Public/staff menu listing (`/api/menuitems`, `/api/stations`), owner/manager menu CRUD (`/api/admin/menu`), item photos (`MenuPhotos.cs`), favourites, sell units (`piece`/`kg`/`litre`), item sizes and add-ons (`MenuOptionsEndpoints.cs`), combos (`Combos.cs`), kitchen stations (`StationEndpoints.cs`), CSV import (`MenuImportEndpoints.cs`) and menu photo/AI scan (`MenuScan.cs`).
-- **Main flow**: Requests hit endpoints in `MenuEndpoints` / `MenuPhotos` / `MenuOptionsEndpoints` / `Combos` -> `MenuItemService` & `MenuItemRepository` -> `AppDbContext` (`MenuCategories`, `MenuItems`, `MenuItemPhotos`, `ItemVariants`, `ItemAddOns`, `ComboParts`, `KitchenStations`).
+- **What it does**: Public/staff menu listing (`/api/menuitems`, `/api/stations`), owner/manager menu CRUD (`/api/admin/menu`), item photos (`MenuPhotos.cs`, `PixabayPhotos.cs`), favourites, sell units (`piece`/`kg`/`litre`), item sizes and add-ons (`MenuOptionsEndpoints.cs`), combos (`Combos.cs`), kitchen stations (`StationEndpoints.cs`), CSV import (`MenuImportEndpoints.cs`) and menu photo/AI scan (`MenuScan.cs`).
+- **Main flow**: Requests hit endpoints in `MenuEndpoints` / `MenuPhotos` / `PixabayPhotos` / `MenuOptionsEndpoints` / `Combos` -> `MenuItemService` & `MenuItemRepository` -> `AppDbContext` (`MenuCategories`, `MenuItems`, `MenuItemPhotos`, `ItemVariants`, `ItemAddOns`, `ComboParts`, `KitchenStations`).
 - **Rules**:
   - POS search matches `item.name` only (never category name).
   - Favourites cap at 24 per outlet; `GET /api/menuitems` orders favourites cleanly for the POS All chip.
