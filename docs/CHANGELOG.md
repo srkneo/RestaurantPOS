@@ -2,6 +2,14 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.9 (7 Dec 2026): Pay-first token counters, big TOKEN on bills, spoken tokens and unlocked sign-in
+
+- **Pay first at token counters**: **Admin ▾ → Settings** adds **Open the bill right after Place order (pay first)** (on by default for takeaway counters, juice bars, food trucks and cloud kitchens; hidden for Simple counter shops) so the bill window opens right away for up-front Cash/UPI payment while leaving the order open for the kitchen.
+- **Big TOKEN number on bills**: printed and shared bills show a large centred **TOKEN** block when the business has Tokens enabled.
+- **Spoken token calls & Call again**: the Token screen chimes and speaks ready tokens twice ("Token 12 ready" in English, Hindi or Gujarati, configured in Settings with Off / Chime / Chime and voice), flashes newly called numbers, and adds **Tap to turn on sound** for TV/tablet browsers; staff can tap **Call again** on the Kitchen screen or on Ready takeaway orders in **Orders**.
+- **Sign in right away after unlock**: unlocking a locked staff or owner account no longer leaves the Sign in button blocked by the browser's countdown timer.
+- **Behind the scenes**: added the shared ESC/POS thermal command encoder and Gujarati/Hindi raster print foundation (`PRN0`) ready for upcoming Android direct printing.
+
 ## v2.5.8 (7 Dec 2026): Cash and UPI only, clear sign-in messages and browser error reporting
 
 - **Payments are Cash and UPI only**: removed the card payment option from billing, refunds, tips, reports, help pages, the front page, pricing and the user guide; historical card payments still count on reports and Tally only when above zero.
