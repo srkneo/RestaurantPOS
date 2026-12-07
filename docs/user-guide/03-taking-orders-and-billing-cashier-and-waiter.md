@@ -48,7 +48,7 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 
 1. From the POS or the Orders page open the order and tap **Bill**.
 2. Discount (optional): amount or %. Above the cashier limit a manager enters their **PIN**.
-3. Tap **Make bill** – you get a numbered GST bill. **Print** it.
+3. Tap **Make bill** – you get a numbered GST bill. **Print bill** it (on Android with **Open ESC/POS Print Service** chosen under **Orders ▾ → Printer**, it prints directly to your Bluetooth thermal printer without opening the print window).
 
 ## Taking payment
 
