@@ -1,7 +1,7 @@
 # Billing (`Modules/Billing`)
 
-- **What it does**: POS billing (`POST /api/orders/{id}/bill`), payments (cash, UPI, loyalty points), credit notes and voids, cashier shifts and day close (Z report), sales/GST/Tally exports, expenses, tips, manager approvals and guest feedback/public bill links.
-- **Main flow**: `BillEndpoints.cs` validates roles/inputs and delegates to `BillService.cs` inside a DB transaction; `BillCalculator.cs` computes tax/round-off/totals; `DayCloseService.cs` builds shifts and Z report; `ApprovalEndpoints.cs` / `CreditNoteService.cs` handle credit notes and refunds.
+- **What it does**: POS billing (`POST /api/orders/{id}/bill`), payments (cash, UPI, loyalty points), credit notes and voids, cashier shifts and day close (Z report), sales/GST/Tally exports, sales analysis (`/api/reports/analysis`), expenses, tips, manager approvals and guest feedback/public bill links.
+- **Main flow**: `BillEndpoints.cs` validates roles/inputs and delegates to `BillService.cs` inside a DB transaction; `BillCalculator.cs` computes tax/round-off/totals; `DayCloseService.cs` builds shifts and Z report; `SalesAnalysis.cs` aggregates up to 731 days via DB `GroupBy`; `ApprovalEndpoints.cs` / `CreditNoteService.cs` handle credit notes and refunds.
 - **Rules**:
   - Money is `decimal`, rounded with `BillCalculator.Paise(x)`. Never trust client totals.
   - Paid bills cannot be edited; void or issue a credit note instead.
