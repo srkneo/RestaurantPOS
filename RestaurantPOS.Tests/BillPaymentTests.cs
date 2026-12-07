@@ -232,7 +232,7 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
-        public async Task SplitPayment_UpiThenCard_PaysTheBill_WhenTheyReachTheTotal()
+        public async Task SplitPayment_UpiThenCash_PaysTheBill_WhenTheyReachTheTotal()
         {
             var s = Build(TaxMode.None, withGstin: false);
             using var f = s.Factory;
@@ -242,11 +242,15 @@ namespace RestaurantPOS.Tests
             Assert.Equal("Unpaid", first.GetProperty("status").GetString());
             Assert.Equal(200m, first.GetProperty("amountDue").GetDecimal());
 
-            var tooMuch = await cashier.PostAsync($"/api/bills/{billId}/payments", Json(new { method = "card", amount = 250, version = 2 }));
+            var cardRefused = await cashier.PostAsync($"/api/bills/{billId}/payments", Json(new { method = "card", amount = 200, version = 2 }));
+            Assert.Equal(HttpStatusCode.BadRequest, cardRefused.StatusCode);
+            Assert.Contains("Choose Cash or UPI.", await cardRefused.Content.ReadAsStringAsync());
+
+            var tooMuch = await cashier.PostAsync($"/api/bills/{billId}/payments", Json(new { method = "upi", amount = 250, version = 2 }));
             Assert.Equal(HttpStatusCode.BadRequest, tooMuch.StatusCode);
             Assert.Contains("200.00", await tooMuch.Content.ReadAsStringAsync());
 
-            var second = await Read(await cashier.PostAsync($"/api/bills/{billId}/payments", Json(new { method = "card", amount = 200, version = 2 })));
+            var second = await Read(await cashier.PostAsync($"/api/bills/{billId}/payments", Json(new { method = "cash", amount = 200, version = 2 })));
             Assert.Equal("Paid", second.GetProperty("status").GetString());
             Assert.Equal(2, second.GetProperty("payments").GetArrayLength());
             Assert.Equal("UTR 4521", second.GetProperty("payments")[0].GetProperty("reference").GetString());

@@ -36,6 +36,8 @@ describe('Credit note form', () => {
     expect(screen.getByText('Enter the manager PIN.')).toBeInTheDocument();
     expect(calls).toHaveLength(0);
 
+    const refundOptions = Array.from(screen.getByLabelText('Money given back by').querySelectorAll('option')).map((o) => o.value);
+    expect(refundOptions).toEqual(['Cash', 'Upi']);
     fireEvent.change(screen.getByLabelText('Money given back by'), { target: { value: 'Upi' } });
     fireEvent.change(screen.getByLabelText('Manager PIN'), { target: { value: '4321' } });
     fireEvent.click(screen.getByRole('button', { name: 'Make credit note' }));

@@ -213,7 +213,7 @@ namespace RestaurantPOS.Tests
             Assert.Equal(533m, payments["Cash"].GetProperty("amount").GetDecimal());
             Assert.Equal(1, payments["Cash"].GetProperty("count").GetInt32());
             Assert.Equal(533m, payments["Upi"].GetProperty("amount").GetDecimal());
-            Assert.Equal(0m, payments["Card"].GetProperty("amount").GetDecimal());
+            Assert.False(payments.ContainsKey("Card"));
             Assert.Equal(1066m, r.GetProperty("amountReceived").GetDecimal());
             Assert.Equal(1, r.GetProperty("unpaidCount").GetInt32());
             Assert.Equal(533m, r.GetProperty("amountDue").GetDecimal());

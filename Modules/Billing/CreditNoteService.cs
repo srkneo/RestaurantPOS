@@ -47,8 +47,8 @@ namespace POSSystem.Billing
             PaymentMethod? refundMethod = null;
             if (paid > 0)
             {
-                if (!Enum.TryParse<PaymentMethod>(request.RefundMethod, true, out var method) || int.TryParse(request.RefundMethod, out _) || method is PaymentMethod.Waived or PaymentMethod.Points)
-                    throw new ArgumentException("Choose how the money is given back: Cash, UPI or Card.");
+                if (!Enum.TryParse<PaymentMethod>(request.RefundMethod, true, out var method) || int.TryParse(request.RefundMethod, out _) || method is PaymentMethod.Waived or PaymentMethod.Points or PaymentMethod.Card)
+                    throw new ArgumentException("Choose how the money is given back: Cash or UPI.");
                 refundMethod = method;
             }
 

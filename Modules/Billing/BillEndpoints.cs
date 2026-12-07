@@ -90,7 +90,7 @@ namespace POSSystem.Billing
                     return Results.Ok(PublicBillEndpoints.WithShareToken(protection, bill));
                 }))
                 .RequireAuthorization(p => p.RequireRole(Till))
-                .WithName("AddBillPayment").WithSummary("Record cash, UPI or card money received (several payments = split bill)");
+                .WithName("AddBillPayment").WithSummary("Record cash or UPI money received (several payments = split bill)");
 
             app.MapPut("/api/bills/{id:int}/customer-phone", (int id, SetBillPhoneRequest request, BillService bills, IDataProtectionProvider protection) =>
                 Run(async () => Results.Ok(PublicBillEndpoints.WithShareToken(protection, await bills.SetCustomerPhone(id, request.Phone)))))

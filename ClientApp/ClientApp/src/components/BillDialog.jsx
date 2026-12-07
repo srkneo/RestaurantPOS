@@ -11,7 +11,7 @@ import LoyaltyPanel from './LoyaltyPanel';
 import DialogHeader from '../ui/DialogHeader';
 import { useCapabilities } from '../CapabilityContext';
 
-export const METHODS = ['Cash', 'Upi', 'Card'];
+export const METHODS = ['Cash', 'Upi'];
 const VOID_ROLES = ['manager', 'admin'];
 const CASH_ROUND_STEPS = [10, 100, 500];
 const CASH_NOTES = [10, 20, 50, 100, 200, 500, 1000, 2000];
@@ -44,7 +44,7 @@ async function postJson(url, body) {
   return { res, data };
 }
 
-// Bill for one order: make it (with an optional discount), take cash / UPI / card (split allowed), print, void.
+// Bill for one order: make it (with an optional discount), take cash / UPI (split allowed), print, void.
 export default function BillDialog({ orderId, onClose, onChanged }) {
   const t = useT();
   const auth = useAuth();

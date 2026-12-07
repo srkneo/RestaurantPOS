@@ -49,8 +49,8 @@ namespace POSSystem.Billing
         {
             var bill = await _db.Bills.FirstOrDefaultAsync(b => b.Id == billId) ?? throw new KeyNotFoundException("Bill not found.");
             if (bill.Status == BillStatus.Void) throw new ArgumentException("This bill is void.");
-            if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _) || method is PaymentMethod.Waived or PaymentMethod.Points)
-                throw new ArgumentException("Choose Cash, UPI or Card.");
+            if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _) || method is PaymentMethod.Waived or PaymentMethod.Points or PaymentMethod.Card)
+                throw new ArgumentException("Choose Cash or UPI.");
             var amount = BillCalculator.Paise(request.Amount);
             if (amount <= 0 || amount > MaxTip) throw new ArgumentException("Enter a tip above 0, up to 1,00,000.");
 

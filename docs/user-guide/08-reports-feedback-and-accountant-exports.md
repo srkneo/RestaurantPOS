@@ -9,7 +9,7 @@ What it is for: how the business is doing.
 3. Downloads for your accountant:
     - **Download GST bills (CSV)** – every bill with GST split, for returns.
     - **Download sales (CSV)** – sales lines for Excel.
-    - **Download for Tally (XML)** – import into Tally: one sales voucher per day with Cash, UPI, Card, CGST, SGST and round off ledgers; credit notes too.
+    - **Download for Tally (XML)** – import into Tally: one sales voucher per day with Cash, UPI, CGST, SGST and round off ledgers; credit notes too.
 
 > 📷 Screenshot: Reports page
 > 
