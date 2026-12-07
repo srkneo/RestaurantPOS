@@ -1547,5 +1547,9 @@
   "printer.testTitle": "ટેસ્ટ પ્રિન્ટ",
   "printer.deviceOnly": "આ પસંદગી ફક્ત આ ઉપકરણમાં જ સચવાય છે.",
   "printer.failed": "પ્રિન્ટ થઈ શક્યું નહીં. પ્રિન્ટર ચાલુ અને જોડાયેલું છે કે નહીં તે તપાસો.",
-  "printer.useWindow": "પ્રિન્ટ વિન્ડો વાપરો"
+  "printer.useWindow": "પ્રિન્ટ વિન્ડો વાપરો",
+  "printer.route.androidApp": "Android પ્રિન્ટર એપ (Open ESC/POS Print Service)",
+  "printer.androidHelp": "મફત Open ESC/POS Print Service એપ ઇન્સ્ટોલ કરો, Bluetooth સેટિંગ્સમાં પ્રિન્ટર જોડો, અને તે એપમાં એક વાર પ્રિન્ટર પસંદ કરો.",
+  "printer.androidDownload": "Open ESC/POS Print Service ડાઉનલોડ કરો (GitHub)",
+  "printer.androidMissing": "પ્રિન્ટર એપ મળી નહીં. Open ESC/POS Print Service ઇન્સ્ટોલ કરો, અથવા પ્રિન્ટ વિન્ડો વાપરો."
 }

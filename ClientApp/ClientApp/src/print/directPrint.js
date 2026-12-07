@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { getPrinter } from './printerSetting';
 import { receiptBytes } from './receiptBytes';
+import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -9,6 +10,7 @@ import DayReport from './DayReport';
 import TestReceipt from './TestReceipt';
 
 const routes = new Map();
+routes.set('android-app', androidAppRoute);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -23,7 +25,11 @@ export function availableRoutes(t = (k) => k) {
   const list = [{ name: 'browser', label: t('printer.route.browser') }];
   for (const [name, handler] of routes.entries()) {
     try {
-      if (handler?.available?.()) list.push({ name, label: handler.label ?? name });
+      if (handler?.available?.()) {
+        const translated = handler.labelKey ? t(handler.labelKey) : null;
+        const label = translated && translated !== handler.labelKey ? translated : (handler.label ?? name);
+        list.push({ name, label });
+      }
     } catch {
       // route availability check failed; keep browser fallback available
     }
@@ -134,8 +140,14 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
     const { widthMm, lang, node } = await loadElementAndMeta({ kind, id, round, date }, setting.widthMm);
     const rendered = await renderOffScreen(node);
     unmount = rendered.cleanup;
-    const bytes = await receiptBytes({ element: rendered.element, widthMm, lang });
-    await route.send(bytes, { kind, id, round, date, widthMm, lang, setting });
+    if (route.wants === 'html') {
+      await inlineImages(rendered.element);
+      const html = buildHtmlDocument(rendered.element);
+      await route.send([html], { kind, id, round, date, widthMm, lang, setting, url, showToast, t });
+    } else {
+      const bytes = await receiptBytes({ element: rendered.element, widthMm, lang });
+      await route.send(bytes, { kind, id, round, date, widthMm, lang, setting });
+    }
     if (kind === 'bill' && id != null) {
       await fetch(`/api/bills/${id}/printed`, { method: 'POST' }).catch(() => {});
     }
