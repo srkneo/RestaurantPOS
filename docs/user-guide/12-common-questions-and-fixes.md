@@ -22,7 +22,7 @@
 
 **Forgot password.** Owner: Forgot password? on sign-in. Staff: the owner resets it on Admin ▾ → Staff.
 
-**"Too many wrong tries. Try again in mm:ss" or "This account is switched off" or "This business is switched off."** Five wrong passwords lock sign-in for 15 minutes with a live countdown. Wait until `00:00` or ask the owner to tap **Unlock** on **Admin ▾ → Staff** (owners ask support). If an account or business is switched off, the message shows after typing the right password — ask the owner or support to enable it again. An expired subscription never blocks sign-in (only new orders and bills stop).
+**"Too many wrong tries. Try again in mm:ss" or "This account is switched off" or "This business is switched off."** Five wrong passwords lock sign-in for 15 minutes with a live countdown. Wait until `00:00` or ask the owner to tap **Unlock** on **Admin ▾ → Staff** (owners ask support). After the owner or support unlocks you, just sign in again, even while the countdown is still running. If an account or business is switched off, the message shows after typing the right password — ask the owner or support to enable it again. An expired subscription never blocks sign-in (only new orders and bills stop).
 
 **Subscription stopped banner.** Pay by UPI/bank transfer and send the reference to support; service resumes as soon as the payment is recorded.
 
