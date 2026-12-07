@@ -100,5 +100,48 @@ namespace RestaurantPOS.Tests
             Assert.NotNull(item.CategoryId);
             Assert.Equal("Old Snacks", (await db.MenuCategories.IgnoreQueryFilters().SingleAsync(c => c.Id == item.CategoryId)).Name);
         }
+
+        [Fact]
+        public async Task CalledAtColumn_PersistsOnReadyOrder_AndUpdatesViaCallEndpoint()
+        {
+            if (DockerMissing()) return;
+            using var factory = CreateFactory();
+            var client = factory.CreateClient();
+            var login = await client.PostAsJsonAsync("/api/auth/login", new { email = "admin@test.local", password = "Test-Passw0rd!" });
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+
+            using var menu = JsonDocument.Parse(await client.GetStringAsync("/api/menuitems"));
+            var menuItemId = menu.RootElement[0].GetProperty("id").GetInt32();
+
+            var placedRes = await client.PostAsJsonAsync("/api/orders", new
+            {
+                orderType = "Takeaway",
+                customerName = "PgCall",
+                items = new[] { new { menuItemId, quantity = 1 } }
+            });
+            Assert.Equal(HttpStatusCode.OK, placedRes.StatusCode);
+            using var placedDoc = JsonDocument.Parse(await placedRes.Content.ReadAsStringAsync());
+            var orderId = placedDoc.RootElement.GetProperty("orderId").GetInt32();
+
+            var readyRes = await client.PutAsJsonAsync($"/api/orders/{orderId}/status", new { status = "Ready" });
+            Assert.Equal(HttpStatusCode.OK, readyRes.StatusCode);
+
+            using (var scope = factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var row = await db.KitchenOrders.IgnoreQueryFilters().SingleAsync(o => o.Id == orderId);
+                Assert.Null(row.CalledAt);
+            }
+
+            var callRes = await client.PostAsJsonAsync($"/api/tokens/{orderId}/call", new { });
+            Assert.Equal(HttpStatusCode.OK, callRes.StatusCode);
+
+            using (var scope = factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var row = await db.KitchenOrders.IgnoreQueryFilters().SingleAsync(o => o.Id == orderId);
+                Assert.NotNull(row.CalledAt);
+            }
+        }
     }
 }
