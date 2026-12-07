@@ -1509,7 +1509,7 @@
   "paymentSettings.defaultGraceHint": "नए ऑर्डर रुकने से पहले भुगतान तिथि के बाद 0 से 60 दिन।",
   "paymentSettings.save": "भुगतान सेटिंग्स सेव करें",
   "paymentSettings.saved": "भुगतान सेटिंग्स सेव हो गईं।",
-  "login.lockedCountdown": "बहुत बार गलत पासवर्ड लिखा गया। {time} बाद फिर कोशिश करें या पासवर्ड रीसेट करने के लिए {who} कहें।",
+  "login.lockedCountdown": "बहुत बार गलत पासवर्ड लिखा गया। {time} बाद फिर कोशिश करें या पासवर्ड रीसेट करने के लिए {who} कहें। अगर आपको अनलॉक कर दिया गया है, तो बस साइन इन करें।",
   "login.lockedButton": "{time} में फिर कोशिश करें",
   "login.lockedReady": "अब आप फिर कोशिश कर सकते हैं।",
   "login.lockedWho.owner": "मालिक से",

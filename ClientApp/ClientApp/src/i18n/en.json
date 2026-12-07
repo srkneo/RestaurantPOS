@@ -1509,7 +1509,7 @@
   "paymentSettings.defaultGraceHint": "Days from 0 to 60 after paid-until before new orders stop.",
   "paymentSettings.save": "Save payment settings",
   "paymentSettings.saved": "Payment settings saved.",
-  "login.lockedCountdown": "Too many wrong tries. Try again in {time} or ask {who} to reset the password.",
+  "login.lockedCountdown": "Too many wrong tries. Try again in {time} or ask {who} to reset the password. If you were unlocked, just sign in.",
   "login.lockedButton": "Try again in {time}",
   "login.lockedReady": "You can try again now.",
   "login.lockedWho.owner": "the owner",

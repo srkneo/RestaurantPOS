@@ -128,13 +128,12 @@ const Login = () => {
     return lock.who || t('login.lockedWho.owner');
   };
 
-  const alertMessage = isLocked
+  const alertMessage = (!challenge && isLocked)
     ? t('login.lockedCountdown', { time: formatCountdown(remainingSeconds), who: lockWhoText() })
-    : error || (lockExpired ? t('login.lockedReady') : null);
+    : error || (!challenge && lockExpired ? t('login.lockedReady') : null);
 
   const submit = async (e) => {
     e.preventDefault();
-    if (isLocked && !challenge) return;
     setError(null);
     setLockExpired(false);
     setBusy(true);
@@ -149,6 +148,8 @@ const Login = () => {
       setLock(null);
       navigate('/', { replace: true });
     } else if (result?.twoStep) {
+      saveLock(email, null);
+      setLock(null);
       setChallenge(result.challenge);
       setMethod(result.method ?? 'telegram');
       setCode('');
@@ -174,10 +175,18 @@ const Login = () => {
       setNowMs(now);
       setLock(nextLock);
     } else if (result?.status === 403) {
+      if (!challenge) {
+        saveLock(email, null);
+        setLock(null);
+      }
       if (result.code === 'account-disabled') setError(t('login.accountDisabled'));
       else if (result.code === 'business-disabled') setError(result.phone ? t('login.businessDisabledPhone', { phone: result.phone }) : t('login.businessDisabled'));
       else setError(result.message || t('login.error'));
     } else {
+      if (!challenge) {
+        saveLock(email, null);
+        setLock(null);
+      }
       setError(challenge ? t('login.codeError') : t('login.error'));
     }
   };
@@ -188,8 +197,6 @@ const Login = () => {
     setPassword('');
     setError(null);
   };
-
-  const lockedBtnLabel = isLocked ? t('login.lockedButton', { time: formatCountdown(remainingSeconds) }) : null;
 
   return (
     <main className="pos-login">
@@ -227,8 +234,8 @@ const Login = () => {
             {alertMessage}
           </p>
         )}
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy || (!challenge && isLocked)}>
-          {busy ? t('login.submitting') : challenge ? t('login.verify') : (lockedBtnLabel || t('login.submit'))}
+        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
+          {busy ? t('login.submitting') : challenge ? t('login.verify') : t('login.submit')}
         </button>
         {challenge
           ? <button type="button" className="btn btn-link" onClick={startAgain}>{t('login.startAgain')}</button>
