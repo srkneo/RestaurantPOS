@@ -116,7 +116,7 @@ What it is for: a login for every person, so bills and changes show who did them
 
 ## 7. Printer
 
-Bills and KOTs print through the browser's print window by default. On **Admin ▾ → Billing settings** (or **Orders ▾ → Printer** for cashiers and managers), the **Printer on this device** card lets you pick how this phone or PC prints, override paper width (58 or 80 mm) for this device only, and run **Test print** before opening.
+Bills and KOTs print through the browser's print window by default. On **Admin ▾ → Billing settings** (or **Orders ▾ → Printer** for cashiers and managers), the **Printer on this device** card lets you pick how this phone or PC prints, override paper width (58 or 80 mm) for this device only, and run **Test print** before opening. On Android phones and tablets, you can install **Open ESC/POS Print Service**, pair your Bluetooth thermal printer once, and pick **Android printer app (Open ESC/POS Print Service)** for one-tap printing without the browser print dialog.
 
 ## 8. Try it
 

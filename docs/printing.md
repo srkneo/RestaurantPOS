@@ -15,15 +15,31 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | Route | Where it works | Target feature |
 | --- | --- | --- |
 | Browser print window | All phones, tablets and PCs (default) | PRN0 |
-| Android printer app | Android phones/tablets via Open ESC/POS Print Service | PRN1 |
+| Android printer app | Android phones/tablets via Open ESC/POS Print Service | Done (PRN1) |
 | Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | PRN4 |
 | Bluetooth BLE printer | Android / desktop Chrome with Web Bluetooth | PRN2 |
 | Built-in printer (app) | AllInOne POS Android app wrapper | APP1a |
 | USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | PRN3 |
 
-## Real-printer test checklist
+## Android printer app (Open ESC/POS Print Service)
 
-- Test **58 mm** and **80 mm** width using **Test print** (`Admin ▾ → Billing settings` or `Orders ▾ → Printer`): check the 20 × 20 mm box, Gujarati `"નમસ્તે"`, and Hindi `"नमस्ते"`.
-- Print an English bill and a Gujarati bill, confirm rupee symbols and totals align cleanly.
-- Print a multi-round KOT and confirm the cutter (or tear bar on non-cutter printers) feeds properly after the ticket.
-- Verify auto-print and `DUPLICATE` marking on second bill print.
+- Available automatically in **Print with** on Android Chrome/Edge browsers with `CompressionStream` (`src/print/routes/androidApp.js`).
+- Setup:
+  1. Install the free **Open ESC/POS Print Service** app (`github.com/farminos/open-escpos-print-service/releases`).
+  2. Pair your 58 mm or 80 mm Bluetooth printer in Android Bluetooth settings.
+  3. Open the app once and choose that printer.
+  4. In AllInOne POS (**Admin ▾ → Billing** or **Orders ▾ → Printer**), set **Print with** to **Android printer app (Open ESC/POS Print Service)**.
+
+> 📷 Screenshot: Android Print with selector
+> 
+> 📷 Screenshot: Open ESC/POS Print Service printer pick
+> 
+
+- How it works: serialises the rendered bill/KOT with inlined `print.css` and `data:` images (no login needed), gzips JSON `[html]`, and opens `intent://#Intent;scheme=print-intent;S.content=<base64>;end`. If the app is missing (page stays visible after 1.5 s), shows a toast with **Use print window** fallback.
+
+## Real-printer test checklist (PRN1 Android)
+
+- Test **58 mm** printer via **Open ESC/POS Print Service** with **Test print** (`Admin ▾ → Billing settings` or `Orders ▾ → Printer`): check the 20 × 20 mm box, Gujarati `"નમસ્તે"`, and Hindi `"नमस्ते"`.
+- Print an **English bill** and a **Gujarati bill**, confirm rupee symbols and totals align cleanly.
+- Print a **KOT** and multi-round KOT and confirm the cutter (or tear bar) feeds cleanly.
+- Verify **auto-print after payment** and `DUPLICATE` marking on second bill print.

@@ -1547,5 +1547,9 @@
   "printer.testTitle": "Test print",
   "printer.deviceOnly": "This choice is saved on this device only.",
   "printer.failed": "Could not print. Check the printer is on and paired.",
-  "printer.useWindow": "Use print window"
+  "printer.useWindow": "Use print window",
+  "printer.route.androidApp": "Android printer app (Open ESC/POS Print Service)",
+  "printer.androidHelp": "Install the free Open ESC/POS Print Service app, pair the printer in Bluetooth settings, then choose the printer in that app once.",
+  "printer.androidDownload": "Download Open ESC/POS Print Service (GitHub)",
+  "printer.androidMissing": "Printer app not found. Install Open ESC/POS Print Service, or use the print window."
 }
