@@ -76,8 +76,25 @@ namespace POSSystem.Billing
                 .WithTags("Reports")
                 .WithName("GetTallyXml").WithSummary("Day sales of a date range as Tally vouchers (XML for Tally Import Data)");
 
+            app.MapAnalysisEndpoints();
+
             return app;
         }
+
+        internal sealed record CategoryAmountRow(string? Category, decimal Amount);
+
+        internal static Task<List<CategoryAmountRow>> LoadCategoryTotalsAsync(
+            AppDbContext db, int outletId, DateOnly startDate, DateOnly endDate) =>
+            (
+                from b in db.Bills.AsNoTracking()
+                join o in db.KitchenOrders.AsNoTracking() on b.KitchenOrderId equals o.Id
+                from i in o.Items
+                join m in db.MenuItems.AsNoTracking() on i.MenuItemId equals m.Id into mj
+                from m in mj.DefaultIfEmpty()
+                where b.OutletId == outletId && b.BusinessDate >= startDate && b.BusinessDate <= endDate && b.Status != BillStatus.Void
+                group i by (m != null ? m.Category : "") into g
+                select new CategoryAmountRow(g.Key, g.Sum(x => x.Quantity * x.UnitPrice))
+            ).ToListAsync();
 
         // from/to as yyyy-MM-dd; one of them alone means that single day; neither means today. At most 92 days.
         private static async Task<(DateOnly From, DateOnly To, string? Error)> Range(string? from, string? to, BillService bills)
