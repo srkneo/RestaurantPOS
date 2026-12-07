@@ -15,7 +15,7 @@ using QRCoder;
 namespace POSSystem.Billing
 {
     public record PublicBillDto(BillDto Bill, int PaperWidth, string PrintLanguage,
-        string? UpiQrUrl, string? ReviewQrUrl, string? FeedbackToken);
+        string? UpiQrUrl, string? ReviewQrUrl, string? FeedbackToken, bool TokensReady = true);
 
     // Signed public receipt links sent over WhatsApp (/bill/<token>): anonymous read-only view matching the printed bill.
     public static class PublicBillEndpoints
@@ -88,8 +88,9 @@ namespace POSSystem.Billing
                     ? GuestFeedbackEndpoints.TokenFor(protection, bill.TenantId, bill.Id) : null;
 
                 // Keep printed receipt details intact while omitting customer phone from the public payload.
+                var tokensReady = await BillService.HasCapabilityFor(db, config, licence, bill.TenantId, Capabilities.Tokens);
                 var dto = BillService.ToDto(bill) with { CustomerPhone = null };
-                return Results.Ok(new PublicBillDto(dto, print.PaperWidth, print.PrintLanguage, upiQrUrl, reviewQrUrl, feedbackToken));
+                return Results.Ok(new PublicBillDto(dto, print.PaperWidth, print.PrintLanguage, upiQrUrl, reviewQrUrl, feedbackToken, tokensReady));
             }).WithName("GetPublicBill").WithSummary("Anonymous printable bill behind a signed WhatsApp receipt link");
 
             pub.MapGet("/upi-qr.svg", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection) =>

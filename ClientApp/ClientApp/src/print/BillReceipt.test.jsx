@@ -94,6 +94,16 @@ describe('Bill receipt', () => {
     expect(screen.getByText('રદ')).toBeInTheDocument();
   });
 
+  it('shows the big token block when tokens are enabled and omits it when disabled', () => {
+    const { rerender } = render(<BillReceipt bill={GST_BILL} bigToken />);
+    const block = screen.getByTestId('bill-big-token');
+    expect(block).toHaveTextContent('TOKEN');
+    expect(block.querySelector('.receipt-token-big')).toHaveTextContent('12');
+
+    rerender(<BillReceipt bill={GST_BILL} bigToken={false} />);
+    expect(screen.queryByTestId('bill-big-token')).not.toBeInTheDocument();
+  });
+
   it('formats India time and half rates', () => {
     expect(billDateTime('2026-11-14T20:15:00')).toBe('15/11/2026, 01:45 am');
     expect(halfRate(5)).toBe('2.5');

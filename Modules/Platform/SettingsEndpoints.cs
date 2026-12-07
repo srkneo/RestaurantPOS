@@ -22,7 +22,7 @@ namespace POSSystem.Platform
             app.MapGet("/api/store/settings", async (AppDbContext db) =>
             {
                 var outlet = await Load(db);
-                return outlet == null ? Results.NotFound() : Results.Ok(StoreRules.ToSettings(outlet));
+                return outlet == null ? Results.NotFound() : Results.Ok(StoreRules.ToSettings(outlet, await OutletTypeOf(db)));
             })
             .WithName("GetOutletSettingsForScreens")
             .WithSummary("Outlet settings the POS and kitchen screens need");
@@ -34,7 +34,7 @@ namespace POSSystem.Platform
             admin.MapGet("/", async (AppDbContext db) =>
             {
                 var outlet = await Load(db);
-                return outlet == null ? Results.NotFound() : Results.Ok(StoreRules.ToSettings(outlet));
+                return outlet == null ? Results.NotFound() : Results.Ok(StoreRules.ToSettings(outlet, await OutletTypeOf(db)));
             })
             .WithName("GetOutletSettings")
             .WithSummary("Outlet settings");
@@ -59,7 +59,7 @@ namespace POSSystem.Platform
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
                 StoreRules.Apply(outlet, dto);
                 await db.SaveChangesAsync();
-                return Results.Ok(StoreRules.ToSettings(outlet));
+                return Results.Ok(StoreRules.ToSettings(outlet, await OutletTypeOf(db)));
             })
             .WithName("UpdateOutletSettings")
             .WithSummary("Change outlet settings (the kitchen screen and simple counter are set by the platform)");
@@ -86,5 +86,11 @@ namespace POSSystem.Platform
 
         private static Task<Outlet?> Load(AppDbContext db) =>
             db.Outlets.FirstOrDefaultAsync(o => o.Id == db.CurrentOutletId && o.TenantId == db.CurrentTenantId);
+
+        private static Task<string?> OutletTypeOf(AppDbContext db) =>
+            db.Tenants.IgnoreQueryFilters().AsNoTracking()
+                .Where(t => t.Id == db.CurrentTenantId)
+                .Select(t => t.OutletType)
+                .FirstOrDefaultAsync();
     }
 }

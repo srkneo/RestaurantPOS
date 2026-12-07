@@ -13,6 +13,9 @@
 .receipt-center { text-align: center; }
 .receipt-big { font-size: 1.35em; font-weight: 700; }
 .receipt-title { font-weight: 700; letter-spacing: 0.05em; margin-top: 2mm; }
+.receipt-token-block { margin-top: 2mm; }
+.receipt-token-label { font-size: 0.85em; font-weight: 600; letter-spacing: 0.08em; }
+.receipt-token-big { font-size: 2.4em; font-weight: 700; line-height: 1.1; }
 .receipt-flag { font-weight: 700; border: 1px solid #000; display: inline-block; padding: 0 2mm; margin-top: 1mm; }
 .receipt-line { border-top: 1px dashed #000; margin: 2mm 0; }
 .receipt-row { display: flex; justify-content: space-between; gap: 2mm; }

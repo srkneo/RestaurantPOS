@@ -32,6 +32,8 @@ If the bill was already printed but not paid, the new items still join the **sam
 
 Order type **Takeaway**, enter the customer name (and phone if your settings ask), add dishes, place. Tell the customer the token number; it appears on the token screen when ready.
 
+**Takeaway / token counter (pay first):** For takeaway counters, juice bars, food trucks and cloud kitchens, **Open the bill right after Place order (pay first)** is switched on by default in **Admin ▾ → Settings**. Tapping **Place order** opens the bill window straight away so the customer pays first and gets a bill with a big **TOKEN** number (when **Tokens** is enabled). Because the kitchen screen stays on, paying the bill leaves the order open for the kitchen until they mark it Ready and Done.
+
 ## Bakery, sweet shop or dairy counter
 
 When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cream parlour**, **Tea and coffee stall**, **Pan shop** or **Fruit and vegetable shop** outlet type (Simple counter):

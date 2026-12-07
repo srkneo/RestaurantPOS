@@ -32,7 +32,7 @@ namespace POSSystem.Billing
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
         int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null);
     public record PrintSettingsDto(int PaperWidth, string PrintLanguage, bool UpiReady, bool ReviewReady = false, bool FeedbackReady = false, bool ReprintNeedsPin = true,
-        decimal SmallChangeLimit = 5m);
+        decimal SmallChangeLimit = 5m, bool TokensReady = false);
     public record AddPaymentRequest(string? Method, decimal Amount, decimal? Tendered, string? Reference, int Version);
     public record SetBillPhoneRequest(string? Phone);
     public record UpiLinkDto(string Link, decimal Amount, string UpiId);
@@ -64,14 +64,17 @@ namespace POSSystem.Billing
         }
 
         // C7b2 / FIX10: capability check following the C6 rule: own list (C3) AND plan (C4) AND, on a shop PC, the signed lease (C5).
-        public async Task<bool> HasCapability(string key)
+        public static async Task<bool> HasCapabilityFor(AppDbContext db, Microsoft.Extensions.Configuration.IConfiguration config,
+            LicenceService licence, int tenantId, string key)
         {
-            var tenant = await _db.Tenants.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.Id == _db.CurrentTenantId);
+            var tenant = await db.Tenants.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId);
             if (tenant == null) return true;
-            if (!PlanCapabilities.Has(tenant, _config, key)) return false;
-            var lease = await _licence.LeaseCapabilities();
+            if (!PlanCapabilities.Has(tenant, config, key)) return false;
+            var lease = await licence.LeaseCapabilities();
             return lease == null || lease.Contains(key);
         }
+
+        public Task<bool> HasCapability(string key) => HasCapabilityFor(_db, _config, _licence, _db.CurrentTenantId, key);
 
         private Task<bool> LoyaltyAllowed() => HasCapability(Capabilities.Loyalty);
 

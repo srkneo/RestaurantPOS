@@ -103,6 +103,14 @@ namespace POSSystem.Models
         public bool KitchenScreenEnabled { get; set; } = true;
         // Simple counter (bakery, sweet shop): dine-in needs no table, takeaway needs no name, and the bill opens as soon as the order is placed.
         public bool SimpleCounter { get; set; }
+        // Token counter pay first: open the bill right after Place order; null follows the outlet type.
+        public bool? PayFirst { get; set; }
+
+        public bool PayFirstFor(string? outletType) => PayFirst ?? outletType switch
+        {
+            "takeaway-counter" or "juice-bar" or "food-truck" or "cloud-kitchen" => true,
+            _ => false
+        };
 
         // The platform owner may open this restaurant as Support to help (payments, refunds and passwords stay blocked).
         public bool AllowSupportAccess { get; set; } = true;
@@ -147,19 +155,19 @@ namespace POSSystem.Models
             switch (preset)
             {
                 case "dine-in":
-                    s.DineInEnabled = true; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.DineIn; s.TakeawayNeedsName = true; s.KitchenScreenEnabled = true; s.SimpleCounter = false;
+                    s.DineInEnabled = true; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.DineIn; s.TakeawayNeedsName = true; s.KitchenScreenEnabled = true; s.SimpleCounter = false; s.PayFirst = false;
                     break;
                 case "cafe":
-                    s.DineInEnabled = true; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = true; s.KitchenScreenEnabled = true; s.SimpleCounter = false;
+                    s.DineInEnabled = true; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = true; s.KitchenScreenEnabled = true; s.SimpleCounter = false; s.PayFirst = false;
                     break;
                 case "takeaway-counter":
-                    s.DineInEnabled = false; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = false; s.KitchenScreenEnabled = true; s.SimpleCounter = false;
+                    s.DineInEnabled = false; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = false; s.KitchenScreenEnabled = true; s.SimpleCounter = false; s.PayFirst = true;
                     break;
                 case "bakery":
-                    s.DineInEnabled = true; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = false; s.KitchenScreenEnabled = false; s.SimpleCounter = true;
+                    s.DineInEnabled = true; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = false; s.KitchenScreenEnabled = false; s.SimpleCounter = true; s.PayFirst = null;
                     break;
                 case "dairy":
-                    s.DineInEnabled = false; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = false; s.KitchenScreenEnabled = false; s.SimpleCounter = true;
+                    s.DineInEnabled = false; s.TakeawayEnabled = true; s.DefaultOrderType = OrderType.Takeaway; s.TakeawayNeedsName = false; s.KitchenScreenEnabled = false; s.SimpleCounter = true; s.PayFirst = null;
                     break;
                 default:
                     throw new ArgumentException($"Unknown preset '{preset}'. Use one of: {string.Join(", ", Presets)}.");

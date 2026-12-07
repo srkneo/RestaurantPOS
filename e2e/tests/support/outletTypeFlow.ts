@@ -115,7 +115,8 @@ export async function verifyOutletTypeFlow(page: Page, spec: OutletTypeSpec) {
 
   await page.getByRole('button', { name: 'Place order' }).click();
   const billDialog = page.getByRole('dialog');
-  if (spec.simpleCounter) {
+  const PAY_FIRST_TYPES = new Set(['takeaway-counter', 'juice-bar', 'food-truck', 'cloud-kitchen']);
+  if (spec.simpleCounter || PAY_FIRST_TYPES.has(spec.type)) {
     await expect(billDialog).toBeVisible();
   } else {
     await expect(page.getByText(/Order placed\. Token \d+/)).toBeVisible();

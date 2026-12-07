@@ -188,6 +188,12 @@ export default function SettingsPage() {
                             </select>
                         </Field>
                         {checkbox('takeawayNeedsName', 'set-needname', 'settings.takeawayNeedsName')}
+                        {!form.simpleCounter && (
+                            <div>
+                                {checkbox('payFirst', 'set-payfirst', 'settings.payFirst')}
+                                <div className="form-text">{t('settings.payFirstHint')}</div>
+                            </div>
+                        )}
                         {checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
                         <h2 className="h5 mb-0">{t(tokensOn ? 'settings.tokens' : 'settings.businessDay')}</h2>
                         {tokensOn && (

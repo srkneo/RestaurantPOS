@@ -1,10 +1,22 @@
 import React from 'react';
+import { useCapabilities } from '../CapabilityContext';
 import { printT, money, billDateTime, halfRate } from './printText';
 import './print.css';
 
 // The printed bill. Everything comes from the saved bill, so a reprint always matches the original.
-export default function BillReceipt({ bill, lang = 'en', width = 80, duplicate = false, qrUrl = null, reviewQrUrl = null, feedbackQrUrl = null }) {
+export default function BillReceipt({
+  bill,
+  lang = 'en',
+  width = 80,
+  duplicate = false,
+  qrUrl = null,
+  reviewQrUrl = null,
+  feedbackQrUrl = null,
+  bigToken = undefined,
+}) {
   const t = printT(lang);
+  const { has } = useCapabilities();
+  const showBigToken = (bigToken ?? has('tokens')) && Number(bill.tokenNumber) > 0;
   const store = bill.store ?? {};
   const regular = bill.taxMode === 'Regular';
   const payments = bill.payments ?? [];
@@ -19,6 +31,12 @@ export default function BillReceipt({ bill, lang = 'en', width = 80, duplicate =
         {store.gstin && <div>{t('print.gstin')}: {store.gstin}</div>}
         {store.fssai && <div>{t('print.fssai')}: {store.fssai}</div>}
         <div className="receipt-title">{t(`print.title.${bill.taxMode}`)}</div>
+        {showBigToken && (
+          <div className="receipt-token-block" data-testid="bill-big-token">
+            <div className="receipt-token-label">{t('print.tokenBig')}</div>
+            <div className="receipt-token-big">{bill.tokenNumber}</div>
+          </div>
+        )}
         {duplicate && <div className="receipt-flag">{t('print.duplicate')}</div>}
         {bill.status === 'Void' && <div className="receipt-flag">{t('print.void')}</div>}
       </div>

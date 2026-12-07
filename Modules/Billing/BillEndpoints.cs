@@ -121,10 +121,13 @@ namespace POSSystem.Billing
                 .WithName("MarkBillPrinted").WithSummary("Count a print of the bill (later prints say DUPLICATE)");
 
             app.MapGet("/api/print-settings", async (AppDbContext db, Microsoft.Extensions.Configuration.IConfiguration config,
-                POSSystem.Platform.LicenceService licence) =>
+                POSSystem.Platform.LicenceService licence, BillService bills) =>
             {
                 if (await LoadOutlet(db) is not { } outlet) return Results.NotFound();
-                var settings = BillService.PrintSettingsOf(outlet);
+                var settings = BillService.PrintSettingsOf(outlet) with
+                {
+                    TokensReady = await bills.HasCapability(POSSystem.Platform.Capabilities.Tokens)
+                };
                 // C7e: no feedback QR on bills when the business does not have feedback.
                 if (settings.FeedbackReady && !await GuestFeedbackEndpoints.FeedbackAllowed(db, config, licence, db.CurrentTenantId))
                     settings = settings with { FeedbackReady = false };

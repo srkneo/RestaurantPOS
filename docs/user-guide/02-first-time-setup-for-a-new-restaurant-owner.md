@@ -39,6 +39,7 @@ What it is for: how your outlet works.
 - **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy, sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop, food truck, fruit and vegetable shop or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)" in your language; ask your provider to change it.
 - **Order types**: dine-in, takeaway or both; which one is the default.
 - **Customer name / phone** for takeaway: off, optional or required.
+- **Open the bill right after Place order (pay first)**: opens the bill window as soon as an order is placed so token-counter customers pay up front (on by default for takeaway counters, juice bars, food trucks and cloud kitchens; hidden for Simple counter shops, which always open the bill).
 - **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
 - **Tokens**: first token number of the day. Only when your business has token numbers; otherwise this part of Settings is called **Business day** and keeps the day start hour, quantity limit, menu text size and time zone.
 - **Quantity limit** per line (stops typing 100 by mistake).
