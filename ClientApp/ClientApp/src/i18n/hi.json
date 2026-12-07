@@ -1522,5 +1522,18 @@
   "platform.unlockedToast": "{name} के लिए मालिक का साइन-इन अनलॉक हुआ।",
   "staff.unlock": "अनलॉक करें",
   "staff.locked": "लॉक",
-  "staff.unlocked": "{name} का साइन-इन अनलॉक हुआ।"
+  "staff.unlocked": "{name} का साइन-इन अनलॉक हुआ।",
+  "printer.nav": "प्रिंटर",
+  "printer.title": "इस डिवाइस पर प्रिंटर",
+  "printer.route": "प्रिंट का तरीका",
+  "printer.route.browser": "ब्राउज़र प्रिंट विंडो",
+  "printer.width": "पेपर की चौड़ाई",
+  "printer.width.shop": "दुकान की सेटिंग इस्तेमाल करें",
+  "printer.width.58": "58 mm",
+  "printer.width.80": "80 mm",
+  "printer.test": "टेस्ट प्रिंट",
+  "printer.testTitle": "टेस्ट प्रिंट",
+  "printer.deviceOnly": "यह पसंद सिर्फ़ इसी डिवाइस पर सेव होती है।",
+  "printer.failed": "प्रिंट नहीं हो सका। जांचें कि प्रिंटर चालू और जुड़ा है या नहीं।",
+  "printer.useWindow": "प्रिंट विंडो इस्तेमाल करें"
 }

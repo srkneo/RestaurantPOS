@@ -19,9 +19,9 @@ export function ToastProvider({ children, duration = 4000 }) {
     }
   }, []);
 
-  const showToast = useCallback((message, variant = 'success') => {
+  const showToast = useCallback((message, variant = 'success', action = null) => {
     const id = nextId++;
-    setToasts((list) => [...list.slice(-2), { id, message, variant }]);
+    setToasts((list) => [...list.slice(-2), { id, message, variant, action }]);
     timers.current.set(id, setTimeout(() => dismiss(id), duration));
     return id;
   }, [dismiss, duration]);
@@ -40,6 +40,11 @@ export function ToastProvider({ children, duration = 4000 }) {
         {toasts.map((x) => (
           <div key={x.id} className={`pos-toast pos-toast-${x.variant}`}>
             <span>{x.message}</span>
+            {x.action && (
+              <button type="button" className="btn btn-sm btn-light ms-2" onClick={() => { x.action.onClick(); dismiss(x.id); }}>
+                {x.action.label}
+              </button>
+            )}
             <button type="button" aria-label={t('common.close')} onClick={() => dismiss(x.id)}>×</button>
           </div>
         ))}

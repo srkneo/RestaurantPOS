@@ -115,7 +115,7 @@ What it is for: a login for every person, so bills and changes show who did them
 
 ## 7. Printer
 
-Bills and KOTs print through the browser's print window. Set the thermal printer as default and paper size to 80 mm (or 58 mm). Do one test print from the POS before opening.
+Bills and KOTs print through the browser's print window by default. On **Admin ▾ → Billing settings** (or **Orders ▾ → Printer** for cashiers and managers), the **Printer on this device** card lets you pick how this phone or PC prints, override paper width (58 or 80 mm) for this device only, and run **Test print** before opening.
 
 ## 8. Try it
 

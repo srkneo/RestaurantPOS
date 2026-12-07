@@ -20,6 +20,7 @@ All project information lives here as Markdown, in the repo. Notion is no longer
 - [Daily startup checklist](daily-startup-checklist.md)
 - [Rename checklist (repo, folder, Docker images, runner)](rename-checklist.md)
 - [Server runbook](../deploy/RUNBOOK.md)
+- [Direct printing and receipt formats](printing.md)
 - [Fixing a bug from a Telegram alert (fix-bug.bat)](fixing-bugs.md)
 - [Load test](../loadtest/README.md)
 

@@ -1522,5 +1522,18 @@
   "platform.unlockedToast": "Owner sign-in unlocked for {name}.",
   "staff.unlock": "Unlock",
   "staff.locked": "Locked",
-  "staff.unlocked": "Sign-in unlocked for {name}."
+  "staff.unlocked": "Sign-in unlocked for {name}.",
+  "printer.nav": "Printer",
+  "printer.title": "Printer on this device",
+  "printer.route": "Print with",
+  "printer.route.browser": "Browser print window",
+  "printer.width": "Paper width",
+  "printer.width.shop": "Use the shop setting",
+  "printer.width.58": "58 mm",
+  "printer.width.80": "80 mm",
+  "printer.test": "Test print",
+  "printer.testTitle": "Test print",
+  "printer.deviceOnly": "This choice is saved on this device only.",
+  "printer.failed": "Could not print. Check the printer is on and paired.",
+  "printer.useWindow": "Use print window"
 }

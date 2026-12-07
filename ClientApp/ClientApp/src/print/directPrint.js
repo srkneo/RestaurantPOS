@@ -1,0 +1,159 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { getPrinter } from './printerSetting';
+import { receiptBytes } from './receiptBytes';
+import BillReceipt from './BillReceipt';
+import KotTicket from './KotTicket';
+import CreditNoteReceipt from './CreditNoteReceipt';
+import DayReport from './DayReport';
+import TestReceipt from './TestReceipt';
+
+const routes = new Map();
+
+export function registerRoute(name, handler) {
+  if (!name || !handler) return;
+  routes.set(name, handler);
+}
+
+export function unregisterRoute(name) {
+  routes.delete(name);
+}
+
+export function availableRoutes(t = (k) => k) {
+  const list = [{ name: 'browser', label: t('printer.route.browser') }];
+  for (const [name, handler] of routes.entries()) {
+    try {
+      if (handler?.available?.()) list.push({ name, label: handler.label ?? name });
+    } catch {
+      // route availability check failed; keep browser fallback available
+    }
+  }
+  return list;
+}
+
+export function documentUrl({ kind, id, round = null, date = '', auto = true }) {
+  const autoQuery = auto ? 'auto=1' : '';
+  if (kind === 'bill') return `/print/bill/${id}${autoQuery ? `?${autoQuery}` : ''}`;
+  if (kind === 'kot') {
+    const params = [];
+    if (autoQuery) params.push(autoQuery);
+    if (round && Number(round) > 1) params.push(`round=${round}`);
+    return `/print/kot/${id}${params.length ? `?${params.join('&')}` : ''}`;
+  }
+  if (kind === 'credit-note') return `/print/credit-note/${id}${autoQuery ? `?${autoQuery}` : ''}`;
+  if (kind === 'day') {
+    const params = [];
+    if (date) params.push(`date=${encodeURIComponent(date)}`);
+    if (autoQuery) params.push(autoQuery);
+    return `/print/day${params.length ? `?${params.join('&')}` : ''}`;
+  }
+  if (kind === 'test') return `/print/test${autoQuery ? `?${autoQuery}` : ''}`;
+  throw new Error(`Unknown print kind: ${kind}`);
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
+  const settings = await fetchJson('/api/print-settings');
+  const widthMm = widthOverride ?? settings.paperWidth ?? 80;
+  const lang = settings.printLanguage ?? 'en';
+
+  if (kind === 'bill') {
+    const bill = await fetchJson(`/api/bills/${id}`);
+    const showQr = settings.upiReady && bill.status === 'Unpaid' && Number(bill.amountDue) > 0;
+    const qrUrl = showQr ? `/api/bills/${id}/upi-qr.svg?due=${bill.amountDue}` : null;
+    const reviewQrUrl = settings.reviewReady && bill.status !== 'Void' ? '/api/review-qr.svg' : null;
+    const feedbackQrUrl = settings.feedbackReady && bill.status !== 'Void'
+      ? `/api/bills/${id}/feedback-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null;
+    return {
+      widthMm,
+      lang,
+      node: React.createElement(BillReceipt, {
+        bill,
+        lang,
+        width: widthMm,
+        duplicate: bill.printCount > 0,
+        qrUrl,
+        reviewQrUrl,
+        feedbackQrUrl,
+      }),
+    };
+  }
+  if (kind === 'kot') {
+    const order = await fetchJson(`/api/orders/${id}`);
+    return { widthMm, lang, node: React.createElement(KotTicket, { order, lang, width: widthMm, round }) };
+  }
+  if (kind === 'credit-note') {
+    const note = await fetchJson(`/api/credit-notes/${id}`);
+    return { widthMm, lang, node: React.createElement(CreditNoteReceipt, { note, lang, width: widthMm }) };
+  }
+  if (kind === 'day') {
+    const query = date ? `?date=${encodeURIComponent(date)}` : '';
+    const report = await fetchJson(`/api/reports/day${query}`);
+    return { widthMm, lang, node: React.createElement(DayReport, { report, lang, width: widthMm }) };
+  }
+  const about = await fetchJson('/api/about').catch(() => ({}));
+  return { widthMm, lang, node: React.createElement(TestReceipt, { businessName: about?.productName || 'AllInOne POS', width: widthMm }) };
+}
+
+async function renderOffScreen(node) {
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-10000px';
+  host.style.top = '0';
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  root.render(node);
+  await new Promise((r) => setTimeout(r, 0));
+  return {
+    element: host.firstElementChild || host,
+    cleanup: () => {
+      root.unmount();
+      host.remove();
+    },
+  };
+}
+
+export async function printDocument({ kind, id = null, round = null, date = '', auto = true, showToast = null, t = (k) => k }) {
+  const url = documentUrl({ kind, id, round, date, auto });
+  const setting = getPrinter();
+  const route = setting.route !== 'browser' ? routes.get(setting.route) : null;
+
+  if (!route || !route.available?.()) {
+    window.open(url, '_blank', 'noopener');
+    return { ok: true, route: 'browser' };
+  }
+
+  let unmount = null;
+  try {
+    const { widthMm, lang, node } = await loadElementAndMeta({ kind, id, round, date }, setting.widthMm);
+    const rendered = await renderOffScreen(node);
+    unmount = rendered.cleanup;
+    const bytes = await receiptBytes({ element: rendered.element, widthMm, lang });
+    await route.send(bytes, { kind, id, round, date, widthMm, lang, setting });
+    if (kind === 'bill' && id != null) {
+      await fetch(`/api/bills/${id}/printed`, { method: 'POST' }).catch(() => {});
+    }
+    return { ok: true, route: setting.route };
+  } catch (err) {
+    if (showToast) {
+      const msg = t('printer.failed');
+      const actionLabel = t('printer.useWindow');
+      showToast(
+        msg === 'printer.failed' ? 'Could not print. Check the printer is on and paired.' : msg,
+        'error',
+        {
+          label: actionLabel === 'printer.useWindow' ? 'Use print window' : actionLabel,
+          onClick: () => window.open(url, '_blank', 'noopener'),
+        },
+      );
+    }
+    return { ok: false, error: err };
+  } finally {
+    if (unmount) unmount();
+  }
+}

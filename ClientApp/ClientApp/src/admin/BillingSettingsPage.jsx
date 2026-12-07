@@ -4,6 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import DiscountLimitCard from './DiscountLimitCard';
 import ApprovalRulesCard from './ApprovalRulesCard';
+import PrinterSettingsCard from '../print/PrinterSettingsCard';
 import { readErrors, send, Field } from '../ui/forms';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import '../components/OrderHistory.css';
@@ -224,6 +225,7 @@ export default function BillingSettingsPage() {
             )}
             {loadState === 'ready' && <DiscountLimitCard />}
             {loadState === 'ready' && <ApprovalRulesCard />}
+            <PrinterSettingsCard />
             <ConfirmDialog open={askTax} title={t('confirm.taxTitle')} message={t('confirm.taxText')} confirmLabel={t('confirm.taxYes')}
                 onCancel={() => setAskTax(false)} onConfirm={doSave} />
         </main>

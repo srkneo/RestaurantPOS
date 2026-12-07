@@ -9,6 +9,7 @@ import Pager, { usePaged } from '../ui/Pager';
 import RowMenu from '../ui/RowMenu';
 import { formatMoney, parseServerDate } from '../ui/format';
 import { useCapabilities } from '../CapabilityContext';
+import { printDocument } from '../print/directPrint';
 import './OrderHistory.css';
 
 const REASONS = ['reasonCustomerLeft', 'reasonWrongOrder', 'reasonOutOfStock', 'reasonOther'];
@@ -302,7 +303,7 @@ const OrderHistory = () => {
                           <>
                             <button type="button" className="btn btn-primary btn-sm px-3" onClick={() => setBillOrderId(order.id)}>{t('bill.bill')}</button>
                             {showKitchenOrTokens && (
-                              <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => window.open(`/print/kot/${order.id}?auto=1`, '_blank', 'noopener')}>{t('bill.kot')}</button>
+                              <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => printDocument({ kind: 'kot', id: order.id, showToast, t })}>{t('bill.kot')}</button>
                             )}
                           </>
                         )}

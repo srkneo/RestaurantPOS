@@ -14,6 +14,7 @@ export const LICENCES = [
   { name: '@fortawesome/fontawesome-svg-core', part: 'web', licence: 'MIT', url: 'https://github.com/FortAwesome/Font-Awesome' },
   { name: '@fortawesome/free-solid-svg-icons', part: 'web', licence: 'CC-BY-4.0', url: 'https://fontawesome.com/license/free' },
   { name: '@fortawesome/react-fontawesome', part: 'web', licence: 'MIT', url: 'https://github.com/FortAwesome/react-fontawesome' },
+  { name: 'html-to-image', part: 'web', licence: 'MIT', url: 'https://github.com/bubkoo/html-to-image' },
   // Server
   { name: '.NET and ASP.NET Core', part: 'server', licence: 'MIT', url: 'https://github.com/dotnet/aspnetcore' },
   { name: 'Entity Framework Core', part: 'server', licence: 'MIT', url: 'https://github.com/dotnet/efcore' },

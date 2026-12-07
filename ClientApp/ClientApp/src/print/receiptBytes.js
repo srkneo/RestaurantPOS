@@ -1,0 +1,13 @@
+import { align, concat, cut, dotsFor, feed, imageBytes, init, text } from './escpos';
+import { renderToCanvas } from './renderReceipt';
+
+const hasNonAscii = (lines) => Array.isArray(lines) && lines.some((l) => /[^\x00-\x7f]/.test(String(l ?? '')));
+
+export async function receiptBytes({ element = null, widthMm = 80, lang = 'en', textLines = null, textOnly = false } = {}) {
+  if ((textOnly || !element) && lang === 'en' && Array.isArray(textLines) && !hasNonAscii(textLines)) {
+    return concat(init(), align(0), text(`${textLines.join('\n')}\n`), feed(3), cut());
+  }
+  const widthDots = dotsFor(widthMm);
+  const canvas = await renderToCanvas(element, widthDots);
+  return concat(init(), align(1), imageBytes(canvas, widthDots), feed(3), cut());
+}
