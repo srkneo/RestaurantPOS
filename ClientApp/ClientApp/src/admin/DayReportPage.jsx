@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import DayReport from '../print/DayReport';
+import { printDocument } from '../print/directPrint';
 import { formatMoney } from '../ui/format';
 
 const qty = (n) => Number(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 3 });
@@ -11,6 +13,7 @@ import '../components/DayClosePage.css';
 // Owner's end-of-day (Z) report for one business day, shown as it prints.
 export default function DayReportPage() {
   const t = useT();
+  const { showToast } = useToast();
   const [date, setDate] = useState('');
   const [state, setState] = useState({ status: 'loading' });
 
@@ -41,7 +44,7 @@ export default function DayReportPage() {
 
   useEffect(() => { load(''); }, [load]);
 
-  const print = () => window.open(`/print/day?date=${state.report.businessDate}&auto=1`, '_blank', 'noopener');
+  const print = () => printDocument({ kind: 'day', date: state.report.businessDate, showToast, t });
 
   // The day in a few lines for the owner or a partner, opened in WhatsApp (they choose who to send it to).
   const share = () => {

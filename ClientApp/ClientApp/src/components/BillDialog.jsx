@@ -10,6 +10,7 @@ import { billWhatsAppUrl, cleanIndianMobile, whatsAppNumber } from './billShare'
 import LoyaltyPanel from './LoyaltyPanel';
 import DialogHeader from '../ui/DialogHeader';
 import { useCapabilities } from '../CapabilityContext';
+import { printDocument } from '../print/directPrint';
 
 export const METHODS = ['Cash', 'Upi'];
 const VOID_ROLES = ['manager', 'admin'];
@@ -305,7 +306,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     });
   };
 
-  const openPrint = () => window.open(`/print/bill/${bill.id}?auto=1`, '_blank', 'noopener');
+  const openPrint = () => printDocument({ kind: 'bill', id: bill.id, showToast, t });
 
   // Printing a bill again needs a manager PIN when a cashier does it.
   const printBill = () => {
@@ -330,7 +331,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const creditDone = (note) => {
     setCrediting(false);
     showToast(t('credit.createdToast', { number: note.number }));
-    window.open(`/print/credit-note/${note.id}?auto=1`, '_blank', 'noopener');
+    printDocument({ kind: 'credit-note', id: note.id, showToast, t });
     onChanged?.();
     load();
   };

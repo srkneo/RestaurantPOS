@@ -25,8 +25,9 @@ import BillingSettingsPage from './admin/BillingSettingsPage';
 import SubscriptionPage from './admin/SubscriptionPage';
 import PlatformPage from './admin/PlatformPage';
 import StoreBrand from './ui/StoreBrand';
-import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage } from './print/PrintPages';
+import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage, PrintTestPage } from './print/PrintPages';
 import PublicBillPage from './print/PublicBillPage';
+import PrinterSettingsPage from './print/PrinterSettingsPage';
 import DayClosePage from './components/DayClosePage';
 import DayReportPage from './admin/DayReportPage';
 import ReportsPage from './admin/ReportsPage';
@@ -109,6 +110,7 @@ function AppHeader() {
           can(POS_ROLES) && { to: '/customers', label: t('nav.customers') },
           can(POS_ROLES) && { to: '/day-close', label: t('nav.dayClose') },
           can(POS_ROLES) && { to: '/expenses', label: t('nav.expenses') },
+          can(POS_ROLES) && { to: '/printer', label: t('printer.nav') },
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.kitchen')} icon="utensils" items={[
           can(KITCHEN_ROLES) && { to: '/kitchen', label: t('nav.kitchen') },
@@ -205,10 +207,12 @@ function Layout() {
         <Route path="/platform/tenants/:id/activity" element={<RequireRole roles={PLATFORM_ROLES}><PlatformActivityLogPage /></RequireRole>} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/printer" element={<RequireRole roles={POS_ROLES}><PrinterSettingsPage /></RequireRole>} />
         <Route path="/print/bill/:id" element={<RequireRole roles={POS_ROLES}><PrintBillPage /></RequireRole>} />
         <Route path="/print/kot/:id" element={<RequireRole roles={[...CAPTAIN_ROLES, 'kitchen']}><PrintKotPage /></RequireRole>} />
         <Route path="/print/day" element={<RequireRole roles={MENU_ROLES}><PrintDayPage /></RequireRole>} />
         <Route path="/print/credit-note/:id" element={<RequireRole roles={POS_ROLES}><PrintCreditNotePage /></RequireRole>} />
+        <Route path="/print/test" element={<RequireRole roles={POS_ROLES}><PrintTestPage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </ErrorBoundary>

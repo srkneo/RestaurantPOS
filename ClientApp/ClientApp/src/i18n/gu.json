@@ -1522,5 +1522,18 @@
   "platform.unlockedToast": "{name} માટે માલિકનું સાઇન-ઇન અનલૉક થયું.",
   "staff.unlock": "અનલૉક કરો",
   "staff.locked": "લૉક",
-  "staff.unlocked": "{name} માટે સાઇન-ઇન અનલૉક થયું."
+  "staff.unlocked": "{name} માટે સાઇન-ઇન અનલૉક થયું.",
+  "printer.nav": "પ્રિન્ટર",
+  "printer.title": "આ ઉપકરણ પર પ્રિન્ટર",
+  "printer.route": "પ્રિન્ટ કરવાની રીત",
+  "printer.route.browser": "બ્રાઉઝર પ્રિન્ટ વિન્ડો",
+  "printer.width": "પેપરની પહોળાઈ",
+  "printer.width.shop": "દુકાનનું સેટિંગ વાપરો",
+  "printer.width.58": "58 mm",
+  "printer.width.80": "80 mm",
+  "printer.test": "ટેસ્ટ પ્રિન્ટ",
+  "printer.testTitle": "ટેસ્ટ પ્રિન્ટ",
+  "printer.deviceOnly": "આ પસંદગી ફક્ત આ ઉપકરણમાં જ સચવાય છે.",
+  "printer.failed": "પ્રિન્ટ થઈ શક્યું નહીં. પ્રિન્ટર ચાલુ અને જોડાયેલું છે કે નહીં તે તપાસો.",
+  "printer.useWindow": "પ્રિન્ટ વિન્ડો વાપરો"
 }

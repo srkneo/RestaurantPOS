@@ -15,6 +15,7 @@ import './POSMenu.css';
 import { useAuth } from '../AuthContext';
 import { saveOffline, isUnreachable } from '../offline/orderQueue';
 import { readMenuCache, writeMenuCache } from '../offline/menuCache';
+import { printDocument } from '../print/directPrint';
 
 const MAX_QTY = 99;
 
@@ -569,7 +570,7 @@ const POSMenu = () => {
                 <button type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => setBillOrderId(lastPlaced.id)}>{t('bill.billAndPay')}</button>
               )}
               <button type="button" className="btn btn-outline-secondary btn-sm px-3"
-                onClick={() => window.open(`/print/kot/${lastPlaced.id}?auto=1${lastPlaced.round > 1 ? `&round=${lastPlaced.round}` : ''}`, '_blank', 'noopener')}>
+                onClick={() => printDocument({ kind: 'kot', id: lastPlaced.id, round: lastPlaced.round > 1 ? lastPlaced.round : null, showToast, t })}>
                 {t('bill.printKot')}
               </button>
             </div>
