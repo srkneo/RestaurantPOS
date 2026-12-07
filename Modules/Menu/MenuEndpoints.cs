@@ -14,7 +14,8 @@ namespace POSSystem.Menu
     public record CategoryDto(int Id, string Name, int SortOrder, bool IsActive, string? AvailableFrom = null, string? AvailableTo = null);
     public record CategoryRequest(string? Name, int SortOrder, bool IsActive = true, string? AvailableFrom = null, string? AvailableTo = null);
     public record MenuItemAdminDto(int Id, string Name, decimal Price, int? CategoryId, string Category, string? Description,
-        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null);
+        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null,
+        string? PhotoCredit = null, string? PhotoCreditUrl = null);
     public record MenuItemRequest(string? Name, decimal Price, int? CategoryId, string? Description, bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder,
         int? StationId = null, string? SellUnit = null);
     public record AvailabilityRequest(bool IsAvailable);
@@ -84,11 +85,15 @@ namespace POSSystem.Menu
             {
                 var categories = await db.MenuCategories.ToDictionaryAsync(c => c.Id);
                 var items = await db.MenuItems.Where(m => m.OutletId == db.CurrentOutletId && !m.IsDeleted).ToListAsync();
-                var photoVersions = await MenuPhotos.VersionsFor(db, items.Select(m => m.Id).ToList());
+                var photoMeta = await MenuPhotos.MetaFor(db, items.Select(m => m.Id).ToList());
                 return Results.Ok(items
                     .OrderBy(m => m.CategoryId.HasValue && categories.TryGetValue(m.CategoryId.Value, out var c) ? c.SortOrder : int.MaxValue)
                     .ThenBy(m => m.SortOrder).ThenBy(m => m.Name)
-                    .Select(m => ToDto(m, photoVersions.TryGetValue(m.Id, out var pv) ? pv : null)));
+                    .Select(m =>
+                    {
+                        photoMeta.TryGetValue(m.Id, out var meta);
+                        return ToDto(m, meta?.Version, meta?.Credit, meta?.CreditUrl);
+                    }));
             }).WithName("GetMenuAdminItems").WithSummary("List all menu items, including sold out");
 
             admin.MapPost("/items", async (MenuItemRequest req, AppDbContext db) =>
@@ -152,11 +157,12 @@ namespace POSSystem.Menu
             app.MapStationEndpoints();
             app.MapComboEndpoints();
             app.MapMenuPhotoEndpoints();
+            app.MapPixabayPhotoEndpoints();
             return app;
         }
 
-        private static MenuItemAdminDto ToDto(MenuItem m, long? photoVersion = null) =>
-            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion);
+        private static MenuItemAdminDto ToDto(MenuItem m, long? photoVersion = null, string? photoCredit = null, string? photoCreditUrl = null) =>
+            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion, photoCredit, photoCreditUrl);
 
         private static void Apply(MenuItem item, MenuItemRequest req, MenuCategory category)
         {
