@@ -21,12 +21,14 @@ reads Platform -> Menu MenuSyncServer.cs ItemAddOns
 reads Platform -> Menu MenuSyncServer.cs ItemVariants
 reads Platform -> Menu MenuSyncServer.cs KitchenStations
 reads Platform -> Menu MenuSyncServer.cs MenuCategories
+reads Platform -> Menu MenuSyncServer.cs MenuItemPhotos
 reads Platform -> Menu MenuSyncServer.cs MenuItems
 reads Platform -> Menu MenuSyncShop.cs ComboParts
 reads Platform -> Menu MenuSyncShop.cs ItemAddOns
 reads Platform -> Menu MenuSyncShop.cs ItemVariants
 reads Platform -> Menu MenuSyncShop.cs KitchenStations
 reads Platform -> Menu MenuSyncShop.cs MenuCategories
+reads Platform -> Menu MenuSyncShop.cs MenuItemPhotos
 reads Platform -> Menu MenuSyncShop.cs MenuItems
 reads Platform -> Orders DemoData.cs KitchenOrders
 reads Platform -> Orders DemoData.cs RestaurantTables
@@ -75,6 +77,8 @@ uses Core -> Menu AppDbContext.Audit.cs MenuItem
 uses Core -> Menu AppDbContext.Combos.cs ComboPart
 uses Core -> Menu AppDbContext.MenuOptions.cs ItemAddOn
 uses Core -> Menu AppDbContext.MenuOptions.cs ItemVariant
+uses Core -> Menu AppDbContext.MenuPhotos.cs MenuItem
+uses Core -> Menu AppDbContext.MenuPhotos.cs MenuItemPhoto
 uses Core -> Menu AppDbContext.Stations.cs KitchenStation
 uses Core -> Menu AppDbContext.cs MenuCategory
 uses Core -> Menu AppDbContext.cs MenuItem
@@ -113,6 +117,7 @@ uses Orders -> Menu QrOrdering.cs Combos
 uses Orders -> Menu QrOrdering.cs IMenuItemService
 uses Orders -> Menu QrOrdering.cs MenuHours
 uses Orders -> Menu QrOrdering.cs MenuOptions
+uses Orders -> Menu QrOrdering.cs MenuPhotos
 uses Orders -> Menu QrOrdering.cs PosMenuItemDto
 uses Platform -> Billing DemoData.cs AddPaymentRequest
 uses Platform -> Billing DemoData.cs BillService
@@ -130,6 +135,7 @@ uses Platform -> Menu MenuSyncShop.cs ItemVariant
 uses Platform -> Menu MenuSyncShop.cs KitchenStation
 uses Platform -> Menu MenuSyncShop.cs MenuCategory
 uses Platform -> Menu MenuSyncShop.cs MenuItem
+uses Platform -> Menu MenuSyncShop.cs MenuItemPhoto
 uses Platform -> Orders DemoData.cs IOrderService
 uses Platform -> Orders DemoData.cs OrderItemRequest
 uses Platform -> Orders DemoData.cs OrderRequest
