@@ -310,6 +310,7 @@ namespace POSSystem.Services
             {
                 order.Status = OrderStatus.Received;
                 order.ReadyAt = null;
+                order.CalledAt = null;
             }
             if (bill != null) await POSSystem.Billing.BillService.RefreshUnpaid(_context, bill, order);
             order.Version++;
@@ -389,7 +390,11 @@ namespace POSSystem.Services
             if (Stage(from.Status) < Stage(order.Status))
             {
                 order.Status = from.Status;
-                if (order.Status != OrderStatus.Ready) order.ReadyAt = null;
+                if (order.Status != OrderStatus.Ready)
+                {
+                    order.ReadyAt = null;
+                    order.CalledAt = null;
+                }
             }
             order.Version++;
 
@@ -434,6 +439,7 @@ namespace POSSystem.Services
                 Status = order.Status,
                 PreparingAt = order.PreparingAt,
                 ReadyAt = order.ReadyAt,
+                CalledAt = order.CalledAt,
                 BusinessDate = businessDate,
                 ClientOrderId = Guid.NewGuid(),
                 Version = 1,

@@ -142,6 +142,9 @@ namespace POSSystem.Models
         // Receipt printer: 58 or 80 mm paper; bills and KOTs in English (en), Gujarati (gu) or Hindi (hi).
         public int PaperWidth { get; set; } = 80;
         public string PrintLanguage { get; set; } = "en";
+        // Token screen announcement: off, chime or voice; voice language en, hi or gu.
+        public string TokenSound { get; set; } = "voice";
+        public string TokenVoiceLanguage { get; set; } = "en";
         // Owner quick buttons in the POS weight/volume dialog (grams for kg, ml for litre); empty/null uses 250, 500, 1000.
         public int[]? QuickAmountsKg { get; set; }
         public int[]? QuickAmountsLitre { get; set; }

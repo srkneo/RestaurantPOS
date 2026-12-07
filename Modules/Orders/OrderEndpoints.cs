@@ -4,11 +4,14 @@ using System.Globalization;
 using System.Linq;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using POSSystem.Data;
 using POSSystem.Dtos;
+using POSSystem.Hubs;
 using POSSystem.Interfaces;
+using POSSystem.Models;
 using POSSystem.Platform;
 using POSSystem.Services;
 
@@ -107,6 +110,29 @@ namespace POSSystem.Orders
             app.MapPost("/api/orders/{id:int}/split", async (int id, SplitOrderRequest request, IOrderService orderService) =>
                 await Change(() => orderService.Split(id, request.Lines, request.Version), order => Results.Ok(order.ToDto())))
                 .WithName("SplitOrder").WithSummary("Move some items of an order to a new order with its own bill");
+
+            // Mapped outside /api/orders because UsePosAuth blocks POST under /api/orders for kitchen staff.
+            app.MapPost("/api/tokens/{orderId:int}/call", async (int orderId, AppDbContext db, IHubContext<OrderHub> hub) =>
+            {
+                var order = await db.KitchenOrders.FirstOrDefaultAsync(o => o.Id == orderId && o.OutletId == db.CurrentOutletId);
+                if (order == null) return Results.NotFound();
+                if (order.Status != OrderStatus.Ready)
+                    return Results.Conflict(new { code = "not-ready", message = "Only a ready token can be called." });
+                var now = DateTime.UtcNow;
+                if (order.CalledAt.HasValue && (now - order.CalledAt.Value) < TimeSpan.FromSeconds(10))
+                    return Results.Json(new { code = "call-too-soon", message = "Please wait a few seconds before calling this token again." },
+                        statusCode: StatusCodes.Status429TooManyRequests);
+                order.CalledAt = now;
+                await db.SaveChangesAsync();
+                await hub.Clients.Group($"tenant-{order.TenantId}").SendAsync("TokenCalled",
+                    new { orderId = order.Id, tokenNumber = order.TokenNumber, calledAt = now });
+                return Results.Ok(new { orderId = order.Id, tokenNumber = order.TokenNumber, calledAt = now });
+            })
+            .WithTags("Orders")
+            .WithName("CallReadyToken")
+            .WithSummary("Call a ready token out loud again on the token screen")
+            .RequireAuthorization(p => p.RequireRole("kitchen", "cashier", "manager", "admin"))
+            .RequireCapability(Capabilities.Tokens);
 
             return app;
         }
