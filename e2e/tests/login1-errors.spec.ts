@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { OWNER_EMAIL, OWNER_PASSWORD, STAFF_PASSWORD, addStaff, ownerApi, signIn, uid } from './support/pos';
 
-test('LOGIN1: locked after 5 wrong tries, countdown shows, owner unlocks on Staff page, staff signs in', async ({ browser }) => {
+test('LOGIN1/LOGIN2: locked after 5 wrong tries, Sign in stays enabled, owner unlocks, same tab signs in', async ({ browser }) => {
   const api = await ownerApi();
   const staff = await addStaff(api, 'cashier', `LockUI ${uid()}`);
 
@@ -20,12 +20,13 @@ test('LOGIN1: locked after 5 wrong tries, countdown shows, owner unlocks on Staf
   await staffPage.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(staffPage.getByRole('alert')).toContainText(/Too many wrong tries\. Try again in \d{2}:\d{2}/);
-  await expect(staffPage.getByRole('button', { name: /Try again in \d{2}:\d{2}/ })).toBeDisabled();
+  await expect(staffPage.getByRole('alert')).toContainText('If you were unlocked, just sign in.');
+  await expect(staffPage.getByRole('button', { name: 'Sign in' })).toBeEnabled();
 
   await staffPage.reload();
   await expect(staffPage.getByRole('alert')).toContainText(/Too many wrong tries\. Try again in \d{2}:\d{2}/);
-  await expect(staffPage.getByRole('button', { name: /Try again in \d{2}:\d{2}/ })).toBeDisabled();
-  await staffCtx.close();
+  await expect(staffPage.getByRole('alert')).toContainText('If you were unlocked, just sign in.');
+  await expect(staffPage.getByRole('button', { name: 'Sign in' })).toBeEnabled();
 
   const ownerCtx = await browser.newContext();
   const ownerPage = await ownerCtx.newPage();
@@ -39,9 +40,9 @@ test('LOGIN1: locked after 5 wrong tries, countdown shows, owner unlocks on Staf
   await expect(ownerPage.getByText(/Sign-in unlocked/)).toBeVisible();
   await ownerCtx.close();
 
-  const recoveredCtx = await browser.newContext();
-  const recoveredPage = await recoveredCtx.newPage();
-  await signIn(recoveredPage, staff.email, STAFF_PASSWORD);
-  await expect(recoveredPage).toHaveURL(/\/pos$/);
-  await recoveredCtx.close();
+  // Back in the same still-counting-down tab (no reload / incognito needed): right password signs in
+  await staffPage.getByLabel('Password').fill(STAFF_PASSWORD);
+  await staffPage.getByRole('button', { name: 'Sign in' }).click();
+  await expect(staffPage).toHaveURL(/\/pos$/);
+  await staffCtx.close();
 });
