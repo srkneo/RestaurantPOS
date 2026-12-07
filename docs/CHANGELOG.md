@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.8 (7 Dec 2026): Cash and UPI only, clear sign-in messages and browser error reporting
+
+- **Payments are Cash and UPI only**: removed the card payment option from billing, refunds, tips, reports, help pages, the front page, pricing and the user guide; historical card payments still count on reports and Tally only when above zero.
+- **Clear sign-in messages and lockout countdown**: five wrong password tries lock sign-in for 15 minutes with a live `mm:ss` countdown and unlock buttons on **Admin ▾ → Staff** (owners) and **Businesses → More** (platform); switched-off accounts and businesses explain why after entering the right password, and expired subscriptions never block sign-in.
+- **Cleaner subscription cards**: gave cards on **Admin ▾ → Subscription** consistent inner spacing.
+- **Behind the scenes**: added browser crash reporting, noise filtering, automatic chunk-error recovery and hidden source maps for faster issue fixes, plus the operations handover guide (`docs/handover.md`).
+
 ## v2.5.7 (6 Dec 2026): subscription UPI payments, two price tiers and clearer error alerts
 
 - **Pay by UPI QR from Admin → Subscription**: owners and managers choose Monthly or Yearly, scan the QR with the exact tier amount (or tap **Pay with UPI app** on a phone), and tap **I have paid** to extend at once while support checks the payment.
