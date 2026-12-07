@@ -6,7 +6,7 @@ What it is for: all of today's orders in one list.
 
 - Search by token or table; pages of 20.
 - Each order shows status (Received, Preparing, Ready, Delivered, Completed, Cancelled), table/customer, items and total.
-- Open an order to bill it, mark Food delivered / Handed over, cancel (before cooking), move, merge or split. For counter shops without **Kitchen screen** or **Tokens**, paying the bill in full completes the order at once and **Handed over** / **KOT** buttons are hidden.
+- Open an order to bill it, mark Food delivered / Handed over, tap **Call again** on a Ready takeaway order (to repeat its voice call on the token screen), cancel (before cooking), move, merge or split. For counter shops without **Kitchen screen** or **Tokens**, paying the bill in full completes the order at once and **Handed over** / **KOT** buttons are hidden.
 
 ## Day close – Orders ▾ → Day close
 

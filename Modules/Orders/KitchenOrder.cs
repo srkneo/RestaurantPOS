@@ -44,6 +44,7 @@ namespace POSSystem.Models
 
         public DateTime? PreparingAt { get; set; }
         public DateTime? ReadyAt { get; set; }
+        public DateTime? CalledAt { get; set; }
         public DateTime? CompletedAt { get; set; }
 
         // When staff tapped Customer left: from then on this order no longer holds its table.

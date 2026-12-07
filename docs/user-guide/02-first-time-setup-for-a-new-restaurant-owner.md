@@ -41,7 +41,7 @@ What it is for: how your outlet works.
 - **Customer name / phone** for takeaway: off, optional or required.
 - **Open the bill right after Place order (pay first)**: opens the bill window as soon as an order is placed so token-counter customers pay up front (on by default for takeaway counters, juice bars, food trucks and cloud kitchens; hidden for Simple counter shops, which always open the bill).
 - **Kitchen screen**: comes with the outlet type (your provider switches it). Without it, a paid order closes at once.
-- **Tokens**: first token number of the day. Only when your business has token numbers; otherwise this part of Settings is called **Business day** and keeps the day start hour, quantity limit, menu text size and time zone.
+- **Tokens**: first token number of the day, **Call ready tokens on the token screen** (Off / Chime / Chime and voice) and **Voice language** (English, Hindi or Gujarati). Only when your business has token numbers; otherwise this part of Settings is called **Business day** and keeps the day start hour, quantity limit, menu text size and time zone.
 - **Quantity limit** per line (stops typing 100 by mistake).
 - **Quick amounts for kg (grams)** and **Quick amounts for litre (ml)**: the quick buttons shown in the **How much?** window when an item is sold by weight or volume (up to 8 whole numbers from `1` to `100000`, e.g. `5, 100, 150, 250, 500, 1000`, saved in ascending order; leave blank for `250, 500, 1000`).
 - **Approvals**: the biggest discount a cashier may give without a manager PIN; whether a bill reprint needs a PIN.

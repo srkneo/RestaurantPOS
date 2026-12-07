@@ -136,7 +136,6 @@ namespace RestaurantPOS.Tests
         private static readonly HashSet<string> UiOnly = new(StringComparer.Ordinal)
         {
             Capabilities.KitchenScreen,  // reads shared order endpoints; screen hidden by C8
-            Capabilities.Tokens,         // reads shared order endpoints; screen hidden by C8
             Capabilities.SellByWeight,   // menu item display/unit option on POS and menu form
             Capabilities.SimpleCounter   // POS mode setting controlled on the client
         };

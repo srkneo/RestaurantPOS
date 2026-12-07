@@ -13,7 +13,7 @@ namespace POSSystem.Platform
     public record StoreSummaryDto(string RestaurantName, string OutletName, bool HasLogo);
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
-        bool? AllowSupportAccess = null, bool? PayFirst = null)
+        bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -93,6 +93,10 @@ namespace POSSystem.Platform
             if (dto.FirstToken is < 1 or > 9999) errors["firsttoken"] = new[] { "The first token must be from 1 to 9999." };
             if (dto.MenuTextSize != null && dto.MenuTextSize is not ("small" or "normal" or "large"))
                 errors["menutextsize"] = new[] { "Choose small, normal or large." };
+            if (dto.TokenSound != null && dto.TokenSound is not ("off" or "chime" or "voice"))
+                errors["tokensound"] = new[] { "Choose off, chime or voice." };
+            if (dto.TokenVoiceLanguage != null && dto.TokenVoiceLanguage is not ("en" or "hi" or "gu"))
+                errors["tokenvoicelanguage"] = new[] { "Choose en, hi or gu." };
             if (dto.HasQuickAmountsKg)
             {
                 var (_, err) = ParseQuickAmounts(dto.QuickAmountsKg);
@@ -146,7 +150,9 @@ namespace POSSystem.Platform
             var s = outlet.GetSettings();
             return new OutletSettingsDto(outlet.TimeZone, outlet.BusinessDayStartHour, s.DineInEnabled, s.TakeawayEnabled, s.DefaultOrderType,
                 s.TakeawayNeedsName, s.MaxItemQuantity, s.FirstToken, s.KitchenScreenEnabled, s.MenuTextSize, s.SimpleCounter, s.AllowSupportAccess,
-                s.PayFirstFor(outletType))
+                s.PayFirstFor(outletType),
+                string.IsNullOrEmpty(s.TokenSound) ? "voice" : s.TokenSound,
+                string.IsNullOrEmpty(s.TokenVoiceLanguage) ? "en" : s.TokenVoiceLanguage)
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -168,6 +174,8 @@ namespace POSSystem.Platform
             if (dto.SimpleCounter is bool simpleCounter) s.SimpleCounter = simpleCounter;
             if (dto.AllowSupportAccess is bool allowSupport) s.AllowSupportAccess = allowSupport;
             if (dto.PayFirst is bool payFirst) s.PayFirst = payFirst;
+            if (dto.TokenSound != null) s.TokenSound = dto.TokenSound;
+            if (dto.TokenVoiceLanguage != null) s.TokenVoiceLanguage = dto.TokenVoiceLanguage;
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)
