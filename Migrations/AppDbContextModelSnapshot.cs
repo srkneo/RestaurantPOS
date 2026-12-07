@@ -1992,6 +1992,44 @@ namespace RestaurantPOS.Migrations
                     b.ToTable("MenuItems");
                 });
 
+            modelBuilder.Entity("POSSystem.Models.MenuItemPhoto", b =>
+                {
+                    b.Property<int>("MenuItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Credit")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("CreditUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("MenuItemId");
+
+                    b.HasIndex("TenantId", "OutletId");
+
+                    b.ToTable("MenuItemPhotos");
+                });
+
             modelBuilder.Entity("POSSystem.Models.OrderCounter", b =>
                 {
                     b.Property<int>("TenantId")
@@ -2780,6 +2818,15 @@ namespace RestaurantPOS.Migrations
                     b.HasOne("POSSystem.Models.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("POSSystem.Models.MenuItemPhoto", b =>
+                {
+                    b.HasOne("POSSystem.Models.MenuItem", null)
+                        .WithOne()
+                        .HasForeignKey("POSSystem.Models.MenuItemPhoto", "MenuItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

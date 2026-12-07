@@ -151,6 +151,7 @@ namespace POSSystem.Data
             ConfigureSubscriptions(modelBuilder);
             ConfigureMenuOptions(modelBuilder);
             ConfigureStations(modelBuilder);
+            ConfigureMenuPhotos(modelBuilder);
             ConfigureTips(modelBuilder);
             ConfigureCombos(modelBuilder);
             ConfigureExpenses(modelBuilder);
