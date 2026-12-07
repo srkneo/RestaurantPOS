@@ -14,7 +14,7 @@ namespace POSSystem.Menu
     public record CategoryDto(int Id, string Name, int SortOrder, bool IsActive, string? AvailableFrom = null, string? AvailableTo = null);
     public record CategoryRequest(string? Name, int SortOrder, bool IsActive = true, string? AvailableFrom = null, string? AvailableTo = null);
     public record MenuItemAdminDto(int Id, string Name, decimal Price, int? CategoryId, string Category, string? Description,
-        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false);
+        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null);
     public record MenuItemRequest(string? Name, decimal Price, int? CategoryId, string? Description, bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder,
         int? StationId = null, string? SellUnit = null);
     public record AvailabilityRequest(bool IsAvailable);
@@ -32,9 +32,11 @@ namespace POSSystem.Menu
                 // Time-based menu: items of a category outside its serving hours are not offered right now.
                 var closed = await MenuHours.ClosedCategoryIds(db);
                 var items = (await menuItemService.GetMenuItems()).Where(i => i.CategoryId == null || !closed.Contains(i.CategoryId.Value)).ToList();
-                var options = await MenuOptions.ForItems(db, items.Select(i => i.Id).ToList());
-                var includes = await Combos.IncludesFor(db, items.Select(i => i.Id).ToList());
-                return Results.Ok(items.Select(i => MenuOptions.ToPosDto(i, options, includes)).ToList());
+                var itemIds = items.Select(i => i.Id).ToList();
+                var options = await MenuOptions.ForItems(db, itemIds);
+                var includes = await Combos.IncludesFor(db, itemIds);
+                var photoVersions = await MenuPhotos.VersionsFor(db, itemIds);
+                return Results.Ok(items.Select(i => MenuOptions.ToPosDto(i, options, includes, photoVersions)).ToList());
             })
                 .WithName("GetMenuItems").WithSummary("List menu items with their sizes and extras");
 
@@ -82,10 +84,11 @@ namespace POSSystem.Menu
             {
                 var categories = await db.MenuCategories.ToDictionaryAsync(c => c.Id);
                 var items = await db.MenuItems.Where(m => m.OutletId == db.CurrentOutletId && !m.IsDeleted).ToListAsync();
+                var photoVersions = await MenuPhotos.VersionsFor(db, items.Select(m => m.Id).ToList());
                 return Results.Ok(items
                     .OrderBy(m => m.CategoryId.HasValue && categories.TryGetValue(m.CategoryId.Value, out var c) ? c.SortOrder : int.MaxValue)
                     .ThenBy(m => m.SortOrder).ThenBy(m => m.Name)
-                    .Select(ToDto));
+                    .Select(m => ToDto(m, photoVersions.TryGetValue(m.Id, out var pv) ? pv : null)));
             }).WithName("GetMenuAdminItems").WithSummary("List all menu items, including sold out");
 
             admin.MapPost("/items", async (MenuItemRequest req, AppDbContext db) =>
@@ -148,11 +151,12 @@ namespace POSSystem.Menu
             app.MapMenuOptionsEndpoints();
             app.MapStationEndpoints();
             app.MapComboEndpoints();
+            app.MapMenuPhotoEndpoints();
             return app;
         }
 
-        private static MenuItemAdminDto ToDto(MenuItem m) =>
-            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite);
+        private static MenuItemAdminDto ToDto(MenuItem m, long? photoVersion = null) =>
+            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion);
 
         private static void Apply(MenuItem item, MenuItemRequest req, MenuCategory category)
         {

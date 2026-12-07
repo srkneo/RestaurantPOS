@@ -24,7 +24,8 @@ namespace POSSystem.Platform
     public record SyncCategory(int Id, string Name, int SortOrder, bool IsActive, string? AvailableFrom, string? AvailableTo);
     public record SyncStation(int Id, string Name, int SortOrder, bool IsActive);
     public record SyncItem(int Id, string Name, decimal Price, int? CategoryId, string Category, int? StationId, string? Description,
-        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, string SellUnit = "piece", bool IsFavorite = false);
+        bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null);
+    public record SyncPhotoDto(string ContentType, string BytesBase64, string? Credit, string? CreditUrl, long UpdatedAtTicks);
     public record SyncOption(int Id, int MenuItemId, string Name, decimal Price, int SortOrder, bool IsAvailable);
     public record SyncComboPart(int ComboItemId, int PartItemId, int Quantity);
 
@@ -49,8 +50,12 @@ namespace POSSystem.Platform
                 .Select(x => new SyncCategory(x.Id, x.Name, x.SortOrder, x.IsActive, Time(x.AvailableFrom), Time(x.AvailableTo))).ToList();
             var stations = (await db.KitchenStations.IgnoreQueryFilters().AsNoTracking().Where(x => x.TenantId == tenantId).OrderBy(x => x.Id).ToListAsync(ct))
                 .Select(x => new SyncStation(x.Id, x.Name, x.SortOrder, x.IsActive)).ToList();
+            var photoVersions = await db.MenuItemPhotos.IgnoreQueryFilters().AsNoTracking()
+                .Where(x => x.TenantId == tenantId)
+                .ToDictionaryAsync(x => x.MenuItemId, x => x.UpdatedAt.Ticks, ct);
             var items = (await db.MenuItems.IgnoreQueryFilters().AsNoTracking().Where(x => x.TenantId == tenantId && !x.IsDeleted).OrderBy(x => x.Id).ToListAsync(ct))
-                .Select(x => new SyncItem(x.Id, x.Name, x.Price, x.CategoryId, x.Category, x.StationId, x.Description, x.IsVeg, x.IsAvailable, x.TaxRate, x.SortOrder, x.SellUnit, x.IsFavorite)).ToList();
+                .Select(x => new SyncItem(x.Id, x.Name, x.Price, x.CategoryId, x.Category, x.StationId, x.Description, x.IsVeg, x.IsAvailable, x.TaxRate, x.SortOrder, x.SellUnit, x.IsFavorite,
+                    photoVersions.TryGetValue(x.Id, out var pv) ? pv : null)).ToList();
             var itemIds = items.Select(x => x.Id).ToHashSet();
             var variants = (await db.ItemVariants.IgnoreQueryFilters().AsNoTracking().Where(x => x.TenantId == tenantId).OrderBy(x => x.Id).ToListAsync(ct))
                 .Where(x => itemIds.Contains(x.MenuItemId))
@@ -94,6 +99,29 @@ namespace POSSystem.Platform
                 .AllowAnonymous().RequireRateLimiting(RateLimits.Login)
                 .WithTags("Licence")
                 .WithName("GetShopMenu").WithSummary("A shop PC linked to a cloud restaurant fetches that restaurant's menu");
+
+            app.MapPost("/api/licence/menu/photos/{cloudItemId:int}", async (int cloudItemId, MenuSyncRequest request, AppDbContext db, IConfiguration config, CancellationToken ct) =>
+            {
+                if (string.IsNullOrWhiteSpace(config["Licence:PrivateKey"])) return Results.NotFound(new { message = "The licence server is not switched on here." });
+                var key = (request.Key ?? "").Trim().ToUpperInvariant();
+                var deviceId = (request.DeviceId ?? "").Trim();
+                if (key.Length == 0 || deviceId.Length is 0 or > 64) return Results.BadRequest(new { message = "The licence key or device id is missing." });
+
+                var licence = await db.ShopLicences.AsNoTracking().FirstOrDefaultAsync(x => x.Key == key, ct);
+                if (licence is null) return Results.NotFound(new { message = "This licence key is not known." });
+                if (licence.Revoked || DateTime.UtcNow > licence.PaidUntil) return Results.Json(new { message = "This licence is not active." }, statusCode: 403);
+                if (licence.DeviceId is null || licence.DeviceId != deviceId)
+                    return Results.Json(new { message = "This licence key belongs to another PC." }, statusCode: 403);
+                if (licence.TenantId is not int tenantId) return Results.NotFound();
+
+                var photo = await db.MenuItemPhotos.IgnoreQueryFilters().AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.TenantId == tenantId && p.MenuItemId == cloudItemId, ct);
+                if (photo is null) return Results.NotFound();
+                return Results.Ok(new SyncPhotoDto(photo.ContentType, Convert.ToBase64String(photo.Bytes), photo.Credit, photo.CreditUrl, photo.UpdatedAt.Ticks));
+            })
+                .AllowAnonymous().RequireRateLimiting(RateLimits.Login)
+                .WithTags("Licence")
+                .WithName("GetShopMenuItemPhoto").WithSummary("A shop PC linked to a cloud business fetches one menu item photo");
 
             var group = app.MapGroup("/api/platform/licences").RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole)).WithTags("Platform");
 

@@ -76,13 +76,25 @@ namespace POSSystem.Orders
                 var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == table.TenantId);
                 var closed = await MenuHours.ClosedCategoryIds(db);
                 var items = (await menu.GetMenuItems()).Where(i => i.CategoryId == null || !closed.Contains(i.CategoryId.Value)).ToList();
-                var options = await MenuOptions.ForItems(db, items.Select(i => i.Id).ToList());
-                var includes = await Combos.IncludesFor(db, items.Select(i => i.Id).ToList());
+                var itemIds = items.Select(i => i.Id).ToList();
+                var options = await MenuOptions.ForItems(db, itemIds);
+                var includes = await Combos.IncludesFor(db, itemIds);
+                var photoVersions = await MenuPhotos.VersionsFor(db, itemIds);
                 // C7e: without QR ordering the guest still sees the menu, but cannot order.
                 var ordering = outlet.GetSettings().QrOrderingEnabled && await QrAllowed(db, config, licence, table.TenantId);
                 return Results.Ok(new QrMenuDto(tenant?.Name ?? string.Empty, outlet.Name, table.TableNumber,
-                    ordering, items.Select(i => MenuOptions.ToPosDto(i, options, includes)).ToList()));
+                    ordering, items.Select(i => MenuOptions.ToPosDto(i, options, includes, photoVersions)).ToList()));
             }).WithName("GetQrMenu").WithSummary("Menu for a guest who scanned a table's QR code");
+
+            guest.MapGet("/items/{id:int}/photo", async (string token, int id, HttpContext context, AppDbContext db, TenantStatus tenants) =>
+            {
+                var table = await Open(db, tenants, token);
+                if (table == null) return Results.NotFound();
+                var photo = await MenuPhotos.FindPhotoForOutlet(db, id, table.OutletId);
+                if (photo == null) return Results.NotFound();
+                context.Response.Headers.CacheControl = "public, max-age=86400";
+                return Results.File(photo.Bytes, photo.ContentType);
+            }).WithName("GetQrMenuItemPhoto").WithSummary("Serve a menu item photo on a table's QR menu");
 
             guest.MapPost("/order", async (string token, QrOrderRequest request, AppDbContext db, TenantStatus tenants, IOrderService orders,
                 IConfiguration config, LicenceService licence) =>
