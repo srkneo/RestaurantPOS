@@ -62,5 +62,6 @@ From v2.5.1 the footer at the bottom of every screen and the About page always s
 ## Server jobs to remember
 
 - Add TELEGRAM_TOKEN and TELEGRAM_CHAT_ID to ~/pos/.env on the server and run ./[deploy.sh](http://deploy.sh) <version> to switch on the sign-in code and the 10 AM reminders.
+- Optional menu stock photos (`Pixabay__ApiKey`): add `Pixabay__ApiKey=<your-key>` to `~/pos/.env` to enable **Find photo** on Menu item dialogs (`Find photo` stays hidden when empty). Free Pixabay keys allow 100 requests per 60 seconds; searches are cached for 24 hours on the server and picked images are downloaded and stored locally in the database.
 - Nightly bill check re-adds the day's bills and alerts on any mismatch.
 - Test logins are on the page "AWS server – restaurants and logins".
