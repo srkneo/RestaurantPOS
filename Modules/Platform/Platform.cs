@@ -149,6 +149,10 @@ namespace POSSystem.Models
         public int[]? QuickAmountsKg { get; set; }
         public int[]? QuickAmountsLitre { get; set; }
         public bool ShowPosPhotos { get; set; } = true;
+        // PRN4 shop PC edition: printer the server prints to for every phone: none, network (address) or usb (device).
+        public string ShopPrinterTarget { get; set; } = "none";
+        public string? ShopPrinterAddress { get; set; }
+        public string? ShopPrinterDevice { get; set; }
 
         public static readonly string[] Presets = { "dine-in", "cafe", "takeaway-counter", "bakery", "dairy" };
 

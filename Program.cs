@@ -118,6 +118,7 @@ try
     app.MapReviewLinkEndpoints();
     app.MapGuestFeedbackEndpoints();
     app.MapDiscountLimitEndpoints();
+    app.MapShopPrinterEndpoints();
     app.MapApprovalRulesEndpoints();
     app.MapApprovalEndpoints();
     app.MapLicenceEndpoints();

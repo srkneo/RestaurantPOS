@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import { getPrinter, setPrinter } from './printerSetting';
@@ -6,11 +6,20 @@ import { availableRoutes, printDocument } from './directPrint';
 import { ANDROID_APP_RELEASES_URL } from './routes/androidApp';
 import { chooseBlePrinter, CHUNK_SIZES, DEFAULT_CHUNK } from './routes/ble';
 import { chooseSerialPrinter, BAUD_RATES, DEFAULT_BAUD } from './routes/serial';
+import { onShopPcChange, refreshShopPc } from './routes/shopPc';
+import ShopPrinterSettings from './ShopPrinterSettings';
 
 export default function PrinterSettingsCard() {
   const t = useT();
   const { showToast } = useToast();
   const [setting, setSetting] = useState(() => getPrinter());
+  const [, setShopPcSeen] = useState(0);
+  // PRN4: ask the server once whether a shop PC printer exists (after the page's own requests), then list it.
+  useEffect(() => {
+    const off = onShopPcChange(() => setShopPcSeen((n) => n + 1));
+    const timer = setTimeout(() => { refreshShopPc(); }, 0);
+    return () => { off(); clearTimeout(timer); };
+  }, []);
   const routes = availableRoutes(t);
 
   const onRouteChange = (e) => {
@@ -127,6 +136,7 @@ export default function PrinterSettingsCard() {
           {t('printer.test')}
         </button>
       </div>
+      <ShopPrinterSettings />
     </section>
   );
 }
