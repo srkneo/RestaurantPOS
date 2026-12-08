@@ -91,6 +91,10 @@ More outlet types and integrations must not make the system fragile. Every chang
 - A new capability needs a short design note in docs/ before its first task.
 - No outside service is called from the core directly.
 
+## Kitchen screen pairing (KDS1a)
+
+A TV or tablet opens `/pair` and calls `POST /api/kitchen-pair/start` (anonymous): it gets a 6-digit code (10 minutes, unique among live codes, at most 2,000 live) and a secret `pairId`, and polls `GET /api/kitchen-pair/{pairId}` every few seconds. The owner types the code under **Admin → Staff → Pair kitchen screen** (`POST /api/staff/kitchen-pair`, admin role, `kitchen-screen` capability): either a new device user (role kitchen, `IsDevice`, random e-mail at `device.allinone-pos.local`, a password nobody sees) or an existing kitchen screen. The next poll signs that device in exactly like a device login (persistent cookie, 30 days) and forgets the code (one use). Wrong codes: 404; more than 5 within 10 minutes per owner: 429. **Sign out this screen** (`POST /api/staff/{id}/sign-out-device`) changes the security stamp, so the screen is back on the login page within about a minute. Codes live in memory (`KitchenPairing` singleton, like `AppTwoFactor`); a restart only loses codes younger than 10 minutes.
+
 ## Plan
 
 Each phase is small Aider steps. Claude writes the tests that prove nothing broke.
