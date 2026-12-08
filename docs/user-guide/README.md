@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.13 (8 Dec 2026).
+> Version covered: 2.5.14 (9 Dec 2026).
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -25,6 +25,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 
 ## What is new
 
+- **v2.5.14 (9 Dec 2026)**: kitchen screen with a TV remote or keyboard (arrows, OK, 1-9) and the screen stays on; one printer on the shop PC for every phone (shop PC edition); web side of the Android app printer.
 - **v2.5.13 (8 Dec 2026)**: print straight to a Bluetooth (BLE) printer from Chrome on Android or a PC, or to a USB or paired Bluetooth printer on a Windows computer (**Printer on this device → Choose printer**).
 - **v2.5.12 (8 Dec 2026)**: paste (Ctrl+V) or drag and drop a dish photo in Add/Edit item; Find photo previews show; POS tiles on PC keep name and price under photos; pair a kitchen screen with a 6-digit code (**Admin ▾ → Staff → Pair kitchen screen**).
 - **v2.5.11 (8 Dec 2026)**: **Find photo** works on the live site once the owner adds a free Pixabay key on the server (`PIXABAY_API_KEY` in `~/pos/.env`); server part of kitchen screen pairing with a 6-digit code.

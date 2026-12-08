@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.14 (9 Dec 2026): Kitchen screen with a TV remote, one printer on the shop PC for every phone
+
+- **Kitchen screen with a TV remote or keyboard**: arrow keys move between tickets, **OK** (or **Enter**) does the next step (Start cooking, then Mark ready), number keys 1-9 jump to a ticket. The chosen ticket has a thick green ring. The kitchen and token screens keep the display on.
+- **Printer on the shop PC (shop PC edition)**: the owner sets a network printer (its address on the shop network) or a USB printer under **Admin ▾ → Billing**; every phone and tablet then prints to it with **Print with → Printer on the shop PC**, nothing to install.
+- **Ready for the AllInOne POS Android app**: inside the app, **This app's printer** prints to printers paired in Android Bluetooth settings (the app itself comes next).
+- **Behind the scenes**: every change is now also checked by SonarQube Cloud for bugs and security issues.
+
 ## v2.5.13 (8 Dec 2026): Print straight to Bluetooth and USB printers from Chrome
 
 - **Bluetooth printer (BLE) from Chrome**: on Android or a PC with Chrome/Edge, set **Print with** to **Bluetooth printer (BLE)** under **Printer on this device**, tap **Choose printer** once, and bills and KOTs print without the print window. If text comes out garbled, try a smaller **Chunk size**.
