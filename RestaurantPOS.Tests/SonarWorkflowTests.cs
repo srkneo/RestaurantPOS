@@ -83,6 +83,16 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
+        public void SQ1b_No_Unquoted_Run_Value_Contains_Colon_Space()
+        {
+            // PR #382: `run: echo "Sonar skipped: no token"` is invalid YAML (": " inside a plain value),
+            // so GitHub never started the Sonar job. Use a block (|) or quote the whole value.
+            var bad = new Regex(@"(?m)^\s*(?:-\s*)?run: (?![""'|>])[^\n]*: ");
+            foreach (var file in Directory.GetFiles(Path.Combine(RepoRoot(), ".github", "workflows"), "*.yml"))
+                Assert.False(bad.IsMatch(File.ReadAllText(file).Replace("\r\n", "\n")), $"Unquoted ': ' in a run value: {Path.GetFileName(file)}");
+        }
+
+        [Fact]
         public void SQ1_Has_Time_Limits_So_It_Is_Never_Stuck()
         {
             var y = Workflow();
