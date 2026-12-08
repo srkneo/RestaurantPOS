@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import CloudMenuBanner from './CloudMenuBanner';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
@@ -11,7 +11,7 @@ import ComboDialog from './ComboDialog';
 import RecipeDialog from './RecipeDialog';
 import StockLinkDialog from './StockLinkDialog';
 import PhotoSearchDialog from './PhotoSearchDialog';
-import { resizePhotoToJpeg } from './menuPhoto';
+import { resizePhotoToJpeg, checkPhotoFile, pickPhotoFromTransfer } from './menuPhoto';
 import { useCapabilities } from '../CapabilityContext';
 import FormDialog from '../ui/FormDialog';
 import RowMenu from '../ui/RowMenu';
@@ -78,6 +78,7 @@ export default function MenuPage() {
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState(null);
   const [photoSearchOpen, setPhotoSearchOpen] = useState(false);
   const [photoSearchAvailable, setPhotoSearchAvailable] = useState(null);
+  const [photoDragOver, setPhotoDragOver] = useState(false);
   // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
   const { has } = useCapabilities();
   const [search, setSearch] = useState('');
@@ -167,10 +168,13 @@ export default function MenuPage() {
     return fetch(`${API}/items/${itemId}/photo`, { method: 'PUT', body: fd });
   };
 
-  const handlePhotoSelect = async (e) => {
-    const picked = e.target.files?.[0];
-    e.target.value = '';
-    if (!picked) return;
+  // IMG1g: the file picker, paste (Ctrl+V) and drag and drop all go through the same checks and the same 600x600 JPEG re-encode.
+  const acceptPhotoFile = async (picked) => {
+    const bad = checkPhotoFile(picked);
+    if (bad) {
+      setErrors((prev) => ({ ...prev, general: t(`menu.photo.${bad}`) }));
+      return;
+    }
     setPhotoBusy(true);
     setErrors((prev) => ({ ...prev, general: undefined }));
     try {
@@ -193,11 +197,58 @@ export default function MenuPage() {
           return url;
         });
       }
-    } catch {
-      setErrors({ general: t('pos.networkError') });
+    } catch (err) {
+      setErrors({ general: err?.code === 'badSize' ? t('menu.photo.badSize') : t('pos.networkError') });
     } finally {
       setPhotoBusy(false);
     }
+  };
+  const acceptPhotoRef = useRef(acceptPhotoFile);
+  acceptPhotoRef.current = acceptPhotoFile;
+
+  const handlePhotoSelect = async (e) => {
+    const picked = e.target.files?.[0];
+    e.target.value = '';
+    if (!picked) return;
+    await acceptPhotoRef.current(picked);
+  };
+
+  const showPhotoProblem = (key) => setErrors((prev) => ({ ...prev, general: t(`menu.photo.${key}`) }));
+
+  // Paste anywhere in the open item dialog. Plain text is left alone, so pasting into Name or Description still works.
+  useEffect(() => {
+    if (dialog !== 'item' || photoSearchOpen) return undefined;
+    const onPaste = (e) => {
+      const picked = pickPhotoFromTransfer(e.clipboardData);
+      const target = e.target;
+      const editable = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (picked.file) {
+        e.preventDefault();
+        acceptPhotoRef.current(picked.file);
+      } else if (picked.error === 'onlyImages') {
+        e.preventDefault();
+        showPhotoProblem('onlyImages');
+      } else if (picked.error === 'noLinks' && !editable) {
+        showPhotoProblem('noLinks');
+      }
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialog, photoSearchOpen]);
+
+  const onPhotoDragOver = (e) => {
+    e.preventDefault();
+    if (!photoBusy) setPhotoDragOver(true);
+  };
+  const onPhotoDragLeave = () => setPhotoDragOver(false);
+  const onPhotoDrop = (e) => {
+    e.preventDefault();
+    setPhotoDragOver(false);
+    if (photoBusy) return;
+    const picked = pickPhotoFromTransfer(e.dataTransfer);
+    if (picked.file) acceptPhotoRef.current(picked.file);
+    else showPhotoProblem(picked.error ?? 'onlyImages');
   };
 
   const handleRemovePhoto = async () => {
@@ -463,7 +514,9 @@ export default function MenuPage() {
 
       <FormDialog open={dialog === 'item'} title={current ? t('menu.editItem', { name: current.name }) : t('menu.addItem')} submitLabel={t('staff.save')}
         busy={busy} error={generalError} onCancel={() => { if (!photoSearchOpen) close(); }} onSubmit={save}>
-        <div className="pos-photo-box">
+        <div className={`pos-photo-box${photoDragOver ? ' is-drop' : ''}`} aria-describedby="item-photo-paste-hint"
+          onDragEnter={onPhotoDragOver} onDragOver={onPhotoDragOver} onDragLeave={onPhotoDragLeave} onDrop={onPhotoDrop}>
+          {photoDragOver && <span className="pos-photo-drop-label">{t('menu.photo.dropHere')}</span>}
           <div className="pos-photo-preview">
             {current?.photoVersion != null ? (
               <img src={`/api/menu/items/${current.id}/photo?v=${current.photoVersion}`} alt="" />
@@ -489,6 +542,7 @@ export default function MenuPage() {
               </button>
             )}
             {photoBusy && <span className="pos-hint mb-0">{t('menu.photo.saving')}</span>}
+            <span id="item-photo-paste-hint" className="pos-hint mb-0 d-block w-100">{t('menu.photo.pasteHint')}</span>
             {current?.photoCredit && current?.photoCreditUrl && (
               <a href={current.photoCreditUrl} target="_blank" rel="noopener noreferrer" className="small text-muted d-block w-100">
                 {t('menu.photo.creditBy', { name: current.photoCredit })}
