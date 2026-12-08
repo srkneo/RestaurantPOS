@@ -14,6 +14,16 @@ What it is for: how the business is doing.
 > 📷 Screenshot: Reports page
 > 
 
+## Sales analysis – Reports ▾ → Analysis (owner/manager)
+
+Use **Analysis** to compare sales trends across up to two years (pick **This week**, **This month**, **Last month**, **This year**, **Last 12 months**, or **Custom** dates and **Day / Week / Month / Year** grouping). Every chart has a **Show as table** button.
+
+- **Sales over time**: bar chart of net sales for each day, week, month, or year bucket.
+- **Top items share / Categories / Payment methods**: donut charts showing revenue split by top dishes, categories, and Cash/UPI methods.
+- **Weekdays vs weekend**: compares average sales per day on Monday–Friday against Saturday–Sunday so you can spot weekend peaks and stock accordingly.
+- **Day of week / Hours of the day**: shows which days bring higher average revenue and which hours have the most bills.
+- **Selling more / less than before**: lists dishes whose quantity rose or fell most compared with the previous period (ignoring tiny items with fewer than 5 sold in both periods).
+
 ## Day report (Z report)
 
 From **Reports ▾ → Day report (Z report)** or from Day close: the end-of-day summary as it prints, with **Print Z report** and **Share on WhatsApp**.

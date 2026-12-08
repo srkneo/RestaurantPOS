@@ -31,6 +31,7 @@ import PrinterSettingsPage from './print/PrinterSettingsPage';
 import DayClosePage from './components/DayClosePage';
 import DayReportPage from './admin/DayReportPage';
 import ReportsPage from './admin/ReportsPage';
+import AnalysisPage from './admin/AnalysisPage';
 import FeedbackListPage from './admin/FeedbackListPage';
 import ActivityLogPage, { PlatformActivityLogPage } from './admin/ActivityLogPage';
 import ExpensesPage from './components/ExpensesPage';
@@ -124,6 +125,7 @@ function AppHeader() {
         <NavGroup label={t('nav.group.reports')} icon="chart-line" items={[
           can(MENU_ROLES) && { to: '/reports/day', label: t('nav.dayReport') },
           can(MENU_ROLES) && { to: '/admin/reports', label: t('nav.reports') },
+          can(MENU_ROLES) && { to: '/admin/analysis', label: t('nav.analysis') },
           can(MENU_ROLES) && { to: '/admin/feedback', label: t('nav.feedback') },
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.admin')} icon="gear" items={adminMenuItems(user.roles, t, licenceRequired)} />
@@ -176,6 +178,7 @@ function Layout() {
         <Route path="/day-close" element={<RequireRole roles={POS_ROLES}><DayClosePage /></RequireRole>} />
         <Route path="/reports/day" element={<RequireRole roles={MENU_ROLES}><DayReportPage /></RequireRole>} />
         <Route path="/admin/reports" element={<RequireRole roles={MENU_ROLES}><ReportsPage /></RequireRole>} />
+        <Route path="/admin/analysis" element={<RequireRole roles={MENU_ROLES}><AnalysisPage /></RequireRole>} />
         <Route path="/admin/feedback" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="feedback"><FeedbackListPage /></RequireCapability></RequireRole>} />
         <Route path="/expenses" element={<RequireRole roles={POS_ROLES}><RequireCapability capability="expenses"><ExpensesPage /></RequireCapability></RequireRole>} />
         <Route path="/stock" element={<RequireRole roles={STOCK_ROLES}><RequireCapability capability="stock"><StockPage /></RequireCapability></RequireRole>} />
