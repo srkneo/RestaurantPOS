@@ -21,7 +21,9 @@
       "/api/admin/feedback",
       "/api/admin/feedback.csv",
       "/api/admin/feedback-setting",
-      "/api/admin/review-link"
+      "/api/admin/review-link",
+      "/api/print",
+      "/api/admin/shop-printer"
     ],
     "files": [
       "Modules/Billing/BillService.cs",
