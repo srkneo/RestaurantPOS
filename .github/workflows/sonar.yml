@@ -21,7 +21,8 @@ jobs:
       # Dependabot and fork pull requests get no secrets: skip and pass, so they are not blocked.
       - name: Sonar skipped without a token
         if: env.SONAR_TOKEN == ''
-        run: echo "Sonar skipped: no token"
+        run: |
+          echo "Sonar skipped: no token"
       - uses: actions/checkout@v7
         if: env.SONAR_TOKEN != ''
         with:
