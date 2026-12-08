@@ -23,6 +23,13 @@ When the platform owner links this shop PC's licence to a business in the cloud,
 
 - The features this PC may use (tables, kitchen screen, stock, loyalty ...) come with the licence, signed by the cloud, so they also work offline. A PC linked to a cloud business gets that business's features; a change by your provider reaches the PC the next time it is online. A PC that is not linked keeps every feature, as before.
 
+## Printer on the shop PC – Admin ▾ → Billing
+
+- Every phone and tablet in the shop can print bills and KOTs on one printer connected to the shop PC, with nothing to install on the phones.
+- Under **Printer on the shop PC** choose **Network printer (IP address)** and type the printer's address, like `192.168.1.50:9100` (it is printed on the printer's self-test page), or **USB printer** for a printer plugged into the PC (`/dev/usb/lp0`). Tap **Test print on the shop PC**.
+- On each phone or tablet, under **Printer on this device**, set **Print with** to **Printer on the shop PC**.
+- A USB printer needs one line in the PC's setup the first time; your provider adds it (see docs/printing.md).
+
 ## Updates
 
 - The PC updates itself at **3:30 AM** if a newer version is out (shop PCs wait 2 days after a release so cloud users try it first).

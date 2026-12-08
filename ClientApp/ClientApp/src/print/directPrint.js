@@ -5,6 +5,7 @@ import { receiptBytes } from './receiptBytes';
 import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
 import { bleRoute } from './routes/ble';
 import { serialRoute } from './routes/serial';
+import { shopPcRoute } from './routes/shopPc';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -15,6 +16,7 @@ const routes = new Map();
 routes.set('android-app', androidAppRoute);
 routes.set('ble', bleRoute);
 routes.set('serial', serialRoute);
+routes.set('shop-pc', shopPcRoute);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -162,6 +164,9 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
         notFound: ['printer.notFound', 'No Bluetooth printer chosen. Tap Choose printer.'],
         serialNotFound: ['printer.serialNotFound', 'No printer chosen on this computer. Tap Choose printer.'],
         usbBusy: ['printer.usbBusy', 'Windows is using this USB printer. Use the print window, or pick a USB-serial printer.'],
+        shopNoPrinter: ['printer.shopNoPrinter', 'No printer is set up on the shop PC.'],
+        shopNoAnswer: ['printer.shopNoAnswer', 'Printer did not answer.'],
+        shopNoUsb: ['printer.shopNoUsb', 'USB printer not found on the shop PC.'],
       };
       const [key, fallback] = (err && Object.hasOwn(known, err.code) && known[err.code])
         || ['printer.failed', 'Could not print. Check the printer is on and paired.'];

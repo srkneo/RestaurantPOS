@@ -16,7 +16,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | --- | --- | --- |
 | Browser print window | All phones, tablets and PCs (default) | PRN0 |
 | Android printer app | Android phones/tablets via Open ESC/POS Print Service | Done (PRN1) |
-| Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | PRN4 |
+| Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | Done (PRN4) |
 | Bluetooth BLE printer | Android / desktop Chrome / Edge with Web Bluetooth | Done (PRN2) |
 | Built-in printer (app) | AllInOne POS Android app wrapper | APP1a |
 | USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | Done (PRN3) |
@@ -55,6 +55,14 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - WebUSB fallback (only when Web Serial is missing): printer-class USB devices (class 7), 16 KB chunks to the bulk OUT endpoint. On Windows a USB printer with its own Windows driver usually cannot be claimed: the toast says **Windows is using this USB printer** and offers **Use print window**; print through the Windows driver instead.
 - No printer chosen, or the browser forgot the permission: toast **No printer chosen on this computer. Tap Choose printer.** with **Use print window**.
 - Real-printer test (Mahesh, Windows 11): pair the 58 mm printer over Bluetooth, choose its port, Test print at 9600.
+
+## Printer on the shop PC (PRN4, shop PC edition only)
+
+- Phones and tablets send the ESC/POS bytes to the POS server on the shop PC (`POST /api/print/raw`, at most 512 KB), which sends them to the printer. Nothing to install on the phones. Listed in **Print with** as **Printer on the shop PC** only when the server says one is set up (`GET /api/print/shop-printer`). The cloud answers 404: it cannot reach a shop's network.
+- Owner setup (**Admin ▾ → Billing**, block **Printer on the shop PC**, shown only on a shop PC): **Network printer** with its address on the shop network, like `192.168.1.50:9100` (10.x, 172.16-31.x or 192.168.x only; port 9100 if left out). Find the address on the printer's self-test page (hold the feed button while switching it on). **USB printer**: device `/dev/usb/lp0`. **Test print on the shop PC** saves and prints a test slip.
+- USB on the shop PC: the app container must see the printer. Add to the `api` service in the shop PC `docker-compose.yml`: `devices: ["/dev/usb/lp0:/dev/usb/lp0"]`, then restart (`docker compose up -d`).
+- Errors: no printer set up (409, code `no-shop-printer`) "No printer is set up on the shop PC."; network printer off or wrong address (5 s timeout, 502) "Printer did not answer."; USB missing (502) "USB printer not found on the shop PC." Each shows **Use print window**.
+- Kitchen and waiter screens may print only KOTs (403 for other kinds). Code: `Modules/Billing/ShopPrinter.cs`, `src/print/routes/shopPc.js`, `src/print/ShopPrinterSettings.jsx`; tests `ShopPrinterTests.cs`, `ShopPcPrint.test.jsx`, `e2e/tests/prn4-shop-pc-printer.spec.ts`.
 
 ## Real-printer test checklist (PRN1 Android)
 
