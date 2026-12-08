@@ -17,7 +17,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | Browser print window | All phones, tablets and PCs (default) | PRN0 |
 | Android printer app | Android phones/tablets via Open ESC/POS Print Service | Done (PRN1) |
 | Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | PRN4 |
-| Bluetooth BLE printer | Android / desktop Chrome with Web Bluetooth | PRN2 |
+| Bluetooth BLE printer | Android / desktop Chrome / Edge with Web Bluetooth | Done (PRN2) |
 | Built-in printer (app) | AllInOne POS Android app wrapper | APP1a |
 | USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | PRN3 |
 
@@ -36,6 +36,15 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 > 
 
 - How it works: serialises the rendered bill/KOT with inlined `print.css` and `data:` images (no login needed), gzips JSON `[html]`, and opens `intent://#Intent;scheme=print-intent;S.content=<base64>;end`. If the app is missing (page stays visible after 1.5 s), shows a toast with **Use print window** fallback.
+
+## Bluetooth printer (BLE) from Chrome (PRN2)
+
+- Listed in **Print with** only where the browser has Web Bluetooth (Android Chrome/Edge, desktop Chrome/Edge). iPhone and Firefox do not list it (`src/print/routes/ble.js`).
+- Setup on each device: set **Print with** to **Bluetooth printer (BLE)**, tap **Choose printer**, pick the printer in the Bluetooth list. The name is saved on this device (`pos.printer.deviceName`); later prints need no chooser.
+- Sends ESC/POS bytes (same `receiptBytes` as PRN1) in chunks (**Chunk size** 20/100/180/512, default 180). Tries the common printer services (`18f0`, `e7810a71…`, `49535343…`, `ff00`) and uses the first writable characteristic. One reconnect resumes at the failed chunk; the link drops after 60 s idle.
+- No printer chosen, or the browser forgot it: toast **No Bluetooth printer chosen. Tap Choose printer.** with **Use print window**.
+- Printers that are Bluetooth Classic only (SPP, no BLE) are not found here: use the Android printer app (PRN1) or, on Windows, pair it to get a COM port for PRN3.
+- Real-printer test (Mahesh): Test print at chunk 180; if text is garbled or cut, try 100, then 20.
 
 ## Real-printer test checklist (PRN1 Android)
 

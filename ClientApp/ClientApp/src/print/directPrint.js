@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { getPrinter } from './printerSetting';
 import { receiptBytes } from './receiptBytes';
 import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
+import { bleRoute } from './routes/ble';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -11,6 +12,7 @@ import TestReceipt from './TestReceipt';
 
 const routes = new Map();
 routes.set('android-app', androidAppRoute);
+routes.set('ble', bleRoute);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -154,10 +156,14 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
     return { ok: true, route: setting.route };
   } catch (err) {
     if (showToast) {
-      const msg = t('printer.failed');
+      const key = err && err.code === 'notFound' ? 'printer.notFound' : 'printer.failed';
+      const fallback = key === 'printer.notFound'
+        ? 'No Bluetooth printer chosen. Tap Choose printer.'
+        : 'Could not print. Check the printer is on and paired.';
+      const msg = t(key);
       const actionLabel = t('printer.useWindow');
       showToast(
-        msg === 'printer.failed' ? 'Could not print. Check the printer is on and paired.' : msg,
+        msg === key ? fallback : msg,
         'error',
         {
           label: actionLabel === 'printer.useWindow' ? 'Use print window' : actionLabel,
