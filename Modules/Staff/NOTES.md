@@ -26,6 +26,7 @@ public class MyStaffTests : IClassFixture<WebApplicationFactory<Program>> {
     }
 }
 ```
+- **Kitchen screen pairing (KDS1a, `KitchenPairing.cs`)**: in-memory singleton (no table). `POST /api/kitchen-pair/start` and `GET /api/kitchen-pair/{pairId}` are anonymous (login rate limit); the owner claims with `POST /api/staff/kitchen-pair` (admin + `kitchen-screen` capability); the poll then signs the device in for 30 days, one use. `POST /api/staff/{id}/sign-out-device` changes the security stamp. Tests move `KitchenPairing.Now` to expire codes.
 - **Common mistakes**:
   - Startup seeds default staff users for tenant 1; create unique emails per test.
   - Check both role 403 (`cashier`, `manager`) and cross-tenant isolation (`X-Test-Tenant: 2`) for update/disable endpoints.

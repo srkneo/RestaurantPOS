@@ -98,10 +98,10 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
 
 - **Purpose**: Creating, listing, updating and disabling staff accounts (`admin`, `manager`, `cashier`, `waiter`, `kitchen`) per business/outlet.
 - **Namespaces**: `POSSystem.Staff` (`Modules/Staff/NOTES.md`).
-- **API paths**: `/api/staff`.
-- **Main files**: `Modules/Staff/StaffEndpoints.cs`.
+- **API paths**: `/api/staff`, `/api/kitchen-pair` (kitchen screen pairing codes, KDS1a).
+- **Main files**: `Modules/Staff/StaffEndpoints.cs`, `Modules/Staff/KitchenPairing.cs`.
 - **Screens**: `StaffPage.jsx` (`/admin/staff`), `StaffPinDialog.jsx`.
-- **Tests**: `StaffTests.cs`; Vitest `StaffPage.test.jsx`, `StaffPinDialog.test.jsx`; Playwright `staff.spec.ts`.
+- **Tests**: `StaffTests.cs`, `KitchenPairingTests.cs`; Vitest `StaffPage.test.jsx`, `StaffPinDialog.test.jsx`; Playwright `staff.spec.ts`.
 - **Keywords**: staff, waiter, waiters, cashier, manager, kitchen role, pin, team.
 - **Watch out**:
   - Owners (`admin`) only; staff queries filter by `CurrentTenantId` and never leak other businesses' users.
