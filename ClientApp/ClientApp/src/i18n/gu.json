@@ -1605,5 +1605,12 @@
   "analysis.chart.hours": "દિવસના કલાકો",
   "analysis.risingTitle": "પહેલાં કરતાં વધુ વેચાણ",
   "analysis.fallingTitle": "પહેલાં કરતાં ઓછું વેચાણ",
-  "analysis.noMovers": "બંને સમયગાળામાં પૂરતું વેચાણ નથી."
+  "analysis.noMovers": "બંને સમયગાળામાં પૂરતું વેચાણ નથી.",
+  "menu.photo.pasteHint": "અથવા કૉપિ કરેલું ચિત્ર પેસ્ટ કરો (Ctrl+V), અથવા અહીં મૂકો.",
+  "menu.photo.dropHere": "ચિત્ર અહીં મૂકો",
+  "menu.photo.onlyImages": "ફક્ત JPEG, PNG, WebP અથવા GIF ચિત્રો.",
+  "menu.photo.noLinks": "ચિત્ર પોતે કૉપિ કરો (રાઇટ-ક્લિક > Copy image) અને અહીં પેસ્ટ કરો, અથવા પહેલાં સેવ કરો.",
+  "menu.photo.tooBig": "આ ચિત્ર ખૂબ મોટું છે (15 MB થી વધુ).",
+  "menu.photo.badSize": "આ ચિત્રનું માપ ચાલતું નથી.",
+  "menu.photo.ready": "ફોટો તૈયાર - તે આઇટમ સાથે સેવ થશે."
 }
