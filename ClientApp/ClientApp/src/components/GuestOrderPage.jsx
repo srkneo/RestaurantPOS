@@ -164,11 +164,16 @@ export default function GuestOrderPage() {
           <ul className="guest-items">
             {items.map((item) => (
               <li key={item.id}>
-                <div>
-                  <div className="guest-name">{item.name}</div>
-                  {item.includes && <div className="guest-desc">{item.includes.split(', ').join(' · ')}</div>}
-                  {item.description && <div className="guest-desc">{item.description}</div>}
-                  <div className="guest-price">{formatMoney(item.price)}</div>
+                <div className="guest-item-main">
+                  {item.photoVersion != null && (
+                    <img className="guest-item-photo" src={`/api/qr/${token}/items/${item.id}/photo?v=${item.photoVersion}`} alt="" loading="lazy" />
+                  )}
+                  <div>
+                    <div className="guest-name">{item.name}</div>
+                    {item.includes && <div className="guest-desc">{item.includes.split(', ').join(' · ')}</div>}
+                    {item.description && <div className="guest-desc">{item.description}</div>}
+                    <div className="guest-price">{formatMoney(item.price)}</div>
+                  </div>
                 </div>
                 {menu.ordering && (
                   <button type="button" className="btn btn-primary guest-add" aria-label={t('qr.add', { name: item.name })} onClick={() => tap(item)}>+</button>

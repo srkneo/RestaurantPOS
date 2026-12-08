@@ -288,6 +288,16 @@ export default function SettingsPage() {
                                 <option value="large">{t('settings.textLarge')}</option>
                             </select>
                         </Field>
+                        <div className="pos-check">
+                            <input
+                                id="set-show-photos"
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={form.showPosPhotos ?? true}
+                                onChange={check('showPosPhotos')}
+                            />
+                            <label htmlFor="set-show-photos" className="mb-0 fw-semibold">{t('settings.showPosPhotos')}</label>
+                        </div>
                         <Field
                             id="set-quick-kg"
                             label={t('settings.quickAmountsKg')}

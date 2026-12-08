@@ -13,7 +13,8 @@ namespace POSSystem.Platform
     public record StoreSummaryDto(string RestaurantName, string OutletName, bool HasLogo);
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
-        bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null)
+        bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null,
+        bool? ShowPosPhotos = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -152,7 +153,8 @@ namespace POSSystem.Platform
                 s.TakeawayNeedsName, s.MaxItemQuantity, s.FirstToken, s.KitchenScreenEnabled, s.MenuTextSize, s.SimpleCounter, s.AllowSupportAccess,
                 s.PayFirstFor(outletType),
                 string.IsNullOrEmpty(s.TokenSound) ? "voice" : s.TokenSound,
-                string.IsNullOrEmpty(s.TokenVoiceLanguage) ? "en" : s.TokenVoiceLanguage)
+                string.IsNullOrEmpty(s.TokenVoiceLanguage) ? "en" : s.TokenVoiceLanguage,
+                s.ShowPosPhotos)
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -176,6 +178,7 @@ namespace POSSystem.Platform
             if (dto.PayFirst is bool payFirst) s.PayFirst = payFirst;
             if (dto.TokenSound != null) s.TokenSound = dto.TokenSound;
             if (dto.TokenVoiceLanguage != null) s.TokenVoiceLanguage = dto.TokenVoiceLanguage;
+            if (dto.ShowPosPhotos is bool showPosPhotos) s.ShowPosPhotos = showPosPhotos;
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)

@@ -148,6 +148,7 @@ namespace POSSystem.Models
         // Owner quick buttons in the POS weight/volume dialog (grams for kg, ml for litre); empty/null uses 250, 500, 1000.
         public int[]? QuickAmountsKg { get; set; }
         public int[]? QuickAmountsLitre { get; set; }
+        public bool ShowPosPhotos { get; set; } = true;
 
         public static readonly string[] Presets = { "dine-in", "cafe", "takeaway-counter", "bakery", "dairy" };
 
