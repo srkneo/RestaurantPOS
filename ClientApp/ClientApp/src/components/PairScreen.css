@@ -1,0 +1,24 @@
+.pos-pair-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+.pos-pair-title { font-size: clamp(1.5rem, 4vw, 3rem); font-weight: 700; margin: 0; }
+.pos-pair-code {
+  font-size: max(12vw, 4rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pos-pair-help { font-size: clamp(1rem, 2.2vw, 1.75rem); max-width: 50rem; margin: 0; }
+.pos-pair-timer { font-size: clamp(1rem, 2vw, 1.5rem); color: var(--bs-secondary-color); margin: 0; }
+.pos-pair-offline { font-size: clamp(1rem, 2vw, 1.5rem); color: var(--bs-warning-text-emphasis); margin: 0; }
