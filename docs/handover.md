@@ -103,5 +103,5 @@ Never commit values, tokens, passwords, or IP addresses to git (`srkneo/Restaura
 - **Lightsail server (`~/pos/.env`)**: `SITE_ADDRESS`, `POSTGRES_PASSWORD`, `PLATFORM_EMAIL`, `PLATFORM_PASSWORD`, optional `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 - **Backups (S3)**: `BACKUP_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`.
 - **Monitoring & alerts**: Sentry (`SENTRY_DSN`), Grafana Cloud OpenTelemetry (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS`), Grafana Loki (`GRAFANA_LOKI_URL`, `GRAFANA_LOKI_USER`, `GRAFANA_LOKI_TOKEN`), Telegram alerts (`TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`).
-- **AI / stock photos**: Gemini menu scan (`GEMINI_API_KEY`, optional `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`), Pixabay (`Pixabay__ApiKey` planned for `IMG1` in `~/pos/.env`).
+- **AI / stock photos**: Gemini menu scan (`GEMINI_API_KEY`, optional `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`), Pixabay Find photo (`PIXABAY_API_KEY` in `~/pos/.env`, passed as `Pixabay__ApiKey` by deploy/docker-compose.prod.yml; without it Find photo is hidden).
 - **Local PC & DNS**: `POS_TG_TOKEN`, `POS_TG_CHAT` (Telegram monitor), `gh` CLI login, and domain / `sslip.io` DNS pointing to Lightsail.

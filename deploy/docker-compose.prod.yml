@@ -66,6 +66,8 @@ services:
       Gemini__ApiKey: ${GEMINI_API_KEY:-}
       Gemini__Model: ${GEMINI_MODEL:-}
       Gemini__FallbackModel: ${GEMINI_FALLBACK_MODEL:-}
+      # Menu item photos: Find photo searches Pixabay (free key). Without a key the button is hidden; Upload photo always works.
+      Pixabay__ApiKey: ${PIXABAY_API_KEY:-}
       # Error tracking (Sentry free plan). Empty = off (shop PCs, load-test server).
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
