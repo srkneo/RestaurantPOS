@@ -7,6 +7,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { useCapabilities } from '../CapabilityContext';
 import { kitchenStage, minutesSince, parseServerDate } from '../ui/format';
+import { useWakeLock } from '../ui/useWakeLock';
 import './KitchenDisplay.css';
 
 const ACTIVE = ['Received', 'Preparing'];
@@ -36,6 +37,13 @@ const KitchenDisplay = () => {
   const { showToast } = useToast();
   const { has } = useCapabilities();
   const tokensOn = has('tokens');
+  // KDS2: TV remote / keyboard. Tickets are focusable; these refs let the key handler see the latest list.
+  const gridRef = useRef(null);
+  const lastIndex = useRef(0);
+  const sortedRef = useRef([]);
+  const busyRef = useRef(null);
+  const setStatusRef = useRef(null);
+  useWakeLock();
   const [orders, setOrders] = useState([]);
   const [loadState, setLoadState] = useState('loading');
   const [live, setLive] = useState(false);
@@ -192,6 +200,62 @@ const KitchenDisplay = () => {
   );
   const user = auth?.user;
   const canUsePos = user && POS_ROLES.some((r) => user.roles.includes(r));
+  sortedRef.current = sorted;
+  busyRef.current = busyId;
+  setStatusRef.current = setStatus;
+  const sortedIds = sorted.map((o) => o.id).join(',');
+
+  const ticketEls = () => Array.from(gridRef.current?.querySelectorAll('.kds-ticket') ?? []);
+  const focusTicket = (index) => {
+    const list = ticketEls();
+    if (list.length === 0) return;
+    const n = Math.max(0, Math.min(index, list.length - 1));
+    list[n].focus();
+    lastIndex.current = n;
+  };
+  const focusTicketRef = useRef(focusTicket);
+  focusTicketRef.current = focusTicket;
+
+  // Remote / keyboard: arrows move between tickets, Enter (remote OK) = tap the ticket's next step, 1-9 jump to a ticket.
+  // Nothing happens while a dialog is open or a text box / picker has focus.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.querySelector('[role="dialog"], dialog[open]')) return;
+      const el = document.activeElement;
+      if (el && (el.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName))) return;
+      const list = Array.from(gridRef.current?.querySelectorAll('.kds-ticket') ?? []);
+      if (list.length === 0) return;
+      const onTicket = e.target?.closest ? e.target.closest('.kds-ticket') : null;
+      const current = list.indexOf(onTicket);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        focusTicketRef.current(current < 0 ? 0 : current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        focusTicketRef.current(current < 0 ? 0 : current - 1);
+      } else if (/^[1-9]$/.test(e.key)) {
+        const n = Number(e.key) - 1;
+        if (n < list.length) focusTicketRef.current(n);
+      } else if (e.key === 'Enter' && current >= 0 && e.target === list[current]) {
+        const order = sortedRef.current.find((o) => String(o.id) === list[current].dataset.orderId);
+        if (!order || busyRef.current === order.id) return;
+        e.preventDefault();
+        setStatusRef.current(order, order.status === 'Preparing' ? 'Ready' : 'Preparing');
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  // The first ticket gets focus when the page opens; when the focused ticket leaves, the next one gets it.
+  useEffect(() => {
+    if (loadState !== 'ready') return;
+    const el = document.activeElement;
+    if (el && el !== document.body) return;
+    if (document.querySelector('[role="dialog"], dialog[open]')) return;
+    focusTicketRef.current(lastIndex.current);
+  }, [sortedIds, loadState]);
 
   return (
     <div className="kds">
@@ -220,8 +284,8 @@ const KitchenDisplay = () => {
       {loadState === 'error' && <StateMessage kind="error" onRetry={fetchOrders} />}
       {loadState === 'ready' && sorted.length === 0 && <StateMessage kind="empty" message={t('kitchen.empty')} />}
 
-      <div className="kds-grid">
-        {sorted.map((order) => {
+      <div className="kds-grid" ref={gridRef}>
+        {sorted.map((order, index) => {
           const minutes = minutesSince(order.createdAt, now);
           const stage = kitchenStage(minutes);
           const cooking = order.status === 'Preparing';
@@ -230,7 +294,14 @@ const KitchenDisplay = () => {
             ? t('pos.takeawayName', { name: order.customerName || '' })
             : t('pos.tableName', { number: order.table?.tableNumber ?? order.tableId });
           return (
-            <article key={order.id} className={`kds-ticket kds-${stage}`} aria-label={t('kitchen.ticket', { token: order.tokenNumber })}>
+            <article
+              key={order.id}
+              className={`kds-ticket kds-${stage}`}
+              aria-label={t('kitchen.ticket', { token: order.tokenNumber })}
+              tabIndex={0}
+              data-order-id={order.id}
+              onFocus={(e) => { if (e.target === e.currentTarget) lastIndex.current = index; }}
+            >
               <div className="kds-ticket-head">
                 <div>
                   <div className="kds-token">{order.tokenNumber}</div>

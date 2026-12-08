@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as signalR from '@microsoft/signalr';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { parseServerDate } from '../ui/format';
+import { useWakeLock } from '../ui/useWakeLock';
 import './TokenDisplay.css';
 
 const COOKING = ['Received', 'Preparing'];
@@ -94,6 +95,7 @@ async function playChime(ctxRef) {
 // Customer-facing screen (a TV near the counter): tokens being prepared and tokens ready to collect, updated live.
 export default function TokenDisplay() {
   const t = useT();
+  useWakeLock();
   const [orders, setOrders] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [live, setLive] = useState(false);
