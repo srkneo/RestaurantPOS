@@ -2,6 +2,12 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.13 (8 Dec 2026): Print straight to Bluetooth and USB printers from Chrome
+
+- **Bluetooth printer (BLE) from Chrome**: on Android or a PC with Chrome/Edge, set **Print with** to **Bluetooth printer (BLE)** under **Printer on this device**, tap **Choose printer** once, and bills and KOTs print without the print window. If text comes out garbled, try a smaller **Chunk size**.
+- **USB or Bluetooth printer on this computer**: on a Windows laptop or desktop with Chrome/Edge, pair a Bluetooth printer in Windows settings (or plug in a USB-serial printer), pick **USB or Bluetooth printer on this computer**, tap **Choose printer** and choose its port. **Speed (baud)** is 9600 for most printers. USB printers that use a Windows driver keep printing through the print window.
+- Each phone or PC remembers its own printer. If it is not found, the message offers **Use print window**.
+
 ## v2.5.12 (8 Dec 2026): Paste or drop dish photos, clearer POS tiles and kitchen screen pairing
 
 - **Paste or drop a dish photo**: in **Add/Edit item**, copy a picture anywhere and press **Ctrl+V**, or drag a picture file onto the photo box. Only JPEG, PNG, WebP and GIF files are taken (no links, no SVG), up to 15 MB; the photo is resized like an upload.
