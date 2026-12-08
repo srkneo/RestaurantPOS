@@ -16,6 +16,8 @@
 .kds .pos-state { color: #B4C0BA; }
 .kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; align-items: start; }
 .kds-ticket { display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 16px; background: #1C2622; border-top: 8px solid #5FD9A6; }
+/* KDS2: the ticket chosen with the TV remote or keyboard has a thick ring, easy to see from across the kitchen. */
+.kds-ticket:focus { outline: 3px solid #5FD9A6; outline-offset: 4px; box-shadow: 0 0 0 7px rgba(95, 217, 166, 0.35); }
 .kds-waiting { border-top-color: #F2C14E; }
 .kds-late { border-top-color: #FF9C8A; }
 .kds-ticket-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

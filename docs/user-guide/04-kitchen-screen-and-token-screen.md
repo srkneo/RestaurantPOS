@@ -23,6 +23,14 @@ What it is for: the kitchen sees every order the moment it is placed, without pa
 
 To stop a screen: **Admin → Staff**, find the screen and tap **Sign out this screen**. Within a minute it goes back to the sign-in page. A wrong code is refused; after 5 wrong codes in 10 minutes, wait 10 minutes.
 
+## Use a TV remote or a keyboard on the kitchen screen
+
+- The oldest ticket is chosen when the screen opens; it has a thick green ring.
+- **Arrow keys** move to the next or previous ticket. **OK** on the TV remote (or **Enter** on a keyboard or USB number keypad) does the ticket's next step: **Start cooking**, then **Mark ready**. When a ticket leaves, the next one is chosen.
+- **Number keys 1-9** jump to that ticket (1 = the oldest).
+- Keys do nothing while a window is open or while you type in a box.
+- The kitchen screen and the token screen keep the display on while they are open (on browsers that support it), so the TV or tablet does not go to sleep.
+
 ## Token screen – Kitchen ▾ → Token screen
 
 What it is for: a TV or tablet facing guests showing which tokens are ready to collect and calling them out loud.
