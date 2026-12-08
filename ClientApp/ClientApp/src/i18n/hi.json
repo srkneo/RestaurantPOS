@@ -1605,5 +1605,12 @@
   "analysis.chart.hours": "दिन के घंटे",
   "analysis.risingTitle": "पहले से ज़्यादा बिक रहा है",
   "analysis.fallingTitle": "पहले से कम बिक रहा है",
-  "analysis.noMovers": "दोनों अवधियों में पर्याप्त बिक्री नहीं है।"
+  "analysis.noMovers": "दोनों अवधियों में पर्याप्त बिक्री नहीं है।",
+  "menu.photo.pasteHint": "या कॉपी की हुई तस्वीर पेस्ट करें (Ctrl+V), या यहाँ छोड़ें।",
+  "menu.photo.dropHere": "तस्वीर यहाँ छोड़ें",
+  "menu.photo.onlyImages": "सिर्फ़ JPEG, PNG, WebP या GIF तस्वीरें।",
+  "menu.photo.noLinks": "तस्वीर खुद कॉपी करें (राइट-क्लिक > Copy image) और यहाँ पेस्ट करें, या पहले सेव करें।",
+  "menu.photo.tooBig": "यह तस्वीर बहुत बड़ी है (15 MB से ज़्यादा)।",
+  "menu.photo.badSize": "इस तस्वीर का आकार नहीं चलता।",
+  "menu.photo.ready": "फ़ोटो तैयार - यह आइटम के साथ सेव होगी।"
 }
