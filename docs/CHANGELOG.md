@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.11 (8 Dec 2026): Find photo on the live site and kitchen screen pairing (server)
+
+- **Find photo works on the live site**: the server now receives the Pixabay key. Add `PIXABAY_API_KEY=<your free key>` to `~/pos/.env`; the **Find photo** button then appears next to **Upload photo** when you edit a menu item. Without a key only Upload photo is shown.
+- **Behind the scenes**: the server part of pairing a kitchen screen with a 6-digit code (`KDS1a`). The screens to use it (a big code on the TV, **Pair kitchen screen** under Staff) come in the next release.
+
 ## v2.5.10 (8 Dec 2026): Sales analysis charts, menu item photos and one-tap Android printing
 
 - **Sales analysis**: **Reports ▾ → Analysis** (owner and manager) shows sales over time by day, week, month or year, top items, categories and Cash/UPI as pie charts, weekdays against weekends, busiest days and hours, and items selling more or less than before. Every chart has **Show as table**; ranges go up to two years and totals match the sales report.
