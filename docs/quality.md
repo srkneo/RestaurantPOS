@@ -26,4 +26,11 @@ Every pull request and every push to master runs these checks on GitHub. The run
 2. The runner treats it like a failed test: the next letter of the task fixes those issues.
 3. Never add `// NOSONAR` or `#pragma warning disable`, and never mark an issue "won't fix" automatically. A real false positive goes to `E:\Projects\tasks\sonar\false-positives.md` for Mahesh.
 
-Existing issues on master become fix tasks automatically in SQ2 (High first, before roadmap work).
+## Sonar issues become fix tasks (SQ2)
+
+- `scripts/sonar-issues.ps1` reads the PUBLIC SonarQube Cloud API (no token) and writes `E:\Projects\tasks\sonar\issues.json` and `issues.md`: counts per level, then one line per issue (level, rule, line, message, key), grouped by file, worst files first.
+  - Master: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sonar-issues.ps1`
+  - A pull request: add `-PullRequest 12`; a branch: `-Branch name`.
+- Levels: impacts BLOCKER/HIGH and security hotspots = High; MEDIUM = Medium; LOW/INFO = Low (old severities: BLOCKER/CRITICAL = High, MAJOR = Medium, MINOR/INFO = Low). Reads every page, at most 10,000 issues.
+- The runner (rules in `E:\Projects\GEMINI.md`, section SONAR) turns them into tasks: High first, before roadmap work (max 10 issues per task); Medium one task of up to 10 after each roadmap task; Low at most one task of up to 20 a day. Fix tasks keep every test green and name the issue keys in their title.
+- Tests: `scripts\sonar\sonar-issues.tests.ps1` (plain PowerShell, no network, saved sample JSON).

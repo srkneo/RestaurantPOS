@@ -1,0 +1,11 @@
+{
+  "total": 5,
+  "paging": { "pageIndex": 1, "pageSize": 500, "total": 5 },
+  "issues": [
+    { "key": "AY-1", "rule": "csharpsquid:S2259", "severity": "MAJOR", "component": "srkneo_RestaurantPOS:Modules/Billing/BillService.cs", "line": 334, "message": "'bill' is null on at least one execution path.", "impacts": [ { "softwareQuality": "RELIABILITY", "severity": "HIGH" } ] },
+    { "key": "AY-2", "rule": "csharpsquid:S1481", "severity": "MINOR", "component": "srkneo_RestaurantPOS:Modules/Billing/BillService.cs", "line": 12, "message": "Remove the unused local variable 'x'.", "impacts": [ { "softwareQuality": "MAINTAINABILITY", "severity": "LOW" } ] },
+    { "key": "AY-3", "rule": "javascript:S3776", "severity": "CRITICAL", "component": "srkneo_RestaurantPOS:ClientApp/ClientApp/src/pages/POSMenu.jsx", "line": 40, "message": "Refactor this function to reduce its Cognitive Complexity.", "impacts": [ { "softwareQuality": "MAINTAINABILITY", "severity": "MEDIUM" } ] },
+    { "key": "AY-4", "rule": "csharpsquid:S1135", "severity": "CRITICAL", "component": "srkneo_RestaurantPOS:Shared/AuthSetup.cs", "line": 7, "message": "Complete the task associated to this 'TODO' comment." },
+    { "key": "AY-5", "rule": "csharpsquid:S125", "severity": "INFO", "component": "srkneo_RestaurantPOS:Shared/AuthSetup.cs", "message": "Remove this commented out code.", "impacts": [ { "softwareQuality": "MAINTAINABILITY", "severity": "INFO" } ] }
+  ]
+}
