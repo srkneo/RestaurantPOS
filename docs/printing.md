@@ -19,7 +19,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | PRN4 |
 | Bluetooth BLE printer | Android / desktop Chrome / Edge with Web Bluetooth | Done (PRN2) |
 | Built-in printer (app) | AllInOne POS Android app wrapper | APP1a |
-| USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | PRN3 |
+| USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | Done (PRN3) |
 
 ## Android printer app (Open ESC/POS Print Service)
 
@@ -45,6 +45,16 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - No printer chosen, or the browser forgot it: toast **No Bluetooth printer chosen. Tap Choose printer.** with **Use print window**.
 - Printers that are Bluetooth Classic only (SPP, no BLE) are not found here: use the Android printer app (PRN1) or, on Windows, pair it to get a COM port for PRN3.
 - Real-printer test (Mahesh): Test print at chunk 180; if text is garbled or cut, try 100, then 20.
+
+## USB or Bluetooth printer on this computer (PRN3)
+
+- Listed in **Print with** on desktop Chrome/Edge when the browser has Web Serial or WebUSB; never on phones (`src/print/routes/serial.js`).
+- Setup on each computer: for a Bluetooth printer, first pair it in Windows **Settings → Bluetooth & devices** (PIN is often `0000` or `1234`); Windows then gives it a COM port. For a USB-serial printer just plug it in. In AllInOne POS set **Print with** to **USB or Bluetooth printer on this computer**, tap **Choose printer**, pick the port. The label is saved on this computer (`pos.printer.serialLabel`); later prints need no list.
+- **Speed (baud)**: 9600 (default), 19200, 38400 or 115200. Most 58 mm printers use 9600; if the print is garbled try 115200. Bluetooth COM ports ignore it.
+- Sends the same ESC/POS bytes as PRN1/PRN2 in 4 KB chunks and keeps the port open for 60 s after the last print.
+- WebUSB fallback (only when Web Serial is missing): printer-class USB devices (class 7), 16 KB chunks to the bulk OUT endpoint. On Windows a USB printer with its own Windows driver usually cannot be claimed: the toast says **Windows is using this USB printer** and offers **Use print window**; print through the Windows driver instead.
+- No printer chosen, or the browser forgot the permission: toast **No printer chosen on this computer. Tap Choose printer.** with **Use print window**.
+- Real-printer test (Mahesh, Windows 11): pair the 58 mm printer over Bluetooth, choose its port, Test print at 9600.
 
 ## Real-printer test checklist (PRN1 Android)
 
