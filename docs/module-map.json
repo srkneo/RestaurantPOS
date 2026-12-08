@@ -312,10 +312,11 @@
     "module": "Staff",
     "folder": "Modules/Staff",
     "namespaces": ["POSSystem.Staff"],
-    "apiPrefixes": ["/api/staff"],
-    "files": ["Modules/Staff/StaffEndpoints.cs"],
+    "apiPrefixes": ["/api/staff", "/api/kitchen-pair"],
+    "files": ["Modules/Staff/StaffEndpoints.cs", "Modules/Staff/KitchenPairing.cs"],
     "tests": [
       "RestaurantPOS.Tests/StaffTests.cs",
+      "RestaurantPOS.Tests/KitchenPairingTests.cs",
       "ClientApp/ClientApp/src/admin/StaffPage.test.jsx",
       "ClientApp/ClientApp/src/admin/StaffPinDialog.test.jsx",
       "e2e/tests/staff.spec.ts"

@@ -73,6 +73,7 @@ try
     builder.Services.AddScoped<StockService>();
     builder.Services.AddScoped<ReservationService>();
     builder.Services.AddScoped<CustomerService>();
+    builder.Services.AddSingleton<KitchenPairing>();
     builder.Services.AddMemoryCache();
     builder.Services.AddScoped<ApprovalService>();
     builder.Services.AddScoped<CreditNoteService>();
@@ -91,6 +92,7 @@ try
     app.MapSupportAccessEndpoints();
     app.MapSupportDayLoginEndpoints();
     app.MapStaffEndpoints();
+    app.MapKitchenPairing();
     app.MapMenuEndpoints();
     app.MapMenuImportEndpoints();
     app.MapOrderEndpoints();
