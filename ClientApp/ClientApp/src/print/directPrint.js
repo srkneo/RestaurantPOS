@@ -6,6 +6,7 @@ import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/andro
 import { bleRoute } from './routes/ble';
 import { serialRoute } from './routes/serial';
 import { shopPcRoute } from './routes/shopPc';
+import { appRoute, preferAppRoute } from './routes/app';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -17,6 +18,7 @@ routes.set('android-app', androidAppRoute);
 routes.set('ble', bleRoute);
 routes.set('serial', serialRoute);
 routes.set('shop-pc', shopPcRoute);
+routes.set('app', appRoute);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -133,6 +135,7 @@ async function renderOffScreen(node) {
 
 export async function printDocument({ kind, id = null, round = null, date = '', auto = true, showToast = null, t = (k) => k }) {
   const url = documentUrl({ kind, id, round, date, auto });
+  preferAppRoute();
   const setting = getPrinter();
   const route = setting.route !== 'browser' ? routes.get(setting.route) : null;
 
@@ -167,6 +170,7 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
         shopNoPrinter: ['printer.shopNoPrinter', 'No printer is set up on the shop PC.'],
         shopNoAnswer: ['printer.shopNoAnswer', 'Printer did not answer.'],
         shopNoUsb: ['printer.shopNoUsb', 'USB printer not found on the shop PC.'],
+        appNoPrinter: ['printer.appNoPrinter', 'No printer chosen in the app. Choose a paired printer.'],
       };
       const [key, fallback] = (err && Object.hasOwn(known, err.code) && known[err.code])
         || ['printer.failed', 'Could not print. Check the printer is on and paired.'];

@@ -18,7 +18,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | Android printer app | Android phones/tablets via Open ESC/POS Print Service | Done (PRN1) |
 | Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | Done (PRN4) |
 | Bluetooth BLE printer | Android / desktop Chrome / Edge with Web Bluetooth | Done (PRN2) |
-| Built-in printer (app) | AllInOne POS Android app wrapper | APP1a |
+| Built-in printer (app) | AllInOne POS Android app wrapper (`window.AioPrinter`) | Web side done (APP1a1); app APP1a2 |
 | USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | Done (PRN3) |
 
 ## Android printer app (Open ESC/POS Print Service)
@@ -63,6 +63,12 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - USB on the shop PC: the app container must see the printer. Add to the `api` service in the shop PC `docker-compose.yml`: `devices: ["/dev/usb/lp0:/dev/usb/lp0"]`, then restart (`docker compose up -d`).
 - Errors: no printer set up (409, code `no-shop-printer`) "No printer is set up on the shop PC."; network printer off or wrong address (5 s timeout, 502) "Printer did not answer."; USB missing (502) "USB printer not found on the shop PC." Each shows **Use print window**.
 - Kitchen and waiter screens may print only KOTs (403 for other kinds). Code: `Modules/Billing/ShopPrinter.cs`, `src/print/routes/shopPc.js`, `src/print/ShopPrinterSettings.jsx`; tests `ShopPrinterTests.cs`, `ShopPcPrint.test.jsx`, `e2e/tests/prn4-shop-pc-printer.spec.ts`.
+
+## This app's printer (APP1a, AllInOne POS Android app)
+
+- Inside the AllInOne POS Android app the page gets `window.AioPrinter` (Kotlin bridge, answers only on the saved POS address): `listPaired()` returns JSON `[{name, address}]` of printers paired in Android Bluetooth settings; `print(address, base64)` returns `ok` or `error:<message>`. Web side: `src/print/routes/app.js`.
+- **Print with** lists **This app's printer** only inside the app; on first use in the app it is chosen automatically (unless the device already has a choice). Under it, **Choose a paired printer** saves the printer on this device (`pos.printer.appPrinter`). No paired printers: "No paired printers. Pair the printer in Android Bluetooth settings first."
+- Errors (`error:...`, or no printer chosen) show the toast with **Use print window**. The app itself (Capacitor project, Classic SPP + BLE printing, debug APK from CI) is APP1a2; see docs/android-app.md.
 
 ## Real-printer test checklist (PRN1 Android)
 
