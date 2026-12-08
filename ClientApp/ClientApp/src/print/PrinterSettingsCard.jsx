@@ -8,11 +8,12 @@ import { chooseBlePrinter, CHUNK_SIZES, DEFAULT_CHUNK } from './routes/ble';
 import { chooseSerialPrinter, BAUD_RATES, DEFAULT_BAUD } from './routes/serial';
 import { onShopPcChange, refreshShopPc } from './routes/shopPc';
 import ShopPrinterSettings from './ShopPrinterSettings';
+import { listPaired, preferAppRoute } from './routes/app';
 
 export default function PrinterSettingsCard() {
   const t = useT();
   const { showToast } = useToast();
-  const [setting, setSetting] = useState(() => getPrinter());
+  const [setting, setSetting] = useState(() => { preferAppRoute(); return getPrinter(); });
   const [, setShopPcSeen] = useState(0);
   // PRN4: ask the server once whether a shop PC printer exists (after the page's own requests), then list it.
   useEffect(() => {
@@ -101,6 +102,26 @@ export default function PrinterSettingsCard() {
           </div>
         </div>
       )}
+      {routeValue === 'app' && (() => {
+        // APP1a1: printers paired in Android Bluetooth settings, from the AllInOne POS app.
+        const paired = listPaired();
+        return (
+          <div className="pos-hint mb-0 d-flex flex-column gap-2">
+            {paired.length === 0 ? (
+              <p className="mb-0">{t('printer.noPaired')}</p>
+            ) : (
+              <div>
+                <label htmlFor="printer-app-device" className="form-label">{t('printer.pickPaired')}</label>
+                <select id="printer-app-device" className="form-select" value={setting.appPrinter ?? ''}
+                  onChange={(e) => setSetting(setPrinter({ appPrinter: e.target.value }))}>
+                  <option value="" disabled>-</option>
+                  {paired.map((d) => <option key={d.address} value={d.address}>{d.name}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
+        );
+      })()}
       {routeValue === 'serial' && (
         <div className="pos-hint mb-0 d-flex flex-column gap-2">
           <p className="mb-0">{t('printer.serialHelp')}</p>
