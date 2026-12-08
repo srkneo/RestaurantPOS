@@ -2,6 +2,12 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.10 (8 Dec 2026): Sales analysis charts, menu item photos and one-tap Android printing
+
+- **Sales analysis**: **Reports ▾ → Analysis** (owner and manager) shows sales over time by day, week, month or year, top items, categories and Cash/UPI as pie charts, weekdays against weekends, busiest days and hours, and items selling more or less than before. Every chart has **Show as table**; ranges go up to two years and totals match the sales report.
+- **Menu item photos**: on the Menu page each item can get a photo, either **Upload photo** (resized in the browser) or **Find photo** (free stock photos by item name, with the photographer credited). Photos show on the menu, the POS tiles (can be switched off in Settings) and the guest QR menu.
+- **One-tap printing on Android**: **Printer on this device** can now use the free Open ESC/POS Print Service app, so Print bill and Print KOT go straight to a Bluetooth printer without the print window. Gujarati and Hindi bills print as an image.
+
 ## v2.5.9 (7 Dec 2026): Pay-first token counters, big TOKEN on bills, spoken tokens and unlocked sign-in
 
 - **Pay first at token counters**: **Admin ▾ → Settings** adds **Open the bill right after Place order (pay first)** (on by default for takeaway counters, juice bars, food trucks and cloud kitchens; hidden for Simple counter shops) so the bill window opens right away for up-front Cash/UPI payment while leaving the order open for the kitchen.
