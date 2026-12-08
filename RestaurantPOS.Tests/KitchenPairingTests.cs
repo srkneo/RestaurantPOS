@@ -160,7 +160,10 @@ namespace RestaurantPOS.Tests
                 Assert.Equal(new[] { "kitchen" }, (await users.GetRolesAsync(device)).ToArray());
                 Assert.EndsWith("@device.allinone-pos.local", device.Email);
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                Assert.True(await db.AuditLogs.IgnoreQueryFilters().AnyAsync(a => a.Action == "Kitchen screen paired" && a.EntityId == deviceId));
+                Assert.True(await db.AuditLogs.IgnoreQueryFilters().AnyAsync(a => a.Action == "Kitchen paired" && a.EntityId == deviceId));
+                // KDS1bc: AuditLog.Action is varchar(20) on PostgreSQL; the in-memory database does not check the length.
+                var maxAction = db.AuditLogs.EntityType.FindProperty("Action")!.GetMaxLength()!.Value;
+                Assert.True("Kitchen paired".Length <= maxAction && "Kitchen signed out".Length <= maxAction);
             }
 
             var poll = await screen.GetAsync("/api/kitchen-pair/" + pairId);
@@ -323,7 +326,7 @@ namespace RestaurantPOS.Tests
                 var after = (await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByIdAsync(device))!.SecurityStamp;
                 Assert.NotEqual(before, after);
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                Assert.True(await db.AuditLogs.IgnoreQueryFilters().AnyAsync(a => a.Action == "Kitchen screen signed out" && a.EntityId == device));
+                Assert.True(await db.AuditLogs.IgnoreQueryFilters().AnyAsync(a => a.Action == "Kitchen signed out" && a.EntityId == device));
             }
 
             Assert.Equal(HttpStatusCode.NotFound, (await owner.PostAsync($"/api/staff/{cashier}/sign-out-device", Json(new { }))).StatusCode);
