@@ -30,6 +30,9 @@
 }
 .pos-chip[aria-pressed="true"] { background: var(--pos-text); border-color: var(--pos-text); color: #FFFFFF; }
 .pos-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: minmax(132px, auto); gap: 16px; }
+/* IMG1f: on desktop .pos-menu is a fixed-height scrolling flex column; without this the grid shrank to fit the screen,
+   rows fell back to 132px and photo tiles lost their name and price (phones were fine: no fixed height there). */
+.pos-menu > .pos-items, .pos-menu > .pos-chips { flex-shrink: 0; }
 .pos-item {
   min-height: 132px; padding: 16px 18px; border-radius: 14px; text-align: left;
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
