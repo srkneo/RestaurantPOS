@@ -4,6 +4,7 @@ import { getPrinter } from './printerSetting';
 import { receiptBytes } from './receiptBytes';
 import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
 import { bleRoute } from './routes/ble';
+import { serialRoute } from './routes/serial';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -13,6 +14,7 @@ import TestReceipt from './TestReceipt';
 const routes = new Map();
 routes.set('android-app', androidAppRoute);
 routes.set('ble', bleRoute);
+routes.set('serial', serialRoute);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -156,10 +158,13 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
     return { ok: true, route: setting.route };
   } catch (err) {
     if (showToast) {
-      const key = err && err.code === 'notFound' ? 'printer.notFound' : 'printer.failed';
-      const fallback = key === 'printer.notFound'
-        ? 'No Bluetooth printer chosen. Tap Choose printer.'
-        : 'Could not print. Check the printer is on and paired.';
+      const known = {
+        notFound: ['printer.notFound', 'No Bluetooth printer chosen. Tap Choose printer.'],
+        serialNotFound: ['printer.serialNotFound', 'No printer chosen on this computer. Tap Choose printer.'],
+        usbBusy: ['printer.usbBusy', 'Windows is using this USB printer. Use the print window, or pick a USB-serial printer.'],
+      };
+      const [key, fallback] = (err && Object.hasOwn(known, err.code) && known[err.code])
+        || ['printer.failed', 'Could not print. Check the printer is on and paired.'];
       const msg = t(key);
       const actionLabel = t('printer.useWindow');
       showToast(
