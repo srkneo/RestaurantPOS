@@ -1551,5 +1551,20 @@
   "printer.route.androidApp": "Android પ્રિન્ટર એપ (Open ESC/POS Print Service)",
   "printer.androidHelp": "મફત Open ESC/POS Print Service એપ ઇન્સ્ટોલ કરો, Bluetooth સેટિંગ્સમાં પ્રિન્ટર જોડો, અને તે એપમાં એક વાર પ્રિન્ટર પસંદ કરો.",
   "printer.androidDownload": "Open ESC/POS Print Service ડાઉનલોડ કરો (GitHub)",
-  "printer.androidMissing": "પ્રિન્ટર એપ મળી નહીં. Open ESC/POS Print Service ઇન્સ્ટોલ કરો, અથવા પ્રિન્ટ વિન્ડો વાપરો."
+  "printer.androidMissing": "પ્રિન્ટર એપ મળી નહીં. Open ESC/POS Print Service ઇન્સ્ટોલ કરો, અથવા પ્રિન્ટ વિન્ડો વાપરો.",
+  "settings.showPosPhotos": "POS પર ફોટા બતાવો",
+  "menu.photo.label": "ફોટો",
+  "menu.photo.upload": "ફોટો અપલોડ કરો",
+  "menu.photo.find": "ફોટો શોધો",
+  "menu.photo.remove": "ફોટો દૂર કરો",
+  "menu.photo.saving": "ફોટો સાચવે છે...",
+  "menu.photo.none": "હજુ ફોટો નથી",
+  "menu.photo.creditBy": "Pixabay પર {name} નો ફોટો",
+  "menu.photo.searchTitle": "ફોટો શોધો",
+  "menu.photo.searchLabel": "વાનગીના ફોટા શોધો",
+  "menu.photo.searchBtn": "શોધો",
+  "menu.photo.searching": "ફોટા શોધે છે...",
+  "menu.photo.empty": "કોઈ ફોટો મળ્યો નહીં. બીજો શબ્દ અજમાવો અથવા તમારો પોતાનો અપલોડ કરો.",
+  "menu.photo.fromPixabay": "Pixabay પરથી ફોટા",
+  "menu.photo.use": "આ ફોટો વાપરો"
 }

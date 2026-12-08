@@ -501,9 +501,13 @@ const POSMenu = () => {
               <div className={`pos-items pos-text-${orderSettings?.menuTextSize ?? 'normal'}`}>
                 {visibleItems.map((item) => {
                   const qty = qtyOf(item.id);
+                  const showPhoto = (orderSettings?.showPosPhotos ?? true) && item.photoVersion != null;
                   return (
                     <button key={item.id} type="button" className={`pos-item${qty ? ' in-cart' : ''}`}
                       aria-label={t('pos.addItem', { name: item.name })} onClick={() => tapItem(item)}>
+                      {showPhoto && (
+                        <img className="pos-item-photo" src={`/api/menu/items/${item.id}/photo?v=${item.photoVersion}`} alt="" loading="lazy" />
+                      )}
                       <span className="pos-item-cat"><VegMark isVeg={item.isVeg} /><span>{item.category}</span>{item.isFavorite && <Icon name="star" className="pos-fav-star ms-auto" />}</span>
                       <span className="pos-item-name">{item.name}</span>
                       {(item.includes || item.description) && (

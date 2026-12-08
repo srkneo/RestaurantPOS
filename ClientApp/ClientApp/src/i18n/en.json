@@ -1551,5 +1551,20 @@
   "printer.route.androidApp": "Android printer app (Open ESC/POS Print Service)",
   "printer.androidHelp": "Install the free Open ESC/POS Print Service app, pair the printer in Bluetooth settings, then choose the printer in that app once.",
   "printer.androidDownload": "Download Open ESC/POS Print Service (GitHub)",
-  "printer.androidMissing": "Printer app not found. Install Open ESC/POS Print Service, or use the print window."
+  "printer.androidMissing": "Printer app not found. Install Open ESC/POS Print Service, or use the print window.",
+  "settings.showPosPhotos": "Show photos on the POS",
+  "menu.photo.label": "Photo",
+  "menu.photo.upload": "Upload photo",
+  "menu.photo.find": "Find photo",
+  "menu.photo.remove": "Remove photo",
+  "menu.photo.saving": "Saving photo...",
+  "menu.photo.none": "No photo yet",
+  "menu.photo.creditBy": "Image by {name} on Pixabay",
+  "menu.photo.searchTitle": "Find photo",
+  "menu.photo.searchLabel": "Search food photos",
+  "menu.photo.searchBtn": "Search",
+  "menu.photo.searching": "Searching photos...",
+  "menu.photo.empty": "No photos found. Try another word or upload your own.",
+  "menu.photo.fromPixabay": "Images from Pixabay",
+  "menu.photo.use": "Use this photo"
 }

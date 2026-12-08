@@ -10,6 +10,8 @@ import MenuOptionsDialog from './MenuOptionsDialog';
 import ComboDialog from './ComboDialog';
 import RecipeDialog from './RecipeDialog';
 import StockLinkDialog from './StockLinkDialog';
+import PhotoSearchDialog from './PhotoSearchDialog';
+import { resizePhotoToJpeg } from './menuPhoto';
 import { useCapabilities } from '../CapabilityContext';
 import FormDialog from '../ui/FormDialog';
 import RowMenu from '../ui/RowMenu';
@@ -71,6 +73,11 @@ export default function MenuPage() {
   const [comboFor, setComboFor] = useState(null);
   const [recipeFor, setRecipeFor] = useState(null);
   const [stockLinkFor, setStockLinkFor] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingPhotoFile, setPendingPhotoFile] = useState(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState(null);
+  const [photoSearchOpen, setPhotoSearchOpen] = useState(false);
+  const [photoSearchAvailable, setPhotoSearchAvailable] = useState(null);
   // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
   const { has } = useCapabilities();
   const [search, setSearch] = useState('');
@@ -103,10 +110,28 @@ export default function MenuPage() {
   const openItem = (item) => {
     setCurrent(item);
     setErrors({});
+    setPendingPhotoFile(null);
+    setPendingPreviewUrl((prev) => {
+      if (prev && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(prev);
+      return null;
+    });
+    setPhotoSearchOpen(false);
     setForm(item
       ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece' }
       : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece' });
     setDialog('item');
+    if (photoSearchAvailable === null) {
+      fetch(`${API}/photo-search?q=a`)
+        .then(async (r) => {
+          if (r.status === 409) {
+            const d = await r.json().catch(() => null);
+            if (d?.code === 'photos-not-set-up') setPhotoSearchAvailable(false);
+          } else {
+            setPhotoSearchAvailable(true);
+          }
+        })
+        .catch(() => {});
+    }
   };
 
   const openCategory = (category) => {
@@ -126,7 +151,80 @@ export default function MenuPage() {
     setDialog('station');
   };
 
-  const close = useCallback(() => setDialog(null), []);
+  const close = useCallback(() => {
+    setPhotoSearchOpen(false);
+    setPendingPhotoFile(null);
+    setPendingPreviewUrl((prev) => {
+      if (prev && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(prev);
+      return null;
+    });
+    setDialog(null);
+  }, []);
+
+  const uploadPhotoFile = async (itemId, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return fetch(`${API}/items/${itemId}/photo`, { method: 'PUT', body: fd });
+  };
+
+  const handlePhotoSelect = async (e) => {
+    const picked = e.target.files?.[0];
+    e.target.value = '';
+    if (!picked) return;
+    setPhotoBusy(true);
+    setErrors((prev) => ({ ...prev, general: undefined }));
+    try {
+      const prepared = await resizePhotoToJpeg(picked);
+      if (current) {
+        const res = await uploadPhotoFile(current.id, prepared);
+        if (!res.ok) {
+          setErrors(await readErrors(res));
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        const patch = { photoVersion: data.photoVersion ?? Date.now(), photoCredit: null, photoCreditUrl: null };
+        setCurrent((c) => (c && c.id === current.id ? { ...c, ...patch } : c));
+        setItems((list) => list.map((it) => (it.id === current.id ? { ...it, ...patch } : it)));
+      } else {
+        setPendingPhotoFile(prepared);
+        const url = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(prepared) : 'preview://pending';
+        setPendingPreviewUrl((prev) => {
+          if (prev && prev.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(prev);
+          return url;
+        });
+      }
+    } catch {
+      setErrors({ general: t('pos.networkError') });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!current) {
+      setPendingPhotoFile(null);
+      setPendingPreviewUrl((prev) => {
+        if (prev && prev.startsWith('blob:') && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(prev);
+        return null;
+      });
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const res = await send(`${API}/items/${current.id}/photo`, 'DELETE');
+      if (!res.ok) {
+        setErrors(await readErrors(res));
+        return;
+      }
+      const patch = { photoVersion: null, photoCredit: null, photoCreditUrl: null };
+      setCurrent((c) => (c && c.id === current.id ? { ...c, ...patch } : c));
+      setItems((list) => list.map((it) => (it.id === current.id ? { ...it, ...patch } : it)));
+    } catch {
+      setErrors({ general: t('pos.networkError') });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const save = async () => {
     const local = {};
@@ -164,8 +262,14 @@ export default function MenuPage() {
         setErrors(await readErrors(res));
         return;
       }
+      if (dialog === 'item' && !current && pendingPhotoFile) {
+        const created = await res.json().catch(() => null);
+        if (created?.id) {
+          await uploadPhotoFile(created.id, pendingPhotoFile).catch(() => null);
+        }
+      }
       showToast(t('menu.saved'));
-      setDialog(null);
+      close();
       load();
     } catch {
       setErrors({ general: t('pos.networkError') });
@@ -309,7 +413,13 @@ export default function MenuPage() {
                 <tbody>
                   {pageItems.map((item) => (
                     <tr key={item.id}>
-                      <td className="fw-semibold pos-menu-name-cell"><VegMark isVeg={item.isVeg} /><span>{item.name}</span></td>
+                      <td className="fw-semibold pos-menu-name-cell">
+                        <VegMark isVeg={item.isVeg} />
+                        {item.photoVersion != null && (
+                          <img className="pos-menu-thumb" src={`/api/menu/items/${item.id}/photo?v=${item.photoVersion}`} alt="" />
+                        )}
+                        <span>{item.name}</span>
+                      </td>
                       <td className="pos-menu-cat-cell" data-label={t('menu.category')}>{item.category}</td>
                       <td className="text-end text-nowrap" data-label={t('menu.price')}>{formatMoney(item.price)}</td>
                       <td className="text-end text-nowrap" data-label={t('menu.taxRate')}>{item.taxRate}%</td>
@@ -352,7 +462,40 @@ export default function MenuPage() {
       )}
 
       <FormDialog open={dialog === 'item'} title={current ? t('menu.editItem', { name: current.name }) : t('menu.addItem')} submitLabel={t('staff.save')}
-        busy={busy} error={generalError} onCancel={close} onSubmit={save}>
+        busy={busy} error={generalError} onCancel={() => { if (!photoSearchOpen) close(); }} onSubmit={save}>
+        <div className="pos-photo-box">
+          <div className="pos-photo-preview">
+            {current?.photoVersion != null ? (
+              <img src={`/api/menu/items/${current.id}/photo?v=${current.photoVersion}`} alt="" />
+            ) : pendingPreviewUrl ? (
+              <img src={pendingPreviewUrl} alt="" />
+            ) : (
+              <span className="pos-hint mb-0">{t('menu.photo.none')}</span>
+            )}
+          </div>
+          <div className="pos-photo-controls">
+            <label htmlFor="item-photo-file" className={`btn btn-outline-primary btn-sm mb-0${photoBusy ? ' disabled' : ''}`}>
+              {t('menu.photo.upload')}
+            </label>
+            <input id="item-photo-file" type="file" accept="image/*" className="visually-hidden" disabled={photoBusy} onChange={handlePhotoSelect} />
+            {current && photoSearchAvailable !== false && (
+              <button type="button" className="btn btn-outline-secondary btn-sm" disabled={photoBusy} onClick={() => setPhotoSearchOpen(true)}>
+                {t('menu.photo.find')}
+              </button>
+            )}
+            {(current?.photoVersion != null || pendingPhotoFile != null) && (
+              <button type="button" className="btn btn-outline-danger btn-sm" disabled={photoBusy} onClick={handleRemovePhoto}>
+                {t('menu.photo.remove')}
+              </button>
+            )}
+            {photoBusy && <span className="pos-hint mb-0">{t('menu.photo.saving')}</span>}
+            {current?.photoCredit && current?.photoCreditUrl && (
+              <a href={current.photoCreditUrl} target="_blank" rel="noopener noreferrer" className="small text-muted d-block w-100">
+                {t('menu.photo.creditBy', { name: current.photoCredit })}
+              </a>
+            )}
+          </div>
+        </div>
         <Field id="item-name" label={t('menu.name')} error={errors.name}>
           <input id="item-name" className={`form-control${errors.name ? ' is-invalid' : ''}`} maxLength={100} value={form.name ?? ''} onChange={set('name')} />
         </Field>
@@ -413,6 +556,23 @@ export default function MenuPage() {
       <ComboDialog item={comboFor} items={items} onClose={() => setComboFor(null)} />
       <RecipeDialog item={recipeFor} onClose={() => setRecipeFor(null)} />
       <StockLinkDialog item={stockLinkFor} onClose={() => setStockLinkFor(null)} />
+      <PhotoSearchDialog
+        open={photoSearchOpen}
+        initialQuery={form.name || current?.name || ''}
+        itemId={current?.id}
+        onClose={() => setPhotoSearchOpen(false)}
+        onUnavailable={() => setPhotoSearchAvailable(false)}
+        onPicked={(data) => {
+          const patch = {
+            photoVersion: data?.photoVersion ?? Date.now(),
+            photoCredit: data?.credit ?? null,
+            photoCreditUrl: data?.creditUrl ?? null,
+          };
+          setCurrent((c) => (c && c.id === current?.id ? { ...c, ...patch } : c));
+          setItems((list) => list.map((it) => (it.id === current?.id ? { ...it, ...patch } : it)));
+          setPhotoSearchOpen(false);
+        }}
+      />
       <FormDialog open={dialog === 'category'} title={current ? t('menu.editItem', { name: current.name }) : t('menu.addCategory')} submitLabel={t('staff.save')}
         busy={busy} error={generalError} onCancel={close} onSubmit={save}>
         <Field id="category-name" label={t('menu.categoryName')} error={errors.name}>

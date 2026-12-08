@@ -37,6 +37,7 @@
 }
 .pos-item:hover { border-color: var(--pos-accent); }
 .pos-item.in-cart { border: 2px solid var(--pos-accent); }
+.pos-item-photo { width: calc(100% + 36px); margin: -16px -18px 4px; height: 96px; object-fit: cover; border-radius: 13px 13px 0 0; display: block; }
 /* Combo parts or the description, two lines at most */
 .pos-item-desc { font-size: 13px; color: var(--pos-muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
