@@ -4,6 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import { getPrinter, setPrinter } from './printerSetting';
 import { availableRoutes, printDocument } from './directPrint';
 import { ANDROID_APP_RELEASES_URL } from './routes/androidApp';
+import { chooseBlePrinter, CHUNK_SIZES, DEFAULT_CHUNK } from './routes/ble';
 
 export default function PrinterSettingsCard() {
   const t = useT();
@@ -18,6 +19,21 @@ export default function PrinterSettingsCard() {
   const onWidthChange = (e) => {
     const v = e.target.value;
     setSetting(setPrinter({ widthMm: v === '' ? null : Number(v) }));
+  };
+
+  const onChooseBle = async () => {
+    try {
+      await chooseBlePrinter();
+      setSetting(getPrinter());
+    } catch (err) {
+      if (err && err.name === 'NotFoundError') return; // the Bluetooth list was closed without choosing
+      const msg = t('printer.failed');
+      showToast(msg === 'printer.failed' ? 'Could not print. Check the printer is on and paired.' : msg, 'error');
+    }
+  };
+
+  const onChunkChange = (e) => {
+    setSetting(setPrinter({ chunkSize: Number(e.target.value) }));
   };
 
   const routeValue = routes.some((r) => r.name === setting.route) ? setting.route : 'browser';
@@ -37,6 +53,27 @@ export default function PrinterSettingsCard() {
           <a href={ANDROID_APP_RELEASES_URL} target="_blank" rel="noopener noreferrer">
             {t('printer.androidDownload')}
           </a>
+        </div>
+      )}
+      {routeValue === 'ble' && (
+        <div className="pos-hint mb-0 d-flex flex-column gap-2">
+          <p className="mb-0">{t('printer.bleHelp')}</p>
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" className="btn btn-outline-primary" onClick={onChooseBle}>
+              {t('printer.choose')}
+            </button>
+            <span data-testid="ble-printer-name">
+              {setting.deviceName
+                ? t('printer.chosen', { name: setting.deviceName })
+                : t('printer.notFound')}
+            </span>
+          </div>
+          <div>
+            <label htmlFor="printer-chunk" className="form-label">{t('printer.chunk')}</label>
+            <select id="printer-chunk" className="form-select" value={setting.chunkSize ?? DEFAULT_CHUNK} onChange={onChunkChange}>
+              {CHUNK_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
         </div>
       )}
       <div>
