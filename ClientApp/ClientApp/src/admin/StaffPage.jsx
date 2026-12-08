@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import FormDialog from '../ui/FormDialog';
@@ -6,6 +6,8 @@ import StateMessage from '../ui/StateMessage';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 import StaffPinDialog from './StaffPinDialog';
+import ConfirmDialog from '../ui/ConfirmDialog';
+import { useCapabilities } from '../CapabilityContext';
 
 const ROLES = ['admin', 'manager', 'cashier', 'waiter', 'kitchen'];
 const NEW_STAFF = { displayName: '', email: '', role: 'cashier', password: '', isDevice: false };
@@ -49,6 +51,12 @@ export default function StaffPage() {
   const [form, setForm] = useState(NEW_STAFF);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const { has } = useCapabilities();
+  const [pairOpen, setPairOpen] = useState(false);
+  const [pairForm, setPairForm] = useState({ code: '', mode: 'new', name: '', deviceUserId: '' });
+  const [pairError, setPairError] = useState(null);
+  const [signOutFor, setSignOutFor] = useState(null);
+  const pairLinkHandled = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -97,6 +105,79 @@ export default function StaffPage() {
   };
   const close = useCallback(() => setMode(null), []);
 
+  // KDS1b: pair a kitchen screen (TV or tablet) with the 6-digit code it shows on /pair.
+  const nextScreenName = (list) => {
+    const names = new Set(list.map((s) => s.displayName));
+    let n = 1;
+    while (names.has(t('staff.defaultScreenName', { n }))) n += 1;
+    return t('staff.defaultScreenName', { n });
+  };
+
+  const openPair = (code = '') => {
+    const firstDevice = staff.find((s) => s.isDevice);
+    setPairForm({ code, mode: 'new', name: nextScreenName(staff), deviceUserId: firstDevice?.id ?? '' });
+    setPairError(null);
+    setPairOpen(true);
+  };
+
+  // /admin/staff?pair=483920 (from the QR path) opens the dialog with the code filled in.
+  useEffect(() => {
+    if (loadState !== 'ready' || pairLinkHandled.current) return;
+    pairLinkHandled.current = true;
+    const code = new URLSearchParams(window.location.search).get('pair');
+    if (code && has('kitchen-screen')) openPair(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadState]);
+
+  const submitPair = async () => {
+    if (!/^\d{6}$/.test(pairForm.code.replace(/\s/g, ''))) {
+      setPairError(t('staff.pairCodeRequired'));
+      return;
+    }
+    if (pairForm.mode === 'new' && !pairForm.name.trim()) {
+      setPairError(t('staff.nameRequired'));
+      return;
+    }
+    setBusy(true);
+    try {
+      const body = pairForm.mode === 'existing'
+        ? { code: pairForm.code, deviceUserId: pairForm.deviceUserId }
+        : { code: pairForm.code, name: pairForm.name.trim() };
+      const res = await send('/api/staff/kitchen-pair', 'POST', body);
+      if (!res.ok) {
+        const e = await readErrors(res);
+        setPairError(e.general || Object.values(e)[0] || t('common.error'));
+        return;
+      }
+      setPairOpen(false);
+      showToast(t('staff.pairDone'));
+      load();
+    } catch {
+      setPairError(t('pos.networkError'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signOutScreen = async () => {
+    const member = signOutFor;
+    setSignOutFor(null);
+    if (!member) return;
+    setBusy(true);
+    try {
+      const res = await send(`/api/staff/${member.id}/sign-out-device`, 'POST', {});
+      if (!res.ok) {
+        showToast((await readErrors(res)).general || t('common.error'), 'error');
+        return;
+      }
+      showToast(t('staff.signedOutScreen', { name: member.displayName }));
+    } catch {
+      showToast(t('pos.networkError'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async () => {
     const local = {};
     if (mode !== 'password' && !form.displayName?.trim()) local.displayname = t('staff.nameRequired');
@@ -133,6 +214,7 @@ export default function StaffPage() {
   };
 
   const generalError = errors.general !== undefined ? (errors.general || t('common.error')) : null;
+  const devices = staff.filter((s) => s.isDevice);
   const roleSelect = (disabled) => (
     <Field id="staff-role" label={t('staff.role')} error={errors.role}>
       <select id="staff-role" className={`form-select${errors.role ? ' is-invalid' : ''}`} value={form.role} onChange={set('role')} disabled={disabled}>
@@ -156,7 +238,12 @@ export default function StaffPage() {
     <main className="pos-page">
       <div className="pos-page-head">
         <h1>{t('staff.title')}</h1>
-        <button type="button" className="btn btn-primary px-3" onClick={() => open('add', null, NEW_STAFF)}>{t('staff.add')}</button>
+        <div className="d-flex gap-2 flex-wrap">
+          {has('kitchen-screen') && (
+            <button type="button" className="btn btn-outline-primary px-3" onClick={() => openPair()}>{t('staff.pairButton')}</button>
+          )}
+          <button type="button" className="btn btn-primary px-3" onClick={() => open('add', null, NEW_STAFF)}>{t('staff.add')}</button>
+        </div>
       </div>
 
       {loadState === 'loading' && <StateMessage kind="loading" />}
@@ -207,6 +294,11 @@ export default function StaffPage() {
                       {(s.role === 'manager' || s.role === 'admin') && !s.isDevice && (
                         <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setPinFor(s)}>{t('staff.pinButton')}</button>
                       )}
+                      {s.isDevice && (
+                        <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setSignOutFor(s)} disabled={busy}>
+                          {t('staff.signOutScreen')}
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -250,6 +342,43 @@ export default function StaffPage() {
       </FormDialog>
 
       {pinFor && <StaffPinDialog staff={pinFor} onClose={() => setPinFor(null)} onSaved={load} />}
+
+      <FormDialog open={pairOpen} title={t('staff.pairTitle')} submitLabel={t('staff.pairSubmit')} busy={busy} error={pairError}
+        onCancel={() => setPairOpen(false)} onSubmit={submitPair}>
+        <Field id="pair-code" label={t('staff.pairCode')} hint={t('staff.pairCodeHint')}>
+          <input id="pair-code" className="form-control form-control-lg" inputMode="numeric" autoComplete="off" maxLength={9}
+            value={pairForm.code} onChange={(e) => setPairForm((f) => ({ ...f, code: e.target.value }))} />
+        </Field>
+        <div>
+          <div className="pos-check">
+            <input id="pair-mode-new" type="radio" name="pair-mode" className="form-check-input" checked={pairForm.mode === 'new'}
+              onChange={() => setPairForm((f) => ({ ...f, mode: 'new' }))} />
+            <label htmlFor="pair-mode-new" className="mb-0">{t('staff.pairNew')}</label>
+          </div>
+          <div className="pos-check">
+            <input id="pair-mode-existing" type="radio" name="pair-mode" className="form-check-input" checked={pairForm.mode === 'existing'}
+              disabled={devices.length === 0} onChange={() => setPairForm((f) => ({ ...f, mode: 'existing', deviceUserId: f.deviceUserId || devices[0]?.id || '' }))} />
+            <label htmlFor="pair-mode-existing" className="mb-0">{t('staff.pairExisting')}</label>
+          </div>
+        </div>
+        {pairForm.mode === 'new' ? (
+          <Field id="pair-name" label={t('staff.pairName')}>
+            <input id="pair-name" className="form-control" maxLength={100} value={pairForm.name}
+              onChange={(e) => setPairForm((f) => ({ ...f, name: e.target.value }))} />
+          </Field>
+        ) : (
+          <Field id="pair-device" label={t('staff.pairWhich')}>
+            <select id="pair-device" className="form-select" value={pairForm.deviceUserId}
+              onChange={(e) => setPairForm((f) => ({ ...f, deviceUserId: e.target.value }))}>
+              {devices.map((d) => <option key={d.id} value={d.id}>{d.displayName}</option>)}
+            </select>
+          </Field>
+        )}
+      </FormDialog>
+
+      <ConfirmDialog open={!!signOutFor} title={t('staff.signOutScreenTitle', { name: signOutFor?.displayName ?? '' })}
+        message={t('staff.signOutScreenText')} confirmLabel={t('staff.signOutConfirm')} danger
+        onConfirm={signOutScreen} onCancel={() => setSignOutFor(null)} />
     </main>
   );
 }
