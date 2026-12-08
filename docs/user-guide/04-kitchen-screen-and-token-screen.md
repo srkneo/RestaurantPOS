@@ -15,6 +15,14 @@ What it is for: the kitchen sees every order the moment it is placed, without pa
 > 📷 Screenshot: kitchen screen
 > 
 
+## Put the kitchen screen on a TV or tablet
+
+1. On the TV or tablet, open the website and tap **Use this screen as a kitchen screen** under the sign-in form. A big 6-digit code appears with a countdown; a new code comes by itself every 10 minutes.
+2. On your phone (owner): **Admin → Staff → Pair kitchen screen**, type the code (spaces are fine), give the screen a name (for example **Kitchen screen 1**) or choose **Replace an existing kitchen screen**, then **Pair**.
+3. Within a few seconds the TV opens the kitchen screen. It stays signed in for 30 days.
+
+To stop a screen: **Admin → Staff**, find the screen and tap **Sign out this screen**. Within a minute it goes back to the sign-in page. A wrong code is refused; after 5 wrong codes in 10 minutes, wait 10 minutes.
+
 ## Token screen – Kitchen ▾ → Token screen
 
 What it is for: a TV or tablet facing guests showing which tokens are ready to collect and calling them out loud.
