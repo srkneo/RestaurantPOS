@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.10 (8 Dec 2026).
+> Version covered: 2.5.11 (8 Dec 2026).
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -25,6 +25,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 
 ## What is new
 
+- **v2.5.11 (8 Dec 2026)**: **Find photo** works on the live site once the owner adds a free Pixabay key on the server (`PIXABAY_API_KEY` in `~/pos/.env`); server part of kitchen screen pairing with a 6-digit code.
 - **v2.5.10 (8 Dec 2026)**: **Reports → Analysis** with sales charts (over time, top items, categories, Cash/UPI, weekdays vs weekend, busy days and hours, items selling more or less); menu item photos (**Upload photo** or **Find photo**) on the menu, POS tiles and QR menu; one-tap Android printing through the free Open ESC/POS Print Service app.
 - **v2.5.9 (7 Dec 2026)**: Pay-first billing right after placing an order for token counters and big **TOKEN** numbers on bills; spoken token announcements (English, Hindi or Gujarati) with **Tap to turn on sound** and **Call again** on the Kitchen and Orders screens; unlocked accounts can sign in immediately without waiting out the countdown; ESC/POS thermal print encoder groundwork.
 - **v2.5.8 (7 Dec 2026)**: Cash and UPI only across payments, refunds, tips, reports and guides; clear sign-in errors with a 15-minute lockout countdown and unlock buttons on Staff and Businesses; cleaner Subscription card padding; browser error reporting.
