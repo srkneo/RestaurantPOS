@@ -197,7 +197,7 @@ namespace POSSystem.Staff
                 db.AuditLogs.Add(new AuditLog
                 {
                     TenantId = tenantId,
-                    Action = "Kitchen screen paired",
+                    Action = "Kitchen paired",
                     EntityType = nameof(AppUser),
                     EntityId = device.Id,
                     Details = JsonSerializer.Serialize(new { name = device.DisplayName })
@@ -215,7 +215,7 @@ namespace POSSystem.Staff
                 db.AuditLogs.Add(new AuditLog
                 {
                     TenantId = user.TenantId,
-                    Action = "Kitchen screen signed out",
+                    Action = "Kitchen signed out",
                     EntityType = nameof(AppUser),
                     EntityId = user.Id,
                     Details = JsonSerializer.Serialize(new { name = user.DisplayName })
