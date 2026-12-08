@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.12 (8 Dec 2026): Paste or drop dish photos, clearer POS tiles and kitchen screen pairing
+
+- **Paste or drop a dish photo**: in **Add/Edit item**, copy a picture anywhere and press **Ctrl+V**, or drag a picture file onto the photo box. Only JPEG, PNG, WebP and GIF files are taken (no links, no SVG), up to 15 MB; the photo is resized like an upload.
+- **Find photo previews**: the Pixabay results now show their small pictures on the live site.
+- **POS tiles on PC**: items with a photo always show their name and price below the photo.
+- **Pair a kitchen screen with a code**: on the kitchen TV or tablet, tap **Use this screen as a kitchen screen** on the sign-in page to get a 6-digit code. The owner opens **Admin ▾ → Staff → Pair kitchen screen**, types the code, and the screen opens the kitchen display without a password. **Sign out this screen** removes it.
+
 ## v2.5.11 (8 Dec 2026): Find photo on the live site and kitchen screen pairing (server)
 
 - **Find photo works on the live site**: the server now receives the Pixabay key. Add `PIXABAY_API_KEY=<your free key>` to `~/pos/.env`; the **Find photo** button then appears next to **Upload photo** when you edit a menu item. Without a key only Upload photo is shown.
