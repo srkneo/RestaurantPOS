@@ -8,6 +8,7 @@ import StateMessage from '../ui/StateMessage';
 import { useCapabilities } from '../CapabilityContext';
 import { kitchenStage, minutesSince, parseServerDate } from '../ui/format';
 import { useWakeLock } from '../ui/useWakeLock';
+import { READY_SHOWN_MS } from './TokenDisplay';
 import './KitchenDisplay.css';
 
 const ACTIVE = ['Received', 'Preparing'];
@@ -50,6 +51,7 @@ const KitchenDisplay = () => {
   const [now, setNow] = useState(() => Date.now());
   const [busyId, setBusyId] = useState(null);
   const [callingId, setCallingId] = useState(null);
+  const [handingId, setHandingId] = useState(null);
   const loaded = useRef(false);
   const tRef = useRef(t);
   const ordersRef = useRef([]);
@@ -172,6 +174,31 @@ const KitchenDisplay = () => {
     }
   };
 
+  // KDSR1: the customer has the food: Handed over (takeaway, order completed) or Food delivered (dine-in, served;
+  // the table stays busy until the bill is paid). Same as the Orders page. The token then leaves the token screen.
+  const handOver = async (order) => {
+    setHandingId(order.id);
+    try {
+      const status = order.orderType === 'DineIn' ? 'Served' : 'Completed';
+      const res = await fetch(`/api/orders/${order.id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, version: order.version }),
+      });
+      if (res.status === 409) {
+        await fetchOrders();
+        throw new Error('changed');
+      }
+      if (!res.ok) throw new Error('failed');
+      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      showToast(t(order.orderType === 'DineIn' ? 'orders.servedToast' : 'orders.doneToast', { token: order.tokenNumber }));
+    } catch {
+      showToast(t('common.error'), 'error');
+    } finally {
+      setHandingId(null);
+    }
+  };
+
   const callAgain = async (order) => {
     setCallingId(order.id);
     try {
@@ -195,7 +222,10 @@ const KitchenDisplay = () => {
   const sorted = [...orders].filter((o) => ACTIVE.includes(o.status) && (shown === 'all' || itemsFor(o, shown).length > 0)).sort(
     (a, b) => (parseServerDate(a.createdAt)?.getTime() ?? 0) - (parseServerDate(b.createdAt)?.getTime() ?? 0),
   );
-  const readyOrders = [...orders].filter((o) => o.status === 'Ready' && (shown === 'all' || itemsFor(o, shown).length > 0)).sort(
+  // KDSR1: a ready token leaves this list when it leaves the token screen (15 minutes after Ready), so the kitchen
+  // never calls a token the customers no longer see.
+  const readyOrders = [...orders].filter((o) => o.status === 'Ready' && (shown === 'all' || itemsFor(o, shown).length > 0)
+    && now - (parseServerDate(o.readyAt ?? o.createdAt)?.getTime() ?? now) < READY_SHOWN_MS).sort(
     (a, b) => (parseServerDate(b.readyAt ?? b.createdAt)?.getTime() ?? 0) - (parseServerDate(a.readyAt ?? a.createdAt)?.getTime() ?? 0),
   );
   const user = auth?.user;
@@ -348,6 +378,9 @@ const KitchenDisplay = () => {
                 <span className="kds-ready-token">{t('kitchen.ticket', { token: order.tokenNumber })}</span>
                 <button type="button" className="kds-call-again" disabled={callingId === order.id} onClick={() => callAgain(order)}>
                   {t('tokens.callAgain')}
+                </button>
+                <button type="button" className="kds-handed-over" disabled={handingId === order.id} onClick={() => handOver(order)}>
+                  {order.orderType === 'DineIn' ? t('orders.served') : t('orders.collected')}
                 </button>
               </li>
             ))}
