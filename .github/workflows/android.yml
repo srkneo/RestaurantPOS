@@ -1,0 +1,43 @@
+name: Android
+# APP1a2: unit tests and the debug APK of the AllInOne POS Android app (mobile/android). No store publishing.
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile/android
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Unit tests
+        timeout-minutes: 15
+        run: gradle --no-daemon testDebugUnitTest
+      - name: Build the debug APK
+        timeout-minutes: 20
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-debug
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

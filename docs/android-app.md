@@ -19,7 +19,8 @@ A small Android app that opens the business's POS full screen and prints to Blue
 ## Status
 
 - APP1a1 (web side): done with this change.
-- APP1a2: the app itself (`mobile/`, Capacitor, Kotlin `AioPrinter`, JUnit tests, `.github/workflows/android.yml` building the debug APK).
+- APP1a2: done with this change. The app is a small native Android project in `mobile/android` (Kotlin, plain WebView, no Capacitor: nothing generated, every file is in the repo): `MainActivity.kt` (start screen, WebView, other sites open in the browser), `AioPrinter.kt` (Bluetooth Classic SPP printing in 4 KB parts, socket kept 30 s), `PrintLogic.kt` (host check, address, chunks; JUnit tests in `app/src/test`). Bluetooth LE-only printers answer "use the Android printer app or the print window" (BLE inside the app can come later).
+- Build: `.github/workflows/android.yml` (Gradle 8.11.1, Android Gradle Plugin 8.7.3, Kotlin 2.1.0, JDK 17, compileSdk/targetSdk 35, minSdk 26) runs the unit tests and builds `app-debug.apk` on every change under `mobile/`.
 - Signed releases: APP1b. Google Play: not now (Mahesh, 8 Dec 2026).
 
 ## Manual test (Mahesh)

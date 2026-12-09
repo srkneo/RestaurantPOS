@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AllInOne POS</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0f1714; color: #f2f5f3; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+  main { width: min(92vw, 420px); display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font-size: 26px; }
+  label { font-size: 15px; }
+  input { font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid #5fd9a6; background: #1c2622; color: #f2f5f3; }
+  button { font-size: 18px; padding: 12px; border-radius: 10px; border: 0; background: #5fd9a6; color: #0f1714; font-weight: 700; }
+  .hint { font-size: 14px; color: #b9c7c0; margin: 0; }
+  .error { color: #ff9c8a; margin: 0; min-height: 1em; }
+  .link { background: none; color: #5fd9a6; padding: 4px; font-weight: 400; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AllInOne POS</h1>
+  <label for="address" id="label"></label>
+  <input id="address" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p class="hint" id="hint"></p>
+  <p class="error" id="error" role="alert"></p>
+  <button id="open" type="button"></button>
+  <button id="change" class="link" type="button" hidden></button>
+</main>
+<script>
+  // APP1a2 start screen: the POS address is asked once and saved by the app (window.AioApp).
+  var TEXT = {
+    en: { label: 'POS address', hint: 'Cloud: vyompos.in. Shop PC: its address, like 192.168.1.20.', open: 'Open', bad: 'Type a web address like vyompos.in or 192.168.1.20.', change: 'Change address', opening: 'Opening {a} ...' },
+    gu: { label: 'POS સરનામું', hint: 'ક્લાઉડ: vyompos.in. દુકાનનું PC: તેનું સરનામું, જેમ કે 192.168.1.20.', open: 'ખોલો', bad: 'vyompos.in અથવા 192.168.1.20 જેવું સરનામું લખો.', change: 'સરનામું બદલો', opening: '{a} ખુલી રહ્યું છે ...' },
+    hi: { label: 'POS पता', hint: 'क्लाउड: vyompos.in. दुकान का PC: उसका पता, जैसे 192.168.1.20.', open: 'खोलें', bad: 'vyompos.in या 192.168.1.20 जैसा पता लिखें।', change: 'पता बदलें', opening: '{a} खुल रहा है ...' }
+  };
+  var lang = (navigator.language || 'en').slice(0, 2);
+  var T = TEXT[lang] || TEXT.en;
+  var app = window.AioApp;
+  var input = document.getElementById('address');
+  var error = document.getElementById('error');
+  document.getElementById('label').textContent = T.label;
+  document.getElementById('hint').textContent = T.hint;
+  document.getElementById('open').textContent = T.open;
+  var change = document.getElementById('change');
+  change.textContent = T.change;
+  var saved = app ? app.getAddress() : '';
+  input.value = saved || 'vyompos.in';
+  var timer = null;
+
+  function open() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    error.textContent = '';
+    var result = app ? app.open(input.value) : 'error';
+    if (result !== 'ok') error.textContent = T.bad;
+  }
+  document.getElementById('open').addEventListener('click', open);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') open(); });
+  input.addEventListener('input', function () { if (timer) { clearTimeout(timer); timer = null; error.textContent = ''; } });
+  change.addEventListener('click', function () { if (timer) clearTimeout(timer); timer = null; error.textContent = ''; change.hidden = true; input.focus(); });
+
+  // A saved address opens by itself after a moment, unless the owner wants to change it (back button from the POS).
+  if (saved && location.search.indexOf('change=1') < 0) {
+    error.textContent = T.opening.replace('{a}', saved);
+    change.hidden = false;
+    timer = setTimeout(open, 1200);
+  }
+</script>
+</body>
+</html>
