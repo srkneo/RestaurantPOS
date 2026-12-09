@@ -18,7 +18,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | Android printer app | Android phones/tablets via Open ESC/POS Print Service | Done (PRN1) |
 | Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | Done (PRN4) |
 | Bluetooth BLE printer | Android / desktop Chrome / Edge with Web Bluetooth | Done (PRN2) |
-| Built-in printer (app) | AllInOne POS Android app wrapper (`window.AioPrinter`) | Web side done (APP1a1); app APP1a2 |
+| Built-in printer (app) | AllInOne POS Android app (`window.AioPrinter`, Bluetooth Classic) | Done (APP1a1 web, APP1a2 app; debug APK from GitHub Actions) |
 | USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | Done (PRN3) |
 
 ## Android printer app (Open ESC/POS Print Service)
