@@ -3,11 +3,14 @@ package pos.allinone.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -20,6 +23,10 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     @Volatile private var currentUrl: String? = null
     private val prefs by lazy { getSharedPreferences("aio", MODE_PRIVATE) }
+    // KDS3: Android TV or TV stick (the kitchen screen on a TV).
+    private val isTv by lazy {
+        (getSystemService(UI_MODE_SERVICE) as? UiModeManager)?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+    }
 
     private fun savedUrl(): String? = prefs.getString("posAddress", null)
 
@@ -28,6 +35,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         web = WebView(this)
         setContentView(web)
+        if (isTv) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
@@ -78,6 +86,10 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun getAddress(): String = if (onStart()) savedUrl() ?: "" else ""
+
+        // KDS3: the POS opens the pairing screen on a TV when nobody is signed in.
+        @JavascriptInterface
+        fun isTv(): Boolean = this@MainActivity.isTv
 
         @JavascriptInterface
         fun open(address: String?): String {

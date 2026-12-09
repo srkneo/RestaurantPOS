@@ -6,6 +6,7 @@ import { ToastProvider } from './ui/ToastContext';
 import RequireRole from './components/RequireRole';
 import RequireCapability from './components/RequireCapability';
 import { CapabilityProvider } from './CapabilityContext';
+import { isTvApp } from './ui/tvApp';
 import POSMenu from './components/POSMenu';
 import KitchenDisplay from './components/KitchenDisplay';
 import TokenDisplay from './components/TokenDisplay';
@@ -86,6 +87,8 @@ export function HomeRedirect() {
     const kitchenOnly = user.roles.length === 1 && user.roles[0] === 'kitchen';
     return <Navigate to={kitchenOnly ? '/kitchen' : '/pos'} replace />;
   }
+  // KDS3: the AllInOne POS app on an Android TV opens the kitchen screen pairing code when nobody is signed in.
+  if (isTvApp()) return <Navigate to="/pair" replace />;
   if (licenceRequired === null) return null;
   if (licenceRequired) return <Navigate to="/login" replace />;
   return <FrontPage />;
