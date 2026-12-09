@@ -16,6 +16,7 @@ import { useAuth } from '../AuthContext';
 import { saveOffline, isUnreachable } from '../offline/orderQueue';
 import { readMenuCache, writeMenuCache } from '../offline/menuCache';
 import { printDocument } from '../print/directPrint';
+import PrinterSetupBanner from '../print/PrinterSetupBanner';
 
 const MAX_QTY = 99;
 
@@ -426,6 +427,7 @@ const POSMenu = () => {
   return (
     <div className={`pos-screen${cart.length > 0 ? ' has-cart-bar' : ''}`}>
       <main className="pos-menu">
+        <PrinterSetupBanner roles={userRoles} />
         {editing && (
           <div className="pos-editing" role="status">
             <span>{t('pos.editing', { token: editing.tokenNumber })}</span>
