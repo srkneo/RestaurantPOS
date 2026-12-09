@@ -23,6 +23,10 @@ What it is for: the kitchen sees every order the moment it is placed, without pa
 
 To stop a screen: **Admin → Staff**, find the screen and tap **Sign out this screen**. Within a minute it goes back to the sign-in page. A wrong code is refused; after 5 wrong codes in 10 minutes, wait 10 minutes.
 
+## Hand over a ready token
+
+- Under **Ready tokens** each token has **Call again** and **Handed over** (dine-in: **Food delivered**). Tap **Handed over** when the customer has the food: the order closes and the token leaves the token screen. The same button is on the **Orders** page.
+
 ## Use a TV remote or a keyboard on the kitchen screen
 
 - The oldest ticket is chosen when the screen opens; it has a thick green ring.
