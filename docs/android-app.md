@@ -33,6 +33,12 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 3. GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret, four times: `ANDROID_KEYSTORE_B64` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("aio-release.jks"))`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`aio`), `ANDROID_KEY_PASSWORD`. Never paste them in chat or files.
 4. The next release attaches a signed `allinone-pos-X.Y.Z.apk`. To build one again for an existing tag: Actions -> Android release -> Run workflow -> version.
 
+## Install on an Android TV or TV stick (KDS3)
+
+- The same APK installs on Android TV / Fire-style TV sticks running Android TV (no touch screen needed): copy it with a USB stick or a file-sharing app, allow unknown apps, open it. It shows on the TV home screen with the AllInOne POS banner.
+- On a TV the app keeps the screen on, and when nobody is signed in the POS opens the **pairing code** screen (/pair). On the owner's phone: **Admin ▾ → Staff → Pair kitchen screen**, type the code: the TV becomes the kitchen screen. The TV remote works on it (arrows, OK, 1-9; KDS2).
+- Google Play for TV: not now (STOP line APP1-publish).
+
 ## Manual test (Mahesh)
 
 Install the APK, open the cloud address and the shop PC address, print an English and a Gujarati bill to the 58 mm Bluetooth printer.

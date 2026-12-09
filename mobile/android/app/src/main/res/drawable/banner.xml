@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KDS3: Android TV home screen banner (320x180): dark green card with a receipt mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#0F1714" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#5FD9A6" android:pathData="M120,30h80v110l-10,-8l-10,8l-10,-8l-10,8l-10,-8l-10,8l-10,-8l-10,8z" />
+    <path android:fillColor="#0F1714" android:pathData="M135,50h50v8h-50zM135,68h50v8h-50zM135,86h34v8h-34z" />
+</vector>
