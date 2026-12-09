@@ -1,0 +1,112 @@
+name: Android release
+# APP1b1: on every release tag vX.Y.Z build the AllInOne POS Android app with versionName X.Y.Z and attach it to the
+# GitHub release. Signed with the shop keystore when the ANDROID_* secrets exist; without them a debug-signed APK is
+# attached and a notice explains it. Never fails the release because of signing. Release candidates (-rc) are skipped.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build again (e.g. 2.5.14); the tag must exist'
+        required: true
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Version
+        id: v
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          version="${version#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::Skipping the Android app for $version (release candidates and other tags get no app)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          IFS=. read -r major minor patch <<< "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.v.outputs.skip == 'false'
+        with:
+          ref: v${{ steps.v.outputs.version }}
+      - uses: actions/setup-java@v5
+        if: steps.v.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.v.outputs.skip == 'false'
+        with:
+          gradle-version: 8.11.1
+      - name: Keystore
+        id: sign
+        if: steps.v.outputs.skip == 'false'
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aio-release.jks"
+            echo "keystore=$RUNNER_TEMP/aio-release.jks" >> "$GITHUB_OUTPUT"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Android signing secrets yet, so the attached app is debug-signed. See docs/android-app.md to add the keystore."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Unit tests
+        if: steps.v.outputs.skip == 'false'
+        timeout-minutes: 15
+        working-directory: mobile/android
+        run: gradle --no-daemon testDebugUnitTest
+      - name: Build the app
+        if: steps.v.outputs.skip == 'false'
+        timeout-minutes: 20
+        working-directory: mobile/android
+        env:
+          AIO_KEYSTORE: ${{ steps.sign.outputs.keystore }}
+          VERSION: ${{ steps.v.outputs.version }}
+          CODE: ${{ steps.v.outputs.code }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
+        run: |
+          if [ "$SIGNED" = "true" ]; then task=assembleRelease; out=app/build/outputs/apk/release/app-release.apk; name="allinone-pos-$VERSION.apk";
+          else task=assembleDebug; out=app/build/outputs/apk/debug/app-debug.apk; name="allinone-pos-$VERSION-debug.apk"; fi
+          gradle --no-daemon "$task" -PaioVersionName="$VERSION" -PaioVersionCode="$CODE"
+          mkdir -p "$RUNNER_TEMP/apk"
+          cp "$out" "$RUNNER_TEMP/apk/$name"
+          echo "APK_FILE=$RUNNER_TEMP/apk/$name" >> "$GITHUB_ENV"
+      - name: Attach the app to the GitHub release
+        if: steps.v.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          for i in $(seq 1 40); do
+            if gh release view "$tag" -R "$REPO" > /dev/null 2>&1; then
+              gh release upload "$tag" "$APK_FILE" -R "$REPO" --clobber
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::No GitHub release $tag after 20 minutes; the app is kept as a workflow artifact only."
+      - uses: actions/upload-artifact@v7
+        if: steps.v.outputs.skip == 'false'
+        with:
+          name: allinone-pos-${{ steps.v.outputs.version }}
+          path: ${{ env.APK_FILE }}
+          retention-days: 30
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/aio-release.jks"

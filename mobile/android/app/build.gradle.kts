@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// APP1b1: the release workflow passes the POS version (-PaioVersionName=2.5.14 -PaioVersionCode=20514) and, when the
+// signing secrets exist, the keystore path in AIO_KEYSTORE. Local and pull request builds keep 0.1.0 and debug signing.
+val aioVersionName = (project.findProperty("aioVersionName") as String?) ?: "0.1.0"
+val aioVersionCode = (project.findProperty("aioVersionCode") as String?)?.toIntOrNull() ?: 1
+val aioKeystore: String? = System.getenv("AIO_KEYSTORE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "pos.allinone.app"
     compileSdk = 35
@@ -11,13 +17,25 @@ android {
         applicationId = "in.vyompos.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = aioVersionCode
+        versionName = aioVersionName
+    }
+
+    signingConfigs {
+        create("release") {
+            if (aioKeystore != null) {
+                storeFile = file(aioKeystore!!)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (aioKeystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 

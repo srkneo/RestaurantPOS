@@ -21,7 +21,17 @@ A small Android app that opens the business's POS full screen and prints to Blue
 - APP1a1 (web side): done with this change.
 - APP1a2: done with this change. The app is a small native Android project in `mobile/android` (Kotlin, plain WebView, no Capacitor: nothing generated, every file is in the repo): `MainActivity.kt` (start screen, WebView, other sites open in the browser), `AioPrinter.kt` (Bluetooth Classic SPP printing in 4 KB parts, socket kept 30 s), `PrintLogic.kt` (host check, address, chunks; JUnit tests in `app/src/test`). Bluetooth LE-only printers answer "use the Android printer app or the print window" (BLE inside the app can come later).
 - Build: `.github/workflows/android.yml` (Gradle 8.11.1, Android Gradle Plugin 8.7.3, Kotlin 2.1.0, JDK 17, compileSdk/targetSdk 35, minSdk 26) runs the unit tests and builds `app-debug.apk` on every change under `mobile/`.
-- Signed releases: APP1b. Google Play: not now (Mahesh, 8 Dec 2026).
+- Releases (APP1b1): every release tag vX.Y.Z also builds the app (`.github/workflows/android-release.yml`) with versionName X.Y.Z and versionCode X*10000 + Y*100 + Z, and attaches it to the GitHub release: `allinone-pos-X.Y.Z.apk` when signed, `allinone-pos-X.Y.Z-debug.apk` until the keystore is set up (a notice says so; the release never fails for this). Release candidates get no app.
+- Server download link, About page link and the "new version" bar in the app: APP1b2. Google Play: not now (Mahesh, 8 Dec 2026).
+
+## Signing key (Mahesh, once)
+
+A signed app can be updated in place; a debug-signed one must be uninstalled first. On a PC with Java:
+
+1. `keytool -genkeypair -v -keystore aio-release.jks -alias aio -keyalg RSA -keysize 2048 -validity 10000`
+2. Back up `aio-release.jks` and both passwords (password manager plus a USB stick). Losing them means a new app: every tablet must uninstall and install again.
+3. GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret, four times: `ANDROID_KEYSTORE_B64` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("aio-release.jks"))`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`aio`), `ANDROID_KEY_PASSWORD`. Never paste them in chat or files.
+4. The next release attaches a signed `allinone-pos-X.Y.Z.apk`. To build one again for an existing tag: Actions -> Android release -> Run workflow -> version.
 
 ## Manual test (Mahesh)
 
