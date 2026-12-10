@@ -587,11 +587,14 @@ function Select-BugFiles($parsed, $located, [string]$kind, [string]$repoDir) {
   $list = @()
   foreach ($f in @($parsed.Frames)) { if ($f.File) { $list += $f.File } }
   if ($located.ClassFile) { $list += $located.ClassFile }
+  # BUGFIX2 (10 Dec 2026): when the alert names files (stack frames), give the model only those, not the whole module:
+  # 4 whole files made a 32k-token prompt that spilled a third of the 14B model onto the CPU.
+  $hasFrames = $list.Count -gt 0
   if ($kind -eq 'frontend') {
     $search = if ($parsed.IsBrowser) { (@($parsed.PagePath, $parsed.Message, $parsed.ExceptionMessage) | Where-Object { $_ }) -join ' ' } else { $parsed.Text }
     $list += @(Find-FrontendFiles $repoDir $located $search $parsed)
   }
-  if (-not ($kind -eq 'frontend' -and $parsed.IsBrowser -and $list.Count -gt 0)) {
+  if (-not $hasFrames -and -not ($kind -eq 'frontend' -and $parsed.IsBrowser -and $list.Count -gt 0)) {
     $list += @($located.Entry.Files | Select-Object -First 6)
   }
   $out = @()
@@ -701,7 +704,8 @@ function Invoke-Aider([string[]]$files, [string[]]$readOnly, [string]$prompt, [s
   if ($NoAider) { Write-StepLog $S.Step "$tag Aider skipped (-NoAider)"; return @{ ok = $true; out = '' } }
   $a = @("-m", "aider", "--model", $script:AiderModel, "--map-tokens", "0", "--edit-format", $format, "--yes-always", "--no-pretty",
          "--no-auto-commits", "--no-auto-lint", "--no-suggest-shell-commands", "--no-detect-urls",
-         "--no-show-model-warnings", "--no-check-update", "--message-file", $msg)
+         "--no-show-model-warnings", "--no-check-update", "--message-file", $msg,
+         "--model-settings-file", (Join-Path $PSScriptRoot "fix-bug\aider.model.settings.yml"))
   foreach ($r in $readOnly) { if ($r) { $a += @("--read", $r) } }
   $a += $files
   $outFile = Join-Path $S.Dir "$tag.out.txt"

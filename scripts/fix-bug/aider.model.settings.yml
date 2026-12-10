@@ -1,0 +1,4 @@
+# fix-bug.ps1 (BUGFIX2, 10 Dec 2026): cap the context so qwen2.5-coder:14b fits fully on the GPU (32k spilled 34 percent onto the CPU).
+- name: ollama/qwen2.5-coder:14b
+  extra_params:
+    num_ctx: 16384
