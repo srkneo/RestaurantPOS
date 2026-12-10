@@ -96,7 +96,8 @@ function Invoke-Cmd([string]$dir, [string]$command) {
 # Last lines plus any error lines, so a small model (and HANDOFF.md) gets what matters.
 function Get-ShortOutput([string]$out, [int]$max = 60) {
   if (-not $out) { return '' }
-  $lines = @($out -split "\r?\n" | Where-Object { $_.Trim() -ne '' })
+  # BUGFIX3: build warnings (CS/xUnit/NU/CA codes) buried the Expected/Actual lines in the drill; drop them.
+  $lines = @($out -split "\r?\n" | Where-Object { $_.Trim() -ne '' -and $_ -notmatch ': warning [A-Za-z]+\d+' })
   $errors = @($lines | Where-Object { $_ -match '(?i)error|exception|failed|fail |expected|assert' } | Select-Object -First 25)
   $tail = @($lines | Select-Object -Last $max)
   return ((@($errors) + @('...') + @($tail)) | Select-Object -Unique) -join "`n"
@@ -768,14 +769,40 @@ function Invoke-BugTest {
 }
 
 # The new test must compile, run and fail; for an alert the failure must show the same exception type.
-function Test-ReproOk([string]$out, [int]$code, $parsed) {
+# BUGFIX3: $testName lines are ignored (a test NAMED after the exception fooled the check); $testText refuses tests that assert the bug.
+function Test-ReproOk([string]$out, [int]$code, $parsed, [string]$testName = '', [string]$testText = '') {
   if ($code -eq 0) { return @{ Ok = $false; Why = 'the test passed (it must fail while the bug is there)' } }
   if ($out -match 'error CS\d{4}|Build FAILED|Failed to resolve import|SyntaxError|Transform failed|Cannot find module') { return @{ Ok = $false; Why = 'the test does not compile' } }
   if ($out -match 'No test matches|No test files found|No test is available') { return @{ Ok = $false; Why = 'the test was not found (wrong class or file name)' } }
-  if ($parsed -and $parsed.ExceptionShort -and $out -notmatch [regex]::Escape($parsed.ExceptionShort)) {
+  if ($testText -match 'HttpStatusCode\.InternalServerError') {
+    return @{ Ok = $false; Why = "the test checks for a 500 error (the bug's behaviour); it must check the CORRECT result, so it fails now and passes after the fix" }
+  }
+  if ($parsed -and $parsed.ExceptionShort -and $testText -match ('Assert\.Throws(Any)?(Async)?<[\w.]*' + [regex]::Escape($parsed.ExceptionShort))) {
+    return @{ Ok = $false; Why = "the test expects $($parsed.ExceptionShort) (the bug's behaviour); it must check the CORRECT result, so it fails now and passes after the fix" }
+  }
+  $seen = $out
+  if ($testName) { $seen = (@($out -split "\r?\n" | Where-Object { $_ -notmatch [regex]::Escape($testName) }) -join "`n") }
+  $serverError = $parsed -and $parsed.Path -and ($seen -match '\bInternalServerError\b|\b500\b')
+  if ($parsed -and $parsed.ExceptionShort -and $seen -notmatch [regex]::Escape($parsed.ExceptionShort) -and -not $serverError) {
     return @{ Ok = $false; Why = "the test fails, but not with $($parsed.ExceptionShort)" }
   }
   return @{ Ok = $true; Why = '' }
+}
+
+# BUGFIX3: in a drill the planted bug is known. With it taken out again the test must PASS, otherwise it tests something else.
+function Test-DrillReverse {
+  $S = $script:State
+  $r = Invoke-Cmd $S.Worktree "git apply -R `"$DrillPatch`""
+  if ($r.code -ne 0) { return @{ Ok = $false; Why = 'the drill patch could not be taken out to check the test' } }
+  try {
+    $t = Invoke-BugTest
+    Write-Utf8 (Join-Path $S.Dir 'reproduce-drill-reverse.test.txt') $t.out
+    if ($t.code -ne 0) {
+      $S.LastOut = $t.out
+      return @{ Ok = $false; Why = 'the test also fails WITHOUT the bug, so it does not test the bug; assert the correct result so it fails only because of the bug' }
+    }
+    return @{ Ok = $true; Why = '' }
+  } finally { [void](Invoke-Cmd $S.Worktree "git apply `"$DrillPatch`"") }
 }
 
 function Get-PromptValues {
@@ -786,6 +813,8 @@ function Get-PromptValues {
   if ($summary.Length -gt 300) { $summary = $summary.Substring(0, 300) }
   $expect = ''
   if ($p.ExceptionShort) { $expect = " with $($p.ExceptionShort)" }
+  $request = ("$($p.HttpMethod) $($p.Path)").Trim()
+  if (-not $request) { $request = 'none' }
   $skeleton = 'RestaurantPOS.Tests/DayCloseTests.cs'
   $how = "namespace RestaurantPOS.Tests; public class $($S.TestClass); copy Build/As/Json/Read from $skeleton."
   if ($S.Kind -eq 'frontend') {
@@ -793,7 +822,7 @@ function Get-PromptValues {
     $how = "first line // @vitest-environment jsdom; import the component with a relative path from src/bugs/ (for example ../components/X); copy the set-up from $skeleton."
   }
   return @{ TEST_FILE = $S.TestFile; TEST_NAME = $S.TestClass; SUMMARY = $summary; MODULE = $S.Located.Entry.Module; FILES = ($S.Editable -join ', ')
-            ALLOWED = ($S.Allowed -join ', '); EXPECT = $expect; SKELETON = $skeleton; HOW = $how; NOTES = (Get-NotesPath $S.Located.Entry) }
+            ALLOWED = ($S.Allowed -join ', '); EXPECT = $expect; SKELETON = $skeleton; HOW = $how; NOTES = (Get-NotesPath $S.Located.Entry); REQUEST = $request }
 }
 
 function Invoke-Reproduce {
@@ -805,7 +834,7 @@ function Invoke-Reproduce {
     if ($i -eq 1) { $prompt = Format-Prompt 'reproduce.txt' $v }
     else {
       $v2 = $v.Clone(); $v2.PROBLEM = $problem; $v2.OUTPUT = (Get-ShortOutput $S.LastOut 60)
-      $v2.TASK = "Write $($S.TestFile) again so it compiles and FAILS because of the bug$($v.EXPECT). Change only $($S.TestFile)."
+      $v2.TASK = "Write $($S.TestFile) again so it compiles, asserts the CORRECT result and so FAILS because of the bug$($v.EXPECT); it must pass once the bug is fixed. Never assert a 500 or the exception. Change only $($S.TestFile)."
       $prompt = Format-Prompt 'retry.txt' $v2
     }
     $a = Invoke-Aider @($S.TestFile) $readOnly $prompt 'whole' "reproduce-try$i"
@@ -816,7 +845,9 @@ function Invoke-Reproduce {
     $t = Invoke-BugTest
     $S.LastOut = $t.out
     Write-Utf8 (Join-Path $S.Dir "reproduce-try$i.test.txt") $t.out
-    $ok = Test-ReproOk $t.out $t.code $S.Parsed
+    $testText = [IO.File]::ReadAllText((Join-Path $S.Worktree $S.TestFile))
+    $ok = Test-ReproOk $t.out $t.code $S.Parsed $S.TestClass $testText
+    if ($ok.Ok -and $DrillPatch) { $ok = Test-DrillReverse }
     if ($ok.Ok) {
       [void](Invoke-Cmd $S.Worktree "git add -- `"$($S.TestFile)`"")
       [void](Invoke-Cmd $S.Worktree "git commit -qm `"test: reproduce bug $($S.Id)`"")
