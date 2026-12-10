@@ -372,10 +372,21 @@ namespace RestaurantPOS.Tests
             Assert.Equal("2026-12-14", series[1].GetProperty("start").GetString());
             Assert.Equal(0, series[1].GetProperty("bills").GetInt32());
 
-            // Top items: 10 + "Other"
+            // ANA2: every item is listed (no Other row), largest amount first; no item and no rupee is lost
             var topItems = res.GetProperty("topItems").EnumerateArray().ToList();
-            Assert.Equal(11, topItems.Count);
-            Assert.Equal("Other", topItems[10].GetProperty("name").GetString());
+            Assert.Equal(12, topItems.Count);
+            Assert.DoesNotContain(topItems, x => x.GetProperty("name").GetString() == "Other");
+            var itemAmounts = topItems.Select(x => x.GetProperty("amount").GetDecimal()).ToList();
+            Assert.Equal(itemAmounts.OrderByDescending(a => a).ToList(), itemAmounts);
+            Assert.Equal(res.GetProperty("totals").GetProperty("itemsSold").GetInt32(), topItems.Sum(x => x.GetProperty("quantity").GetInt32()));
+            Assert.Equal(res.GetProperty("totals").GetProperty("grossSales").GetDecimal(), itemAmounts.Sum());
+
+            // ANA2: allCategories lists every category with its own share and the same money as the grouped chart
+            var allCategories = res.GetProperty("allCategories").EnumerateArray().ToList();
+            Assert.True(allCategories.Count >= 7);
+            Assert.Equal(
+                res.GetProperty("categories").EnumerateArray().Sum(c => c.GetProperty("amount").GetDecimal()),
+                allCategories.Sum(c => c.GetProperty("amount").GetDecimal()));
 
             // Categories: 7 distinct categories -> capped at 6 + "Other", shares add up to 100 (±0.1)
             var categories = res.GetProperty("categories").EnumerateArray().ToList();
@@ -424,6 +435,12 @@ namespace RestaurantPOS.Tests
             var tooLong = await manager.GetAsync("/api/reports/analysis?from=2024-01-01&to=2026-01-02");
             Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
             Assert.Equal("Choose up to two years.", (await Read(tooLong)).GetProperty("message").GetString());
+
+            // ANA2 negative: a day without bills has no items, no Other row, no categories and zero sales
+            var emptyDay = await Read(await manager.GetAsync("/api/reports/analysis?from=2026-06-01&to=2026-06-01"));
+            Assert.Equal(0, emptyDay.GetProperty("topItems").GetArrayLength());
+            Assert.Equal(0, emptyDay.GetProperty("allCategories").GetArrayLength());
+            Assert.Equal(0m, emptyDay.GetProperty("totals").GetProperty("sales").GetDecimal());
 
             // 731 days (max allowed) -> 200
             Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync("/api/reports/analysis?from=2025-01-01&to=2027-01-01")).StatusCode);
