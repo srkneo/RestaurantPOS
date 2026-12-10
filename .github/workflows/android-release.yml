@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to build again (e.g. 2.5.14); the tag must exist'
-        required: true
+        description: 'Version to build again (e.g. 2.5.15); leave empty for the latest release'
+        required: false
 permissions:
   contents: write
 
@@ -27,7 +27,14 @@ jobs:
         id: v
         env:
           INPUT_VERSION: ${{ github.event.inputs.version }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
+          if [ "$EVENT" = "workflow_dispatch" ] && [ -z "$INPUT_VERSION" ]; then
+            INPUT_VERSION="$(gh release view -R "$REPO" --json tagName --jq .tagName)"
+            echo "::notice::No version given: building the latest release $INPUT_VERSION"
+          fi
           version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
           version="${version#v}"
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -43,18 +50,28 @@ jobs:
         if: steps.v.outputs.skip == 'false'
         with:
           ref: v${{ steps.v.outputs.version }}
-      - uses: actions/setup-java@v5
+      - name: Is the app in this version
+        id: has
         if: steps.v.outputs.skip == 'false'
+        run: |
+          if [ -f mobile/android/settings.gradle.kts ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::v${{ steps.v.outputs.version }} is older than the Android app (it starts after v2.5.14), so there is no app to build."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v5
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.v.outputs.skip == 'false'
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         with:
           gradle-version: 8.11.1
       - name: Keystore
         id: sign
-        if: steps.v.outputs.skip == 'false'
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         run: |
           if [ -n "$ANDROID_KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aio-release.jks"
@@ -65,12 +82,12 @@ jobs:
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Unit tests
-        if: steps.v.outputs.skip == 'false'
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         timeout-minutes: 15
         working-directory: mobile/android
         run: gradle --no-daemon testDebugUnitTest
       - name: Build the app
-        if: steps.v.outputs.skip == 'false'
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         timeout-minutes: 20
         working-directory: mobile/android
         env:
@@ -86,7 +103,7 @@ jobs:
           cp "$out" "$RUNNER_TEMP/apk/$name"
           echo "APK_FILE=$RUNNER_TEMP/apk/$name" >> "$GITHUB_ENV"
       - name: Attach the app to the GitHub release
-        if: steps.v.outputs.skip == 'false'
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -102,7 +119,7 @@ jobs:
           done
           echo "::warning::No GitHub release $tag after 20 minutes; the app is kept as a workflow artifact only."
       - uses: actions/upload-artifact@v7
-        if: steps.v.outputs.skip == 'false'
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         with:
           name: allinone-pos-${{ steps.v.outputs.version }}
           path: ${{ env.APK_FILE }}
