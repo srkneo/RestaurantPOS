@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { getPrinter } from './printerSetting';
+import { getPrinter, setPrinterStatus } from './printerSetting';
 import { receiptBytes } from './receiptBytes';
 import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
 import { bleRoute } from './routes/ble';
@@ -20,6 +20,13 @@ routes.set('ble', bleRoute);
 routes.set('serial', serialRoute);
 routes.set('shop-pc', shopPcRoute);
 routes.set('app', appRoute);
+
+// PRN5b: a printer that dropped its connection gets one quiet retry before the error toast.
+// These routes reconnect inside send (BLE gatt.connect, serial re-opens the remembered port, the app re-opens the socket).
+export const PRINT_RETRY_MS = 1500;
+const RECONNECT_ROUTES = new Set(['ble', 'serial', 'app']);
+// Setup problems: trying again cannot help, so the toast shows at once.
+const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter']);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -146,7 +153,18 @@ async function renderOffScreen(node) {
   };
 }
 
-export async function printDocument({ kind, id = null, round = null, date = '', auto = true, showToast = null, t = (k) => k }) {
+// PRN5b: send once; if a reconnecting route fails for a reason other than its setup, wait and send the same data once more.
+async function sendWithRetry(route, routeName, payload, ctx, retryDelayMs) {
+  try {
+    await route.send(payload, ctx);
+  } catch (err) {
+    if (!RECONNECT_ROUTES.has(routeName) || SETUP_CODES.has(err?.code)) throw err;
+    await new Promise((r) => setTimeout(r, retryDelayMs));
+    await route.send(payload, ctx);
+  }
+}
+
+export async function printDocument({ kind, id = null, round = null, date = '', auto = true, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS }) {
   const url = documentUrl({ kind, id, round, date, auto });
   preferAppRoute();
   const setting = getPrinter();
@@ -165,16 +183,18 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
     if (route.wants === 'html') {
       await inlineImages(rendered.element);
       const html = buildHtmlDocument(rendered.element);
-      await route.send([html], { kind, id, round, date, widthMm, lang, setting, url, showToast, t });
+      await sendWithRetry(route, setting.route, [html], { kind, id, round, date, widthMm, lang, setting, url, showToast, t }, retryDelayMs);
     } else {
       const bytes = await receiptBytes({ element: rendered.element, widthMm, lang });
-      await route.send(bytes, { kind, id, round, date, widthMm, lang, setting });
+      await sendWithRetry(route, setting.route, bytes, { kind, id, round, date, widthMm, lang, setting }, retryDelayMs);
     }
+    setPrinterStatus(true);
     if (kind === 'bill' && id != null) {
       await fetch(`/api/bills/${id}/printed`, { method: 'POST' }).catch(() => {});
     }
     return { ok: true, route: setting.route };
   } catch (err) {
+    setPrinterStatus(false);
     // PRN5ad: say why printing failed in the console; the toast for the shop stays short.
     console.error(`[print] route=${setting.route} code=${err?.code ?? ''} ${err?.message ?? String(err)}`);
     if (showToast) {
