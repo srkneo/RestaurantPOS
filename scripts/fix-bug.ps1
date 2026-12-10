@@ -771,6 +771,8 @@ function Invoke-BugTest {
 # The new test must compile, run and fail; for an alert the failure must show the same exception type.
 # BUGFIX3: $testName lines are ignored (a test NAMED after the exception fooled the check); $testText refuses tests that assert the bug.
 function Test-ReproOk([string]$out, [int]$code, $parsed, [string]$testName = '', [string]$testText = '') {
+  # BUGFIX4: "No test matches" exits 0, so check it before "passed" (an empty test file was counted as a passing test).
+  if ($out -match 'No test matches|No test files found|No test is available') { return @{ Ok = $false; Why = 'the test was not found (empty file, or wrong class or file name)' } }
   if ($code -eq 0) { return @{ Ok = $false; Why = 'the test passed (it must fail while the bug is there)' } }
   if ($out -match 'error CS\d{4}|Build FAILED|Failed to resolve import|SyntaxError|Transform failed|Cannot find module') { return @{ Ok = $false; Why = 'the test does not compile' } }
   if ($out -match 'No test matches|No test files found|No test is available') { return @{ Ok = $false; Why = 'the test was not found (wrong class or file name)' } }
@@ -803,6 +805,24 @@ function Test-DrillReverse {
     }
     return @{ Ok = $true; Why = '' }
   } finally { [void](Invoke-Cmd $S.Worktree "git apply `"$DrillPatch`"") }
+}
+
+# BUGFIX4: Aider (whole format) sometimes saves its reply under the wrong folder (it ran with "Git repo: none" and its root
+# in Bugs/), so the test file stays empty. Then take the code block that follows the test file's name in Aider's reply.
+function Restore-TestFromReply([string]$reply) {
+  $S = $script:State
+  $path = Join-Path $S.Worktree $S.TestFile
+  if ((Test-Path $path) -and ((Get-Item $path).Length -gt 0)) { return $false }
+  if (-not $reply) { return $false }
+  $fence = '```'
+  $name = [regex]::Escape([IO.Path]::GetFileName($S.TestFile))
+  $pattern = '(?m)^[^\r\n]*' + $name + '[ \t]*\r?\n' + $fence + '[\w+-]*[ \t]*\r?\n(?<code>[\s\S]*?)\r?\n' + $fence
+  $m = [regex]::Match($reply, $pattern)
+  if (-not $m.Success) { return $false }
+  New-Item -ItemType Directory -Force (Split-Path $path -Parent) | Out-Null
+  Write-Utf8 $path ($m.Groups['code'].Value + "`n")
+  Write-StepLog 'reproduce' 'took the test from the reply (Aider saved it in the wrong place)'
+  return $true
 }
 
 function Get-PromptValues {
@@ -841,6 +861,7 @@ function Invoke-Reproduce {
     if (-not $a.ok) { $problem = 'Aider timed out'; $S.LastOut = ''; Write-StepLog 'reproduce' "try ${i}: $problem"; continue }
     $g = Invoke-TestGuard -WorkDir $S.Worktree -Allowed @($S.TestFile)
     if ($g.Rejected) { Write-StepLog 'reproduce' "try ${i}: put back $($g.Reverted -join ', ')" }
+    [void](Restore-TestFromReply $a.out)
     if (-not (Test-Path (Join-Path $S.Worktree $S.TestFile))) { $problem = 'the test file was not written'; $S.LastOut = $a.out; Write-StepLog 'reproduce' "try ${i}: $problem"; continue }
     $t = Invoke-BugTest
     $S.LastOut = $t.out
