@@ -10,7 +10,10 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -34,7 +37,23 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
-        setContentView(web)
+        // FIX14: Android 15 draws the app under the status bar and the gesture bar; pad the page by them (dark strips).
+        val root = FrameLayout(this)
+        root.setBackgroundColor(android.graphics.Color.BLACK)
+        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val pad = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                InsetsLogic.padding(InsetsLogic.Edges(i.left, i.top, i.right, i.bottom), InsetsLogic.Edges.NONE, isTv)
+            } else {
+                @Suppress("DEPRECATION")
+                val bars = InsetsLogic.Edges(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+                InsetsLogic.padding(bars, InsetsLogic.Edges.NONE, isTv)
+            }
+            view.setPadding(pad.left, pad.top, pad.right, pad.bottom)
+            insets
+        }
         if (isTv) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
