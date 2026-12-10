@@ -37,7 +37,8 @@ namespace POSSystem.Billing
         AnalysisWeekdayWeekendDto WeekdayWeekend,
         IReadOnlyList<AnalysisDayOfWeekDto> DayOfWeek,
         IReadOnlyList<AnalysisHourDto> Hours,
-        AnalysisMoversDto Movers);
+        AnalysisMoversDto Movers,
+        IReadOnlyList<AnalysisShareSliceDto> AllCategories);
 
     // Owner/manager sales analysis backed by DB GroupBy queries across up to two years (731 days).
     public static class SalesAnalysis
@@ -202,6 +203,7 @@ namespace POSSystem.Billing
                 .Where(x => x.Amount > 0m)
                 .ToList();
             var categories = BuildSlices(catNormalized);
+            var allCategories = BuildAllSlices(catNormalized);
 
             var payNormalized = paymentRows
                 .Where(x => x.Amount > 0m)
@@ -235,7 +237,8 @@ namespace POSSystem.Billing
                 weekdayWeekend,
                 dayOfWeek,
                 hours,
-                movers);
+                movers,
+                allCategories);
         }
 
         private static AnalysisTotalsDto BuildTotals(
@@ -380,24 +383,14 @@ namespace POSSystem.Billing
                     cur.WeQty + (isWeekend ? row.Quantity : 0));
             }
 
-            var ordered = byItem
+            // ANA2 (Mahesh, 10 Dec 2026): every item sold is returned, largest amount first; nothing is lumped into an
+            // Other row here. The page groups the small items for the chart only and lists them on click.
+            return byItem
                 .Select(kv => new AnalysisTopItemDto(kv.Key, kv.Value.Qty, kv.Value.Amt, kv.Value.WkQty, kv.Value.WeQty))
-                .OrderByDescending(x => x.Quantity)
-                .ThenByDescending(x => x.Amount)
-                .ThenBy(x => x.Name)
+                .OrderByDescending(x => x.Amount)
+                .ThenByDescending(x => x.Quantity)
+                .ThenBy(x => x.Name, StringComparer.Ordinal)
                 .ToList();
-
-            if (ordered.Count <= 10) return ordered;
-
-            var top10 = ordered.Take(10).ToList();
-            var rest = ordered.Skip(10).ToList();
-            top10.Add(new AnalysisTopItemDto(
-                "Other",
-                rest.Sum(x => x.Quantity),
-                rest.Sum(x => x.Amount),
-                rest.Sum(x => x.WeekdayQuantity),
-                rest.Sum(x => x.WeekendQuantity)));
-            return top10;
         }
 
         private static AnalysisMoversDto BuildMovers(IEnumerable<ItemDateRow> allRows, DateOnly from)
@@ -440,6 +433,18 @@ namespace POSSystem.Billing
                 .ToList();
 
             return new AnalysisMoversDto(rising, falling);
+        }
+
+        // ANA2: every category with its own share (no Other group), largest first; the page uses it for Show as table.
+        private static IReadOnlyList<AnalysisShareSliceDto> BuildAllSlices(List<(string Name, decimal Amount)> rows)
+        {
+            var total = rows.Sum(r => r.Amount);
+            if (total <= 0m) return Array.Empty<AnalysisShareSliceDto>();
+            return rows
+                .OrderByDescending(r => r.Amount)
+                .ThenBy(r => r.Name, StringComparer.Ordinal)
+                .Select(r => new AnalysisShareSliceDto(r.Name, r.Amount, Math.Round(r.Amount * 100m / total, 1, MidpointRounding.AwayFromZero)))
+                .ToList();
         }
 
         private static IReadOnlyList<AnalysisShareSliceDto> BuildSlices(List<(string Name, decimal Amount)> rows)
