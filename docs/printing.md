@@ -77,6 +77,15 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - Step 2 **Choose printer** (Bluetooth, USB/serial, our app): a website cannot scan for printers on its own, so the printer is picked once from the browser's (or the app's) list. Step 3 **Print test**, then **Did it print clearly?** **Yes, save** keeps it ("Printer ready. Print bill now prints with one click."); **No** shows tips (BLE chunk size, serial speed) and **Try another way** moves to the next way. Cancel puts the earlier setting back.
 - iPhone/iPad without a shop PC printer: the helper explains that iPhone and iPad cannot print to Bluetooth printers from the browser and keeps the print window.
 
+## Auto-print and one quiet retry (PRN5b)
+
+- The **Printer on this device** card has two boxes, saved on this device only (`pos.printer` in the browser): **Print the bill as soon as it is paid** (`autoPrintBill`) and **Print the KOT as soon as the order is placed** (`autoPrintKot`). They show only when the device prints straight to a printer (app printer, Bluetooth, USB, shop PC, Android printer app); with the browser print window the card says *Auto-print needs a printer set up on this device.*
+- Bill: when a bill that was unpaid in the bill window becomes **Paid in full**, it prints once (`print/autoPrint.js`, once per bill while the page is open). Opening an already paid bill never prints it again. The first print is a normal print (POST /printed), so a later reprint says DUPLICATE.
+- KOT: after **Place order** (and after adding a new round to a running tab) the new items' KOT prints once. Saving changes to an order does not auto-print.
+- Waiter and kitchen logins never auto-print; only cashier, manager and owner.
+- Quiet retry: for the app printer, Bluetooth (BLE) and USB/serial printers a failed send waits 1.5 s (`PRINT_RETRY_MS`) and sends once more before the *Could not print* toast. Setup problems (no printer chosen, USB busy, no printer on the shop PC) show the toast at once.
+- Every direct print saves its result on the device (`pos.printer.lastOk`, event `pos-printer-status`) for the printer status chip in the POS header (PRN5b2).
+
 ## Real-printer test checklist (PRN1 Android)
 
 - Test **58 mm** printer via **Open ESC/POS Print Service** with **Test print** (`Admin ▾ → Billing settings` or `Orders ▾ → Printer`): check the 20 × 20 mm box, Gujarati `"નમસ્તે"`, and Hindi `"नमस्ते"`.
