@@ -77,7 +77,7 @@ function Delta({ value }) {
   return <div className={`small fw-semibold ${cls}`}>{sign}</div>;
 }
 
-function ChartCard({ title, children, tableHead, tableRows }) {
+function ChartCard({ title, children, tableHead, tableRows, tableFoot, note }) {
   const t = useT();
   const [asTable, setAsTable] = useState(false);
   return (
@@ -104,7 +104,15 @@ function ChartCard({ title, children, tableHead, tableRows }) {
                 <tr key={row.key}>{row.cells.map((c, idx) => <td key={idx} className={idx === 0 ? '' : 'text-end'}>{c}</td>)}</tr>
               ))}
             </tbody>
+            {tableFoot && (
+              <tfoot>
+                <tr className="fw-semibold">
+                  {tableFoot.map((c, idx) => <td key={tableHead[idx]} className={idx === 0 ? '' : 'text-end'}>{c}</td>)}
+                </tr>
+              </tfoot>
+            )}
           </table>
+          {note && <p className="pos-hint small mt-2 mb-0">{note}</p>}
         </div>
       ) : children}
     </section>
@@ -119,6 +127,7 @@ export default function AnalysisPage() {
   const [groupBy, setGroupBy] = useState(null);
   const [businessToday, setBusinessToday] = useState(null);
   const [state, setState] = useState({ status: 'loading' });
+  const [showOther, setShowOther] = useState(false);
 
   const load = useCallback(async (r, g) => {
     setState({ status: 'loading' });
@@ -174,19 +183,53 @@ export default function AnalysisPage() {
   const days = spanDays(range.from, range.to);
   const groupings = allowedGroupings(days);
 
+  // ANA2 (Mahesh, 10 Dec 2026): the API returns every item. The chart shows the top 6 by amount plus
+  // Other (N items); every slice carries amount, qty and % share, and the table and the Other list show each item.
+  const allItems = useMemo(() => {
+    const list = (data?.topItems ?? []).map((x) => ({ name: x.name, quantity: Number(x.quantity), amount: Number(x.amount) }));
+    list.sort((a, b) => b.amount - a.amount || b.quantity - a.quantity || a.name.localeCompare(b.name));
+    const total = list.reduce((s, x) => s + x.amount, 0);
+    return list.map((x) => ({ ...x, share: total > 0 ? (x.amount * 100) / total : 0 }));
+  }, [data]);
+
+  const itemsTotal = useMemo(() => ({
+    quantity: allItems.reduce((s, x) => s + x.quantity, 0),
+    amount: allItems.reduce((s, x) => s + x.amount, 0),
+  }), [allItems]);
+
+  const otherItems = useMemo(() => allItems.slice(6), [allItems]);
+
   const itemSlices = useMemo(() => {
-    if (!data?.topItems?.length) return [];
-    const top6 = data.topItems.slice(0, 6).map((x) => ({ name: x.name, amount: Number(x.amount) }));
-    const restAmt = data.topItems.slice(6).reduce((s, x) => s + Number(x.amount), 0);
-    if (restAmt > 0) top6.push({ name: t('analysis.other'), amount: restAmt });
+    const top6 = allItems.slice(0, 6).map((x) => ({ ...x }));
+    if (otherItems.length > 0) {
+      const amount = otherItems.reduce((s, x) => s + x.amount, 0);
+      top6.push({
+        name: t('analysis.otherItems', { count: otherItems.length }),
+        quantity: otherItems.reduce((s, x) => s + x.quantity, 0),
+        amount,
+        share: itemsTotal.amount > 0 ? (amount * 100) / itemsTotal.amount : 0,
+        isOther: true,
+      });
+    }
     return top6;
-  }, [data, t]);
+  }, [allItems, otherItems, itemsTotal, t]);
+
+  const allCategories = useMemo(() => data?.allCategories ?? data?.categories ?? [], [data]);
+
+  const categorySlices = useMemo(() => {
+    const grouped = data?.categories ?? [];
+    const shown = grouped.filter((c) => c.name !== 'Other').length;
+    const hidden = Math.max(0, allCategories.length - shown);
+    return grouped.map((c) => (c.name === 'Other' && hidden > 1
+      ? { ...c, name: t('analysis.otherCategories', { count: hidden }) }
+      : c));
+  }, [data, allCategories, t]);
 
   const colorOf = useMemo(() => {
     const map = new Map();
     const names = [
       ...(itemSlices.map((x) => x.name)),
-      ...((data?.categories ?? []).map((x) => x.name)),
+      ...(categorySlices.map((x) => x.name)),
       ...((data?.payments ?? []).map((x) => x.name)),
     ];
     let idx = 0;
@@ -197,7 +240,7 @@ export default function AnalysisPage() {
       }
     }
     return (name) => map.get(name) ?? PALETTE[0];
-  }, [data, itemSlices]);
+  }, [data, itemSlices, categorySlices]);
 
   const wkWeData = useMemo(() => {
     if (!data?.weekdayWeekend) return [];
@@ -228,15 +271,37 @@ export default function AnalysisPage() {
     ['year', t('analysis.group.year')],
   ];
 
-  const renderPie = (slices) => (
+  const sliceValue = (s) => {
+    let text = money(s.amount);
+    if (s.quantity !== undefined) text += `, ${t('analysis.qtyShort', { qty: s.quantity })}`;
+    if (s.share !== undefined) text += ` (${Number(s.share).toFixed(1)}%)`;
+    return text;
+  };
+
+  const sliceText = (s) => `${s.name}: ${sliceValue(s)}`;
+
+  const pieTooltip = (val, name, item) => {
+    const p = item?.payload?.payload ?? item?.payload ?? {};
+    return sliceValue({ amount: val, quantity: p.quantity, share: p.share });
+  };
+
+  const renderPie = (slices, onOther) => (
     <>
       <div className="ana-chart-box">
         <ResponsiveContainer width="100%" height={220} initialDimension={{ width: 420, height: 220 }}>
           <PieChart>
-            <Pie data={slices} dataKey="amount" nameKey="name" innerRadius={48} outerRadius={80} isAnimationActive={false}>
+            <Pie
+              data={slices}
+              dataKey="amount"
+              nameKey="name"
+              innerRadius={48}
+              outerRadius={80}
+              isAnimationActive={false}
+              onClick={(entry) => { if (onOther && (entry?.isOther || entry?.payload?.isOther)) onOther(); }}
+            >
               {slices.map((s) => <Cell key={s.name} fill={colorOf(s.name)} />)}
             </Pie>
-            <Tooltip formatter={(val) => money(val)} />
+            <Tooltip formatter={pieTooltip} />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -244,7 +309,11 @@ export default function AnalysisPage() {
         {slices.map((s) => (
           <span key={s.name}>
             <span className="ana-swatch" style={{ backgroundColor: colorOf(s.name) }} />
-            {s.name}: {money(s.amount)}{s.share !== undefined ? ` (${Number(s.share).toFixed(1)}%)` : ''}
+            {s.isOther && onOther ? (
+              <button type="button" className="btn btn-link btn-sm p-0 align-baseline" aria-expanded={showOther} onClick={onOther}>
+                {sliceText(s)}
+              </button>
+            ) : sliceText(s)}
           </span>
         ))}
       </div>
@@ -356,18 +425,45 @@ export default function AnalysisPage() {
 
             <ChartCard
               title={t('analysis.chart.topItemsPie')}
-              tableHead={[t('reports.item'), t('reports.amount')]}
-              tableRows={itemSlices.map((s) => ({ key: s.name, cells: [s.name, money(s.amount)] }))}
+              tableHead={[t('reports.item'), t('reports.qty'), t('reports.amount'), t('analysis.share')]}
+              tableRows={allItems.map((s) => ({ key: s.name, cells: [s.name, s.quantity, money(s.amount), `${s.share.toFixed(1)}%`] }))}
+              tableFoot={[t('analysis.total'), itemsTotal.quantity, money(itemsTotal.amount), allItems.length > 0 ? '100.0%' : '0.0%']}
+              note={t('analysis.itemAmountsNote')}
             >
-              {renderPie(itemSlices)}
+              {renderPie(itemSlices, () => setShowOther((v) => !v))}
+              {showOther && otherItems.length > 0 && (
+                <div className="table-responsive mt-2">
+                  <table className="table table-sm align-middle mb-0" aria-label={t('analysis.itemsInOther')}>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('reports.item')}</th>
+                        <th scope="col" className="text-end">{t('reports.qty')}</th>
+                        <th scope="col" className="text-end">{t('reports.amount')}</th>
+                        <th scope="col" className="text-end">{t('analysis.share')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {otherItems.map((x) => (
+                        <tr key={x.name}>
+                          <td>{x.name}</td>
+                          <td className="text-end">{x.quantity}</td>
+                          <td className="text-end">{money(x.amount)}</td>
+                          <td className="text-end">{x.share.toFixed(1)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </ChartCard>
 
             <ChartCard
               title={t('analysis.chart.categories')}
               tableHead={[t('reports.category'), t('reports.amount'), t('analysis.share')]}
-              tableRows={data.categories.map((c) => ({ key: c.name, cells: [c.name, money(c.amount), `${Number(c.share).toFixed(1)}%`] }))}
+              tableRows={allCategories.map((c) => ({ key: c.name, cells: [c.name, money(c.amount), `${Number(c.share).toFixed(1)}%`] }))}
+              tableFoot={[t('analysis.total'), money(allCategories.reduce((s, c) => s + Number(c.amount), 0)), allCategories.length > 0 ? '100.0%' : '0.0%']}
             >
-              {renderPie(data.categories)}
+              {renderPie(categorySlices)}
             </ChartCard>
 
             <ChartCard
