@@ -8,6 +8,7 @@ import { chooseBlePrinter, CHUNK_SIZES, DEFAULT_CHUNK } from './routes/ble';
 import { chooseSerialPrinter, BAUD_RATES, DEFAULT_BAUD } from './routes/serial';
 import { onShopPcChange, refreshShopPc } from './routes/shopPc';
 import ShopPrinterSettings from './ShopPrinterSettings';
+import PrinterSetupWizard from './PrinterSetupWizard';
 import { listPaired, preferAppRoute } from './routes/app';
 
 export default function PrinterSettingsCard() {
@@ -15,6 +16,7 @@ export default function PrinterSettingsCard() {
   const { showToast } = useToast();
   const [setting, setSetting] = useState(() => { preferAppRoute(); return getPrinter(); });
   const [, setShopPcSeen] = useState(0);
+  const [setupOpen, setSetupOpen] = useState(false);
   // PRN4: ask the server once whether a shop PC printer exists (after the page's own requests), then list it.
   useEffect(() => {
     const off = onShopPcChange(() => setShopPcSeen((n) => n + 1));
@@ -67,6 +69,10 @@ export default function PrinterSettingsCard() {
   return (
     <section className="pos-card p-3 mt-3 d-flex flex-column gap-3" style={{ maxWidth: 560 }} aria-labelledby="printer-device-title">
       <h2 id="printer-device-title" className="h5 mb-0">{t('printer.title')}</h2>
+      <div>
+        <button type="button" className="btn btn-primary" onClick={() => setSetupOpen(true)}>{t('printer.setup')}</button>
+      </div>
+      <PrinterSetupWizard open={setupOpen} onClose={() => { setSetupOpen(false); setSetting(getPrinter()); }} />
       <div>
         <label htmlFor="printer-route" className="form-label">{t('printer.route')}</label>
         <select id="printer-route" className="form-select" value={routeValue} onChange={onRouteChange}>
