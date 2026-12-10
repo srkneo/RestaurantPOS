@@ -928,6 +928,8 @@
   "settings.maxItemQuantity": "एक ऑर्डर में एक आइटम ज़्यादा से ज़्यादा",
   "settings.menuTextSize": "POS पर डिश के नाम का आकार",
   "settings.menuTextSizeHint": "छोटा लंबे नाम (जैसे काठियावाड़ी थाली) में फिट होता है; बड़ा दूर से पढ़ना आसान है।",
+  "settings.touchSize": "POS और किचन स्क्रीन पर टच आकार",
+  "settings.touchSizeHint": "बड़ा चुनने पर डिश टाइल, किचन टिकट और बटन बड़े हो जाते हैं, गीले या व्यस्त हाथों से दबाना आसान।",
   "settings.quickAmountsKg": "किलो (kg) के लिए तेज़ मात्रा (ग्राम)",
   "settings.quickAmountsKgHint": "कॉमा से अलग किए गए अधिकतम 8 पूर्ण अंक (1–100000)। 250, 500, 1000 के लिए खाली छोड़ें।",
   "settings.quickAmountsLitre": "लीटर (litre) के लिए तेज़ मात्रा (मिली)",

@@ -58,6 +58,13 @@
 .pos-text-small .pos-item-name { font-size: 16px; -webkit-line-clamp: 3; line-clamp: 3; }
 .pos-text-large .pos-item-name { font-size: 24px; }
 .pos-text-large .pos-item-foot { font-size: 20px; }
+/* TOUCH1: Settings > Touch size Large - bigger tiles and buttons for busy or wet hands (same colours). */
+@media (min-width: 576px) {
+  .pos-touch-large .pos-items { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+}
+.pos-touch-large .pos-item { min-height: 170px; padding: 20px 22px; }
+.pos-touch-large .pos-item-photo { width: calc(100% + 44px); margin: -20px -22px 6px; height: 120px; }
+.pos-touch-large .pos-qty-btn { width: 56px; height: 56px; }
 .pos-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
 .pos-fav-star { color: #f2b01e; flex-shrink: 0; }
 .pos-badge { padding: 4px 10px; border-radius: 12px; background: var(--pos-accent); color: #FFFFFF; font-size: 13px; font-weight: 600; }

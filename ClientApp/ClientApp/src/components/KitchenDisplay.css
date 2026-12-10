@@ -61,3 +61,13 @@
 /* KDSR1: the customer has the food. */
 .kds-handed-over { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #5FD9A6; color: #121A17; font-size: 16px; font-weight: 700; }
 .kds-handed-over:disabled { opacity: 0.6; }
+/* TOUCH1: Settings > Touch size Large - wider tickets and bigger buttons (same colours). */
+.kds-touch-large .kds-grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.kds-touch-large .kds-token { font-size: 64px; }
+.kds-touch-large .kds-items { font-size: 30px; }
+.kds-touch-large .kds-start, .kds-touch-large .kds-ready { min-height: 80px; font-size: 24px; }
+.kds-touch-large .kds-ready-token { font-size: 28px; }
+.kds-touch-large .kds-call-again, .kds-touch-large .kds-handed-over { min-height: 64px; padding: 0 20px; font-size: 20px; }
+@media (max-width: 575.98px) {
+  .kds-touch-large .kds-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -14,7 +14,7 @@ namespace POSSystem.Platform
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
         bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null,
-        bool? ShowPosPhotos = null, int? ReadyTokenMinutes = null)
+        bool? ShowPosPhotos = null, int? ReadyTokenMinutes = null, string? TouchSize = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -100,6 +100,8 @@ namespace POSSystem.Platform
                 errors["tokenvoicelanguage"] = new[] { "Choose en, hi or gu." };
             if (dto.ReadyTokenMinutes is < 1 or > 240)
                 errors["readytokenminutes"] = new[] { "Show ready tokens for 1 to 240 minutes." };
+            if (dto.TouchSize != null && dto.TouchSize is not ("normal" or "large"))
+                errors["touchsize"] = new[] { "Choose normal or large." };
             if (dto.HasQuickAmountsKg)
             {
                 var (_, err) = ParseQuickAmounts(dto.QuickAmountsKg);
@@ -157,7 +159,8 @@ namespace POSSystem.Platform
                 string.IsNullOrEmpty(s.TokenSound) ? "voice" : s.TokenSound,
                 string.IsNullOrEmpty(s.TokenVoiceLanguage) ? "en" : s.TokenVoiceLanguage,
                 s.ShowPosPhotos,
-                s.ReadyTokenMinutes is >= 1 and <= 240 ? s.ReadyTokenMinutes : 15)
+                s.ReadyTokenMinutes is >= 1 and <= 240 ? s.ReadyTokenMinutes : 15,
+                s.TouchSize == "large" ? "large" : "normal")
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -183,6 +186,7 @@ namespace POSSystem.Platform
             if (dto.TokenVoiceLanguage != null) s.TokenVoiceLanguage = dto.TokenVoiceLanguage;
             if (dto.ShowPosPhotos is bool showPosPhotos) s.ShowPosPhotos = showPosPhotos;
             if (dto.ReadyTokenMinutes is int readyMinutes) s.ReadyTokenMinutes = readyMinutes;
+            if (dto.TouchSize != null) s.TouchSize = dto.TouchSize;
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)
