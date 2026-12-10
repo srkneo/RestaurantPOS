@@ -20,6 +20,7 @@ Use **Analysis** to compare sales trends across up to two years (pick **This wee
 
 - **Sales over time**: bar chart of net sales for each day, week, month, or year bucket.
 - **Top items share / Categories / Payment methods**: donut charts showing revenue split by top dishes, categories, and Cash/UPI methods.
+- **Top items share** shows the 6 dishes with the most sales by amount and groups the rest as **Other (N items)**. Every entry shows amount, quantity and % share; click **Other** to see the dishes inside it. **Show as table** lists every dish (no Other row) with a **Total** row. Item amounts are price x quantity before bill discounts, tax and credit notes, so the total equals the **Sales** tile only when there is no discount, tax or credit note. **Categories** works the same way: the chart groups small categories as **Other (N categories)** and the table lists every category.
 - **Weekdays vs weekend**: compares average sales per day on Monday–Friday against Saturday–Sunday so you can spot weekend peaks and stock accordingly.
 - **Day of week / Hours of the day**: shows which days bring higher average revenue and which hours have the most bills.
 - **Selling more / less than before**: lists dishes whose quantity rose or fell most compared with the previous period (ignoring tiny items with fewer than 5 sold in both periods).
