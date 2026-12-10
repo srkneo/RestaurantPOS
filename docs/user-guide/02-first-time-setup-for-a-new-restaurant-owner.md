@@ -121,6 +121,8 @@ What it is for: a login for every person, so bills and changes show who did them
 
 Bills and KOTs print through the browser's print window by default. On **Admin ▾ → Billing settings** (or **Orders ▾ → Printer** for cashiers and managers), the **Printer on this device** card lets you pick how this phone or PC prints, override paper width (58 or 80 mm) for this device only, and run **Test print** before opening. On Android phones and tablets, you can install **Open ESC/POS Print Service**, pair your Bluetooth thermal printer once, and pick **Android printer app (Open ESC/POS Print Service)** for one-tap printing without the browser print dialog. On Android or desktop Chrome/Edge you can also pick **Bluetooth printer (BLE)**, tap **Choose printer** once, and print straight to a BLE thermal printer. On a Windows laptop or desktop with Chrome/Edge, pick **USB or Bluetooth printer on this computer** (pair a Bluetooth printer in Windows settings first) and tap **Choose printer**.
 
+**Auto-print:** once this device prints straight to a printer (not the browser print window), the same card has two boxes: **Print the bill as soon as it is paid** and **Print the KOT as soon as the order is placed**. Tick them on the till that has the printer; they are saved on that device only. If the printer drops its connection, the POS quietly tries once more before showing *Could not print*. Waiter and kitchen logins never print by themselves.
+
 ## 8. Try it
 
 Place a test order, make a bill, pay it, then void it (reason "test"). You are ready.

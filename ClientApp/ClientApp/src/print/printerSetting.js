@@ -1,5 +1,9 @@
 const KEY = 'pos.printer';
+const STATUS_KEY = 'pos.printer.lastOk';
 const DEFAULT_SETTING = { route: 'browser', widthMm: null };
+
+// PRN5b: other parts of the page (the POS header status chip) listen for this event after every direct print.
+export const PRINTER_STATUS_EVENT = 'pos-printer-status';
 
 export function getPrinter() {
   try {
@@ -22,4 +26,29 @@ export function setPrinter(next) {
     // storage blocked: keep the caller running without throwing
   }
   return merged;
+}
+
+// PRN5b: true after the last direct print worked, false after it failed, null before the first one on this device.
+export function getPrinterStatus() {
+  try {
+    const value = localStorage.getItem(STATUS_KEY);
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function setPrinterStatus(ok) {
+  try {
+    localStorage.setItem(STATUS_KEY, ok ? 'true' : 'false');
+  } catch {
+    // storage blocked: the status chip simply shows no colour
+  }
+  try {
+    window.dispatchEvent(new Event(PRINTER_STATUS_EVENT));
+  } catch {
+    // no window (tests without jsdom): nothing listens
+  }
 }

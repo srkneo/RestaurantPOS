@@ -16,6 +16,7 @@ import { useAuth } from '../AuthContext';
 import { saveOffline, isUnreachable } from '../offline/orderQueue';
 import { readMenuCache, writeMenuCache } from '../offline/menuCache';
 import { printDocument } from '../print/directPrint';
+import { autoPrintAllowed } from '../print/autoPrint';
 import PrinterSetupBanner from '../print/PrinterSetupBanner';
 
 const MAX_QTY = 99;
@@ -309,6 +310,8 @@ const POSMenu = () => {
       const round = Math.max(1, ...(data.items ?? []).map((i) => i.round ?? 1));
       showToast(t(open.status === 'Billed' ? 'pos.roundAddedBill' : 'pos.roundAdded', { token: open.tokenNumber }));
       setLastPlaced({ id: open.orderId, tokenNumber: open.tokenNumber, round });
+      // PRN5b: the new round's KOT prints by itself when this device has auto-print KOT on.
+      if (autoPrintAllowed('kot', userRoles)) printDocument({ kind: 'kot', id: open.orderId, round: round > 1 ? round : null, showToast, t });
       resetOrder();
       refreshTables();
     } catch {
@@ -382,6 +385,8 @@ const POSMenu = () => {
       } else {
         showToast(t('pos.orderPlaced', { token: data.tokenNumber }));
         setLastPlaced({ id: data.orderId, tokenNumber: data.tokenNumber });
+        // PRN5b: the KOT prints by itself when this device has auto-print KOT on.
+        if (autoPrintAllowed('kot', userRoles)) printDocument({ kind: 'kot', id: data.orderId, showToast, t });
         refreshTables();
         resetOrder();
         if ((simple || orderSettings?.payFirst === true) && !isWaiter) setBillOrderId(data.orderId);
