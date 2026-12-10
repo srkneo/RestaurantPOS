@@ -147,6 +147,8 @@ namespace POSSystem.Models
         public string TokenVoiceLanguage { get; set; } = "en";
         // KDSR2: minutes a ready token stays on the token and kitchen screens (owner setting, 1-240).
         public int ReadyTokenMinutes { get; set; } = 15;
+        // TOUCH1: "large" gives bigger tiles, tickets and buttons on the POS and kitchen screens (owner setting).
+        public string TouchSize { get; set; } = "normal";
         // Owner quick buttons in the POS weight/volume dialog (grams for kg, ml for litre); empty/null uses 250, 500, 1000.
         public int[]? QuickAmountsKg { get; set; }
         public int[]? QuickAmountsLitre { get; set; }

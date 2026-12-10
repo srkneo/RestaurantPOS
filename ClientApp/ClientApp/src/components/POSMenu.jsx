@@ -424,7 +424,7 @@ const POSMenu = () => {
     : (tableNumber ? t('pos.tableName', { number: tableNumber }) : '');
 
   return (
-    <div className={`pos-screen${cart.length > 0 ? ' has-cart-bar' : ''}`}>
+    <div className={`pos-screen${cart.length > 0 ? ' has-cart-bar' : ''}${orderSettings?.touchSize === 'large' ? ' pos-touch-large' : ''}`}>
       <main className="pos-menu">
         {editing && (
           <div className="pos-editing" role="status">

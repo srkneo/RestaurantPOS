@@ -54,6 +54,8 @@ const KitchenDisplay = () => {
   const [handingId, setHandingId] = useState(null);
   // KDSR2: the owner's "Show ready tokens for" minutes (Settings), the same as the token screen.
   const [readyMs, setReadyMs] = useState(READY_SHOWN_MS);
+  // TOUCH1: Settings > Touch size Large gives wider tickets and bigger buttons.
+  const [touch, setTouch] = useState('normal');
   useEffect(() => {
     let live = true;
     (async () => {
@@ -61,6 +63,7 @@ const KitchenDisplay = () => {
         const res = await fetch('/api/store/settings');
         const data = res?.ok ? await res.json() : null;
         if (live && Number(data?.readyTokenMinutes) > 0) setReadyMs(Number(data.readyTokenMinutes) * 60000);
+        if (live && data?.touchSize === 'large') setTouch('large');
       } catch {
         // keep 15 minutes
       }
@@ -303,7 +306,7 @@ const KitchenDisplay = () => {
   }, [sortedIds, loadState]);
 
   return (
-    <div className="kds">
+    <div className={`kds${touch === 'large' ? ' kds-touch-large' : ''}`}>
       <header className="kds-header">
         <h1>{t('kitchen.title')}</h1>
         <span className="kds-count">{t('kitchen.waitingCount', { count: sorted.length })}</span>

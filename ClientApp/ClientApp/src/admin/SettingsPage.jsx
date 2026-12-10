@@ -305,6 +305,22 @@ export default function SettingsPage() {
                                 <option value="large">{t('settings.textLarge')}</option>
                             </select>
                         </Field>
+                        <Field
+                            id="set-touch-size"
+                            label={t('settings.touchSize')}
+                            hint={t('settings.touchSizeHint')}
+                            error={errors.touchsize}
+                        >
+                            <select
+                                id="set-touch-size"
+                                className="form-select"
+                                value={form.touchSize ?? 'normal'}
+                                onChange={text('touchSize')}
+                            >
+                                <option value="normal">{t('settings.textNormal')}</option>
+                                <option value="large">{t('settings.textLarge')}</option>
+                            </select>
+                        </Field>
                         <div className="pos-check">
                             <input
                                 id="set-show-photos"

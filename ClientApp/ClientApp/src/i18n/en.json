@@ -286,6 +286,8 @@
   "settings.maxItemQuantity": "Most of one item in an order",
   "settings.menuTextSize": "Dish name size on the POS",
   "settings.menuTextSizeHint": "Small fits long names like Kathiyawadi Thali; large is easier to read from a distance.",
+  "settings.touchSize": "Touch size on the POS and kitchen screens",
+  "settings.touchSizeHint": "Large gives bigger dish tiles, kitchen tickets and buttons, easier with busy or wet hands.",
   "settings.quickAmountsKg": "Quick amounts for kg (grams)",
   "settings.quickAmountsKgHint": "Up to 8 whole numbers (1–100000), separated by commas. Leave blank for 250, 500, 1000.",
   "settings.quickAmountsLitre": "Quick amounts for litre (ml)",

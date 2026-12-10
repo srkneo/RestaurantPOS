@@ -286,6 +286,8 @@
   "settings.maxItemQuantity": "એક ઓર્ડરમાં એક વસ્તુની વધુમાં વધુ સંખ્યા",
   "settings.menuTextSize": "POS પર વાનગીના નામનું કદ",
   "settings.menuTextSizeHint": "નાનું લાંબા નામ (જેમ કે કાઠિયાવાડી થાળી) સમાવે છે; મોટું દૂરથી વાંચવામાં સરળ છે.",
+  "settings.touchSize": "POS અને કિચન સ્ક્રીન પર ટચ કદ",
+  "settings.touchSizeHint": "મોટું પસંદ કરવાથી વાનગીની ટાઇલ, કિચન ટિકિટ અને બટન મોટા થાય છે, ભીના કે વ્યસ્ત હાથે દબાવવામાં સરળ.",
   "settings.quickAmountsKg": "કિલો (kg) માટે ઝડપી માત્રા (ગ્રામ)",
   "settings.quickAmountsKgHint": "અલ્પવિરામથી છૂટા પાડેલા વધુમાં વધુ 8 પૂર્ણાંક (1–100000). 250, 500, 1000 માટે ખાલી રાખો.",
   "settings.quickAmountsLitre": "લિટર (litre) માટે ઝડપી માત્રા (મિલી)",
