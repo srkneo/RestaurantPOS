@@ -145,6 +145,8 @@ namespace POSSystem.Models
         // Token screen announcement: off, chime or voice; voice language en, hi or gu.
         public string TokenSound { get; set; } = "voice";
         public string TokenVoiceLanguage { get; set; } = "en";
+        // KDSR2: minutes a ready token stays on the token and kitchen screens (owner setting, 1-240).
+        public int ReadyTokenMinutes { get; set; } = 15;
         // Owner quick buttons in the POS weight/volume dialog (grams for kg, ml for litre); empty/null uses 250, 500, 1000.
         public int[]? QuickAmountsKg { get; set; }
         public int[]? QuickAmountsLitre { get; set; }

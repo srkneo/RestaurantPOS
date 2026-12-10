@@ -280,6 +280,7 @@
   "settings.tokenSoundChime": "Chime",
   "settings.tokenSoundVoice": "Chime and voice",
   "settings.tokenVoiceLanguage": "Voice language",
+  "settings.readyTokenMinutes": "Show ready tokens for (minutes)",
   "settings.businessDayStartHour": "New day starts at (hour 0–23)",
   "settings.timeZone": "Time zone",
   "settings.maxItemQuantity": "Most of one item in an order",

@@ -26,6 +26,7 @@ To stop a screen: **Admin → Staff**, find the screen and tap **Sign out this s
 ## Hand over a ready token
 
 - Under **Ready tokens** each token has **Call again** and **Handed over** (dine-in: **Food delivered**). Tap **Handed over** when the customer has the food: the order closes and the token leaves the token screen. The same button is on the **Orders** page.
+- A ready token leaves the token screen and the kitchen's **Ready tokens** after **15 minutes** if nobody taps **Handed over**. Change the time in **Admin ▾ → Settings → Show ready tokens for (minutes)** (1-240).
 
 ## Use a TV remote or a keyboard on the kitchen screen
 

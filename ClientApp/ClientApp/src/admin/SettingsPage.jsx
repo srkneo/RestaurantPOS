@@ -128,7 +128,9 @@ export default function SettingsPage() {
             ...form,
             firstToken: Number(form.firstToken),
             businessDayStartHour: Number(form.businessDayStartHour),
-            maxItemQuantity: Number(form.maxItemQuantity)
+            maxItemQuantity: Number(form.maxItemQuantity),
+            // KDSR2: sent only when the server gave it (older screens and tests send the same body as before).
+            ...(form.readyTokenMinutes != null ? { readyTokenMinutes: Number(form.readyTokenMinutes) } : {})
         };
         if ('quickAmountsKg' in form || quickKgText.trim() !== '') body.quickAmountsKg = kgParsed.value;
         if ('quickAmountsLitre' in form || quickLitreText.trim() !== '') body.quickAmountsLitre = litreParsed.value;
@@ -226,6 +228,21 @@ export default function SettingsPage() {
                                         <option value="chime">{t('settings.tokenSoundChime')}</option>
                                         <option value="voice">{t('settings.tokenSoundVoice')}</option>
                                     </select>
+                                </Field>
+                                <Field
+                                    id="set-ready-minutes"
+                                    label={t('settings.readyTokenMinutes')}
+                                    error={errors.readytokenminutes}
+                                >
+                                    <input
+                                        id="set-ready-minutes"
+                                        type="number"
+                                        min="1"
+                                        max="240"
+                                        className="form-control"
+                                        value={form.readyTokenMinutes ?? 15}
+                                        onChange={text('readyTokenMinutes')}
+                                    />
                                 </Field>
                                 <Field
                                     id="set-token-voice-lang"

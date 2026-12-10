@@ -922,6 +922,7 @@
   "settings.tokenSoundChime": "घंटी",
   "settings.tokenSoundVoice": "घंटी और आवाज़",
   "settings.tokenVoiceLanguage": "आवाज़ की भाषा",
+  "settings.readyTokenMinutes": "तैयार टोकन दिखाने का समय (मिनट)",
   "settings.businessDayStartHour": "नया दिन कब शुरू हो (घंटा 0–23)",
   "settings.timeZone": "टाइम ज़ोन",
   "settings.maxItemQuantity": "एक ऑर्डर में एक आइटम ज़्यादा से ज़्यादा",
