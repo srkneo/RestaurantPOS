@@ -281,6 +281,24 @@ Assert-True 'BUGFIX3 drill negative: a test that also fails without the bug is r
 Assert-True 'BUGFIX3 drill negative: the planted bug is back after a refused check' (-not ([IO.File]::ReadAllText("$dr\Calc.cs") -match 'total == 0'))
 $script:State = $saveState; $DrillPatch = $saveDrill
 
+# ---------------- BUGFIX4: empty test file, reply saved in the wrong place ----------------
+Assert-True 'BUGFIX4 repro negative: no test found is not a passing test' ((Test-ReproOk 'No test matches the given testcase filter' 0 $null).Why -match 'not found')
+$rt = Join-Path $tmp 'reply'
+$rtFile = "$rt\RestaurantPOS.Tests\Bugs\BugRTests.cs"
+New-Item -ItemType Directory -Force (Split-Path $rtFile -Parent) | Out-Null
+[IO.File]::WriteAllText($rtFile, '')
+$saveState4 = $script:State
+$script:State = @{ Worktree = $rt; Dir = $tmp; TestFile = 'RestaurantPOS.Tests/Bugs/BugRTests.cs'; Step = 'reproduce'; Id = 'unit' }
+$fence = '```'
+$reply = "Added BugRTests.cs to the chat.`n`nRestaurantPOS.Tests/Bugs/BugRTests.cs`n" + $fence + "csharp`nnamespace RestaurantPOS.Tests { public class BugRTests { } }`n" + $fence + "`nTokens: 18k sent"
+Assert-True 'BUGFIX4 reply: test taken from the reply when the file is empty' (Restore-TestFromReply $reply)
+Assert-True 'BUGFIX4 reply: file has the class' ([IO.File]::ReadAllText($rtFile) -match 'public class BugRTests')
+Assert-True 'BUGFIX4 reply negative: a written file is never overwritten' (-not (Restore-TestFromReply ($reply -replace 'BugRTests \{', 'BugRTests { int x;')))
+Assert-True 'BUGFIX4 reply negative: the written file kept its content' (-not ([IO.File]::ReadAllText($rtFile) -match 'int x'))
+[IO.File]::WriteAllText($rtFile, '')
+Assert-True 'BUGFIX4 reply negative: a reply without the file name gives nothing' (-not (Restore-TestFromReply ($fence + "csharp`nclass X {}`n" + $fence)))
+$script:State = $saveState4
+
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 if ($script:failures -gt 0) { Write-Host "$($script:failures) test(s) FAILED"; exit 1 }
 Write-Host "All fix-bug tests passed"
