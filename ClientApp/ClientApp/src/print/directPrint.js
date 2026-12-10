@@ -119,7 +119,7 @@ async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
 // PRN5ad: wait (at most 1 s) for the receipt fonts so html-to-image draws the real letters.
 async function waitForFonts(timeoutMs = 1000) {
   try {
-    if (typeof document === 'undefined' || !document.fonts?.ready) return;
+    if (typeof document === 'undefined' || !document.fonts) return;
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, timeoutMs))]);
   } catch {
     // no fonts API: print with the fonts already loaded
