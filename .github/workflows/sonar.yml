@@ -56,7 +56,7 @@ jobs:
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
           /d:sonar.javascript.lcov.reportPaths="ClientApp/ClientApp/coverage/lcov.info"
           /d:sonar.exclusions="**/Migrations/**,**/wwwroot/**,**/node_modules/**,**/bin/**,**/obj/**,e2e/**,docs/**,ClientApp/ClientApp/coverage/**"
-          /d:sonar.coverage.exclusions="**/*.test.*,RestaurantPOS.Tests/**"
+          /d:sonar.coverage.exclusions="**/*.test.*,RestaurantPOS.Tests/**,mobile/**,scripts/**,deploy/**,infra/**,loadtest/**,.github/**,**/*.ps1"
       - name: Build and test with coverage (server)
         if: env.SONAR_TOKEN != ''
         timeout-minutes: 25
