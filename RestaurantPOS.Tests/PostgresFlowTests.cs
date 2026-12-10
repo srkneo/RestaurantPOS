@@ -27,13 +27,28 @@ namespace RestaurantPOS.Tests
         {
             try
             {
-                Container = new PostgreSqlBuilder().WithImage("postgres:17-alpine").Build();
-                await Container.StartAsync();
+                // FIX16: GitHub sometimes fails to download the image (No such image: postgres:17-alpine): try 3 times.
+                await RetryAsync(async _ =>
+                {
+                    if (Container != null) { await Container.DisposeAsync(); Container = null; }
+                    Container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+                    await Container.StartAsync();
+                }, 3, TimeSpan.FromSeconds(5));
             }
             catch (Exception ex)
             {
                 DockerError = ex.Message;
                 Container = null;
+            }
+        }
+
+        public static async Task RetryAsync(Func<int, Task> attempt, int tries, TimeSpan delay)
+        {
+            if (tries < 1) throw new ArgumentOutOfRangeException(nameof(tries));
+            for (var i = 1; ; i++)
+            {
+                try { await attempt(i); return; }
+                catch when (i < tries) { await Task.Delay(delay); }
             }
         }
 

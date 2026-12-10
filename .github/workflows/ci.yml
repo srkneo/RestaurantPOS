@@ -14,6 +14,9 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      # FIX16: download the test database image first, with 3 tries (a failed download failed 3 Postgres tests on a PR, 10 Dec 2026).
+      - name: Download test database image
+        run: for i in 1 2 3; do docker pull postgres:17-alpine && exit 0; sleep 15; done; exit 1
       - run: dotnet test RestaurantPOS.Tests
       # SEC3: a package with a known high or critical security hole fails the build.
       - name: Vulnerable NuGet packages
