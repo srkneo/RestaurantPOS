@@ -70,6 +70,13 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - **Print with** lists **This app's printer** only inside the app; on first use in the app it is chosen automatically (unless the device already has a choice). Under it, **Choose a paired printer** saves the printer on this device (`pos.printer.appPrinter`). No paired printers: "No paired printers. Pair the printer in Android Bluetooth settings first."
 - Errors (`error:...`, or no printer chosen) show the toast with **Use print window**. The app itself (Capacitor project, Classic SPP + BLE printing, debug APK from CI) is APP1a2; see docs/android-app.md.
 
+## Set up a printer in 1 minute (PRN5a)
+
+- **Set up printer** (button on **Printer on this device**, and a banner on the POS for cashier, manager and owner when this device could print with one click but still uses the print window; **Not now** hides it on this device for 30 days, key `pos.printer.bannerHiddenUntil`).
+- Step 1 **How is the printer connected?** lists only the ways that work on this device, best first and marked **Recommended for this device** (`src/print/detectDevice.js`): our Android app -> This app's printer; Android Chrome -> Bluetooth (BLE), Android printer app, shop PC printer; Windows/Mac Chrome -> USB or Bluetooth printer on this computer, Bluetooth (BLE), shop PC printer; iPhone/iPad -> shop PC printer or the print window. The print window is always last.
+- Step 2 **Choose printer** (Bluetooth, USB/serial, our app): a website cannot scan for printers on its own, so the printer is picked once from the browser's (or the app's) list. Step 3 **Print test**, then **Did it print clearly?** **Yes, save** keeps it ("Printer ready. Print bill now prints with one click."); **No** shows tips (BLE chunk size, serial speed) and **Try another way** moves to the next way. Cancel puts the earlier setting back.
+- iPhone/iPad without a shop PC printer: the helper explains that iPhone and iPad cannot print to Bluetooth printers from the browser and keeps the print window.
+
 ## Real-printer test checklist (PRN1 Android)
 
 - Test **58 mm** printer via **Open ESC/POS Print Service** with **Test print** (`Admin ▾ → Billing settings` or `Orders ▾ → Printer`): check the 20 × 20 mm box, Gujarati `"નમસ્તે"`, and Hindi `"नमस्ते"`.
