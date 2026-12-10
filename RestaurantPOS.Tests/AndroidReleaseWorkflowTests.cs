@@ -63,6 +63,17 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
+        public void APP1b1c_Manual_Run_Defaults_To_The_Latest_Release_And_Skips_Versions_Without_The_App()
+        {
+            var y = Workflow();
+            Assert.Contains("required: false", y);
+            Assert.Contains("gh release view -R \"$REPO\" --json tagName --jq .tagName", y);
+            Assert.Contains("if [ -f mobile/android/settings.gradle.kts ]; then", y);
+            Assert.Contains("is older than the Android app", y);
+            Assert.Contains("steps.has.outputs.app == 'true'", y);
+        }
+
+        [Fact]
         public void APP1b1_Has_Time_Limits()
         {
             var y = Workflow();
