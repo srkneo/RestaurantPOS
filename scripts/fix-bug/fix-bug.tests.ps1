@@ -246,6 +246,41 @@ Assert-Equal 'browser no-maps fallback: exit 0' 0 $LASTEXITCODE
 $ctxWeb3 = [IO.File]::ReadAllText((Join-Path $tmp 'pos-bug-web3\context.md'))
 Assert-True 'browser no-maps fallback: note in context.md' ($ctxWeb3 -match 'No source maps available' -and $ctxWeb3 -match 'fell back to message keywords and page path /pos')
 Assert-True 'browser no-maps fallback: locates POSMenu.jsx and frontend' ($ctxWeb3 -match 'POSMenu\.jsx' -and $ctxWeb3 -match 'Test kind:\s*frontend')
+# ---------------- BUGFIX3: the reproduce check is not fooled ----------------
+$pd = ConvertFrom-BugText "Error in POSSystem.Billing.BillCalculator: x | DivideByZeroException: Attempted to divide by zero."
+Assert-True 'BUGFIX3 repro negative: exception only in the test name does not count' (-not (Test-ReproOk "Failed RestaurantPOS.Tests.Bugs.BugXTests.Pay_Throws_DivideByZeroException [2 s]`n Expected: OK`n Actual: BadRequest" 1 $pd 'BugXTests' 'Assert.Equal(HttpStatusCode.OK, r.StatusCode);').Ok)
+Assert-True 'BUGFIX3 repro: exception in the error message counts' (Test-ReproOk "Failed RestaurantPOS.Tests.Bugs.BugXTests.Pay [2 s]`n Error Message:`n System.DivideByZeroException : Attempted to divide by zero." 1 $pd 'BugXTests' 'Assert.Equal(0m, total);').Ok
+Assert-True 'BUGFIX3 repro negative: a test asserting the 500 is refused' (-not (Test-ReproOk 'System.DivideByZeroException' 1 $pd 'BugXTests' 'Assert.Equal(HttpStatusCode.InternalServerError, r.StatusCode);').Ok)
+Assert-True 'BUGFIX3 repro negative: Assert.Throws of the bug exception is refused' (-not (Test-ReproOk 'System.DivideByZeroException' 1 $pd 'BugXTests' 'Assert.Throws<DivideByZeroException>(() => X());').Ok)
+$pr = ConvertFrom-BugText "$warn AllInOne POS: 1 error(s) in the last minute`n`n$bullet Error in POSSystem.Billing.BillCalculator: x | DivideByZeroException: y`n  request: POST /api/bills/12/pay  id: 0HN8ABC:00000002  v2.5.14"
+Assert-True 'BUGFIX3 repro: a 500 from the failing request counts' (Test-ReproOk "Failed BugXTests.Pay [2 s]`n Expected: OK`n Actual: InternalServerError" 1 $pr 'BugXTests' 'Assert.Equal(HttpStatusCode.OK, r.StatusCode);').Ok
+Assert-True 'BUGFIX3 repro negative: a BadRequest from the failing request does not count' (-not (Test-ReproOk "Failed BugXTests.Pay [2 s]`n Expected: OK`n Actual: BadRequest" 1 $pr 'BugXTests' 'Assert.Equal(HttpStatusCode.OK, r.StatusCode);').Ok)
+$noisy = "a.cs(1,2): warning CS8620: Assert.Equal expected`nx.csproj : warning NU1902: Package`nb.cs(3,4): warning xUnit2013: Do not use Assert.Equal`n  Error Message:`n Expected: OK`n Actual: BadRequest"
+$short = Get-ShortOutput $noisy
+Assert-True 'BUGFIX3 short output: build warnings dropped' ($short -notmatch 'warning (CS8620|NU1902|xUnit2013)')
+Assert-True 'BUGFIX3 short output: Expected/Actual kept' ($short -match 'Expected: OK' -and $short -match 'Actual: BadRequest')
+
+# ---------------- BUGFIX3: drill reverse check ----------------
+$dr = Join-Path $tmp 'drill'
+New-TextFile "$dr\Calc.cs" "a`nif (total == 0) return;`nb`n"
+& git -C $dr -c core.autocrlf=false init -q
+& git -C $dr -c core.autocrlf=false add -A
+& git -C $dr -c core.autocrlf=false -c user.email=t@t -c user.name=t commit -qm base
+[IO.File]::WriteAllText("$dr\Calc.cs", "a`nb`n")
+$drPatch = Join-Path $tmp 'drill.patch'
+[IO.File]::WriteAllText($drPatch, (((& git -C $dr -c core.autocrlf=false diff) -join "`n") + "`n"))
+& git -C $dr -c core.autocrlf=false -c user.email=t@t -c user.name=t commit -qam planted
+$saveState = $script:State; $saveDrill = $DrillPatch
+$script:State = @{ Worktree = $dr; Dir = $tmp; LastOut = '' }
+$DrillPatch = $drPatch
+function Invoke-BugTest { if ([IO.File]::ReadAllText("$dr\Calc.cs") -match 'total == 0') { @{ code = 0; out = 'Passed!' } } else { @{ code = 1; out = 'Failed' } } }
+Assert-True 'BUGFIX3 drill: a test that passes without the bug counts' (Test-DrillReverse).Ok
+Assert-True 'BUGFIX3 drill: the planted bug is back after the check' (-not ([IO.File]::ReadAllText("$dr\Calc.cs") -match 'total == 0'))
+function Invoke-BugTest { @{ code = 1; out = 'Failed: Expected OK Actual BadRequest' } }
+Assert-True 'BUGFIX3 drill negative: a test that also fails without the bug is refused' (-not (Test-DrillReverse).Ok)
+Assert-True 'BUGFIX3 drill negative: the planted bug is back after a refused check' (-not ([IO.File]::ReadAllText("$dr\Calc.cs") -match 'total == 0'))
+$script:State = $saveState; $DrillPatch = $saveDrill
+
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 if ($script:failures -gt 0) { Write-Host "$($script:failures) test(s) FAILED"; exit 1 }
 Write-Host "All fix-bug tests passed"

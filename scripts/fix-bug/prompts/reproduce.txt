@@ -3,5 +3,8 @@ Bug: {SUMMARY}
 Module: {MODULE}. Code involved (read only): {FILES}
 Read context.md first: the pasted error, the code around the failing line and the module rules.
 Set-up: {HOW}
-The test must call the real code path and FAIL today{EXPECT}. One or two test methods, no more.
+The test must call the real code path. Assert the CORRECT result (what should happen once the bug is fixed), so the test FAILS today{EXPECT} and PASSES after the fix.
+Never assert a 500 error and never Assert.Throws the bug's exception. Name the test after the correct behaviour, not after the exception.
+Look at the failing line in context.md and build the data that reaches it (for a divide by zero: make the divisor 0). Request that failed: {REQUEST}.
+One or two test methods, no more.
 Do NOT fix the bug. Do NOT change any other file. No new packages.
