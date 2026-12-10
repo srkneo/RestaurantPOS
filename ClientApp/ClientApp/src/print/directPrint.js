@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import { getPrinter } from './printerSetting';
 import { receiptBytes } from './receiptBytes';
 import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
@@ -115,6 +116,16 @@ async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
   return { widthMm, lang, node: React.createElement(TestReceipt, { businessName: about?.productName || 'AllInOne POS', width: widthMm }) };
 }
 
+// PRN5ad: wait (at most 1 s) for the receipt fonts so html-to-image draws the real letters.
+async function waitForFonts(timeoutMs = 1000) {
+  try {
+    if (typeof document === 'undefined' || !document.fonts?.ready) return;
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, timeoutMs))]);
+  } catch {
+    // no fonts API: print with the fonts already loaded
+  }
+}
+
 async function renderOffScreen(node) {
   const host = document.createElement('div');
   host.style.position = 'fixed';
@@ -122,7 +133,9 @@ async function renderOffScreen(node) {
   host.style.top = '0';
   document.body.appendChild(host);
   const root = createRoot(host);
-  root.render(node);
+  // PRN5ad: render now, not on React's next task, so the receipt is in the page before it becomes an image.
+  flushSync(() => root.render(node));
+  await waitForFonts();
   await new Promise((r) => setTimeout(r, 0));
   return {
     element: host.firstElementChild || host,
@@ -162,6 +175,8 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
     }
     return { ok: true, route: setting.route };
   } catch (err) {
+    // PRN5ad: say why printing failed in the console; the toast for the shop stays short.
+    console.error(`[print] route=${setting.route} code=${err?.code ?? ''} ${err?.message ?? String(err)}`);
     if (showToast) {
       const known = {
         notFound: ['printer.notFound', 'No Bluetooth printer chosen. Tap Choose printer.'],
