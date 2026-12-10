@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useAuth } from '../AuthContext';
 import { useToast } from '../ui/ToastContext';
@@ -11,6 +11,7 @@ import LoyaltyPanel from './LoyaltyPanel';
 import DialogHeader from '../ui/DialogHeader';
 import { useCapabilities } from '../CapabilityContext';
 import { printDocument } from '../print/directPrint';
+import { autoPrintAllowed, claimBillAutoPrint } from '../print/autoPrint';
 
 export const METHODS = ['Cash', 'Upi'];
 const VOID_ROLES = ['manager', 'admin'];
@@ -83,6 +84,20 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [askWhatsApp, setAskWhatsApp] = useState(false);
   const [waPhone, setWaPhone] = useState('');
   const [waError, setWaError] = useState('');
+
+  // PRN5b: a bill seen unpaid in this window and then paid in full prints by itself once (device setting, direct printer,
+  // not for waiters); opening an already paid bill never prints it.
+  const seenUnpaid = useRef(null);
+  useEffect(() => {
+    if (!bill) return;
+    if (bill.status === 'Unpaid') {
+      seenUnpaid.current = bill.id;
+      return;
+    }
+    if (bill.status !== 'Paid' || seenUnpaid.current !== bill.id) return;
+    if (!autoPrintAllowed('bill', roles) || !claimBillAutoPrint(bill.id)) return;
+    printDocument({ kind: 'bill', id: bill.id, showToast, t });
+  }, [bill, roles, showToast, t]);
 
   const showBill = useCallback((b) => {
     setBill(b);

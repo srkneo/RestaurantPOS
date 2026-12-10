@@ -157,6 +157,22 @@ export default function PrinterSettingsCard() {
           <option value="80">{t('printer.width.80')}</option>
         </select>
       </div>
+      {routeValue === 'browser' ? (
+        <p className="pos-hint mb-0">{t('printer.autoNeedsDirect')}</p>
+      ) : (
+        <div className="d-flex flex-column gap-1">
+          <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+            <input id="printer-auto-bill" type="checkbox" className="form-check-input mt-0" checked={setting.autoPrintBill === true}
+              onChange={(e) => setSetting(setPrinter({ autoPrintBill: e.target.checked }))} />
+            <label htmlFor="printer-auto-bill" className="form-check-label">{t('printer.autoBill')}</label>
+          </div>
+          <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+            <input id="printer-auto-kot" type="checkbox" className="form-check-input mt-0" checked={setting.autoPrintKot === true}
+              onChange={(e) => setSetting(setPrinter({ autoPrintKot: e.target.checked }))} />
+            <label htmlFor="printer-auto-kot" className="form-check-label">{t('printer.autoKot')}</label>
+          </div>
+        </div>
+      )}
       <p className="pos-hint mb-0">{t('printer.deviceOnly')}</p>
       <div>
         <button type="button" className="btn btn-outline-primary px-4" onClick={() => printDocument({ kind: 'test', showToast, t })}>
