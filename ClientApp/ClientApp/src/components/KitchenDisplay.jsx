@@ -52,6 +52,21 @@ const KitchenDisplay = () => {
   const [busyId, setBusyId] = useState(null);
   const [callingId, setCallingId] = useState(null);
   const [handingId, setHandingId] = useState(null);
+  // KDSR2: the owner's "Show ready tokens for" minutes (Settings), the same as the token screen.
+  const [readyMs, setReadyMs] = useState(READY_SHOWN_MS);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/store/settings');
+        const data = res?.ok ? await res.json() : null;
+        if (live && Number(data?.readyTokenMinutes) > 0) setReadyMs(Number(data.readyTokenMinutes) * 60000);
+      } catch {
+        // keep 15 minutes
+      }
+    })();
+    return () => { live = false; };
+  }, []);
   const loaded = useRef(false);
   const tRef = useRef(t);
   const ordersRef = useRef([]);
@@ -225,7 +240,7 @@ const KitchenDisplay = () => {
   // KDSR1: a ready token leaves this list when it leaves the token screen (15 minutes after Ready), so the kitchen
   // never calls a token the customers no longer see.
   const readyOrders = [...orders].filter((o) => o.status === 'Ready' && (shown === 'all' || itemsFor(o, shown).length > 0)
-    && now - (parseServerDate(o.readyAt ?? o.createdAt)?.getTime() ?? now) < READY_SHOWN_MS).sort(
+    && now - (parseServerDate(o.readyAt ?? o.createdAt)?.getTime() ?? now) < readyMs).sort(
     (a, b) => (parseServerDate(b.readyAt ?? b.createdAt)?.getTime() ?? 0) - (parseServerDate(a.readyAt ?? a.createdAt)?.getTime() ?? 0),
   );
   const user = auth?.user;

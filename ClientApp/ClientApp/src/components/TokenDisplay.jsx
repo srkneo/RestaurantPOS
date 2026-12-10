@@ -100,6 +100,7 @@ export default function TokenDisplay() {
   const [loaded, setLoaded] = useState(false);
   const [live, setLive] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [readyMs, setReadyMs] = useState(READY_SHOWN_MS);
   const [soundMode, setSoundMode] = useState('voice');
   const [voiceLang, setVoiceLang] = useState('en');
   const [soundUnlocked, setSoundUnlocked] = useState(false);
@@ -173,6 +174,7 @@ export default function TokenDisplay() {
       const data = await res.json();
       if (data?.tokenSound) setSoundMode(data.tokenSound);
       if (data?.tokenVoiceLanguage) setVoiceLang(data.tokenVoiceLanguage);
+      if (Number(data?.readyTokenMinutes) > 0) setReadyMs(Number(data.readyTokenMinutes) * 60000);
     } catch {
       // Keep default sound settings when unavailable.
     }
@@ -266,7 +268,7 @@ export default function TokenDisplay() {
 
   const cooking = orders.filter((o) => COOKING.includes(o.status)).sort(byToken);
   const ready = orders
-    .filter((o) => o.status === 'Ready' && !(o.readyAt && now - parseServerDate(o.readyAt).getTime() > READY_SHOWN_MS))
+    .filter((o) => o.status === 'Ready' && !(o.readyAt && now - parseServerDate(o.readyAt).getTime() > readyMs))
     .sort(byToken);
 
   return (
