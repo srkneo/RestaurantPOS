@@ -120,8 +120,8 @@ export default function PrinterSetupWizard({ open, onClose }) {
       : tr(t, 'printer.tips.other', 'Check the paper and that the printer is on, or try another way.');
 
   return (
-    <div className="pos-overlay" onClick={cancel}>
-      <div className="pos-dialog" role="dialog" aria-modal="true" aria-labelledby="printer-setup-title" onClick={(e) => e.stopPropagation()}>
+    <div className="pos-overlay">
+      <div className="pos-dialog" role="dialog" aria-modal="true" aria-labelledby="printer-setup-title">
         <DialogHeader id="printer-setup-title" title={tr(t, 'printer.setup', 'Set up printer')} onClose={cancel} />
         {iosOnlyBrowser ? (
           <>
