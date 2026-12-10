@@ -8,11 +8,16 @@ permissions:
   contents: read
 
 jobs:
-  e2e:
+  e2e-shard:
     runs-on: ubuntu-latest
+    # CI2 (Mahesh, 10 Dec 2026): the tests run on 2 machines at the same time (about half the test time).
     # Generous total, but every step has its own limit so a stuck step stops early (Mahesh, 8 Dec 2026).
     # PR #379: setup took ~22 min and the old 25 min total cancelled passing tests.
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - name: Start the stack
@@ -41,7 +46,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         timeout-minutes: 15
         working-directory: e2e
-      - run: npx playwright test
+      - run: npx playwright test --shard=${{ matrix.shard }}/2
         timeout-minutes: 20
         working-directory: e2e
         env:
@@ -50,9 +55,22 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: e2e/playwright-report
       - name: Stop the stack
         timeout-minutes: 5
         if: always()
         run: docker compose down -v
+
+  # Keeps the check name e2e that runner2.ps1, release.ps1 and branch protection wait for.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: e2e-shard
+    if: always()
+    steps:
+      - name: All shards passed
+        run: |
+          if [ "${{ needs.e2e-shard.result }}" != "success" ]; then
+            echo "An E2E shard failed (result: ${{ needs.e2e-shard.result }})"
+            exit 1
+          fi
