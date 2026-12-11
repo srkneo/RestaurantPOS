@@ -23,7 +23,8 @@ namespace POSSystem.Billing
         string? VoidReason, DateTime? VoidedAt, int PrintCount, int Version, StoreOnBill Store,
         IReadOnlyList<BillLineDto> Lines, IReadOnlyList<TaxSummaryRow> TaxSummary,
         decimal AmountPaid, decimal AmountDue, DateTime? PaidAt, IReadOnlyList<PaymentDto> Payments,
-        DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null);
+        DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null,
+        string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
@@ -35,6 +36,7 @@ namespace POSSystem.Billing
         decimal SmallChangeLimit = 5m, bool TokensReady = false);
     public record AddPaymentRequest(string? Method, decimal Amount, decimal? Tendered, string? Reference, int Version);
     public record SetBillPhoneRequest(string? Phone);
+    public record SetBillBuyerRequest(string? Gstin, string? Name, string? Address, int Version);
     public record UpiLinkDto(string Link, decimal Amount, string UpiId);
 
     public class BillExistsException : Exception
@@ -245,6 +247,7 @@ namespace POSSystem.Billing
             if (bill.Status == BillStatus.Void) throw new ArgumentException("This bill is void.");
             if (bill.CreditedAt != null) throw new ArgumentException("This bill has a credit note.");
             if (bill.Status == BillStatus.Paid) throw new ArgumentException("This bill is already paid.");
+            if (NeedsBuyerDetails(bill)) throw new ArgumentException(LargeBillMessage);
             if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _) || method == PaymentMethod.Card)
                 throw new ArgumentException("Choose Cash or UPI.");
             // C7b2: paying with points needs the loyalty capability; checked before every other points rule.
@@ -319,6 +322,50 @@ namespace POSSystem.Billing
             await _db.SaveChangesAsync();
             return bill;
         }
+
+        // GST1a1: customer GST details (B2B). SAC 996331 = restaurant service; it is shown on bills that carry the customer's GSTIN.
+        public const string RestaurantSac = "996331";
+        public const decimal LargeBillLimit = 50000m;
+        public const string LargeBillMessage = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
+        private static readonly Regex BuyerGstinPattern = new(@"^[0-3][0-9][A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+        // GST rule 46: a GST bill with a taxable value of Rs 50,000 or more names the customer and their address.
+        public static bool NeedsBuyerDetails(Bill b) => b.TaxMode != TaxMode.None && b.Status == BillStatus.Unpaid && b.TaxableValue >= LargeBillLimit
+            && (string.IsNullOrWhiteSpace(b.CustomerName) || string.IsNullOrWhiteSpace(b.BuyerAddress));
+
+        // Saves the customer's GSTIN, name and address on an unpaid bill. Empty values clear them.
+        public async Task<Bill> SetBuyer(int billId, SetBillBuyerRequest request)
+        {
+            var bill = await Load(billId) ?? throw new KeyNotFoundException("Bill not found.");
+            if (bill.Version != request.Version) throw new OrderConflictException("This bill was changed on another screen.");
+            if (bill.Status == BillStatus.Void) throw new ArgumentException("This bill is void.");
+            if (bill.CreditedAt != null) throw new ArgumentException("This bill has a credit note.");
+            if (bill.Status == BillStatus.Paid) throw new ArgumentException("A paid bill cannot be changed. Make a credit note instead.");
+            var (gstin, name, address) = CleanBuyer(request, bill);
+            bill.BuyerGstin = gstin;
+            bill.CustomerName = name;
+            bill.BuyerAddress = address;
+            bill.Version++;
+            await _db.SaveChangesAsync();
+            return bill;
+        }
+
+        private static (string? Gstin, string? Name, string? Address) CleanBuyer(SetBillBuyerRequest request, Bill bill)
+        {
+            var gstin = TrimToNull(request.Gstin)?.ToUpperInvariant();
+            var name = TrimToNull(request.Name);
+            var address = TrimToNull(request.Address);
+            if (name is { Length: > 100 }) throw new ArgumentException("The name can be at most 100 characters.");
+            if (address is { Length: > 300 }) throw new ArgumentException("The address can be at most 300 characters.");
+            if (gstin == null) return (null, name, address);
+            if (!BuyerGstinPattern.IsMatch(gstin)) throw new ArgumentException("Enter a valid 15-character GSTIN, e.g. 24AAACC1206D1ZM.");
+            if (name == null || address == null) throw new ArgumentException("A bill with the customer's GSTIN needs their name and address.");
+            if (string.Equals(gstin, bill.Gstin, StringComparison.Ordinal)) throw new ArgumentException("This is your own GSTIN. Enter the customer's GSTIN.");
+            if (bill.TaxMode == TaxMode.None) throw new ArgumentException("This bill has no GST, so a customer GSTIN cannot be added.");
+            return (gstin, name, address);
+        }
+
+        private static string? TrimToNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
         // upi://pay link for the amount still due; any UPI app reads it from the QR code.
         public async Task<UpiLinkDto> UpiLink(int billId)
@@ -402,7 +449,8 @@ namespace POSSystem.Billing
             b.TaxMode == TaxMode.Regular ? BillCalculator.TaxSummary(b.Lines) : Array.Empty<TaxSummaryRow>(),
             PaidOf(b), DueOf(b), b.PaidAt,
             b.Payments.OrderBy(p => p.Id).Select(p => new PaymentDto(p.Id, p.Method.ToString(), p.Amount, p.Tendered, p.Change, p.Reference, p.ReceivedAt)).ToList(),
-            b.CreditedAt, b.VoidApprovedBy);
+            b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
+            string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b));
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

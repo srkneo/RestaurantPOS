@@ -66,6 +66,9 @@ namespace POSSystem.Models
         public int TokenNumber { get; set; }
         [MaxLength(100)] public string? CustomerName { get; set; }
         [MaxLength(20)] public string? CustomerPhone { get; set; }
+        // GST1a1: the customer's GSTIN (B2B bill) and address; their name is CustomerName.
+        [MaxLength(15)] public string? BuyerGstin { get; set; }
+        [MaxLength(300)] public string? BuyerAddress { get; set; }
 
         [MaxLength(200)] public string RestaurantName { get; set; } = string.Empty;
         [MaxLength(200)] public string OutletName { get; set; } = string.Empty;

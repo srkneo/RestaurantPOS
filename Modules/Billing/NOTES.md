@@ -5,6 +5,7 @@
 - **Rules**:
   - Money is `decimal`, rounded with `BillCalculator.Paise(x)`. Never trust client totals.
   - Paid bills cannot be edited; void or issue a credit note instead.
+  - GST1a1: customer GST details (`PUT /api/bills/{id}/buyer`: BuyerGstin, CustomerName, BuyerAddress) only on unpaid bills; SAC 996331 is shown when a customer GSTIN is set; a GST bill with taxable value of Rs 50,000 or more takes no payment until the customer's name and address are on it (`BillService.NeedsBuyerDetails`).
   - Business date uses `BillService.Today()` / `BusinessClock`; filter queries by `_db.CurrentOutletId`.
   - Check `Capabilities.Loyalty` / `Capabilities.Tips` / `Capabilities.Feedback` where applicable.
 - **Test skeleton**:

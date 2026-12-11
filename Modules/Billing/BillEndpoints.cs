@@ -97,6 +97,12 @@ namespace POSSystem.Billing
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("SetBillCustomerPhone").WithSummary("Save the customer's 10-digit mobile number on a bill for WhatsApp");
 
+            // GST1a1: customer GST details (B2B GSTIN, name, address) on an unpaid bill.
+            app.MapPut("/api/bills/{id:int}/buyer", (int id, SetBillBuyerRequest request, BillService bills, IDataProtectionProvider protection) =>
+                Run(async () => Results.Ok(PublicBillEndpoints.WithShareToken(protection, await bills.SetBuyer(id, request)))))
+                .RequireAuthorization(p => p.RequireRole(Till))
+                .WithName("SetBillBuyer").WithSummary("Save the customer's GSTIN, name and address on an unpaid bill (GST B2B bill)");
+
             app.MapGet("/api/bills/{id:int}/upi", (int id, BillService bills) =>
                 Run(async () => Results.Ok(await bills.UpiLink(id))))
                 .RequireAuthorization(p => p.RequireRole(Till))
