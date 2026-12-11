@@ -12,14 +12,14 @@ namespace POSSystem.Menu
 {
     public record MenuOptionDto(int Id, string Name, decimal Price, bool IsAvailable);
     public record MenuOptionRequest(int? Id, string? Name, decimal Price, bool IsAvailable = true);
-    public record MenuOptionsDto(List<MenuOptionDto> Variants, List<MenuOptionDto> AddOns);
+    public record MenuOptionsDto(List<MenuOptionDto> Variants, List<MenuOptionDto> AddOns, List<AddOnGroupDto>? Groups = null);
     public record MenuOptionsRequest(List<MenuOptionRequest>? Variants, List<MenuOptionRequest>? AddOns);
 
     // What the POS gets for each item: the item plus its sizes and extras.
     public record PosMenuItemDto(int Id, string Name, decimal Price, string Category, int? CategoryId, string? Description,
         bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, bool IsDeleted, int OutletId,
         List<MenuOptionDto> Variants, List<MenuOptionDto> AddOns, string? Includes = null, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null,
-        string? ShortCode = null);
+        string? ShortCode = null, List<AddOnGroupDto>? Groups = null);
 
     public static class MenuOptions
     {
@@ -37,11 +37,14 @@ namespace POSSystem.Menu
         {
             var variants = await db.ItemVariants.Where(v => menuItemIds.Contains(v.MenuItemId)).ToListAsync();
             var addOns = await db.ItemAddOns.Where(a => menuItemIds.Contains(a.MenuItemId)).ToListAsync();
+            // ADD1: the add-on groups attached to these dishes (Crust, Toppings ...).
+            var groups = await MenuAddOnGroups.ForItems(db, menuItemIds);
             return menuItemIds.Distinct().ToDictionary(id => id, id => new MenuOptionsDto(
                 variants.Where(v => v.MenuItemId == id).OrderBy(v => v.SortOrder).ThenBy(v => v.Id)
                     .Select(v => new MenuOptionDto(v.Id, v.Name, v.Price, v.IsAvailable)).ToList(),
                 addOns.Where(a => a.MenuItemId == id).OrderBy(a => a.SortOrder).ThenBy(a => a.Id)
-                    .Select(a => new MenuOptionDto(a.Id, a.Name, a.Price, a.IsAvailable)).ToList()));
+                    .Select(a => new MenuOptionDto(a.Id, a.Name, a.Price, a.IsAvailable)).ToList(),
+                groups.DtosFor(id)));
         }
 
         // includes: "1 x Dal, 2 x Naan" for combo items (Combos.IncludesFor), shown under the name on the POS and QR menu.
@@ -51,7 +54,8 @@ namespace POSSystem.Menu
             long? photoVersion = photoVersions != null && photoVersions.TryGetValue(m.Id, out var pv) ? pv : null;
             return new PosMenuItemDto(m.Id, m.Name, m.Price, m.Category, m.CategoryId, m.Description, m.IsVeg, m.IsAvailable,
                 m.TaxRate, m.SortOrder, m.IsDeleted, m.OutletId, o.Variants, o.AddOns,
-                includes != null && includes.TryGetValue(m.Id, out var parts) ? parts : null, m.SellUnit, m.IsFavorite, photoVersion, m.ShortCode);
+                includes != null && includes.TryGetValue(m.Id, out var parts) ? parts : null, m.SellUnit, m.IsFavorite, photoVersion, m.ShortCode,
+                o.Groups ?? new List<AddOnGroupDto>());
         }
 
         public static Dictionary<string, string[]> Validate(MenuOptionsRequest req)
@@ -116,7 +120,8 @@ namespace POSSystem.Menu
 
         // The price and the names an order line is sold with. The server always prices from the menu; what a till sends
         // as a price is never used.
-        public static OrderItem PriceLine(OrderItemRequest line, MenuItem item, List<ItemVariant> allVariants, List<ItemAddOn> allAddOns)
+        public static OrderItem PriceLine(OrderItemRequest line, MenuItem item, List<ItemVariant> allVariants, List<ItemAddOn> allAddOns,
+            AddOnGroupSet? groups = null)
         {
             var name = item.Name;
             var price = item.Price;
@@ -163,17 +168,26 @@ namespace POSSystem.Menu
             }
             extras = extras.OrderBy(a => a.SortOrder).ThenBy(a => a.Id).ToList();
 
+            // ADD1: choices from the dish's add-on groups, checked against each group's rule and priced for the chosen size.
+            var pick = MenuAddOnGroups.Pick(line.ChoiceIds, item, variant, groups);
+            var optionParts = new List<string>();
+            if (extras.Count > 0) optionParts.Add(string.Join(", ", extras.Select(a => a.Name)));
+            if (pick.Text != null) optionParts.Add(pick.Text);
+            var optionText = optionParts.Count > 0 ? string.Join(", ", optionParts) : null;
+            if (optionText != null && optionText.Length > 500) optionText = optionText[..499] + "…";
+
             return new OrderItem
             {
                 MenuItemId = item.Id,
                 ItemName = name,
-                UnitPrice = price + extras.Sum(a => a.Price),
+                UnitPrice = price + extras.Sum(a => a.Price) + pick.Price,
                 Quantity = line.Quantity,
                 Note = string.IsNullOrWhiteSpace(line.Note) ? null : line.Note.Trim(),
                 VariantId = variant?.Id,
                 Measure = measure,
                 AddOnIds = extras.Count > 0 ? string.Join(",", extras.Select(a => a.Id)) : null,
-                Options = extras.Count > 0 ? string.Join(", ", extras.Select(a => a.Name)) : null
+                Options = optionText,
+                ChoiceIds = pick.Ids.Count > 0 ? string.Join(",", pick.Ids) : null
             };
         }
 
@@ -217,6 +231,9 @@ namespace POSSystem.Menu
                 await Save(db, id, req);
                 return Results.Ok(await Load(db, id));
             }).WithName("SaveMenuItemOptions").WithSummary("Replace the sizes and extras of a menu item");
+
+            // ADD1: add-on groups (Crust, Toppings ...) and the dishes they are attached to.
+            app.MapAddOnGroupEndpoints();
 
             return app;
         }

@@ -32,7 +32,8 @@ namespace POSSystem.Platform
 
     // The whole menu of one restaurant. Version changes whenever anything in it changes, so a shop applies it only once.
     public record MenuSnapshot(bool Linked, string? Version, List<SyncCategory> Categories, List<SyncStation> Stations, List<SyncItem> Items,
-        List<SyncOption> Variants, List<SyncOption> AddOns, List<SyncComboPart> ComboParts, SyncStore? Store = null);
+        List<SyncOption> Variants, List<SyncOption> AddOns, List<SyncComboPart> ComboParts, SyncStore? Store = null,
+        List<POSSystem.Menu.SyncAddOnGroup>? AddOnGroups = null);
 
     // The restaurant's name, its first outlet's store profile (printed on bills) and its outlet settings (tax mode, tokens, ...).
     public record SyncStore(string RestaurantName, string OutletName, string TimeZone, int BusinessDayStartHour, string Settings,
@@ -73,9 +74,13 @@ namespace POSSystem.Platform
             var store = tenant is null || outlet is null ? null : new SyncStore(tenant.Name, outlet.Name, outlet.TimeZone, outlet.BusinessDayStartHour,
                 outlet.Settings, outlet.Address, outlet.Phone, outlet.Gstin, outlet.Fssai, outlet.ReceiptFooter);
 
-            var content = JsonSerializer.Serialize(new { categories, stations, items, variants, addOns, combos, store });
+            // ADD1: add-on groups; a menu without groups keeps its old version, so shop PCs do not copy it again for nothing.
+            var addOnGroups = await POSSystem.Menu.MenuAddOnGroups.ForSync(db, tenantId, itemIds, ct);
+            var content = addOnGroups.Count == 0
+                ? JsonSerializer.Serialize(new { categories, stations, items, variants, addOns, combos, store })
+                : JsonSerializer.Serialize(new { categories, stations, items, variants, addOns, combos, store, addOnGroups });
             var version = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content)))[..32].ToLowerInvariant();
-            return new MenuSnapshot(true, version, categories, stations, items, variants, addOns, combos, store);
+            return new MenuSnapshot(true, version, categories, stations, items, variants, addOns, combos, store, addOnGroups);
         }
 
         public static WebApplication MapMenuSyncServerEndpoints(this WebApplication app)

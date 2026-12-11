@@ -172,6 +172,8 @@ namespace POSSystem.Services
             // Sizes and extras of these items: the price comes from them when the item has any.
             var variants = await _context.ItemVariants.Where(v => ids.Contains(v.MenuItemId)).ToListAsync();
             var addOns = await _context.ItemAddOns.Where(a => ids.Contains(a.MenuItemId)).ToListAsync();
+            // ADD1: add-on groups of these items, with their rules and prices by size.
+            var addOnGroups = await POSSystem.Menu.MenuAddOnGroups.ForItems(_context, ids);
             // Kitchen stations of these items, copied onto each line.
             var stationIds = menu.Values.Where(m => m.StationId != null).Select(m => m.StationId!.Value).Distinct().ToList();
             var stations = await _context.KitchenStations.Where(s => stationIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => s.Name);
@@ -179,7 +181,7 @@ namespace POSSystem.Services
             var includes = await POSSystem.Menu.Combos.IncludesFor(_context, ids);
             return requested.Select(i =>
             {
-                var line = POSSystem.Menu.MenuOptions.PriceLine(i, menu[i.MenuItemId], variants, addOns);
+                var line = POSSystem.Menu.MenuOptions.PriceLine(i, menu[i.MenuItemId], variants, addOns, addOnGroups);
                 if (includes.TryGetValue(i.MenuItemId, out var parts)) line.Includes = parts;
                 var stationId = menu[i.MenuItemId].StationId;
                 if (stationId != null && stations.TryGetValue(stationId.Value, out var stationName))
@@ -363,6 +365,7 @@ namespace POSSystem.Services
         {
             TenantId = item.TenantId, MenuItemId = item.MenuItemId, ItemName = item.ItemName, UnitPrice = item.UnitPrice,
             Quantity = quantity, Note = item.Note, VariantId = item.VariantId, AddOnIds = item.AddOnIds, Options = item.Options, Measure = item.Measure,
+            ChoiceIds = item.ChoiceIds,
             StationId = item.StationId, StationName = item.StationName, Round = round, Includes = item.Includes,
         };
 
