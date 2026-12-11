@@ -26,6 +26,8 @@ public class OrderItemRequest
     // Size and extras of the item (see Menu/MenuOptionsEndpoints.cs). Prices always come from the menu.
     public int? VariantId { get; set; }
     public List<int>? AddOnIds { get; set; }
+    // ADD1: choices from the dish's add-on groups (Crust, Toppings ...). Rules and prices are checked by the server.
+    public List<int>? ChoiceIds { get; set; }
     // Weighed items only: how much, in kg or litres (0.25 = 250 g). The price still comes from the menu.
     public decimal? Measure { get; set; }
 }

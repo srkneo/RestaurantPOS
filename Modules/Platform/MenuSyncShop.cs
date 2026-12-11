@@ -222,6 +222,9 @@ namespace POSSystem.Platform
             foreach (var kv in localPhotos.Where(kv => !activeLocalIds.Contains(kv.Key)))
                 db.MenuItemPhotos.Remove(kv.Value);
 
+            // ADD1: add-on groups, their choices, size prices and dish links.
+            await POSSystem.Menu.MenuAddOnGroups.ApplySync(db, tenant, s.AddOnGroups, itemIds, ct);
+
             // Combo contents are only settings (orders copy them when placed), so they are simply rebuilt.
             db.ComboParts.RemoveRange(await db.ComboParts.IgnoreQueryFilters().Where(x => x.TenantId == tenant).ToListAsync(ct));
             foreach (var c in s.ComboParts.Where(p => itemIds.ContainsKey(p.ComboItemId) && itemIds.ContainsKey(p.PartItemId)))
