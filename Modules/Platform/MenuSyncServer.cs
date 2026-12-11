@@ -25,7 +25,7 @@ namespace POSSystem.Platform
     public record SyncStation(int Id, string Name, int SortOrder, bool IsActive);
     public record SyncItem(int Id, string Name, decimal Price, int? CategoryId, string Category, int? StationId, string? Description,
         bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null,
-        string? ShortCode = null);
+        string? ShortCode = null, bool OutsideGst = false);
     public record SyncPhotoDto(string ContentType, string BytesBase64, string? Credit, string? CreditUrl, long UpdatedAtTicks);
     public record SyncOption(int Id, int MenuItemId, string Name, decimal Price, int SortOrder, bool IsAvailable);
     public record SyncComboPart(int ComboItemId, int PartItemId, int Quantity);
@@ -57,7 +57,7 @@ namespace POSSystem.Platform
                 .ToDictionaryAsync(x => x.MenuItemId, x => x.UpdatedAt.Ticks, ct);
             var items = (await db.MenuItems.IgnoreQueryFilters().AsNoTracking().Where(x => x.TenantId == tenantId && !x.IsDeleted).OrderBy(x => x.Id).ToListAsync(ct))
                 .Select(x => new SyncItem(x.Id, x.Name, x.Price, x.CategoryId, x.Category, x.StationId, x.Description, x.IsVeg, x.IsAvailable, x.TaxRate, x.SortOrder, x.SellUnit, x.IsFavorite,
-                    photoVersions.TryGetValue(x.Id, out var pv) ? pv : null, x.ShortCode)).ToList();
+                    photoVersions.TryGetValue(x.Id, out var pv) ? pv : null, x.ShortCode, x.OutsideGst)).ToList();
             var itemIds = items.Select(x => x.Id).ToHashSet();
             var variants = (await db.ItemVariants.IgnoreQueryFilters().AsNoTracking().Where(x => x.TenantId == tenantId).OrderBy(x => x.Id).ToListAsync(ct))
                 .Where(x => itemIds.Contains(x.MenuItemId))

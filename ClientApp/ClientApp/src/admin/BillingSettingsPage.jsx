@@ -72,6 +72,8 @@ export default function BillingSettingsPage() {
             paperWidth: Number(form.paperWidth),
             printLanguage: form.printLanguage,
             ...(form.smallChangeLimit !== '' && form.smallChangeLimit != null ? { smallChangeLimit: Number(form.smallChangeLimit) } : {}),
+            // GST1a3b: specified premises only with Regular GST; left out when an older server did not send it.
+            ...(form.specifiedPremises === undefined ? {} : { specifiedPremises: form.taxMode === 'Regular' && !!form.specifiedPremises }),
         };
         setBusy(true);
         try {
@@ -128,6 +130,25 @@ export default function BillingSettingsPage() {
                             {t('billing.pricesIncludeTax')}
                         </label>
                     </div>
+                    {form.taxMode === 'Regular' && (
+                        <div>
+                            <div className="pos-check">
+                                <input
+                                    id="billing-premises"
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    aria-describedby="billing-premises-hint"
+                                    checked={!!form.specifiedPremises}
+                                    onChange={(e) => setForm((f) => ({ ...f, specifiedPremises: e.target.checked }))}
+                                />
+                                <label htmlFor="billing-premises" className="mb-0 fw-semibold">
+                                    {t('billing.specifiedPremises')}
+                                </label>
+                            </div>
+                            <div id="billing-premises-hint" className="pos-hint mb-0">{t('billing.specifiedPremisesHint')}</div>
+                            {errors.specifiedpremises && <p className="text-danger mb-0" role="alert">{errors.specifiedpremises}</p>}
+                        </div>
+                    )}
                     <Field
                         id="billing-prefix"
                         label={t('billing.billPrefix')}

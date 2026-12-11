@@ -17,6 +17,8 @@ import { billKeyAction } from './dialogKeys';
 import './posKeys.css';
 
 export const METHODS = ['Cash', 'Upi'];
+// GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
+export const MIXED_GST_MESSAGE = 'Dishes outside GST (such as alcohol) cannot be on a GST bill with other dishes. Bill them on their own bill.';
 const VOID_ROLES = ['manager', 'admin'];
 const CASH_ROUND_STEPS = [10, 100, 500];
 const CASH_NOTES = [10, 20, 50, 100, 200, 500, 1000, 2000];
@@ -244,7 +246,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
         setDiscountPin(true);
         setError(data.code === 'pin-required' ? t('approval.pinDiscount') : (data.message || t('common.error')));
       } else {
-        setError(data.message || t('common.error'));
+        setError(data.message === MIXED_GST_MESSAGE ? t('bill.mixedGst') : (data.message || t('common.error')));
       }
     });
   };
