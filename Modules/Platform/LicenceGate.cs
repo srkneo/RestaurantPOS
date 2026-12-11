@@ -24,7 +24,7 @@ namespace POSSystem.Platform
                 {
                     // 402: payment or licence needed. The offline queue in the browser keeps the order for later.
                     context.Response.StatusCode = 402;
-                    await context.Response.WriteAsJsonAsync(new { message = status.Message, code = "licence-locked" });
+                    await context.Response.WriteAsJsonAsync(new { message = status.Message, code = "licence-locked" }, context.RequestAborted);
                     return;
                 }
             }
