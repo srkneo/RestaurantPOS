@@ -23,7 +23,7 @@ A small Android app that opens the business's POS full screen and prints to Blue
 - APP1a2: done with this change. The app is a small native Android project in `mobile/android` (Kotlin, plain WebView, no Capacitor: nothing generated, every file is in the repo): `MainActivity.kt` (start screen, WebView, other sites open in the browser), `AioPrinter.kt` (Bluetooth Classic SPP printing in 4 KB parts, socket kept 30 s), `PrintLogic.kt` (host check, address, chunks; JUnit tests in `app/src/test`). Bluetooth LE-only printers answer "use the Android printer app or the print window" (BLE inside the app can come later).
 - Build: `.github/workflows/android.yml` (Gradle 8.11.1, Android Gradle Plugin 8.7.3, Kotlin 2.1.0, JDK 17, compileSdk/targetSdk 35, minSdk 26) runs the unit tests and builds `app-debug.apk` on every change under `mobile/`.
 - Releases (APP1b1): every release tag vX.Y.Z also builds the app (`.github/workflows/android-release.yml`) with versionName X.Y.Z and versionCode X*10000 + Y*100 + Z, and attaches it to the GitHub release: `allinone-pos-X.Y.Z.apk` when signed, `allinone-pos-X.Y.Z-debug.apk` until the keystore is set up (a notice says so; the release never fails for this). Release candidates get no app.
-- Server download link, About page link and the "new version" bar in the app: APP1b2. Google Play: not now (Mahesh, 8 Dec 2026).
+- APP1b2: server download, About page link and the "new version" bar in the app (see below). Google Play: not now (Mahesh, 8 Dec 2026).
 
 ## Signing key (Mahesh, once)
 
@@ -33,6 +33,15 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 2. Back up `aio-release.jks` and both passwords (password manager plus a USB stick). Losing them means a new app: every tablet must uninstall and install again.
 3. GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret, four times: `ANDROID_KEYSTORE_B64` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("aio-release.jks"))`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`aio`), `ANDROID_KEY_PASSWORD`. Never paste them in chat or files.
 4. The next release attaches a signed `allinone-pos-X.Y.Z.apk`. To build one again for an existing tag: Actions -> Android release -> Run workflow -> version.
+
+## Download from the POS server and the new-version bar (APP1b2)
+
+- Only a **signed** app goes to the server (the signing key above must be set up). After each release tag, `.github/workflows/android-release.yml` (job `server`, GitHub environment production, the same DEPLOY_* secrets as the release) copies `allinone-pos-X.Y.Z.apk` to the server as `~/pos/app/allinone-pos.apk` and writes `~/pos/app/version.txt`; the app before it is kept as `~/pos/app/allinone-pos-previous.apk`. Debug-signed apps are never copied: every debug build has another key, so a tablet could not update over it.
+- Caddy serves `https://<site>/app/allinone-pos.apk` from that folder (mounted read-only at `/srv/app`); 404 until a signed app was copied. `GET /api/app/android` (no sign-in, 30 a minute per address) answers `{ "version": "X.Y.Z", "url": "/app/allinone-pos.apk" }` from `version.txt` (folder `App:AndroidDir` = `/app/android` in the API container), 404 when there is no app or no release number. `deploy.sh` creates `~/pos/app`.
+- About page (the **About** link in the footer): an **Android app** button with the app's version, only when the server has one.
+- In the app: when it opens and then at most once a day it asks its own POS address `/api/app/android`; a newer release than the installed one shows a green bar at the top: *A new version of the app is ready.* **Download** opens the APK in the phone's browser (install it over the old one; settings and the saved POS address stay), **Later** hides it. Texts in English, Gujarati and Hindi (`UpdateLogic.kt`, JUnit `UpdateLogicTest`). The app accepts only a release number and a download under `/app/` on the same address.
+- Roll back the app: on the server `cd ~/pos/app && mv allinone-pos-previous.apk allinone-pos.apk` and write the older version in `version.txt` (tablets that already updated must uninstall first to go back).
+- Shop PC edition: no app folder is filled there, so the About page shows no link (tablets in the shop update from the cloud site or the GitHub release).
 
 ## Install on an Android TV or TV stick (KDS3)
 
@@ -49,6 +58,8 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 - Code: `AppLockLogic.kt` (when to lock, minutes, texts in en/gu/hi; JUnit `AppLockLogicTest`), `MainActivity.kt` (cover, `BiometricPrompt` with BIOMETRIC_WEAK or DEVICE_CREDENTIAL, on Android 10 `setDeviceCredentialAllowed`), `assets/start.html` (setting through `window.AioApp.lockInfo/setLock`, answered only on the start screen), manifest `USE_BIOMETRIC`. No server change.
 
 ## Manual test (Mahesh)
+
+New-version bar (APP1b2): with the signing key set, after the next release check `https://<site>/app/allinone-pos.apk` downloads and About shows **Android app vX.Y.Z**; an older app on a phone shows the green bar after opening, **Download** starts the download, **Later** hides it.
 
 Install the APK, open the cloud address and the shop PC address, print an English and a Gujarati bill to the 58 mm Bluetooth printer.
 
