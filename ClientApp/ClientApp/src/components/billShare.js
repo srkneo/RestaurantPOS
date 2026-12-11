@@ -21,6 +21,9 @@ export function whatsAppNumber(phone) {
 export function billWhatsAppUrl(bill, t, feedbackLink = null, billLink = null) {
   const store = bill.store ?? {};
   const lines = [t('share.billTitle', { restaurant: store.restaurantName ?? '', number: bill.invoiceNumber })];
+  // GST1a2: who the bill is made out to (name and address; customer GSTIN with SAC 996331 on a B2B bill).
+  if (bill.buyerAddress) lines.push(t('share.billTo', { name: bill.customerName ?? '', address: bill.buyerAddress }));
+  if (bill.buyerGstin) lines.push(t('share.billGstin', { gstin: bill.buyerGstin, sac: bill.sac ?? '' }));
   (bill.lines ?? []).forEach((line) => {
     lines.push(t('share.billLine', { qty: line.quantity, item: line.itemName, amount: formatMoney(line.amount) }));
   });
