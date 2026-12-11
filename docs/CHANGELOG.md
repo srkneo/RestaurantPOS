@@ -2,6 +2,22 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.15 (11 Dec 2026): Keyboard shortcuts, short codes, add-on groups, auto-print and the Android app
+
+- **Work without a mouse**: keyboard shortcuts for the POS (F2 short code, F3 search, arrows on the dishes, Alt+1-9 categories, F8 Place order, F9 KOT & print bill, F10 bill, F1 help), every window (Enter, Esc), the bill window, the Orders page and Alt+P / O / K / R between pages. See **Help → Keyboard shortcuts** for a printable cheat sheet.
+- **Short codes**: give each dish a short code on the Menu page; on the POS type the code and press Enter to add it (3*CODE adds 3). A numbering button fills codes for dishes without one. Works offline.
+- **KOT & bill in one tap**: next to Place order, **KOT & bill** (or **KOT & print bill** when a printer is set up) sends the KOT and makes the bill at once; the bill is paid later as before.
+- **Add-on groups** (pizza and similar): groups such as Crust (choose 1) or Toppings (up to 3) shared by many dishes, with extra prices per size. Set them under **Menu → Add-on groups**; the POS and QR menu follow the rules. Old extras keep working.
+- **Kitchen tickets show more**: order type, table or token, the KOT number, a live timer and who placed the order. Tickets turn orange after the owner's **Late after (minutes)** and red at twice that.
+- **Ready tokens**: the kitchen screen can mark a ready token **Handed over**; the owner sets how long ready tokens stay on screen (**Show ready tokens for**, default 15 minutes).
+- **Bigger buttons**: **Admin ▾ → Settings → Touch size → Large** makes POS tiles and kitchen buttons bigger for touch screens.
+- **Printing in one click**: the **Set up printer** helper finds the ways that work on this phone or PC, does a test print and saves the printer. Each device can print the bill when it is paid and the KOT when it is placed, and a small printer chip under the POS banner shows green (ready) or red (last print failed).
+- **AllInOne POS Android app**: an app for Android phones, tablets and Android TV (kitchen screen with the TV remote) that prints to paired Bluetooth printers. Download it from the **About** page; the app tells you when a new version is ready. An optional fingerprint, face or phone PIN lock protects the app on each phone.
+- **Service charge is never added by default**: it is added only on a bill when the guest agrees, can be removed, and shows as voluntary on the bill.
+- **Sales analysis**: in Top items, **Other** now says how many items it holds and opens their list; **Show as table** lists every item with amount, quantity and share.
+- **Fixes**: POS photo tiles on a computer always show the dish name and price, also with long menus; the Android app no longer draws under the phone's status bar.
+- **Behind the scenes**: faster tests on GitHub, a sturdier local bug fixer and Sonar checks that fit Android and script changes.
+
 ## v2.5.14 (9 Dec 2026): Kitchen screen with a TV remote, one printer on the shop PC for every phone
 
 - **Kitchen screen with a TV remote or keyboard**: arrow keys move between tickets, **OK** (or **Enter**) does the next step (Start cooking, then Mark ready), number keys 1-9 jump to a ticket. The chosen ticket has a thick green ring. The kitchen and token screens keep the display on.
