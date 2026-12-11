@@ -15,9 +15,10 @@ namespace POSSystem.Menu
     public record CategoryRequest(string? Name, int SortOrder, bool IsActive = true, string? AvailableFrom = null, string? AvailableTo = null);
     public record MenuItemAdminDto(int Id, string Name, decimal Price, int? CategoryId, string Category, string? Description,
         bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null,
-        string? PhotoCredit = null, string? PhotoCreditUrl = null);
+        string? PhotoCredit = null, string? PhotoCreditUrl = null, string? ShortCode = null);
+    // ShortCode (SC1): left out or null = keep the saved code (older screens); empty = no code.
     public record MenuItemRequest(string? Name, decimal Price, int? CategoryId, string? Description, bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder,
-        int? StationId = null, string? SellUnit = null);
+        int? StationId = null, string? SellUnit = null, string? ShortCode = null);
     public record AvailabilityRequest(bool IsAvailable);
     public record FavoriteRequest(bool IsFavorite);
 
@@ -98,7 +99,7 @@ namespace POSSystem.Menu
 
             admin.MapPost("/items", async (MenuItemRequest req, AppDbContext db) =>
             {
-                var (errors, category) = await ValidateItem(db, req);
+                var (errors, category) = await ValidateItem(db, req, 0);
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
                 var item = new MenuItem();
                 Apply(item, req, category!);
@@ -111,7 +112,7 @@ namespace POSSystem.Menu
             {
                 var item = await db.MenuItems.FirstOrDefaultAsync(m => m.Id == id && !m.IsDeleted);
                 if (item == null) return Results.NotFound();
-                var (errors, category) = await ValidateItem(db, req);
+                var (errors, category) = await ValidateItem(db, req, id);
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
                 Apply(item, req, category!);
                 await db.SaveChangesAsync();
@@ -149,9 +150,16 @@ namespace POSSystem.Menu
                 // Soft delete: past orders and bills keep pointing at the item.
                 item.IsDeleted = true;
                 item.IsAvailable = false;
+                // SC1: a removed dish frees its short code.
+                item.ShortCode = null;
                 await db.SaveChangesAsync();
                 return Results.NoContent();
             }).WithName("DeleteMenuItem").WithSummary("Remove an item from the menu");
+
+            // SC1: number the dishes without a code 1, 2, 3 ... in menu order, skipping numbers in use; existing codes never change.
+            admin.MapPost("/items/short-codes/number", async (AppDbContext db) =>
+                Results.Ok(new { numbered = await MenuShortCodes.NumberMissing(db) }))
+                .WithName("NumberMenuShortCodes").WithSummary("Give numbers to menu items without a short code");
 
             app.MapMenuOptionsEndpoints();
             app.MapStationEndpoints();
@@ -162,7 +170,7 @@ namespace POSSystem.Menu
         }
 
         private static MenuItemAdminDto ToDto(MenuItem m, long? photoVersion = null, string? photoCredit = null, string? photoCreditUrl = null) =>
-            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion, photoCredit, photoCreditUrl);
+            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion, photoCredit, photoCreditUrl, m.ShortCode);
 
         private static void Apply(MenuItem item, MenuItemRequest req, MenuCategory category)
         {
@@ -178,6 +186,8 @@ namespace POSSystem.Menu
             item.StationId = req.StationId is > 0 ? req.StationId : null;
             // Left out by older screens: keep what is saved. Anything unknown means by the piece.
             if (req.SellUnit != null) item.SellUnit = req.SellUnit is "kg" or "litre" ? req.SellUnit : "piece";
+            // SC1: left out = keep the saved code; ValidateItem has checked it already.
+            if (req.ShortCode != null && MenuShortCodes.TryNormalize(req.ShortCode, out var shortCode)) item.ShortCode = shortCode;
         }
 
         private static CategoryDto CategoryToDto(MenuCategory c) =>
@@ -198,7 +208,7 @@ namespace POSSystem.Menu
             return errors;
         }
 
-        private static async Task<(Dictionary<string, string[]> Errors, MenuCategory? Category)> ValidateItem(AppDbContext db, MenuItemRequest req)
+        private static async Task<(Dictionary<string, string[]> Errors, MenuCategory? Category)> ValidateItem(AppDbContext db, MenuItemRequest req, int id)
         {
             var errors = new Dictionary<string, string[]>();
             if (string.IsNullOrWhiteSpace(req.Name) || req.Name.Trim().Length > 100)
@@ -209,6 +219,15 @@ namespace POSSystem.Menu
                 errors["taxrate"] = new[] { "GST rate must be 0, 5, 12, 18 or 28." };
             if (req.Description is { Length: > 500 })
                 errors["description"] = new[] { "The description can be at most 500 characters." };
+            if (!MenuShortCodes.TryNormalize(req.ShortCode, out var shortCode))
+                errors["shortcode"] = new[] { MenuShortCodes.BadCodeMessage };
+            else if (shortCode != null)
+            {
+                var usedBy = await db.MenuItems
+                    .Where(m => m.OutletId == db.CurrentOutletId && !m.IsDeleted && m.ShortCode == shortCode && m.Id != id)
+                    .Select(m => m.Name).FirstOrDefaultAsync();
+                if (usedBy != null) errors["shortcode"] = new[] { MenuShortCodes.TakenMessage(shortCode, usedBy) };
+            }
 
             MenuCategory? category = null;
             if (req.CategoryId is not > 0 || (category = await db.MenuCategories.FirstOrDefaultAsync(c => c.Id == req.CategoryId)) == null)

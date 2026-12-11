@@ -83,7 +83,8 @@ namespace POSSystem.Orders
                 // C7e: without QR ordering the guest still sees the menu, but cannot order.
                 var ordering = outlet.GetSettings().QrOrderingEnabled && await QrAllowed(db, config, licence, table.TenantId);
                 return Results.Ok(new QrMenuDto(tenant?.Name ?? string.Empty, outlet.Name, table.TableNumber,
-                    ordering, items.Select(i => MenuOptions.ToPosDto(i, options, includes, photoVersions)).ToList()));
+                    // SC1: short codes are for staff; the guest menu does not show them.
+                    ordering, items.Select(i => MenuOptions.ToPosDto(i, options, includes, photoVersions) with { ShortCode = null }).ToList()));
             }).WithName("GetQrMenu").WithSummary("Menu for a guest who scanned a table's QR code");
 
             guest.MapGet("/items/{id:int}/photo", async (string token, int id, HttpContext context, AppDbContext db, TenantStatus tenants) =>
