@@ -18,7 +18,7 @@ export default function GlobalKeys() {
     const to = navKeyTarget(e, roles, has);
     if (!to) return;
     e.preventDefault();
-    if (to !== pathname) navigate(to);
+    if (to !== pathname) void navigate(to);
   };
   useEffect(() => {
     const onKey = (e) => handler.current?.(e);

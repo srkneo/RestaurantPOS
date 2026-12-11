@@ -413,7 +413,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const payOpen = stage === 'pay' && bill?.status === 'Unpaid' && due > 0;
   const mainKey = () => {
     if (askWhatsApp) { sendWhatsAppWithNumber(); return true; }
-    if (askReprint && bill) { approveReprint(); return true; }
+    if (askReprint && bill) { void approveReprint(); return true; }
     if (voiding) { confirmVoid(); return true; }
     if (stage === 'create') { createBill(); return true; }
     if (payOpen && !cashTooLow) { pay(); return true; }

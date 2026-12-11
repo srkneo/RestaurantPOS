@@ -38,6 +38,15 @@ export default function WeightDialog({ item, quickAmountsKg, quickAmountsLitre, 
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
 
+  // KEY1b2 (Sonar S6848): keys are read on the window, not with onKeyDown on the overlay div (like ItemOptionsDialog).
+  // The hook runs before the early return; keyRef holds the handler of the current render.
+  const keyRef = React.useRef(null);
+  React.useEffect(() => {
+    const onKey = (e) => keyRef.current?.(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  keyRef.current = null;
   if (!item) return null;
 
   const buttons = pickQuickAmounts(item, quickAmountsKg, quickAmountsLitre);
@@ -68,8 +77,9 @@ export default function WeightDialog({ item, quickAmountsKg, quickAmountsLitre, 
     onAdd(buttons[index] / 1000);
   };
 
+  keyRef.current = onKeyDown;
   return (
-    <div className="pos-overlay" onKeyDown={onKeyDown}>
+    <div className="pos-overlay">
       <div className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-label={item.name}>
         <DialogHeader title={`${item.name} - ${t('weight.title')}`} onClose={onCancel} />
         <div className="d-flex flex-wrap gap-2">
