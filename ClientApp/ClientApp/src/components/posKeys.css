@@ -1,0 +1,20 @@
+/* KEY1a: keyboard shortcuts on the POS (spec tasks/specs/KEY1-keyboard-shortcuts.md). Colours follow the green theme. */
+.pos-key-hint {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  opacity: 0.75;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.pos-line-wrap.pos-line-selected { outline: 2px solid var(--bs-primary); outline-offset: 2px; border-radius: 6px; }
+.pos-screen .pos-item:focus-visible,
+.pos-screen .pos-chip:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
+.pos-keys-table kbd { white-space: nowrap; }

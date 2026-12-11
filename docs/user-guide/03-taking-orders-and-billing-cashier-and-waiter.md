@@ -9,6 +9,29 @@ Tables are a feature of the business type (a restaurant has them; a takeaway cou
 > 📷 Screenshot: POS screen
 > 
 
+## Work without a mouse (keyboard shortcuts)
+
+On a PC or laptop the POS works fully from the keyboard. Letters, **+**, **-** and **Delete** do nothing while the cursor is in a box (search, short code, customer name, note), so typing is never taken as a key. Every key does exactly what its button does: a waiter gets no bill keys, and a feature that is off has no key.
+
+| Key | Does |
+|---|---|
+| **F2** or **/** | go to the Short code box (type the code, **Enter**; **3*code** adds 3) |
+| **F3** or **Ctrl+F** | go to the menu search |
+| **Down arrow** (in search or short code) | move into the dish tiles: arrow keys move, **Enter** adds the dish, **Esc** (or Up from the top row) goes back |
+| **Alt+1** ... **Alt+9** | category 1 to 9 (**Alt+0** = All) |
+| **F4** | switch Dine-in / Takeaway |
+| **F6** | choose table: type the table number and press **Enter** (an unknown number shows *No table ...*) |
+| **Ctrl+Up** / **Ctrl+Down** | pick a line of the order (it gets a green outline) |
+| **+** / **-** | one more / one less of the picked line |
+| **Delete** | remove the picked line |
+| **N** | note on the picked line |
+| **F8** or **Ctrl+Enter** | Place order (KOT) |
+| **F9** or **Ctrl+Shift+Enter** | Place order and print the bill (not for waiters) |
+| **F10** or **Ctrl+B** | bill / pay window of the table's open order or of the order just placed (not for waiters) |
+| **F1** or **?** | the list of these keys |
+
+On a laptop the F-keys may need the **Fn** key; the Ctrl keys do the same. Buttons and boxes show their key in small text (for example *Place order F8*). Turn this on or off for each device with **Show shortcut hints on this device** in the F1 window: it is on by default on a PC with a mouse and off on phones and tablets. The keys work in the Chrome browser, the shop PC edition and the Android app with a keyboard.
+
 ## Taking a dine-in order
 
 1. Order type: **Dine-in**.
