@@ -20,12 +20,12 @@ describe('format helpers', () => {
     expect(minutesSince('2026-11-14T07:20:00Z', now)).toBe(0);
   });
 
-  it('labels kitchen tickets new, waiting and late', () => {
+  it('labels kitchen tickets new, late (waiting) and very late (late) with the default 15 minutes (KDS4)', () => {
     expect(kitchenStage(0)).toBe('new');
-    expect(kitchenStage(4)).toBe('new');
-    expect(kitchenStage(5)).toBe('waiting');
-    expect(kitchenStage(9)).toBe('waiting');
-    expect(kitchenStage(10)).toBe('late');
+    expect(kitchenStage(14)).toBe('new');
+    expect(kitchenStage(15)).toBe('waiting');
+    expect(kitchenStage(29)).toBe('waiting');
+    expect(kitchenStage(30)).toBe('late');
   });
 
   it('makes a new id each time', () => {

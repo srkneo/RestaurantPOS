@@ -26,12 +26,21 @@ export function minutesSince(value, now = Date.now()) {
   return Math.max(0, Math.floor((now - date.getTime()) / 60000));
 }
 
-// Kitchen ticket label. Later these limits become outlet settings.
-export const WAITING_AFTER_MIN = 5;
-export const LATE_AFTER_MIN = 10;
+// KDS4: a kitchen ticket is new, then late (orange) at the owner's "Late after" minutes and very late (red) at twice that.
+export const LATE_AFTER_MIN = 15;
 
-export function kitchenStage(minutes) {
-  if (minutes >= LATE_AFTER_MIN) return 'late';
-  if (minutes >= WAITING_AFTER_MIN) return 'waiting';
+export function kitchenStage(minutes, lateAfter = LATE_AFTER_MIN) {
+  const limit = Number(lateAfter) >= 1 ? Number(lateAfter) : LATE_AFTER_MIN;
+  if (minutes >= limit * 2) return 'late';
+  if (minutes >= limit) return 'waiting';
   return 'new';
+}
+
+// KDS4: MM:SS since a server time, for the kitchen ticket timer (minutes keep counting past 99).
+export function formatTimer(value, now = Date.now()) {
+  const date = parseServerDate(value);
+  const seconds = date ? Math.max(0, Math.floor((now - date.getTime()) / 1000)) : 0;
+  const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const ss = String(seconds % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
 }

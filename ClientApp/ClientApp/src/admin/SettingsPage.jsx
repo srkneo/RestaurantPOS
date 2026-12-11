@@ -130,7 +130,9 @@ export default function SettingsPage() {
             businessDayStartHour: Number(form.businessDayStartHour),
             maxItemQuantity: Number(form.maxItemQuantity),
             // KDSR2: sent only when the server gave it (older screens and tests send the same body as before).
-            ...(form.readyTokenMinutes != null ? { readyTokenMinutes: Number(form.readyTokenMinutes) } : {})
+            ...(form.readyTokenMinutes != null ? { readyTokenMinutes: Number(form.readyTokenMinutes) } : {}),
+            // KDS4: sent only when the server gave it, like readyTokenMinutes.
+            ...(form.lateAfterMinutes != null ? { lateAfterMinutes: Number(form.lateAfterMinutes) } : {})
         };
         if ('quickAmountsKg' in form || quickKgText.trim() !== '') body.quickAmountsKg = kgParsed.value;
         if ('quickAmountsLitre' in form || quickLitreText.trim() !== '') body.quickAmountsLitre = litreParsed.value;
@@ -242,6 +244,21 @@ export default function SettingsPage() {
                                         className="form-control"
                                         value={form.readyTokenMinutes ?? 15}
                                         onChange={text('readyTokenMinutes')}
+                                    />
+                                </Field>
+                                <Field
+                                    id="set-late-minutes"
+                                    label={t('settings.lateAfterMinutes')}
+                                    error={errors.lateafterminutes}
+                                >
+                                    <input
+                                        id="set-late-minutes"
+                                        type="number"
+                                        min="1"
+                                        max="120"
+                                        className="form-control"
+                                        value={form.lateAfterMinutes ?? 15}
+                                        onChange={text('lateAfterMinutes')}
                                     />
                                 </Field>
                                 <Field

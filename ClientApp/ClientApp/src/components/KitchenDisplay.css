@@ -18,14 +18,14 @@
 .kds-ticket { display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 16px; background: #1C2622; border-top: 8px solid #5FD9A6; }
 /* KDS2: the ticket chosen with the TV remote or keyboard has a thick ring, easy to see from across the kitchen. */
 .kds-ticket:focus { outline: 3px solid #5FD9A6; outline-offset: 4px; box-shadow: 0 0 0 7px rgba(95, 217, 166, 0.35); }
-.kds-waiting { border-top-color: #F2C14E; }
-.kds-late { border-top-color: #FF9C8A; }
+.kds-waiting { border-top-color: #FF9F43; }
+.kds-late { border-top-color: #FF4D4D; }
 .kds-ticket-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .kds-token { font-family: var(--pos-font-display); font-size: 52px; font-weight: 700; line-height: 1; }
 .kds-table { margin-top: 8px; font-size: 20px; font-weight: 600; color: #B4C0BA; }
 .kds-stage { padding: 8px 14px; border-radius: 10px; white-space: nowrap; font-size: 18px; font-weight: 700; background: var(--pos-new-bg); color: var(--pos-new-text); }
-.kds-waiting .kds-stage { background: var(--pos-wait-bg); color: var(--pos-wait-text); }
-.kds-late .kds-stage { background: var(--pos-late-bg); color: var(--pos-late-text); }
+.kds-waiting .kds-stage { background: #FF9F43; color: #2A1600; }
+.kds-late .kds-stage { background: #FF4D4D; color: #FFFFFF; }
 .kds-items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 24px; font-weight: 600; }
 .kds-ready { min-height: 64px; border: 0; border-radius: 12px; background: #5FD9A6; color: #0A2A1E; font-size: 20px; font-weight: 700; }
 .kds-ready:disabled { opacity: 0.6; }
@@ -39,6 +39,16 @@
 
 /* Batch B: takeaway label, notes, start cooking */
 .kds-takeaway { color: #F2C14E; }
+
+/* KDS4: order type, KOT number, who placed it, colour legend */
+.kds-type { padding: 4px 10px; border-radius: 8px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.kds-type-dine-in { background: #5FD9A6; color: #0A2A1E; }
+.kds-type-takeaway { background: #F2C14E; color: #2A1F00; }
+.kds-kot { font-size: 16px; font-weight: 700; color: #B4C0BA; white-space: nowrap; }
+.kds-by { font-size: 18px; font-weight: 600; color: #B4C0BA; }
+.kds-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 20px; font-size: 16px; }
+.kds-legend-late { padding: 4px 10px; border-radius: 8px; background: #FF9F43; color: #2A1600; font-weight: 700; }
+.kds-legend-very-late { padding: 4px 10px; border-radius: 8px; background: #FF4D4D; color: #FFFFFF; font-weight: 700; }
 .kds-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .kds-cooking { padding: 6px 12px; border-radius: 10px; background: #26332E; color: #5FD9A6; font-size: 16px; font-weight: 700; }
 .kds-items li { display: flex; flex-direction: column; }

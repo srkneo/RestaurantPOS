@@ -7,7 +7,9 @@ The kitchen screen and the token screen are features of the business type, set b
 What it is for: the kitchen sees every order the moment it is placed, without paper.
 
 - Each ticket shows the token, table or customer name, items with sizes/extras and notes (e.g. Jain).
-- Ticket labels: **New**, **Waiting** (minutes since order) and **Late**.
+- Each ticket shows the order type (**Dine in** or **Takeaway**, each in its own colour), the table or customer, the KOT number (token and round, for example **KOT 12-2** is the second round of token 12), who placed the order (**By** waiter, captain or cashier) and a live **MM:SS** timer since the order or its newest round was placed.
+- A ticket is green while it is new, turns orange (**Late**) after the owner's late time and red (**Very late**) after twice that. Set it in **Admin ▾ → Settings → Kitchen: late after (minutes)** (1-120, default 15). The colour line at the top of the kitchen screen shows what each colour means.
+- When the kitchen screen is reloaded, a ticket's timer counts from the order time again (the time of a newer round is kept only while the screen stays open).
 - Tap to move a ticket: **Preparing** → **Ready**. Ready tokens stay in a **Ready tokens** bar below with a **Call again** button when the guest has not collected yet. A new round on an open table shows as a new ticket for the same token.
 - With kitchen stations, each station can see only its own items and prints its own KOT.
 - A kitchen tablet can stay signed in for days (kitchen device login).

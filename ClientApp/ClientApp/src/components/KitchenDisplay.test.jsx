@@ -36,18 +36,18 @@ afterEach(() => {
 describe('Kitchen screen', () => {
   it('shows waiting tickets with new, waiting and late labels', async () => {
     mockApi([
-      { id: 1, tokenNumber: 101, tableId: 1, status: 'Received', version: 1, createdAt: minutesAgo(14), items: [{ id: 1, quantity: 2, itemName: 'Classic Burger' }] },
-      { id: 2, tokenNumber: 102, tableId: 2, status: 'Received', version: 1, createdAt: minutesAgo(7), items: [] },
+      { id: 1, tokenNumber: 101, tableId: 1, status: 'Received', version: 1, createdAt: minutesAgo(31), items: [{ id: 1, quantity: 2, itemName: 'Classic Burger' }] },
+      { id: 2, tokenNumber: 102, tableId: 2, status: 'Received', version: 1, createdAt: minutesAgo(16), items: [] },
       { id: 3, tokenNumber: 103, tableId: 4, status: 'Received', version: 1, createdAt: minutesAgo(1), items: [] },
       { id: 4, tokenNumber: 99, tableId: 3, status: 'Ready', version: 1, createdAt: minutesAgo(30), items: [] },
     ]);
     renderKitchen();
 
     const late = await screen.findByRole('article', { name: 'Token 101' });
-    expect(within(late).getByText('Late, 14 min')).toBeInTheDocument();
+    expect(within(late).getByText(/^Very late, 31:[0-5]\d$/)).toBeInTheDocument();
     expect(within(late).getByText('2 x Classic Burger')).toBeInTheDocument();
-    expect(within(screen.getByRole('article', { name: 'Token 102' })).getByText('Waiting, 7 min')).toBeInTheDocument();
-    expect(within(screen.getByRole('article', { name: 'Token 103' })).getByText('New, 1 min')).toBeInTheDocument();
+    expect(within(screen.getByRole('article', { name: 'Token 102' })).getByText(/^Late, 16:[0-5]\d$/)).toBeInTheDocument();
+    expect(within(screen.getByRole('article', { name: 'Token 103' })).getByText(/^New, 01:[0-5]\d$/)).toBeInTheDocument();
     expect(screen.queryByRole('article', { name: 'Token 99' })).not.toBeInTheDocument();
     expect(screen.getByText('3 orders waiting')).toBeInTheDocument();
   });
