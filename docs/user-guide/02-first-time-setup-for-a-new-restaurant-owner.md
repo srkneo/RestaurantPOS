@@ -23,6 +23,7 @@ What it is for: how bills are calculated and printed.
 
 - **Tax mode**: Regular GST (CGST + SGST on each item), Composition (Bill of Supply, no tax shown) or No GST.
 - **Prices include GST**: tick if your menu prices already include tax.
+- **Specified premises** (shown only with Regular GST): tick it if you run a hotel whose room tariff is above Rs 7,500 a day. GST bills then carry the note *Specified premises (hotel room tariff above Rs 7,500 a day): GST 18%.* and new dishes start at 18% GST (you can still change the rate of each dish). Choosing another GST mode switches it off.
 - **Bill prefix**: 1–3 letters, e.g. INV → bills are INV/26-27/000001. Numbers never skip or repeat.
 - **UPI ID and name**: e.g. yourshop@okaxis. The bill then shows a UPI QR with the exact amount.
 - **Paper width**: 80 mm or 58 mm thermal paper.
@@ -63,6 +64,7 @@ What it is for: the dishes, prices and categories the POS shows.
 - **Fastest way: menu from a photo.** Tap **Scan menu**, take or upload a photo of your paper menu. The app reads the dishes and prices into a table. Check and correct them, then save. Nothing is saved until you confirm.
 - **Categories**: add (e.g. Starters, Thali, Drinks). A category can have serving hours (e.g. Breakfast 7–11 am); outside them its dishes are hidden on the POS.
 - **Items**: name, price, category, GST rate (usually 5%), veg/non-veg, description, kitchen station. The **Available** switch hides an item that is sold out today.
+- **Outside GST**: tick **Outside GST (alcohol, state VAT)** on a dish such as beer or liquor; the menu list shows an **Outside GST** tag beside it. At a GST outlet such dishes are billed on their own plain bill (no GST, no GSTIN, note *Items outside GST (alcohol): no GST charged; state VAT rules apply.*). An order that mixes them with other dishes cannot be billed: the bill window says *Dishes outside GST (such as alcohol) cannot be on a GST bill with other dishes. Bill them on their own bill.* Take two orders instead. Outlets with No GST bill them together. On a shop PC the flag comes with the cloud menu.
 - **Favourite dishes**: tap the star button beside a dish to pin it at the top of the POS (owner and manager only, up to 24 per outlet; tap again to remove).
 - **Short codes**: give a dish an optional **Short code** (1 to 10 letters or numbers, for example 12 or CPD; saved in capitals; one dish per code in an outlet) so cashiers can type it on the POS and press Enter. Leave it empty to remove the code. **Give numbers to items without a code** (owner and manager) numbers the dishes that have no code 1, 2, 3 ... in menu order, skipping numbers already used; it never changes an existing code.
 - **Dish photos**: add a photo on the item dialog using **Upload photo** (your phone camera or gallery; resized in the browser before uploading) or **Find photo** (searches free food photos from Pixabay when enabled; Pixabay photos keep a small credit link under the preview). Tap **Remove photo** to clear it. Photos show as thumbnails on the Menu page, on POS tiles (switch off anytime under **Settings → Show photos on the POS**), and on guest QR menus.
