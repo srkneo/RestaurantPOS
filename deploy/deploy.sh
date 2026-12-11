@@ -49,7 +49,8 @@ if [ -f version.env ]; then previous="$(sed -n 's/^POS_VERSION=//p' version.env 
 # A first install has no version.env yet, and docker compose needs the file to exist.
 if [ ! -f version.env ]; then echo "POS_VERSION=$VERSION" > version.env; fi
 
-mkdir -p backups update
+# app/ holds the Android app (APP1b2): the Android release workflow copies it there, Caddy serves it.
+mkdir -p backups update app
 # update/ is shared with the app (the "Update now" request, the update status and support's update policy).
 chmod 777 update
 backup=""
