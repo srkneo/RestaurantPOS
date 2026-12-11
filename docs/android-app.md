@@ -40,6 +40,16 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 - On a TV the app keeps the screen on, and when nobody is signed in the POS opens the **pairing code** screen (/pair). On the owner's phone: **Admin ▾ → Staff → Pair kitchen screen**, type the code: the TV becomes the kitchen screen. The TV remote works on it (arrows, OK, 1-9; KDS2).
 - Google Play for TV: not now (STOP line APP1-publish).
 
+## Fingerprint lock (APP2)
+
+- Start screen (press Back on the POS to reach it): **Lock the app with fingerprint** and **Lock after** 1, 5 (default), 15 or 30 minutes. Switching it on asks for the fingerprint once first, so nobody locks themselves out; a phone with no screen lock is told to set one up first.
+- When the app opens, and when it comes back after being away (in the background or screen off) for the chosen time, the POS is covered by *AllInOne POS is locked* and Android's own prompt asks for a fingerprint, face unlock or the phone's PIN/pattern. Cancel or a wrong finger keeps it locked; **Unlock** asks again; Back while locked sends the app to the background. The POS stays signed in behind the cover (an order being typed is kept).
+- What it is NOT: Android only says that a finger saved on this phone matched, not whose finger. It is not a staff sign-in and does not replace the manager PIN (discounts, reprints). Anyone whose finger is saved on the phone, or who knows the phone's PIN, can open the app.
+- Per phone, off by default. Android 10 or newer (the Android 9 prompt cannot offer the phone PIN, so a phone without a fingerprint could lock itself out); never on an Android TV (the option is hidden). If the phone's screen lock is removed later, the app lock switches itself off.
+- Code: `AppLockLogic.kt` (when to lock, minutes, texts in en/gu/hi; JUnit `AppLockLogicTest`), `MainActivity.kt` (cover, `BiometricPrompt` with BIOMETRIC_WEAK or DEVICE_CREDENTIAL, on Android 10 `setDeviceCredentialAllowed`), `assets/start.html` (setting through `window.AioApp.lockInfo/setLock`, answered only on the start screen), manifest `USE_BIOMETRIC`. No server change.
+
 ## Manual test (Mahesh)
 
 Install the APK, open the cloud address and the shop PC address, print an English and a Gujarati bill to the 58 mm Bluetooth printer.
+
+Fingerprint lock (APP2): switch it on (the fingerprint is asked once), close the app and open it again: fingerprint asked; a wrong finger: stays locked; the phone PIN works; leave the app 5 minutes in the background: locked again; on the TV the option is not shown.
