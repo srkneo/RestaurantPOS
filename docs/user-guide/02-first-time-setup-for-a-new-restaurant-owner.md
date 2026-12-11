@@ -70,6 +70,7 @@ What it is for: the dishes, prices and categories the POS shows.
 - **Paste or drop a photo**: copy a picture anywhere (right-click → **Copy image**) and press **Ctrl+V** in the item dialog, or drag a picture file onto the photo box. Only JPEG, PNG, WebP or GIF pictures up to 15 MB are taken; a web address or an SVG is refused, and every picture is redrawn as a clean 600×600 JPEG (the phone's location and hidden data are removed).
 - **Sold by**: Piece (normal), **Per kg** or **Per litre**. For paneer, sweets, farsan or chaas, set the price per kg or litre; the POS then asks how much and works out the line price.
 - **Sizes & extras**: e.g. Pizza Regular/Large, extra cheese +₹30.
+- **Add-on groups** (Menu page, **Manage add-on groups**): choices with rules, e.g. **Crust** (Min 1, Max 1 = choose exactly 1) or **Toppings** (Min 0, Max 3 = up to 3). Make a group once, then tick it under **Sizes & extras** of every dish that uses it; changing the group changes it on every dish. **Size names** (e.g. Regular, Large) give each choice a price per size (Olives +₹20, on a Large +₹40); an empty size price uses the normal price. Deleting a group asks first and says how many dishes use it; past bills keep their text and prices.
 - **Combo**: a set meal made of other items.
 - **Recipe**: what stock one portion uses; for items sold by kg or litre, what 1 kg or 1 litre sold uses (page 6).
 - **Kitchen stations**: e.g. Tandoor, Chinese – each prints its own KOT.
