@@ -6,7 +6,7 @@ import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { useCapabilities } from '../CapabilityContext';
-import { kitchenStage, minutesSince, parseServerDate } from '../ui/format';
+import { formatTimer, kitchenStage, LATE_AFTER_MIN, minutesSince, parseServerDate } from '../ui/format';
 import { useWakeLock } from '../ui/useWakeLock';
 import { READY_SHOWN_MS } from './TokenDisplay';
 import './KitchenDisplay.css';
@@ -30,6 +30,22 @@ function itemsFor(order, station) {
   if (station === 'all') return items;
   if (station === 'main') return items.filter((i) => !i.stationId);
   return items.filter((i) => String(i.stationId) === station);
+}
+
+// KDS4: the newest round on an order (1 when it has no later rounds).
+function lastRoundOf(order) {
+  return Math.max(1, ...(order?.items ?? []).map((i) => i.round ?? 1));
+}
+
+// KDS4: the server keeps no time per round, so a new round restarts the ticket's timer on this screen.
+function withRound(old, order) {
+  const roundAt = lastRoundOf(order) > lastRoundOf(old) ? new Date().toISOString() : old.roundAt;
+  return { ...old, ...order, roundAt };
+}
+
+function cameBack(order) {
+  const at = new Date().toISOString();
+  return { ...order, createdAt: order.createdAt ?? at, roundAt: lastRoundOf(order) > 1 ? at : undefined };
 }
 
 const KitchenDisplay = () => {
@@ -56,6 +72,8 @@ const KitchenDisplay = () => {
   const [readyMs, setReadyMs] = useState(READY_SHOWN_MS);
   // TOUCH1: Settings > Touch size Large gives wider tickets and bigger buttons.
   const [touch, setTouch] = useState('normal');
+  // KDS4: the owner's "Late after" minutes (Settings): orange from it, red from twice it.
+  const [lateAfter, setLateAfter] = useState(LATE_AFTER_MIN);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -64,6 +82,7 @@ const KitchenDisplay = () => {
         const data = res?.ok ? await res.json() : null;
         if (live && Number(data?.readyTokenMinutes) > 0) setReadyMs(Number(data.readyTokenMinutes) * 60000);
         if (live && data?.touchSize === 'large') setTouch('large');
+        if (live && Number(data?.lateAfterMinutes) > 0) setLateAfter(Number(data.lateAfterMinutes));
       } catch {
         // keep 15 minutes
       }
@@ -128,10 +147,11 @@ const KitchenDisplay = () => {
         : [...prev, { ...order, createdAt: order.createdAt ?? new Date().toISOString() }]));
     });
     connection.on('OrderUpdated', (order) => {
-      setOrders((prev) => (prev.some((o) => o.id === order.id)
-        ? prev.map((o) => (o.id === order.id ? { ...o, ...order } : o))
+      setOrders((prev) => {
+        if (prev.some((o) => o.id === order.id)) return prev.map((o) => (o.id === order.id ? withRound(o, order) : o));
         // A new round on an order that was already Ready brings it back to this screen.
-        : (ACTIVE.includes(order.status) ? [...prev, { ...order, createdAt: order.createdAt ?? new Date().toISOString() }] : prev)));
+        return ACTIVE.includes(order.status) ? [...prev, cameBack(order)] : prev;
+      });
     });
     connection.on('OrderStatusChanged', (data) => {
       // A merged order is not cancelled for the kitchen: its items moved to the other token.
@@ -163,9 +183,9 @@ const KitchenDisplay = () => {
     };
   }, [fetchOrders, showToast]);
 
-  // Refresh the wait times every 30 seconds.
+  // KDS4: the MM:SS timers tick every second.
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30000);
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -328,16 +348,27 @@ const KitchenDisplay = () => {
         {canUsePos && <Link to="/pos" className="kds-back">{t('kitchen.backToPos')}</Link>}
       </header>
 
+      <div className="kds-legend" aria-label={t('kitchen.legend')}>
+        <span className="kds-type kds-type-dine-in">{t('kitchen.dineIn')}</span>
+        <span className="kds-type kds-type-takeaway">{t('kitchen.takeaway')}</span>
+        <span className="kds-legend-late">{t('kitchen.legendLate', { minutes: lateAfter })}</span>
+        <span className="kds-legend-very-late">{t('kitchen.legendVeryLate', { minutes: lateAfter * 2 })}</span>
+      </div>
+
       {loadState === 'loading' && <StateMessage kind="loading" />}
       {loadState === 'error' && <StateMessage kind="error" onRetry={fetchOrders} />}
       {loadState === 'ready' && sorted.length === 0 && <StateMessage kind="empty" message={t('kitchen.empty')} />}
 
       <div className="kds-grid" ref={gridRef}>
         {sorted.map((order, index) => {
-          const minutes = minutesSince(order.createdAt, now);
-          const stage = kitchenStage(minutes);
+          // KDS4: the timer runs from the order or its newest round; orange at the owner's Late after, red at twice it.
+          const since = order.roundAt ?? order.createdAt;
+          const minutes = minutesSince(since, now);
+          const stage = kitchenStage(minutes, lateAfter);
+          const timer = formatTimer(since, now);
           const cooking = order.status === 'Preparing';
-          const lastRound = Math.max(1, ...(order.items ?? []).map((i) => i.round ?? 1));
+          const lastRound = lastRoundOf(order);
+          const dineIn = order.orderType !== 'Takeaway';
           const where = order.orderType === 'Takeaway'
             ? t('pos.takeawayName', { name: order.customerName || '' })
             : t('pos.tableName', { number: order.table?.tableNumber ?? order.tableId });
@@ -356,10 +387,13 @@ const KitchenDisplay = () => {
                   <div className={`kds-table${order.orderType === 'Takeaway' ? ' kds-takeaway' : ''}`}>{where}</div>
                 </div>
                 <div className="kds-tags">
-                  <span className="kds-stage">{t(`kitchen.${stage}`, { minutes })}</span>
+                  <span className={`kds-type kds-type-${dineIn ? 'dine-in' : 'takeaway'}`}>{t(dineIn ? 'kitchen.dineIn' : 'kitchen.takeaway')}</span>
+                  <span className="kds-kot">{t('kitchen.kotNo', { token: order.tokenNumber, round: lastRound })}</span>
+                  <span className="kds-stage">{t(`kitchen.${stage}`, { time: timer })}</span>
                   {cooking && <span className="kds-cooking">{t('kitchen.cooking')}</span>}
                 </div>
               </div>
+              {order.takenBy && <div className="kds-by">{t('kitchen.placedBy', { name: order.takenBy })}</div>}
               <ul className="kds-items">
                 {itemsFor(order, shown).map((item, i) => (
                   <li key={item.id ?? i}>
