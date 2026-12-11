@@ -94,6 +94,8 @@ AllInOne POS never adds a service charge to a bill, and no setting can switch on
 7. **Send on WhatsApp**: if the order already has the guest's mobile number, tapping **Send on WhatsApp** opens their WhatsApp chat directly with the bill summary and a link (`View bill: ...`) that opens the full printed bill with no sign-in needed; otherwise a small window asks for their 10-digit mobile number and saves it on that bill.
 8. To close the bill window, tap the **X** in its top-right corner (it stays at the top while you scroll), **Close** at the bottom, or press **Esc**. Closing never changes the bill. Every other pop-up has the same **X**.
 
+9. **Customer GST details**: for a business customer, tap **Customer GST details** on an unpaid bill, type their GSTIN, name and address, and tap **Save GST details**. The printed bill and the WhatsApp bill then show **Billed to** with the name, address, customer GSTIN and SAC 996331. A GST bill of ₹50,000 or more opens this form by itself: the name and address are needed before you can take payment (GST rule). A bill with No GST takes a name and address but no GSTIN. A paid bill cannot be changed; make a credit note instead.
+
 > 📷 Screenshot: bill dialog with payment methods and UPI QR
 > 
 
