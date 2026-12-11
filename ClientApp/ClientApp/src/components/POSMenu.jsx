@@ -12,6 +12,9 @@ import StateMessage from '../ui/StateMessage';
 import Icon from '../ui/Icon';
 import { formatMoney, minutesSince, newClientId } from '../ui/format';
 import './POSMenu.css';
+import './posKeys.css';
+import ShortcutHelpDialog from './ShortcutHelpDialog';
+import { posKeyAction, nextTileIndex, nextLineIndex, posShortcutList, hintsOn, setHintsOn, isTyping } from './posKeys';
 import { useAuth } from '../AuthContext';
 import { saveOffline, isUnreachable } from '../offline/orderQueue';
 import { readMenuCache, writeMenuCache } from '../offline/menuCache';
@@ -73,6 +76,12 @@ const POSMenu = () => {
   const [editing, setEditing] = useState(null); // { id, tokenNumber, version }
   const [lastPlaced, setLastPlaced] = useState(null); // { id, tokenNumber } of the order just placed
   const [billOrderId, setBillOrderId] = useState(null);
+  // KEY1a: the order line picked with Ctrl+Up / Ctrl+Down, the F1 help window, key hints, the table number typed after F6.
+  const [selectedLine, setSelectedLine] = useState(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [hints, setHints] = useState(() => hintsOn());
+  const [tableNo, setTableNo] = useState('');
+  const tilesRef = useRef(null);
   const [orderSettings, setOrderSettings] = useState(null);
   const clientOrderId = useRef(newClientId());
   const tRef = useRef(t);
@@ -500,6 +509,150 @@ const POSMenu = () => {
     ? (customerName.trim() ? t('pos.takeawayName', { name: customerName.trim() }) : t('pos.takeaway'))
     : (tableNumber ? t('pos.tableName', { number: tableNumber }) : '');
 
+  // KEY1a (Mahesh, 11 Dec): keyboard shortcuts, spec tasks/specs/KEY1-keyboard-shortcuts.md. Each key does exactly what
+  // its button does (same checks, same roles); nothing happens while a window is open, and letters, +, - and Delete are
+  // typing while the cursor is in a text box (posKeys.js).
+  const orderTypes = ['DineIn', 'Takeaway']
+    .filter((type) => !orderSettings || (type === 'DineIn' ? orderSettings.dineInEnabled : orderSettings.takeawayEnabled));
+  const canPickTable = !simple && !editing && orderType === 'DineIn' && tables.length > 0;
+  const canSwitchType = !editing && orderTypes.length > 1;
+  const billFor = tab?.orderId ?? lastPlaced?.id ?? null;
+  const shortcutKeys = posShortcutList({ hasCodes, canTable: canPickTable, canType: canSwitchType, canBill: !isWaiter });
+  const focusBox = (id) => {
+    const box = document.getElementById(id);
+    if (!box) return false;
+    box.focus();
+    return true;
+  };
+  const backToBox = () => focusBox(hasCodes ? 'pos-code' : 'pos-search');
+  const tileButtons = () => Array.from(tilesRef.current?.querySelectorAll('.pos-item') ?? []);
+  const gridColumns = () => {
+    if (!tilesRef.current) return 1;
+    const cols = window.getComputedStyle(tilesRef.current).gridTemplateColumns || '';
+    return cols.split(' ').filter((c) => c && c !== 'none').length || 1;
+  };
+  const moveLine = (step) => {
+    if (cart.length === 0) return false;
+    const next = nextLineIndex(cart.findIndex((l) => l.key === selectedLine), step, cart.length);
+    setSelectedLine(cart[next].key);
+    // Out of the text box, so + - Delete N act on the picked line.
+    if (isTyping(document.activeElement)) document.activeElement.blur();
+    return true;
+  };
+  const withLine = (run) => {
+    const line = cart.find((l) => l.key === selectedLine);
+    if (!line) return false;
+    run(line);
+    return true;
+  };
+  const keyHandlers = {
+    code: () => hasCodes && focusBox('pos-code'),
+    search: () => focusBox('pos-search'),
+    tiles: () => {
+      const first = tileButtons()[0];
+      if (!first) return false;
+      first.focus();
+      return true;
+    },
+    tileExit: backToBox,
+    type: () => {
+      if (!canSwitchType) return false;
+      typeChosen.current = true;
+      setOrderType(orderType === 'DineIn' ? 'Takeaway' : 'DineIn');
+      return true;
+    },
+    table: () => {
+      if (!canPickTable) return false;
+      setTableNo('');
+      setTableGrid('keys');
+      return true;
+    },
+    linePrev: () => moveLine(-1),
+    lineNext: () => moveLine(1),
+    qtyUp: () => withLine((line) => changeQty(line, 1)),
+    qtyDown: () => withLine((line) => changeQty(line, -1)),
+    lineRemove: () => withLine((line) => {
+      setCart((prev) => prev.filter((l) => l.key !== line.key));
+      setSelectedLine(null);
+    }),
+    lineNote: () => withLine((line) => {
+      setNoteOpen(line.key);
+      setTimeout(() => document.querySelector('.pos-line-selected .pos-note')?.focus(), 0);
+    }),
+    place: () => {
+      if (placing) return false;
+      placeOrder(false);
+      return true;
+    },
+    placeBill: () => {
+      if (isWaiter || editing || placing) return false;
+      placeOrder(true);
+      return true;
+    },
+    bill: () => {
+      if (isWaiter || billFor == null) return false;
+      setBillOrderId(billFor);
+      return true;
+    },
+    help: () => {
+      setHelpOpen(true);
+      return true;
+    },
+  };
+  const runKey = (action, target) => {
+    if (action.startsWith('category:')) {
+      const chip = categories[Number(action.slice('category:'.length))];
+      if (chip === undefined) return false;
+      setCategory(chip);
+      return true;
+    }
+    if (action.startsWith('tile:')) {
+      const tiles = tileButtons();
+      const next = nextTileIndex(tiles.indexOf(target), action.slice('tile:'.length), tiles.length, gridColumns());
+      if (next < 0) return backToBox();
+      const tile = tiles[next];
+      if (!tile) return false;
+      tile.focus();
+      return true;
+    }
+    return keyHandlers[action]?.() === true;
+  };
+  const keyHandler = useRef(null);
+  keyHandler.current = (e) => {
+    if (helpOpen) {
+      if (e.key === 'Escape' || e.key === 'F1') {
+        e.preventDefault();
+        setHelpOpen(false);
+      }
+      return;
+    }
+    const windowOpen = choosing || weighing || billOrderId != null || confirmClear || tableGrid || document.querySelector('[aria-modal="true"]');
+    if (loadState !== 'ready' || windowOpen) return;
+    const action = posKeyAction(e);
+    if (action && runKey(action, e.target)) e.preventDefault();
+  };
+  useEffect(() => {
+    const onKey = (e) => keyHandler.current?.(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const toggleHints = (on) => {
+    setHintsOn(on);
+    setHints(on);
+  };
+  // F6 then the table number + Enter picks that table; an unknown number says so and picks nothing.
+  const pickTableByNumber = () => {
+    const wanted = tableNo.trim().toLowerCase();
+    if (!wanted) return;
+    const found = tables.find((tb) => String(tb.tableNumber).toLowerCase() === wanted);
+    if (!found) {
+      showToast(t('keys.noTable', { number: tableNo.trim() }), 'error');
+      return;
+    }
+    setSelectedTable(String(found.id));
+    setTableGrid(false);
+  };
+
   return (
     <div className={`pos-screen${cart.length > 0 ? ' has-cart-bar' : ''}${orderSettings?.touchSize === 'large' ? ' pos-touch-large' : ''}`}>
       <main className="pos-menu">
@@ -511,19 +664,19 @@ const POSMenu = () => {
           </div>
         )}
         <div className="pos-type" role="group" aria-label={t('pos.orderType')}>
-          {['DineIn', 'Takeaway']
-            .filter((type) => !orderSettings || (type === 'DineIn' ? orderSettings.dineInEnabled : orderSettings.takeawayEnabled))
-            .map((type) => (
+          {orderTypes.map((type) => (
             <button key={type} type="button" className="pos-chip" aria-pressed={orderType === type} disabled={!!editing}
               onClick={() => { typeChosen.current = true; setOrderType(type); }}>
               {type === 'DineIn' ? t('pos.dineIn') : t('pos.takeaway')}
             </button>
           ))}
+          {hints && canSwitchType && <kbd className="pos-key-hint" aria-hidden="true">F4</kbd>}
         </div>
         <div className="pos-filters">
           {simple ? null : orderType === 'DineIn' ? (
             <div className="pos-field-table">
               <label htmlFor="pos-table" className="form-label">{t('pos.table')}</label>
+              {hints && canPickTable && <kbd className="pos-key-hint" aria-hidden="true">F6</kbd>}
               {/* One picker: shows the chosen table and opens the grid with every table's state. */}
               <button id="pos-table" type="button" className="form-select text-start" disabled={!!editing} onClick={() => setTableGrid(true)}>
                 {!tableInfo ? t('pos.chooseTable')
@@ -552,16 +705,18 @@ const POSMenu = () => {
           )}
           <div className="pos-field-search">
             <label htmlFor="pos-search" className="form-label">{t('pos.search')}</label>
+            {hints && <kbd className="pos-key-hint" aria-hidden="true">F3</kbd>}
             <input id="pos-search" type="search" className="form-control" placeholder={t('pos.searchHint')}
               value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {hasCodes && (
             <div className="pos-field-code">
               <label htmlFor="pos-code" className="form-label">{t('pos.shortCode')}</label>
+              {hints && <kbd className="pos-key-hint" aria-hidden="true">F2</kbd>}
               <input id="pos-code" className={`form-control${codeError ? ' is-invalid pos-code-shake' : ''}`} maxLength={14} autoComplete="off" autoCapitalize="characters"
                 placeholder={t('pos.shortCode.hint')} value={codeText} aria-describedby={codeError ? 'pos-code-error' : undefined}
                 onChange={(e) => { setCodeText(e.target.value); setCodeError(''); }}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addByCode(); } }} />
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); addByCode(); } }} />
               {codeError && <div id="pos-code-error" className="invalid-feedback d-block" role="alert">{codeError}</div>}
             </div>
           )}
@@ -586,7 +741,7 @@ const POSMenu = () => {
             {visibleItems.length === 0 ? (
               <StateMessage kind="empty" message={t('pos.noItems')} />
             ) : (
-              <div className={`pos-items pos-text-${orderSettings?.menuTextSize ?? 'normal'}`}>
+              <div ref={tilesRef} className={`pos-items pos-text-${orderSettings?.menuTextSize ?? 'normal'}`}>
                 {visibleItems.map((item) => {
                   const qty = qtyOf(item.id);
                   const showPhoto = (orderSettings?.showPosPhotos ?? true) && item.photoVersion != null;
@@ -626,7 +781,7 @@ const POSMenu = () => {
             <p className="pos-empty-cart">{t('pos.emptyCart')}</p>
           ) : (
             cart.map((l) => (
-              <div key={l.key} className="pos-line-wrap">
+              <div key={l.key} className={`pos-line-wrap${selectedLine === l.key ? ' pos-line-selected' : ''}`} aria-current={selectedLine === l.key ? 'true' : undefined}>
                 <div className="pos-line">
                   <div className="pos-line-info">
                     <div className="pos-line-name">{l.name}</div>
@@ -659,7 +814,10 @@ const POSMenu = () => {
             <span className="fw-semibold">{t('bill.lastOrder', { token: lastPlaced.tokenNumber })}</span>
             <div className="d-flex gap-2">
               {!isWaiter && (
-                <button type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => setBillOrderId(lastPlaced.id)}>{t('bill.billAndPay')}</button>
+                <button type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => setBillOrderId(lastPlaced.id)}>
+                  {t('bill.billAndPay')}
+                  {hints && <kbd className="pos-key-hint" aria-hidden="true">F10</kbd>}
+                </button>
               )}
               <button type="button" className="btn btn-outline-secondary btn-sm px-3"
                 onClick={() => printDocument({ kind: 'kot', id: lastPlaced.id, round: lastPlaced.round > 1 ? lastPlaced.round : null, showToast, t })}>
@@ -670,10 +828,12 @@ const POSMenu = () => {
         )}
         <button type="button" className="btn btn-primary pos-place" onClick={() => placeOrder(false)} disabled={placing}>
           {placing ? t('pos.placing') : editing ? t('pos.saveChanges') : tab ? t('pos.addToOrder', { token: tab.tokenNumber }) : t('pos.placeOrder')}
+          {hints && <kbd className="pos-key-hint" aria-hidden="true">F8</kbd>}
         </button>
         {!isWaiter && !editing && (
           <button type="button" className="btn btn-outline-primary pos-place-bill" onClick={() => placeOrder(true)} disabled={placing}>
             {directPrinter ? t('pos.kotPrintBill') : t('pos.kotBill')}
+            {hints && <kbd className="pos-key-hint" aria-hidden="true">F9</kbd>}
           </button>
         )}
         <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
@@ -705,10 +865,16 @@ const POSMenu = () => {
         onAdd={(m) => { addWeighed(weighing, m); setWeighing(null); }}
       />
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} />
+      <ShortcutHelpDialog open={helpOpen} keys={shortcutKeys} hints={hints} onHints={toggleHints} onClose={() => setHelpOpen(false)} />
       {tableGrid && (
         <div className="pos-overlay" role="presentation" onClick={() => setTableGrid(false)}>
           <div className="pos-dialog pos-dialog-wide d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-table-grid-title" onClick={(e) => e.stopPropagation()}>
             <DialogHeader id="pos-table-grid-title" title={t('pos.tableGrid')} onClose={() => setTableGrid(false)} />
+            {tableGrid === 'keys' && (
+              <input className="form-control" aria-label={t('keys.tableNumber')} placeholder={t('keys.tableNumberHint')} maxLength={10}
+                autoComplete="off" autoFocus value={tableNo} onChange={(e) => setTableNo(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); pickTableByNumber(); } }} />
+            )}
             <div className="pos-table-tiles">
               {tables.map((tb) => {
                 const status = tb.status ?? 'Free';
