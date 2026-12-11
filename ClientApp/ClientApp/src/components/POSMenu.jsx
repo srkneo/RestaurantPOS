@@ -52,6 +52,8 @@ const POSMenu = () => {
   const [cart, setCart] = useState([]);
   const [category, setCategory] = useState(ALL);
   const [search, setSearch] = useState('');
+  const [codeText, setCodeText] = useState(''); // SC1: Short code box
+  const [codeError, setCodeError] = useState('');
   const [orderType, setOrderType] = useState('DineIn');
   const [selectedTable, setSelectedTable] = useState('');
   const [tableGrid, setTableGrid] = useState(false);
@@ -265,6 +267,23 @@ const POSMenu = () => {
     addLine({ id: item.id, name: item.name, price: Number(item.price) });
   };
 
+  // SC1: Short code box. CODE or 3*CODE + Enter adds the dish exactly as a tap on its tile does.
+  const addByCode = () => {
+    const text = codeText.trim().toUpperCase();
+    if (!text) return;
+    const match = /^(?:(\d{1,3})\*)?([A-Z0-9]{1,10})$/.exec(text);
+    if (!match) { setCodeError(t('pos.shortCode.unknown', { code: text })); return; }
+    const qty = match[1] ? Number(match[1]) : 1;
+    if (qty < 1 || qty > MAX_QTY) { setCodeError(t('pos.shortCode.badQty')); return; }
+    const item = menuItems.find((i) => (i.shortCode ?? '').toUpperCase() === match[2]);
+    if (!item) { setCodeError(t('pos.shortCode.unknown', { code: match[2] })); return; }
+    setCodeError('');
+    setCodeText('');
+    const opensDialog = item.sellUnit === 'kg' || item.sellUnit === 'litre' || (item.variants?.length ?? 0) > 0 || (item.addOns?.length ?? 0) > 0;
+    const times = opensDialog ? 1 : qty;
+    for (let n = 0; n < times; n += 1) tapItem(item);
+  };
+
   const changeQty = (line, delta) => {
     setCart((prev) => {
       const quantity = line.quantity + delta;
@@ -408,6 +427,7 @@ const POSMenu = () => {
   };
 
   const hasFavorites = useMemo(() => menuItems.some((i) => i.isFavorite), [menuItems]);
+  const hasCodes = useMemo(() => menuItems.some((i) => i.shortCode), [menuItems]);
   const activeCategory = category === FAVOURITES && !hasFavorites ? ALL : category;
   const categories = useMemo(
     () => [ALL, ...(hasFavorites ? [FAVOURITES] : []), ...new Set(menuItems.map((i) => i.category).filter(Boolean))],
@@ -416,8 +436,10 @@ const POSMenu = () => {
   const visibleItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = menuItems.filter((i) => (activeCategory === ALL || (activeCategory === FAVOURITES ? i.isFavorite : i.category === activeCategory))
-      && (!q || i.name.toLowerCase().includes(q)));
-    return [...list].sort((a, b) => Number(!!b.isFavorite) - Number(!!a.isFavorite));
+      && (!q || i.name.toLowerCase().includes(q) || (i.shortCode ?? '').toLowerCase() === q));
+    // SC1: a dish whose short code is exactly the search text comes first, then favourites.
+    const exactCode = (i) => (q !== '' && (i.shortCode ?? '').toLowerCase() === q ? 1 : 0);
+    return [...list].sort((a, b) => exactCode(b) - exactCode(a) || Number(!!b.isFavorite) - Number(!!a.isFavorite));
   }, [menuItems, activeCategory, search]);
 
   const qtyOf = (id) => cart.filter((l) => l.id === id).reduce((sum, l) => sum + l.quantity, 0);
@@ -484,6 +506,16 @@ const POSMenu = () => {
             <input id="pos-search" type="search" className="form-control" placeholder={t('pos.searchHint')}
               value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
+          {hasCodes && (
+            <div className="pos-field-code">
+              <label htmlFor="pos-code" className="form-label">{t('pos.shortCode')}</label>
+              <input id="pos-code" className={`form-control${codeError ? ' is-invalid pos-code-shake' : ''}`} maxLength={14} autoComplete="off" autoCapitalize="characters"
+                placeholder={t('pos.shortCode.hint')} value={codeText} aria-describedby={codeError ? 'pos-code-error' : undefined}
+                onChange={(e) => { setCodeText(e.target.value); setCodeError(''); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addByCode(); } }} />
+              {codeError && <div id="pos-code-error" className="invalid-feedback d-block" role="alert">{codeError}</div>}
+            </div>
+          )}
         </div>
 
         {loadState === 'loading' && <StateMessage kind="loading" />}
@@ -515,7 +547,7 @@ const POSMenu = () => {
                       {showPhoto && (
                         <img className="pos-item-photo" src={`/api/menu/items/${item.id}/photo?v=${item.photoVersion}`} alt="" loading="lazy" />
                       )}
-                      <span className="pos-item-cat"><VegMark isVeg={item.isVeg} /><span>{item.category}</span>{item.isFavorite && <Icon name="star" className="pos-fav-star ms-auto" />}</span>
+                      <span className="pos-item-cat"><VegMark isVeg={item.isVeg} /><span>{item.category}</span>{item.shortCode && <span className="pos-item-code">{item.shortCode}</span>}{item.isFavorite && <Icon name="star" className="pos-fav-star ms-auto" />}</span>
                       <span className="pos-item-name">{item.name}</span>
                       {(item.includes || item.description) && (
                         <span className="pos-item-desc">{item.includes ? item.includes.split(', ').join(' · ') : item.description}</span>
