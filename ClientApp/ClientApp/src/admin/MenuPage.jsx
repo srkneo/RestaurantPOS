@@ -84,6 +84,7 @@ export default function MenuPage() {
   const { has } = useCapabilities();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'soldout' | category id
+  const [numbering, setNumbering] = useState(false); // SC1: numbering button busy
 
   const load = useCallback(async () => {
     try {
@@ -119,8 +120,8 @@ export default function MenuPage() {
     });
     setPhotoSearchOpen(false);
     setForm(item
-      ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece' }
-      : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece' });
+      ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece', shortCode: item.shortCode ?? '' }
+      : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece', shortCode: '' });
     setDialog('item');
     if (photoSearchAvailable === null) {
       fetch(`${API}/photo-search?q=a`)
@@ -298,6 +299,7 @@ export default function MenuPage() {
           isVeg: form.isVeg, isAvailable: form.isAvailable, taxRate: Number(form.taxRate), sortOrder: Number(form.sortOrder) || 0,
           stationId: form.stationId ? Number(form.stationId) : null,
           sellUnit: form.sellUnit || 'piece',
+          shortCode: (form.shortCode ?? '').trim(),
         };
         res = current ? await send(`${API}/items/${current.id}`, 'PUT', body) : await send(`${API}/items`, 'POST', body);
       } else if (dialog === 'station') {
@@ -327,6 +329,22 @@ export default function MenuPage() {
       setErrors({ general: t('pos.networkError') });
     } finally {
       setBusy(false);
+    }
+  };
+
+  // SC1: owner/manager numbers the dishes without a short code (never changes an existing code).
+  const numberCodes = async () => {
+    setNumbering(true);
+    try {
+      const res = await send(`${API}/items/short-codes/number`, 'POST');
+      if (!res.ok) throw new Error('failed');
+      const data = await res.json();
+      showToast(t('menu.shortCode.numbered', { count: data.numbered }));
+      load();
+    } catch {
+      showToast(t('common.error'), 'error');
+    } finally {
+      setNumbering(false);
     }
   };
 
@@ -444,6 +462,9 @@ export default function MenuPage() {
                   {categories.map((c) => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
                 </select>
               </div>
+              {canStar && (
+                <button type="button" className="btn btn-outline-secondary px-3" disabled={numbering} onClick={numberCodes}>{t('menu.shortCode.number')}</button>
+              )}
             </div>
           )}
           {items.length > 0 && shownItems.length === 0 && <StateMessage kind="empty" message={t('menu.noMatch')} />}
@@ -471,6 +492,7 @@ export default function MenuPage() {
                           <img className="pos-menu-thumb" src={`/api/menu/items/${item.id}/photo?v=${item.photoVersion}`} alt="" />
                         )}
                         <span>{item.name}</span>
+                        {item.shortCode && <span className="badge text-bg-light border ms-1">{item.shortCode}</span>}
                       </td>
                       <td className="pos-menu-cat-cell" data-label={t('menu.category')}>{item.category}</td>
                       <td className="text-end text-nowrap" data-label={t('menu.price')}>{formatMoney(item.price)}</td>
@@ -602,6 +624,11 @@ export default function MenuPage() {
             <label htmlFor="item-available" className="mb-0 fw-semibold">{t('menu.available')}</label>
           </div>
         </div>
+        <Field id="item-shortcode" label={t('menu.shortCode')} error={errors.shortcode}>
+          <input id="item-shortcode" className={`form-control${errors.shortcode ? ' is-invalid' : ''}`} maxLength={10} autoComplete="off" autoCapitalize="characters"
+            aria-describedby="item-shortcode-hint" value={form.shortCode ?? ''} onChange={set('shortCode')} />
+          <div id="item-shortcode-hint" className="pos-hint mb-0">{t('menu.shortCode.hint')}</div>
+        </Field>
         <Field id="item-sort" label={t('menu.sortOrder')}>
           <input id="item-sort" type="number" className="form-control" value={form.sortOrder ?? '0'} onChange={set('sortOrder')} />
         </Field>
