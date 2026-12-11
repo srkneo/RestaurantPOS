@@ -31,7 +31,7 @@ namespace POSSystem.Billing
     public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
-        int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null);
+        int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null);
     public record PrintSettingsDto(int PaperWidth, string PrintLanguage, bool UpiReady, bool ReviewReady = false, bool FeedbackReady = false, bool ReprintNeedsPin = true,
         decimal SmallChangeLimit = 5m, bool TokensReady = false);
     public record AddPaymentRequest(string? Method, decimal Amount, decimal? Tendered, string? Reference, int Version);
@@ -54,6 +54,16 @@ namespace POSSystem.Billing
     public class BillService
     {
         public const string CompositionNote = "Composition taxable person, not eligible to collect tax on supplies";
+        // GST1a3a: notes printed on the bill and the messages of the outside-GST and specified-premises rules.
+        public const string OutsideGstNote = "Items outside GST (alcohol): no GST charged; state VAT rules apply.";
+        public const string SpecifiedPremisesNote = "Specified premises (hotel room tariff above Rs 7,500 a day): GST 18%.";
+        public const string MixedGstMessage = "Dishes outside GST (such as alcohol) cannot be on a GST bill with other dishes. Bill them on their own bill.";
+        public const string SpecifiedPremisesModeMessage = "Specified premises needs the tax mode Regular.";
+
+        public static string? TaxNoteOf(Bill b) => b.TaxMode == TaxMode.Composition ? CompositionNote
+            : b.OutsideGst ? OutsideGstNote
+            : b.SpecifiedPremises && b.TaxMode == TaxMode.Regular ? SpecifiedPremisesNote
+            : null;
         private readonly AppDbContext _db;
         private readonly IConfiguration _config;
         private readonly LicenceService _licence;
@@ -105,14 +115,23 @@ namespace POSSystem.Billing
 
             var menuIds = order.Items.Select(i => i.MenuItemId).Distinct().ToList();
             var rates = await _db.MenuItems.Where(m => menuIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, m => m.TaxRate);
+            // GST1a3a: dishes outside GST (alcohol, state VAT) go on their own bill: no GST, no GSTIN, never mixed with GST dishes.
+            var outsideIds = await _db.MenuItems.Where(m => menuIds.Contains(m.Id) && m.OutsideGst).Select(m => m.Id).ToListAsync();
+            var outsideOnly = false;
+            if (settings.TaxMode != TaxMode.None && outsideIds.Count > 0)
+            {
+                if (order.Items.Any(i => !outsideIds.Contains(i.MenuItemId))) throw new ArgumentException(MixedGstMessage);
+                outsideOnly = true;
+            }
+            var taxMode = outsideOnly ? TaxMode.None : settings.TaxMode;
             var inputs = order.Items.OrderBy(i => i.Id)
                 .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, i.UnitPrice,
-                    settings.TaxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
+                    taxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
             var discount = DiscountOf(request, itemsTotal);
             if (checkDiscount != null && discount > 0 && itemsTotal > 0) await checkDiscount(discount * 100m / itemsTotal);
-            var totals = BillCalculator.Calculate(inputs, settings.TaxMode, settings.PricesIncludeTax, discount);
+            var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount);
 
             var now = DateTime.UtcNow;
             var businessDate = BusinessClock.BusinessDate(now, outlet.TimeZone, outlet.BusinessDayStartHour);
@@ -124,7 +143,9 @@ namespace POSSystem.Billing
                 FinancialYear = financialYear,
                 BusinessDate = businessDate,
                 IssuedAt = now,
-                TaxMode = settings.TaxMode,
+                TaxMode = taxMode,
+                OutsideGst = outsideOnly,
+                SpecifiedPremises = taxMode == TaxMode.Regular && settings.SpecifiedPremises,
                 PricesIncludeTax = settings.PricesIncludeTax,
                 ItemsTotal = totals.ItemsTotal,
                 Discount = totals.Discount,
@@ -141,7 +162,7 @@ namespace POSSystem.Billing
                 OutletName = outlet.Name,
                 Address = outlet.Address,
                 Phone = outlet.Phone,
-                Gstin = outlet.Gstin,
+                Gstin = outsideOnly ? null : outlet.Gstin,
                 Fssai = outlet.Fssai,
                 Footer = outlet.ReceiptFooter,
                 Lines = totals.Lines.Select(l => new BillLine
@@ -178,6 +199,10 @@ namespace POSSystem.Billing
                 throw new InvalidOperationException("Only an unpaid bill without payments can take more items.");
             var menuIds = order.Items.Select(i => i.MenuItemId).Distinct().ToList();
             var rates = await db.MenuItems.Where(m => menuIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, m => m.TaxRate);
+            // GST1a3a: a GST bill takes no dish outside GST, and an outside-GST bill takes only such dishes.
+            var outsideIds = await db.MenuItems.Where(m => menuIds.Contains(m.Id) && m.OutsideGst).Select(m => m.Id).ToListAsync();
+            if (bill.OutsideGst ? order.Items.Any(i => !outsideIds.Contains(i.MenuItemId)) : bill.TaxMode != TaxMode.None && outsideIds.Count > 0)
+                throw new ArgumentException(MixedGstMessage);
             var inputs = order.Items.OrderBy(i => i.Id == 0 ? int.MaxValue : i.Id)
                 .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, i.UnitPrice,
                     bill.TaxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
@@ -439,7 +464,7 @@ namespace POSSystem.Billing
         }
 
         public static BillDto ToDto(Bill b) => new(
-            b.Id, b.KitchenOrderId, b.InvoiceNumber, TitleFor(b.TaxMode), b.TaxMode == TaxMode.Composition ? CompositionNote : null,
+            b.Id, b.KitchenOrderId, b.InvoiceNumber, TitleFor(b.TaxMode), TaxNoteOf(b),
             b.IssuedAt, b.BusinessDate, b.TaxMode.ToString(), b.PricesIncludeTax, b.Status.ToString(), b.OrderLabel, b.TokenNumber,
             b.CustomerName, b.CustomerPhone, b.ItemsTotal, b.Discount, b.TaxableValue, b.Cgst, b.Sgst, b.RoundOff, b.Total,
             b.VoidReason, b.VoidedAt, b.PrintCount, b.Version,
@@ -460,7 +485,8 @@ namespace POSSystem.Billing
         public static BillingSettingsDto SettingsOf(Outlet outlet)
         {
             var s = outlet.GetSettings();
-            return new BillingSettingsDto(s.TaxMode.ToString(), s.PricesIncludeTax, s.BillPrefix, s.UpiId, s.UpiName, s.PaperWidth, s.PrintLanguage, s.SmallChangeLimit);
+            return new BillingSettingsDto(s.TaxMode.ToString(), s.PricesIncludeTax, s.BillPrefix, s.UpiId, s.UpiName, s.PaperWidth, s.PrintLanguage, s.SmallChangeLimit,
+                s.SpecifiedPremises);
         }
 
         public static PrintSettingsDto PrintSettingsOf(Outlet outlet)
@@ -496,6 +522,8 @@ namespace POSSystem.Billing
                 errors["printlanguage"] = new[] { "Choose English (en), Gujarati (gu) or Hindi (hi)." };
             if (dto.SmallChangeLimit is < 0m or > 20m)
                 errors["smallchangelimit"] = new[] { "Small change can be from 0 (off) to 20 rupees." };
+            if (dto.SpecifiedPremises == true && !string.Equals(dto.TaxMode?.Trim(), "Regular", StringComparison.OrdinalIgnoreCase))
+                errors["specifiedpremises"] = new[] { SpecifiedPremisesModeMessage };
             return errors;
         }
 
@@ -511,6 +539,9 @@ namespace POSSystem.Billing
             s.PrintLanguage = dto.PrintLanguage;
             // Left out by older screens: keep what is saved.
             if (dto.SmallChangeLimit is { } limit) s.SmallChangeLimit = Math.Round(limit, 0, MidpointRounding.AwayFromZero);
+            // GST1a3a: left out by older screens = keep; only a Regular GST outlet can be specified premises.
+            if (dto.SpecifiedPremises is { } premises) s.SpecifiedPremises = premises;
+            if (s.TaxMode != TaxMode.Regular) s.SpecifiedPremises = false;
             outlet.Settings = s.ToJson();
         }
     }

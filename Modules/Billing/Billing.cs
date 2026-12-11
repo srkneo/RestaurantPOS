@@ -46,6 +46,9 @@ namespace POSSystem.Models
 
         public TaxMode TaxMode { get; set; }
         public bool PricesIncludeTax { get; set; }
+        // GST1a3a: bill of dishes outside GST only (tax mode None, no GSTIN), and a GST bill of specified premises (18% note).
+        public bool OutsideGst { get; set; }
+        public bool SpecifiedPremises { get; set; }
 
         public decimal ItemsTotal { get; set; }
         public decimal Discount { get; set; }

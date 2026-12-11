@@ -124,6 +124,8 @@ namespace POSSystem.Models
         // Billing (v1.6). No GST until the owner sets the registration in billing settings.
         public TaxMode TaxMode { get; set; } = TaxMode.None;
         public bool PricesIncludeTax { get; set; }
+        // GST1a3a: specified premises (hotel with a room tariff above Rs 7,500 a day): GST bills carry the 18% note. Regular mode only.
+        public bool SpecifiedPremises { get; set; }
         public string BillPrefix { get; set; } = "INV";
 
         // UPI ID (like name@okaxis) and payee name for the QR code on bills.

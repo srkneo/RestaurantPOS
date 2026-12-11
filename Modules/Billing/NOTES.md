@@ -5,6 +5,7 @@
 - **Rules**:
   - Money is `decimal`, rounded with `BillCalculator.Paise(x)`. Never trust client totals.
   - Paid bills cannot be edited; void or issue a credit note instead.
+  - GST1a3a: billing setting `SpecifiedPremises` (Regular tax mode only, cleared when the mode changes) puts `BillService.SpecifiedPremisesNote` on GST bills; dishes with `MenuItem.OutsideGst` (alcohol, state VAT) are billed on their own bill: tax mode None, no GSTIN, `OutsideGstNote`; at a GST outlet they cannot share a bill with GST dishes (`MixedGstMessage`, checked in `CreateBill` and `RefreshUnpaid`); No GST outlets bill them together. The bill note comes from `BillService.TaxNoteOf`.
   - GST1a2: the bill window's Customer GST details form (`components/BuyerGstForm.jsx`) calls the GST1a1 endpoint; it opens by itself when `needsBuyerDetails` is true and is hidden on paid bills. The printed bill (`print/BillReceipt.jsx`) and the WhatsApp bill (`components/billShare.js`) show Billed to with name, address, customer GSTIN and SAC.
   - GST1a1: customer GST details (`PUT /api/bills/{id}/buyer`: BuyerGstin, CustomerName, BuyerAddress) only on unpaid bills; SAC 996331 is shown when a customer GSTIN is set; a GST bill with taxable value of Rs 50,000 or more takes no payment until the customer's name and address are on it (`BillService.NeedsBuyerDetails`).
   - Business date uses `BillService.Today()` / `BusinessClock`; filter queries by `_db.CurrentOutletId`.
