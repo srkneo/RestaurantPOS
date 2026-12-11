@@ -6,6 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import { formatMoney } from '../ui/format';
 import './BillDialog.css';
 import CreditNoteForm from './CreditNoteForm';
+import BuyerGstForm from './BuyerGstForm';
 import { billWhatsAppUrl, cleanIndianMobile, whatsAppNumber } from './billShare';
 import LoyaltyPanel from './LoyaltyPanel';
 import DialogHeader from '../ui/DialogHeader';
@@ -367,6 +368,13 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     load();
   };
 
+  // GST1a2: the saved customer GST details come back as the whole bill.
+  const buyerSaved = (saved) => {
+    showBill(saved);
+    showToast(t('bill.buyer.saved'));
+    onChanged?.();
+  };
+
   const openWhatsApp = (targetBill) => {
     const billLink = targetBill?.shareToken ? `${window.location.origin}/bill/${targetBill.shareToken}` : null;
     window.open(billWhatsAppUrl(targetBill, t, feedbackLink, billLink), '_blank', 'noopener');
@@ -521,6 +529,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               <LoyaltyPanel phone={bill.customerPhone} name={bill.customerName} due={due} canUse={bill.status === 'Unpaid' && due > 0}
                 busy={busy} refreshKey={bill.version} onUse={payWithPoints} />
             )}
+
+            {bill.status !== 'Void' && <BuyerGstForm key={bill.id} bill={bill} busy={busy} onSaved={buyerSaved} />}
 
             {bill.status !== 'Void' && has('tips') && (tipOpen ? (
               <div className="pos-bill-tip d-flex flex-column gap-2">

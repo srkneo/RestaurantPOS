@@ -45,7 +45,18 @@ export default function BillReceipt({
       <div className="receipt-row"><span>{t('print.billNo')}</span><span>{bill.invoiceNumber}</span></div>
       <div className="receipt-row"><span>{t('print.date')}</span><span>{billDateTime(bill.issuedAt)}</span></div>
       <div className="receipt-row"><span>{bill.orderLabel}</span><span>{t('print.token')} {bill.tokenNumber}</span></div>
-      {bill.customerName && <div className="receipt-row"><span>{t('print.customer')}</span><span>{bill.customerName}</span></div>}
+      {/* GST1a2: a bill with the customer's GSTIN or address names who it is billed to (SAC 996331 with a GSTIN). */}
+      {(bill.buyerGstin || bill.buyerAddress) && (
+        <div className="receipt-buyer">
+          <div>{t('print.billedTo')}: {bill.customerName}</div>
+          {bill.buyerAddress && <div>{bill.buyerAddress}</div>}
+          {bill.buyerGstin && <div>{t('print.buyerGstin')}: {bill.buyerGstin}</div>}
+          {bill.sac && <div>{t('print.sac')}: {bill.sac}</div>}
+        </div>
+      )}
+      {!bill.buyerGstin && !bill.buyerAddress && bill.customerName && (
+        <div className="receipt-row"><span>{t('print.customer')}</span><span>{bill.customerName}</span></div>
+      )}
 
       <div className="receipt-line" />
       <table>
