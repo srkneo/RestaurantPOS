@@ -26,6 +26,9 @@ namespace POSSystem.Models
         public string? AddOnIds { get; set; }
         public string? Options { get; set; }
 
+        // ADD1: the add-on group choices of the line (Crust: Thin ...), as ids for editing the order; their names are in Options.
+        public string? ChoiceIds { get; set; }
+
         // Kitchen station of the item when it was ordered (copied, so renaming a station never changes old KOTs).
         public int? StationId { get; set; }
         public string? StationName { get; set; }
