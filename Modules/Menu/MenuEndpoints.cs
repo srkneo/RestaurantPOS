@@ -15,10 +15,10 @@ namespace POSSystem.Menu
     public record CategoryRequest(string? Name, int SortOrder, bool IsActive = true, string? AvailableFrom = null, string? AvailableTo = null);
     public record MenuItemAdminDto(int Id, string Name, decimal Price, int? CategoryId, string Category, string? Description,
         bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder, int? StationId = null, string SellUnit = "piece", bool IsFavorite = false, long? PhotoVersion = null,
-        string? PhotoCredit = null, string? PhotoCreditUrl = null, string? ShortCode = null);
+        string? PhotoCredit = null, string? PhotoCreditUrl = null, string? ShortCode = null, bool OutsideGst = false);
     // ShortCode (SC1): left out or null = keep the saved code (older screens); empty = no code.
     public record MenuItemRequest(string? Name, decimal Price, int? CategoryId, string? Description, bool IsVeg, bool IsAvailable, decimal TaxRate, int SortOrder,
-        int? StationId = null, string? SellUnit = null, string? ShortCode = null);
+        int? StationId = null, string? SellUnit = null, string? ShortCode = null, bool? OutsideGst = null);
     public record AvailabilityRequest(bool IsAvailable);
     public record FavoriteRequest(bool IsFavorite);
 
@@ -170,7 +170,8 @@ namespace POSSystem.Menu
         }
 
         private static MenuItemAdminDto ToDto(MenuItem m, long? photoVersion = null, string? photoCredit = null, string? photoCreditUrl = null) =>
-            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion, photoCredit, photoCreditUrl, m.ShortCode);
+            new(m.Id, m.Name, m.Price, m.CategoryId, m.Category, m.Description, m.IsVeg, m.IsAvailable, m.TaxRate, m.SortOrder, m.StationId, m.SellUnit, m.IsFavorite, photoVersion, photoCredit, photoCreditUrl, m.ShortCode,
+                m.OutsideGst);
 
         private static void Apply(MenuItem item, MenuItemRequest req, MenuCategory category)
         {
@@ -188,6 +189,8 @@ namespace POSSystem.Menu
             if (req.SellUnit != null) item.SellUnit = req.SellUnit is "kg" or "litre" ? req.SellUnit : "piece";
             // SC1: left out = keep the saved code; ValidateItem has checked it already.
             if (req.ShortCode != null && MenuShortCodes.TryNormalize(req.ShortCode, out var shortCode)) item.ShortCode = shortCode;
+            // GST1a3a: left out = keep; outside GST = alcohol and other items under state VAT, billed on their own bill.
+            if (req.OutsideGst is { } outsideGst) item.OutsideGst = outsideGst;
         }
 
         private static CategoryDto CategoryToDto(MenuCategory c) =>
