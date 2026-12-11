@@ -125,6 +125,8 @@ Bills and KOTs print through the browser's print window by default. On **Admin â
 
 **Auto-print:** once this device prints straight to a printer (not the browser print window), the same card has two boxes: **Print the bill as soon as it is paid** and **Print the KOT as soon as the order is placed**. Tick them on the till that has the printer; they are saved on that device only. If the printer drops its connection, the POS quietly tries once more before showing *Could not print*. Waiter and kitchen logins never print by themselves.
 
+**Printer chip on the POS:** on a till that prints straight to a printer, the POS shows the printer's name with a dot. Green means the last print worked; red with **Print failed** means it did not: tap the chip to open the Printer card and print a test. Grey means nothing has printed on this device yet. The **Set up printer** helper also offers the two auto-print boxes on its last step.
+
 ## 8. Try it
 
 Place a test order, make a bill, pay it, then void it (reason "test"). You are ready.

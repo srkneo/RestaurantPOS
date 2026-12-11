@@ -85,6 +85,8 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - Waiter and kitchen logins never auto-print; only cashier, manager and owner.
 - Quiet retry: for the app printer, Bluetooth (BLE) and USB/serial printers a failed send waits 1.5 s (`PRINT_RETRY_MS`) and sends once more before the *Could not print* toast. Setup problems (no printer chosen, USB busy, no printer on the shop PC) show the toast at once.
 - Every direct print saves its result on the device (`pos.printer.lastOk`, event `pos-printer-status`) for the printer status chip in the POS header (PRN5b2).
+- Printer status chip (PRN5b2, `print/PrinterStatusChip.jsx`): on the POS, when this device prints straight to a printer, a chip shows the printer's name (the paired printer, the Bluetooth name, the USB port, or the way of printing) and a dot: green after the last print worked, red with *Print failed* after it failed, grey before the first print. It changes at once after every print. Tap opens the Printer card (/printer). With the browser print window there is no chip.
+- The **Set up printer** helper's last step (*Did it print clearly?*) has the same two auto-print boxes (not for the browser print window). Cancel puts the earlier setting back, boxes included.
 
 ## Real-printer test checklist (PRN1 Android)
 
