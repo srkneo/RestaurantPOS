@@ -286,7 +286,7 @@ const OrderHistory = () => {
       setBillOrderId(order.id);
     } else if (action === 'done' && showKitchenOrTokens && CAN_FINISH.includes(order.status)) {
       e.preventDefault();
-      markDone(order);
+      void markDone(order);
     }
   };
   useEffect(() => {
