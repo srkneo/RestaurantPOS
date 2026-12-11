@@ -17,6 +17,7 @@ import { saveOffline, isUnreachable } from '../offline/orderQueue';
 import { readMenuCache, writeMenuCache } from '../offline/menuCache';
 import { printDocument } from '../print/directPrint';
 import { autoPrintAllowed } from '../print/autoPrint';
+import { getPrinter } from '../print/printerSetting';
 import PrinterSetupBanner from '../print/PrinterSetupBanner';
 
 const MAX_QTY = 99;
@@ -309,7 +310,7 @@ const POSMenu = () => {
   // A printed but unpaid bill (Billed) is a running tab too: new items join the same token and the bill is worked out again.
   const tab = !editing && (tableInfo?.status === 'Occupied' || tableInfo?.status === 'Billed') && tableInfo.orderId ? tableInfo : null;
 
-  const addRound = async (open) => {
+  const addRound = async (open, andBill = false) => {
     try {
       const res = await fetch(`/api/orders/${open.orderId}/add-items`, {
         method: 'POST',
@@ -330,7 +331,11 @@ const POSMenu = () => {
       showToast(t(open.status === 'Billed' ? 'pos.roundAddedBill' : 'pos.roundAdded', { token: open.tokenNumber }));
       setLastPlaced({ id: open.orderId, tokenNumber: open.tokenNumber, round });
       // PRN5b: the new round's KOT prints by itself when this device has auto-print KOT on.
-      if (autoPrintAllowed('kot', userRoles)) printDocument({ kind: 'kot', id: open.orderId, round: round > 1 ? round : null, showToast, t });
+      if (autoPrintAllowed('kot', userRoles)) {
+        const kot = printDocument({ kind: 'kot', id: open.orderId, round: round > 1 ? round : null, showToast, t });
+        if (andBill) await Promise.resolve(kot).catch(() => {}); // KOTP1: the kitchen slip goes out before the bill
+      }
+      if (andBill) await billAndPrint(open.orderId);
       resetOrder();
       refreshTables();
     } catch {
@@ -338,7 +343,39 @@ const POSMenu = () => {
     }
   };
 
-  const placeOrder = async () => {
+  // KOTP1: KOT & bill makes the bill with no discount (the same as Make bill with no changes) and prints it at once
+  // (direct printer, else the print window). The bill stays unpaid; a failed bill keeps the placed order and says why.
+  const directPrinter = (() => {
+    const p = getPrinter();
+    return Boolean(p?.route) && p.route !== 'browser';
+  })();
+  const placingRef = useRef(false);
+  const billAndPrint = async (orderId) => {
+    try {
+      let res = await fetch(`/api/orders/${orderId}/bill`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      let data = await res.json().catch(() => ({}));
+      if (res.status === 409 && data?.code === 'already-billed') {
+        // A running tab with a printed bill: the server worked that bill out again, so print it.
+        res = await fetch(`/api/orders/${orderId}/bill`);
+        data = await res.json().catch(() => ({}));
+      }
+      if (!res.ok || data?.id == null) {
+        showToast(data?.message || t('pos.billFailed'), 'error');
+        return;
+      }
+      showToast(t('pos.billMade'));
+      await printDocument({ kind: 'bill', id: data.id, showToast, t });
+    } catch {
+      showToast(t('pos.billFailed'), 'error');
+    }
+  };
+
+  const placeOrder = async (andBill = false) => {
+    if (placingRef.current) return; // KOTP1: a double tap places one order and makes one bill
     // A table with a printed, unpaid bill takes more items on the same token (see tab above).
     if (!editing && orderType === 'DineIn' && !selectedTable && !simple) {
       showToast(t('pos.needTable'), 'error');
@@ -363,12 +400,14 @@ const POSMenu = () => {
     // No server: keep the new order on this till; it is sent by itself when the connection is back (same clientOrderId, so never twice).
     const keepOffline = async () => {
       await saveOffline(newOrder);
-      showToast(t('pos.savedOffline'));
+      showToast(andBill ? t('pos.savedOfflineNoBill') : t('pos.savedOffline'));
       resetOrder();
     };
+    placingRef.current = true;
     setPlacing(true);
     if (tab) {
-      await addRound(tab);
+      await addRound(tab, andBill);
+      placingRef.current = false;
       setPlacing(false);
       return;
     }
@@ -405,10 +444,14 @@ const POSMenu = () => {
         showToast(t('pos.orderPlaced', { token: data.tokenNumber }));
         setLastPlaced({ id: data.orderId, tokenNumber: data.tokenNumber });
         // PRN5b: the KOT prints by itself when this device has auto-print KOT on.
-        if (autoPrintAllowed('kot', userRoles)) printDocument({ kind: 'kot', id: data.orderId, showToast, t });
+        if (autoPrintAllowed('kot', userRoles)) {
+          const kot = printDocument({ kind: 'kot', id: data.orderId, showToast, t });
+          if (andBill) await Promise.resolve(kot).catch(() => {}); // KOTP1: the kitchen slip goes out before the bill
+        }
         refreshTables();
         resetOrder();
-        if ((simple || orderSettings?.payFirst === true) && !isWaiter) setBillOrderId(data.orderId);
+        if (andBill) await billAndPrint(data.orderId);
+        else if ((simple || orderSettings?.payFirst === true) && !isWaiter) setBillOrderId(data.orderId);
       }
     } catch {
       if (!editing) {
@@ -417,6 +460,7 @@ const POSMenu = () => {
       }
       showToast(t('pos.networkError'), 'error');
     } finally {
+      placingRef.current = false;
       setPlacing(false);
     }
   };
@@ -619,9 +663,14 @@ const POSMenu = () => {
             </div>
           </div>
         )}
-        <button type="button" className="btn btn-primary pos-place" onClick={placeOrder} disabled={placing}>
+        <button type="button" className="btn btn-primary pos-place" onClick={() => placeOrder(false)} disabled={placing}>
           {placing ? t('pos.placing') : editing ? t('pos.saveChanges') : tab ? t('pos.addToOrder', { token: tab.tokenNumber }) : t('pos.placeOrder')}
         </button>
+        {!isWaiter && !editing && (
+          <button type="button" className="btn btn-outline-primary pos-place-bill" onClick={() => placeOrder(true)} disabled={placing}>
+            {directPrinter ? t('pos.kotPrintBill') : t('pos.kotBill')}
+          </button>
+        )}
         <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
           {t('pos.clearOrder')}
         </button>

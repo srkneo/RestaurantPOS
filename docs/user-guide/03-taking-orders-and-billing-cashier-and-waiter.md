@@ -21,6 +21,8 @@ Tables are a feature of the business type (a restaurant has them; a takeaway cou
 3. Tap a table. Tap dishes to add them; use + / − for quantity. A line can have a note such as "Jain" or "less spicy". Dishes with sizes/extras open a small chooser.
 4. Tap **Place order**. You get a **token number**; the kitchen screen shows it at once. Tap **Print KOT** for a kitchen slip.
 
+**One tap for KOT and bill:** next to **Place order** there is a second button, **KOT & bill** (it says **KOT & print bill** when this device has a direct printer set up). It places the order exactly like **Place order** (the KOT goes to the kitchen and prints by itself when auto-print KOT is on), then makes the bill with no discount and prints it at once: on the direct printer, otherwise the print window opens. The bill stays unpaid; take the payment later with **Bill & pay** as usual. For a table that already has a running order, the new items join it and the updated bill is printed. Without a connection the order is saved on the till as usual and a message asks you to make the bill from **Orders** when you are back online. Waiters do not see this button.
+
 > 📷 Screenshot: table grid with Free / Token / Bill printed / Paid / Reserved
 > 
 
@@ -96,4 +98,4 @@ After payment the table shows **Paid**. Guests often stay and chat or order agai
 
 ## Waiters
 
-Waiters sign in on their phone, open **POS**, pick the table and place orders exactly as above. They cannot make bills or take payment.
+Waiters sign in on their phone, open **POS**, pick the table and place orders exactly as above. They cannot make bills or take payment, so they see only **Place order** (no **KOT & bill**).
