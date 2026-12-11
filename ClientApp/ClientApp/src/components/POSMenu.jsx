@@ -22,6 +22,7 @@ import { printDocument } from '../print/directPrint';
 import { autoPrintAllowed } from '../print/autoPrint';
 import { getPrinter } from '../print/printerSetting';
 import PrinterSetupBanner from '../print/PrinterSetupBanner';
+import PrinterStatusChip from '../print/PrinterStatusChip';
 
 const MAX_QTY = 99;
 
@@ -657,6 +658,7 @@ const POSMenu = () => {
     <div className={`pos-screen${cart.length > 0 ? ' has-cart-bar' : ''}${orderSettings?.touchSize === 'large' ? ' pos-touch-large' : ''}`}>
       <main className="pos-menu">
         <PrinterSetupBanner roles={userRoles} />
+        <PrinterStatusChip />
         {editing && (
           <div className="pos-editing" role="status">
             <span>{t('pos.editing', { token: editing.tokenNumber })}</span>

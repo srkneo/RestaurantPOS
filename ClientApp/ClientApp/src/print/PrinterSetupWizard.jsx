@@ -35,6 +35,9 @@ export default function PrinterSetupWizard({ open, onClose }) {
   const [width, setWidth] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // PRN5b2: the auto-print boxes on the last step (saved at once; Cancel puts the whole setting back).
+  const [autoBill, setAutoBill] = useState(false);
+  const [autoKot, setAutoKot] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -45,6 +48,8 @@ export default function PrinterSetupWizard({ open, onClose }) {
     setAppPrinter('');
     setError('');
     setWidth(getPrinter().widthMm ? String(getPrinter().widthMm) : '');
+    setAutoBill(getPrinter().autoPrintBill === true);
+    setAutoKot(getPrinter().autoPrintKot === true);
   }, [open]);
 
   if (!open) return null;
@@ -194,6 +199,21 @@ export default function PrinterSetupWizard({ open, onClose }) {
         ) : step === 'result' ? (
           <>
             <p className="mb-0">{tr(t, 'printer.printedOk', 'Did it print clearly?')}</p>
+            {route !== 'browser' && (
+              <div className="d-flex flex-column gap-1">
+                <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+                  <input id="setup-auto-bill" type="checkbox" className="form-check-input mt-0" checked={autoBill}
+                    onChange={(e) => { setAutoBill(e.target.checked); setPrinter({ autoPrintBill: e.target.checked }); }} />
+                  <label htmlFor="setup-auto-bill" className="form-check-label">{tr(t, 'printer.autoBill', 'Print the bill as soon as it is paid')}</label>
+                </div>
+                <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+                  <input id="setup-auto-kot" type="checkbox" className="form-check-input mt-0" checked={autoKot}
+                    onChange={(e) => { setAutoKot(e.target.checked); setPrinter({ autoPrintKot: e.target.checked }); }} />
+                  <label htmlFor="setup-auto-kot" className="form-check-label">{tr(t, 'printer.autoKot', 'Print the KOT as soon as the order is placed')}</label>
+                </div>
+                <p className="pos-hint mb-0">{tr(t, 'printer.autoLater', 'You can change these later on the Printer card.')}</p>
+              </div>
+            )}
             <div className="pos-dialog-actions">
               <button type="button" className="btn btn-outline-secondary" onClick={() => setStep('tips')}>{tr(t, 'printer.no', 'No')}</button>
               <button type="button" className="btn btn-primary" onClick={yes}>{tr(t, 'printer.yesSave', 'Yes, save')}</button>

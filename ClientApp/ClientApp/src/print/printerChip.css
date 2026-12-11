@@ -1,0 +1,52 @@
+/* PRN5b2: printer status chip on the POS (green after a good print, red after a failed one, grey before the first). */
+.pos-printer-status {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.pos-printer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 999px;
+  background: var(--bs-body-bg, #fff);
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.pos-printer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pos-printer-dot {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #adb5bd;
+}
+
+.pos-printer-chip[data-status="ok"] .pos-printer-dot {
+  background: #198754;
+}
+
+.pos-printer-chip[data-status="failed"] {
+  border-color: #dc3545;
+}
+
+.pos-printer-chip[data-status="failed"] .pos-printer-dot {
+  background: #dc3545;
+}
+
+.pos-printer-failed {
+  color: #dc3545;
+  font-weight: 600;
+  white-space: nowrap;
+}
