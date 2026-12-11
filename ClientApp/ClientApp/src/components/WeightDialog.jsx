@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import DialogHeader from '../ui/DialogHeader';
+import { isTyping } from './posKeys';
 
 export function measureText(amount, unit) {
   if (unit === 'kg') {
@@ -17,6 +18,19 @@ function pickQuickAmounts(item, quickAmountsKg, quickAmountsLitre) {
   const list = item.sellUnit === 'litre' ? quickAmountsLitre : quickAmountsKg;
   if (!Array.isArray(list) || list.length === 0) return DEFAULT_QUICK_AMOUNTS;
   return [...list].sort((a, b) => a - b);
+}
+
+// KEY1b (Mahesh, 11 Dec): Alt+1 ... Alt+8 (or 1 ... 8 when the cursor is not in the amount box) = quick amount button
+// 1 to 8; answers the button's index, or -1.
+export function quickAmountIndex(e) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return -1;
+  let digit = null;
+  if (e.altKey) {
+    digit = /^(?:Digit|Numpad)([1-8])$/.exec(e.code ?? '')?.[1] ?? (/^[1-8]$/.test(e.key ?? '') ? e.key : null);
+  } else if (!isTyping(e.target) && /^[1-8]$/.test(e.key ?? '')) {
+    digit = e.key;
+  }
+  return digit === null ? -1 : Number(digit) - 1;
 }
 
 export default function WeightDialog({ item, quickAmountsKg, quickAmountsLitre, onCancel, onAdd }) {
@@ -37,8 +51,25 @@ export default function WeightDialog({ item, quickAmountsKg, quickAmountsLitre, 
     }
   };
 
+  // Esc cancels, Enter in the amount box adds it (same check as the Add button), quick amounts by number key.
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      onCancel();
+      return;
+    }
+    if (e.key === 'Enter' && e.target?.id === 'weight-amount' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      handleAdd();
+      return;
+    }
+    const index = quickAmountIndex(e);
+    if (index < 0 || index >= buttons.length) return;
+    e.preventDefault();
+    onAdd(buttons[index] / 1000);
+  };
+
   return (
-    <div className="pos-overlay" onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }}>
+    <div className="pos-overlay" onKeyDown={onKeyDown}>
       <div className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-label={item.name}>
         <DialogHeader title={`${item.name} - ${t('weight.title')}`} onClose={onCancel} />
         <div className="d-flex flex-wrap gap-2">

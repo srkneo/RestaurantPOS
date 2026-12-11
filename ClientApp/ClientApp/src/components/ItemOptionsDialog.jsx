@@ -3,6 +3,7 @@ import { useT } from '../i18n/I18nContext';
 import FormDialog from '../ui/FormDialog';
 import { formatMoney } from '../ui/format';
 import { choicePrice, firstMissing, ruleText } from './addOnRules';
+import { isTyping } from './posKeys';
 
 const pickedIn = (group, picks) => group.choices.filter((c) => (picks[group.id] ?? []).includes(c.id));
 
@@ -22,6 +23,21 @@ export default function ItemOptionsDialog({ item, onCancel, onAdd }) {
     setVariantId((item?.variants ?? []).find((v) => v.isAvailable)?.id ?? null);
     setChosen([]);
     setPicks({});
+  }, [item]);
+
+  // KEY1b (Mahesh, 11 Dec): number keys 1-9 pick size 1-9 (a sold-out size is skipped); Space ticks the add-on in focus
+  // and Enter adds (FormDialog), the group rules still apply.
+  useEffect(() => {
+    if (!item) return undefined;
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target) || !/^[1-9]$/.test(e.key ?? '')) return;
+      const size = (item.variants ?? [])[Number(e.key) - 1];
+      if (!size?.isAvailable) return;
+      e.preventDefault();
+      setVariantId(size.id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [item]);
 
   if (!item) return null;
