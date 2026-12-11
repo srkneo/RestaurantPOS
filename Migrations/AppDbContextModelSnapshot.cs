@@ -1184,6 +1184,9 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<bool>("OutsideGst")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1212,6 +1215,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<decimal>("Sgst")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
+
+                    b.Property<bool>("SpecifiedPremises")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -2120,6 +2126,9 @@ namespace RestaurantPOS.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(1);
+
+                    b.Property<bool>("OutsideGst")
+                        .HasColumnType("boolean");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(12, 2)
