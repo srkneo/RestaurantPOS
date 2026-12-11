@@ -127,6 +127,8 @@ Bills and KOTs print through the browser's print window by default. On **Admin â
 
 **Printer chip on the POS:** on a till that prints straight to a printer, the POS shows the printer's name with a dot. Green means the last print worked; red with **Print failed** means it did not: tap the chip to open the Printer card and print a test. Grey means nothing has printed on this device yet. The **Set up printer** helper also offers the two auto-print boxes on its last step.
 
+**Fingerprint lock (AllInOne POS Android app):** on the app's start screen (press Back on the POS to reach it) tick **Lock the app with fingerprint** and choose **Lock after** (5 minutes by default). The app then asks for a fingerprint, face or the phone's PIN when it opens and after it was unused for that time. Any finger saved on that phone opens it, so it is not a staff sign-in: the manager PIN is still asked for discounts and reprints. Android 10 or newer; not on a TV.
+
 ## 8. Try it
 
 Place a test order, make a bill, pay it, then void it (reason "test"). You are ready.

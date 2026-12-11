@@ -3,17 +3,27 @@ package pos.allinone.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.KeyguardManager
 import android.app.UiModeManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -33,6 +43,20 @@ class MainActivity : Activity() {
 
     private fun savedUrl(): String? = prefs.getString("posAddress", null)
 
+    // APP2: fingerprint / face / phone PIN lock (off by default per phone, never on a TV, Android 10+).
+    private lateinit var cover: View
+    private var unlockButton: View? = null
+    private var locked = false
+    private var prompting = false
+    private var firstOpen = true
+    private var lastPausedAt = 0L
+    private val lockAvailable by lazy { AppLockLogic.available(isTv, Build.VERSION.SDK_INT) }
+
+    private fun lockOn(): Boolean = prefs.getBoolean("appLock", false)
+
+    private fun lockMinutes(): Int =
+        AppLockLogic.minutesOrDefault(prefs.getInt("lockAfterMinutes", AppLockLogic.DEFAULT_MINUTES))
+
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +65,8 @@ class MainActivity : Activity() {
         val root = FrameLayout(this)
         root.setBackgroundColor(android.graphics.Color.BLACK)
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        cover = lockCover()
+        root.addView(cover, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
         root.setOnApplyWindowInsetsListener { view, insets ->
             val pad = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -90,9 +116,110 @@ class MainActivity : Activity() {
         }
     }
 
+    // APP2: lock when the app opens and when it comes back after the chosen minutes away.
+    override fun onResume() {
+        super.onResume()
+        val lock = AppLockLogic.shouldLock(lockOn(), isTv, Build.VERSION.SDK_INT, lastPausedAt, SystemClock.elapsedRealtime(), lockMinutes(), firstOpen)
+        firstOpen = false
+        if (lock && !locked) {
+            showLock(true)
+            unlock()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        lastPausedAt = SystemClock.elapsedRealtime()
+    }
+
+    // The full-screen cover over the POS while the app is locked; Unlock asks again.
+    private fun lockCover(): View {
+        val lang = java.util.Locale.getDefault().language
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.gravity = Gravity.CENTER
+        box.setBackgroundColor(android.graphics.Color.rgb(15, 23, 20))
+        box.isClickable = true
+        box.visibility = View.GONE
+        val title = TextView(this)
+        title.text = AppLockLogic.text(lang, "locked")
+        title.textSize = 22f
+        title.setTextColor(android.graphics.Color.rgb(242, 245, 243))
+        title.gravity = Gravity.CENTER
+        title.setPadding(32, 32, 32, 32)
+        box.addView(title)
+        val button = Button(this)
+        button.text = AppLockLogic.text(lang, "unlock")
+        button.textSize = 18f
+        button.setOnClickListener { unlock() }
+        box.addView(button)
+        unlockButton = button
+        return box
+    }
+
+    // While locked the POS is hidden too, so a keyboard cannot reach it.
+    private fun showLock(on: Boolean) {
+        locked = on
+        cover.visibility = if (on) View.VISIBLE else View.GONE
+        web.visibility = if (on) View.INVISIBLE else View.VISIBLE
+        if (on) unlockButton?.requestFocus() else web.requestFocus()
+    }
+
+    private fun unlock() {
+        if (prompting) return
+        prompting = true
+        askFingerprint({
+            prompting = false
+            showLock(false)
+        }, { code ->
+            prompting = false
+            if (AppLockLogic.turnsOffOnError(code)) {
+                prefs.edit().putBoolean("appLock", false).apply()
+                showLock(false)
+            }
+        })
+    }
+
+    private fun deviceSecure(): Boolean =
+        (getSystemService(KEYGUARD_SERVICE) as? KeyguardManager)?.isDeviceSecure == true
+
+    // Android's own prompt: fingerprint, face unlock or the phone's PIN/pattern (Android 10+).
+    private fun askFingerprint(onOk: () -> Unit, onFail: (Int) -> Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val lang = java.util.Locale.getDefault().language
+            val builder = BiometricPrompt.Builder(this)
+                .setTitle(AppLockLogic.text(lang, "promptTitle"))
+                .setSubtitle(AppLockLogic.text(lang, "promptSubtitle"))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            } else {
+                @Suppress("DEPRECATION")
+                builder.setDeviceCredentialAllowed(true)
+            }
+            try {
+                builder.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) = onOk()
+
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) = onFail(errorCode)
+                })
+            } catch (e: RuntimeException) {
+                onFail(AppLockLogic.CANNOT_ASK)
+            }
+        } else {
+            onFail(AppLockLogic.CANNOT_ASK)
+        }
+    }
+
+    private fun tellStart(result: String) {
+        if (currentUrl?.startsWith(START_PAGE) == true) {
+            web.evaluateJavascript("window.aioLockSaved && window.aioLockSaved('$result')", null)
+        }
+    }
+
     @Deprecated("Back on the POS goes back; at its first page it returns to the start screen.")
     override fun onBackPressed() {
         when {
+            locked -> moveTaskToBack(true)
             web.canGoBack() -> web.goBack()
             currentUrl?.startsWith(START_PAGE) == false -> web.loadUrl("$START_PAGE?change=1")
             else -> super.onBackPressed()
@@ -105,6 +232,32 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun getAddress(): String = if (onStart()) savedUrl() ?: "" else ""
+
+        // APP2: the lock setting, read and saved only from the start screen.
+        @JavascriptInterface
+        fun lockInfo(): String {
+            if (!onStart()) return "{}"
+            return "{\"available\":$lockAvailable,\"on\":${lockOn()},\"minutes\":${lockMinutes()}}"
+        }
+
+        @JavascriptInterface
+        fun setLock(on: Boolean, minutes: Int): String {
+            if (!onStart() || !lockAvailable) return "error"
+            val m = AppLockLogic.minutesOrDefault(minutes)
+            if (!on || lockOn()) {
+                prefs.edit().putBoolean("appLock", on).putInt("lockAfterMinutes", m).apply()
+                return "ok"
+            }
+            if (!deviceSecure()) return "nolock"
+            // Turning it on asks once first, so nobody locks themselves out.
+            runOnUiThread {
+                askFingerprint({
+                    prefs.edit().putBoolean("appLock", true).putInt("lockAfterMinutes", m).apply()
+                    tellStart("ok")
+                }, { tellStart("cancel") })
+            }
+            return "asking"
+        }
 
         // KDS3: the POS opens the pairing screen on a TV when nobody is signed in.
         @JavascriptInterface
