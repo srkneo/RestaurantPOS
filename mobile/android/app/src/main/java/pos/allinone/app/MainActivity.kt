@@ -52,6 +52,12 @@ class MainActivity : Activity() {
     private var lastPausedAt = 0L
     private val lockAvailable by lazy { AppLockLogic.available(isTv, Build.VERSION.SDK_INT) }
 
+    // APP1b2: the "new version" bar at the top (under the lock cover).
+    private lateinit var updateBar: LinearLayout
+    private var updateUrl: String? = null
+    private var updateChecking = false
+    private var updateFirstCheck = true
+
     private fun lockOn(): Boolean = prefs.getBoolean("appLock", false)
 
     private fun lockMinutes(): Int =
@@ -65,6 +71,8 @@ class MainActivity : Activity() {
         val root = FrameLayout(this)
         root.setBackgroundColor(android.graphics.Color.BLACK)
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        updateBar = newVersionBar()
+        root.addView(updateBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
         cover = lockCover()
         root.addView(cover, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
@@ -121,6 +129,7 @@ class MainActivity : Activity() {
         super.onResume()
         val lock = AppLockLogic.shouldLock(lockOn(), isTv, Build.VERSION.SDK_INT, lastPausedAt, SystemClock.elapsedRealtime(), lockMinutes(), firstOpen)
         firstOpen = false
+        checkForNewVersion()
         if (lock && !locked) {
             showLock(true)
             unlock()
@@ -179,6 +188,76 @@ class MainActivity : Activity() {
             }
         })
     }
+
+    // APP1b2: "A new version of the app is ready. Download | Later".
+    private fun newVersionBar(): LinearLayout {
+        val lang = java.util.Locale.getDefault().language
+        val bar = LinearLayout(this)
+        bar.orientation = LinearLayout.HORIZONTAL
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setBackgroundColor(android.graphics.Color.rgb(25, 135, 84))
+        bar.setPadding(24, 8, 8, 8)
+        bar.visibility = View.GONE
+        val text = TextView(this)
+        text.text = UpdateLogic.text(lang, "newVersion")
+        text.textSize = 16f
+        text.setTextColor(android.graphics.Color.WHITE)
+        bar.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val download = Button(this)
+        download.text = UpdateLogic.text(lang, "download")
+        download.setOnClickListener { openDownload() }
+        bar.addView(download)
+        val later = Button(this)
+        later.text = UpdateLogic.text(lang, "later")
+        later.setOnClickListener { bar.visibility = View.GONE }
+        bar.addView(later)
+        return bar
+    }
+
+    private fun openDownload() {
+        val url = updateUrl ?: return
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { /* no browser */ }
+        updateBar.visibility = View.GONE
+    }
+
+    // When the app opens, then at most once a day: ask the saved POS server which app version it has.
+    private fun checkForNewVersion() {
+        val base = savedUrl() ?: return
+        val now = System.currentTimeMillis()
+        if (updateChecking || !UpdateLogic.dueForCheck(prefs.getLong("updateCheckedAt", 0L), now, updateFirstCheck)) return
+        val api = UpdateLogic.apiUrl(base) ?: return
+        updateFirstCheck = false
+        updateChecking = true
+        prefs.edit().putLong("updateCheckedAt", now).apply()
+        Thread {
+            val latest = try { fetchLatest(api, base) } catch (e: Exception) { null }
+            runOnUiThread {
+                updateChecking = false
+                if (UpdateLogic.showBar(latest, appVersion())) {
+                    updateUrl = latest?.downloadUrl
+                    updateBar.visibility = View.VISIBLE
+                }
+            }
+        }.start()
+    }
+
+    private fun fetchLatest(api: String, base: String): UpdateLogic.Latest? {
+        val conn = java.net.URL(api).openConnection() as java.net.HttpURLConnection
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 10_000
+        conn.instanceFollowRedirects = false
+        try {
+            if (conn.responseCode != 200) return null
+            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            return UpdateLogic.parse(body.take(UpdateLogic.MAX_ANSWER), base)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun appVersion(): String? =
+        try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { null }
 
     private fun deviceSecure(): Boolean =
         (getSystemService(KEYGUARD_SERVICE) as? KeyguardManager)?.isDeviceSecure == true

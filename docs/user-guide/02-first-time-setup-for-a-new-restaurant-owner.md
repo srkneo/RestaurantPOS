@@ -129,6 +129,8 @@ Bills and KOTs print through the browser's print window by default. On **Admin â
 
 **Fingerprint lock (AllInOne POS Android app):** on the app's start screen (press Back on the POS to reach it) tick **Lock the app with fingerprint** and choose **Lock after** (5 minutes by default). The app then asks for a fingerprint, face or the phone's PIN when it opens and after it was unused for that time. Any finger saved on that phone opens it, so it is not a staff sign-in: the manager PIN is still asked for discounts and reprints. Android 10 or newer; not on a TV.
 
+**AllInOne POS Android app download:** when your provider has the app on the site, the **About** page (link at the bottom of every screen) shows an **Android app** button with its version: open it on the phone or tablet and install it (allow "Install unknown apps" once). When a newer app is ready, the app shows a green bar *A new version of the app is ready.* at the top: tap **Download** and install it over the old one (your POS address and settings stay), or **Later**.
+
 ## 8. Try it
 
 Place a test order, make a bill, pay it, then void it (reason "test"). You are ready.

@@ -2,6 +2,9 @@ name: Android release
 # APP1b1: on every release tag vX.Y.Z build the AllInOne POS Android app with versionName X.Y.Z and attach it to the
 # GitHub release. Signed with the shop keystore when the ANDROID_* secrets exist; without them a debug-signed APK is
 # attached and a notice explains it. Never fails the release because of signing. Release candidates (-rc) are skipped.
+# APP1b2: a SIGNED app is also copied to the production server (~/pos/app/allinone-pos.apk + version.txt, the one before
+# kept as allinone-pos-previous.apk); Caddy serves it at /app/allinone-pos.apk and GET /api/app/android names its version.
+# Debug-signed apps are never copied (each build has another key, so tablets could not update over them).
 on:
   push:
     tags: ['v*.*.*']
@@ -17,6 +20,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      signed: ${{ steps.sign.outputs.signed }}
     env:
       ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -78,7 +84,7 @@ jobs:
             echo "keystore=$RUNNER_TEMP/aio-release.jks" >> "$GITHUB_OUTPUT"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No Android signing secrets yet, so the attached app is debug-signed. See docs/android-app.md to add the keystore."
+            echo "::notice::No Android signing secrets yet, so the attached app is debug-signed and is not put on the server. See docs/android-app.md to add the keystore."
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Unit tests
@@ -127,3 +133,48 @@ jobs:
       - name: Remove the keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/aio-release.jks"
+
+  server:
+    needs: apk
+    if: needs.apk.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      VERSION: ${{ needs.apk.outputs.version }}
+    steps:
+      - name: Copy the app to the server
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::notice::No production server secrets, so the app was not copied to the server."
+            exit 0
+          fi
+          apk="allinone-pos-$VERSION.apk"
+          if ! gh release download "v$VERSION" -R "$REPO" -p "$apk" -O "$RUNNER_TEMP/$apk" || [ ! -s "$RUNNER_TEMP/$apk" ]; then
+            echo "::warning::$apk is not on the GitHub release v$VERSION, so the server keeps its current app."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p ~/pos/app'
+          scp -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new "$RUNNER_TEMP/$apk" "$DEPLOY_USER@$DEPLOY_HOST:~/pos/app/allinone-pos.apk.new"
+          ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$VERSION" <<'REMOTE'
+          set -e
+          cd ~/pos/app
+          if [ -f allinone-pos.apk ] && [ "$(cat version.txt 2>/dev/null)" != "$1" ]; then mv -f allinone-pos.apk allinone-pos-previous.apk; fi
+          mv -f allinone-pos.apk.new allinone-pos.apk
+          chmod 644 allinone-pos.apk
+          printf '%s\n' "$1" > version.txt
+          REMOTE
+          echo "::notice::The server now offers app $VERSION at /app/allinone-pos.apk"
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy

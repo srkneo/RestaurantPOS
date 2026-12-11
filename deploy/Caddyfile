@@ -12,6 +12,15 @@
 		-Server
 	}
 
+	# APP1b2: the Android app download. The Android release workflow copies the signed app to ./app on the server
+	# (mounted at /srv/app); 404 until there is one.
+	handle /app/allinone-pos.apk {
+		root * /srv
+		header Content-Type application/vnd.android.package-archive
+		header Cache-Control no-cache
+		file_server
+	}
+
 	# The API gets the visitor's real address (X-Forwarded-For), which the sign-in limit needs.
 	@api path /api/* /health /health/* /orderHub /orderHub/*
 	handle @api {
