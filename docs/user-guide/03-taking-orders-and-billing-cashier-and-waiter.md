@@ -32,6 +32,8 @@ On a PC or laptop the POS works fully from the keyboard. Letters, **+**, **-** a
 
 On a laptop the F-keys may need the **Fn** key; the Ctrl keys do the same. Buttons and boxes show their key in small text (for example *Place order F8*). Turn this on or off for each device with **Show shortcut hints on this device** in the F1 window: it is on by default on a PC with a mouse and off on phones and tablets. The keys work in the Chrome browser, the shop PC edition and the Android app with a keyboard.
 
+Every key for every screen (windows, bill window, Orders page, Alt+P / O / K / R) and a printable cheat sheet: [Keyboard shortcuts](keyboard-shortcuts.md).
+
 ## Taking a dine-in order
 
 1. Order type: **Dine-in**.

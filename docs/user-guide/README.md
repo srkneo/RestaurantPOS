@@ -25,6 +25,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 
 ## What is new
 
+- **v2.5.15 (coming)**: the whole POS works without a mouse: [Keyboard shortcuts](keyboard-shortcuts.md) for the POS screen, every window, the bill window, the Orders page and Alt+P / O / K / R between pages, with a printable cheat sheet.
 - **v2.5.14 (9 Dec 2026)**: kitchen screen with a TV remote or keyboard (arrows, OK, 1-9) and the screen stays on; one printer on the shop PC for every phone (shop PC edition); web side of the Android app printer.
 - **v2.5.13 (8 Dec 2026)**: print straight to a Bluetooth (BLE) printer from Chrome on Android or a PC, or to a USB or paired Bluetooth printer on a Windows computer (**Printer on this device → Choose printer**).
 - **v2.5.12 (8 Dec 2026)**: paste (Ctrl+V) or drag and drop a dish photo in Add/Edit item; Find photo previews show; POS tiles on PC keep name and price under photos; pair a kitchen screen with a 6-digit code (**Admin ▾ → Staff → Pair kitchen screen**).
@@ -58,6 +59,8 @@ Full list: [CHANGELOG](../CHANGELOG.md).
 [2. First-time setup for a new business (owner)](02-first-time-setup-for-a-new-restaurant-owner.md)
 
 [3. Taking orders and billing (cashier and waiter)](03-taking-orders-and-billing-cashier-and-waiter.md)
+
+[Keyboard shortcuts (work without a mouse, with a printable cheat sheet)](keyboard-shortcuts.md)
 
 [4. Kitchen screen and token screen](04-kitchen-screen-and-token-screen.md)
 
