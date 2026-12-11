@@ -8,6 +8,7 @@ import Icon from '../ui/Icon';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import MenuOptionsDialog from './MenuOptionsDialog';
 import ComboDialog from './ComboDialog';
+import AddOnGroupsDialog from './AddOnGroupsDialog';
 import RecipeDialog from './RecipeDialog';
 import StockLinkDialog from './StockLinkDialog';
 import PhotoSearchDialog from './PhotoSearchDialog';
@@ -72,6 +73,7 @@ export default function MenuPage() {
   const [optionsFor, setOptionsFor] = useState(null);
   const [stations, setStations] = useState([]);
   const [comboFor, setComboFor] = useState(null);
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [recipeFor, setRecipeFor] = useState(null);
   const [stockLinkFor, setStockLinkFor] = useState(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -448,6 +450,14 @@ export default function MenuPage() {
             )}
           </section>
 
+          <section className="pos-card pos-menu-cats" aria-labelledby="menu-addon-title">
+            <div className="d-flex justify-content-between align-items-center gap-2">
+              <h2 id="menu-addon-title" className="h5 mb-0">{t('addon.section')}</h2>
+              <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => setGroupsOpen(true)}>{t('addon.manage')}</button>
+            </div>
+            <p className="pos-hint mb-0">{t('addon.sectionHint')}</p>
+          </section>
+
           {items.length > 0 && (
             <div className="d-flex flex-wrap align-items-end gap-2">
               <div>
@@ -636,6 +646,7 @@ export default function MenuPage() {
 
       <MenuOptionsDialog item={optionsFor} onClose={() => setOptionsFor(null)} />
       <ComboDialog item={comboFor} items={items} onClose={() => setComboFor(null)} />
+      <AddOnGroupsDialog open={groupsOpen} onClose={() => setGroupsOpen(false)} />
       <RecipeDialog item={recipeFor} onClose={() => setRecipeFor(null)} />
       <StockLinkDialog item={stockLinkFor} onClose={() => setStockLinkFor(null)} />
       <PhotoSearchDialog

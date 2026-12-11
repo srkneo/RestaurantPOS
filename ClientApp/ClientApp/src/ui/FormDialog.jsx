@@ -4,7 +4,8 @@ import DialogHeader from './DialogHeader';
 
 // Dialog with a form: fields as children, Save and Cancel buttons. Escape cancels.
 // size: 'normal' for forms, 'wide' for tables and row editors. hideCancel: one button only (read-only pop-ups).
-export default function FormDialog({ open, title, submitLabel, busy = false, error, onCancel, onSubmit, children, size = 'normal', hideCancel = false }) {
+// submitDisabled: the main button stays off until the form is complete (ADD1b: add-on group Min not met yet).
+export default function FormDialog({ open, title, submitLabel, busy = false, error, onCancel, onSubmit, children, size = 'normal', hideCancel = false, submitDisabled = false }) {
   const t = useT();
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function FormDialog({ open, title, submitLabel, busy = false, err
         {error && <p className="text-danger mb-0" role="alert">{error}</p>}
         <div className="pos-dialog-actions mt-0">
           {!hideCancel && <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>{t('common.cancel')}</button>}
-          <button type="submit" className="btn btn-primary" disabled={busy}>{submitLabel ?? t('common.confirm')}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || submitDisabled}>{submitLabel ?? t('common.confirm')}</button>
         </div>
       </form>
     </div>

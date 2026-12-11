@@ -23,7 +23,10 @@ import PrinterSetupBanner from '../print/PrinterSetupBanner';
 const MAX_QTY = 99;
 
 // One order line per item, size and set of extras.
-const lineKey = (id, variantId, addOnIds) => `${id}|${variantId ?? ''}|${[...(addOnIds ?? [])].sort((a, b) => a - b).join(',')}`;
+const idList = (ids) => [...(ids ?? [])].sort((a, b) => a - b).join(',');
+// ADD1b: the add-on group choices (choiceIds) are part of the line too.
+const lineKey = (id, variantId, addOnIds, choiceIds) => `${id}|${variantId ?? ''}|${idList(addOnIds)}|${idList(choiceIds)}`;
+const hasOptions = (item) => (item.variants?.length ?? 0) > 0 || (item.addOns?.length ?? 0) > 0 || (item.groups?.length ?? 0) > 0;
 const ALL = '__all__';
 const FAVOURITES = '__favourites__';
 
@@ -207,8 +210,9 @@ const POSMenu = () => {
         setCustomerName(order.customerName || '');
         setCustomerPhone(order.customerPhone || '');
         setCart(order.items.map((i) => ({
-          key: lineKey(i.menuItemId, i.variantId, i.addOnIds), id: i.menuItemId, name: i.itemName, price: Number(i.unitPrice),
-          quantity: i.quantity, note: i.note || '', variantId: i.variantId ?? null, addOnIds: i.addOnIds ?? [], options: i.options ?? null, measure: i.measure ?? null,
+          key: lineKey(i.menuItemId, i.variantId, i.addOnIds, i.choiceIds), id: i.menuItemId, name: i.itemName, price: Number(i.unitPrice),
+          quantity: i.quantity, note: i.note || '', variantId: i.variantId ?? null, addOnIds: i.addOnIds ?? [], choiceIds: i.choiceIds ?? [],
+          options: i.options ?? null, measure: i.measure ?? null,
         })));
       } catch {
         if (active) showToast(tRef.current('common.error'), 'error');
@@ -244,10 +248,10 @@ const POSMenu = () => {
 
   // Adds one of a line (item, size and extras). The same item with another size or other extras is its own line.
   const addLine = (line) => {
-    const key = lineKey(line.id, line.variantId, line.addOnIds);
+    const key = lineKey(line.id, line.variantId, line.addOnIds, line.choiceIds);
     setCart((prev) => {
       const found = prev.find((l) => l.key === key);
-      if (!found) return [...prev, { variantId: null, addOnIds: [], options: null, ...line, key, quantity: 1, note: '' }];
+      if (!found) return [...prev, { variantId: null, addOnIds: [], choiceIds: [], options: null, ...line, key, quantity: 1, note: '' }];
       if (found.quantity >= MAX_QTY) return prev;
       return prev.map((l) => (l.key === key ? { ...l, quantity: l.quantity + 1 } : l));
     });
@@ -261,7 +265,7 @@ const POSMenu = () => {
   // Tapping an item: straight into the order, or first the size and extras when it has any.
   const tapItem = (item) => {
     if (item.sellUnit === 'kg' || item.sellUnit === 'litre') { setWeighing(item); return; }
-    if ((item.variants?.length ?? 0) > 0 || (item.addOns?.length ?? 0) > 0) {
+    if (hasOptions(item)) {
       setChoosing(item);
       return;
     }
@@ -280,7 +284,7 @@ const POSMenu = () => {
     if (!item) { setCodeError(t('pos.shortCode.unknown', { code: match[2] })); return; }
     setCodeError('');
     setCodeText('');
-    const opensDialog = item.sellUnit === 'kg' || item.sellUnit === 'litre' || (item.variants?.length ?? 0) > 0 || (item.addOns?.length ?? 0) > 0;
+    const opensDialog = item.sellUnit === 'kg' || item.sellUnit === 'litre' || hasOptions(item);
     const times = opensDialog ? 1 : qty;
     for (let n = 0; n < times; n += 1) tapItem(item);
   };
@@ -300,6 +304,7 @@ const POSMenu = () => {
     menuItemId: l.id, quantity: l.quantity, note: l.note?.trim() || null,
     ...(l.variantId ? { variantId: l.variantId } : {}),
     ...(l.addOnIds?.length ? { addOnIds: l.addOnIds } : {}),
+    ...(l.choiceIds?.length ? { choiceIds: l.choiceIds } : {}),
     ...(l.measure ? { measure: l.measure } : {}),
   }));
 

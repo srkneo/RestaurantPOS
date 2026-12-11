@@ -18,6 +18,7 @@ Known failure patterns in the task queue and how to fix them. Claude adds to thi
 - An old test fixture lacks a new settings field, so a preset no longer matches: add the field to the fixture.
 - TestAuthHandler gives one role per request (X-Test-Role). For a user with two roles add X-Test-Extra-Role (TestAuthHandler supports it once SUP1 is merged). Authorization runs before custom middleware, so a test user without the endpoint's role gets 403 with an empty body.
 - Spec snippets must be correct code: never refer to a variable outside its scope (WT2: `prev` used outside the setCart callback).
+- POST /api/orders/{id}/bill answers 201 Created (not 200): test helpers that make a bill assert HttpStatusCode.Created (ADD1a, 11 Dec: 4 tests failed, server code was right).
 - Tests that sell and then read "today" (shifts, day report, expenses) fail when CI runs at the business-day start hour (4 AM IST = 22:30 UTC): the shift and its bills land in different business days (FIX1, DayCloseTests). New tests of that kind call `TestBusinessDay.AwayFromDayStart(factory)` or set `outlet.BusinessDayStartHour = TestBusinessDay.SafeStartHour(outlet.TimeZone, DateTime.UtcNow);` in their Build().
 - A PR the PC passed but that shows `NOT merged (OPEN)` usually failed a GitHub check; this run cannot read GitHub, so tell Mahesh and fix the cause as a task.
 
@@ -175,3 +176,4 @@ An e2e test searched the POS for the category name ("Fav {id}") and expected dis
 - E2E spec names (CI2b): every task's Playwright file is e2e/tests/<task id in lower case>-<words>.spec.ts (e.g. kdsr3-call-again.spec.ts for KDSR3). If GitHub e2e fails on a bundle, runner2 reverts only the tasks whose spec files failed, pushes, and merges the rest (summary "PARTIAL: e2e failed in X"). If an older spec fails, it cannot tell which task broke it: the whole PR stays NOT merged.
 - Test-before-code order (10 Dec, PRN5ad): every step with check: frontend/backend runs ALL tests. A test file for code that comes in a LATER step must be written in that later step (same step as its code), never in an earlier tests step, or the earlier step fails.
 - Sonar fix for an OPEN PR (10 Dec, PRN5af): write a small file on the SAME branch with one new step name (e.g. PRN5af-code); done steps of that branch are skipped, the new commit updates the existing PR. Never re-queue the old file for it. Sonar issue details are not reachable from Claude's shell: ask Mahesh for a screenshot of the PR's Sonar issues page.
+
