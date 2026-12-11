@@ -921,6 +921,7 @@
   "about.sendEmail": "Email",
   "about.copy": "Copy details",
   "about.copied": "Details copied. Paste them in your message to support.",
+  "about.androidApp": "Android app",
   "about.copyFailed": "Could not copy. Select the details and copy them by hand.",
   "about.noContact": "Support contact details are not set up yet.",
   "about.openSource": "Open-source software",

@@ -1351,6 +1351,7 @@
   "about.sendEmail": "ईमेल",
   "about.copy": "जानकारी कॉपी करें",
   "about.copied": "जानकारी कॉपी हो गई। सपोर्ट को भेजे संदेश में पेस्ट करें।",
+  "about.androidApp": "Android ऐप",
   "about.copyFailed": "कॉपी नहीं हो सका। जानकारी चुनकर हाथ से कॉपी करें।",
   "about.noContact": "सपोर्ट की संपर्क जानकारी अभी सेट नहीं है।",
   "about.openSource": "ओपन-सोर्स सॉफ़्टवेयर",

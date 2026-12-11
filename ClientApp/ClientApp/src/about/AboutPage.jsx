@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
-import { loadAbout, telLink, versionText, whatsAppLink } from './about';
+import { loadAbout, loadAndroidApp, telLink, versionText, whatsAppLink } from './about';
 import { LICENCES } from './licences';
 import '../components/OrderHistory.css';
 
@@ -13,6 +13,8 @@ export default function AboutPage() {
   const { showToast } = useToast();
   const [about, setAbout] = useState(null);
   const [loadState, setLoadState] = useState('loading');
+  // APP1b2: the Android app download, only when the server has one.
+  const [androidApp, setAndroidApp] = useState(null);
 
   const load = useCallback(async () => {
     setLoadState('loading');
@@ -28,6 +30,16 @@ export default function AboutPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    let alive = true;
+    void loadAndroidApp().then((app) => {
+      if (alive) setAndroidApp(app);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const rows = about
     ? [
@@ -76,6 +88,12 @@ export default function AboutPage() {
                 </React.Fragment>
               ))}
             </dl>
+            {androidApp && (
+              <p className="mb-0 mt-3 d-flex flex-wrap align-items-center gap-2">
+                <a className="btn btn-outline-success px-4" href={androidApp.url} download>{t('about.androidApp')}</a>
+                <span className="text-body-secondary">{versionText(androidApp.version)}</span>
+              </p>
+            )}
           </div>
           {!about.phone && !about.email && <p className="text-body-secondary mb-0">{t('about.noContact')}</p>}
           <div className="d-flex flex-wrap gap-2">

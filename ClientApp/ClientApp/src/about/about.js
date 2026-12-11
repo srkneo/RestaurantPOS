@@ -27,6 +27,22 @@ export const versionText = (version) => (/^\d/.test(version || '') ? `v${version
 // tel: links need digits and an optional leading +.
 export const telLink = (phone) => `tel:${String(phone || '').replace(/[^\d+]/g, '')}`;
 
+// APP1b2: the Android app on this server ({ version, url } from GET /api/app/android), or null when there is none.
+// Only a release number and a download under /app/ on this same site are accepted.
+export async function loadAndroidApp() {
+  try {
+    const res = await fetch('/api/app/android');
+    if (!res.ok) return null;
+    const data = await res.json();
+    const version = String(data?.version || '');
+    const url = String(data?.url || '');
+    if (!/^\d+\.\d+\.\d+$/.test(version) || !/^\/app\/[a-z0-9.-]+\.apk$/.test(url) || url.includes('..')) return null;
+    return { version, url };
+  } catch {
+    return null;
+  }
+}
+
 // wa.me needs the country code and digits only; a 10-digit Indian number gets 91 in front.
 export function whatsAppLink(number) {
   const digits = String(number || '').replace(/\D/g, '');
