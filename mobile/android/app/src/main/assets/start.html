@@ -14,6 +14,11 @@
   .hint { font-size: 14px; color: #b9c7c0; margin: 0; }
   .error { color: #ff9c8a; margin: 0; min-height: 1em; }
   .link { background: none; color: #5fd9a6; padding: 4px; font-weight: 400; }
+  .lock { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #2b3a34; padding-top: 14px; }
+  .lock[hidden] { display: none; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row input { width: 22px; height: 22px; padding: 0; margin: 0; }
+  select { font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid #5fd9a6; background: #1c2622; color: #f2f5f3; }
 </style>
 </head>
 <body>
@@ -25,6 +30,11 @@
   <p class="error" id="error" role="alert"></p>
   <button id="open" type="button"></button>
   <button id="change" class="link" type="button" hidden></button>
+  <section class="lock" id="lock" hidden>
+    <label class="row"><input type="checkbox" id="lockOn"> <span id="lockLabel"></span></label>
+    <label class="row"><span id="lockAfter"></span> <select id="lockMinutes"></select></label>
+    <p class="error" id="lockError" role="alert"></p>
+  </section>
 </main>
 <script>
   // APP1a2 start screen: the POS address is asked once and saved by the app (window.AioApp).
@@ -57,6 +67,65 @@
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') open(); });
   input.addEventListener('input', function () { if (timer) { clearTimeout(timer); timer = null; error.textContent = ''; } });
   change.addEventListener('click', function () { if (timer) clearTimeout(timer); timer = null; error.textContent = ''; change.hidden = true; input.focus(); });
+
+  // APP2: Lock the app with fingerprint (this phone only; the app hides it on a TV and below Android 10).
+  const LOCK_TEXT = {
+    en: { on: 'Lock the app with fingerprint', after: 'Lock after', min: '{n} minutes', noLock: 'Set a screen lock (PIN, pattern or fingerprint) on this phone first.', notConfirmed: 'Not switched on: the fingerprint was not confirmed.' },
+    gu: { on: 'ફિંગરપ્રિન્ટથી એપ લૉક કરો', after: 'આટલા સમય પછી લૉક', min: '{n} મિનિટ', noLock: 'પહેલા આ ફોનમાં સ્ક્રીન લૉક (PIN, પેટર્ન અથવા ફિંગરપ્રિન્ટ) સેટ કરો.', notConfirmed: 'ચાલુ ન થયું: ફિંગરપ્રિન્ટની પુષ્ટિ ન થઈ.' },
+    hi: { on: 'फिंगरप्रिंट से ऐप लॉक करें', after: 'इतने समय बाद लॉक', min: '{n} मिनट', noLock: 'पहले इस फ़ोन में स्क्रीन लॉक (PIN, पैटर्न या फिंगरप्रिंट) लगाएँ।', notConfirmed: 'चालू नहीं हुआ: फिंगरप्रिंट की पुष्टि नहीं हुई।' }
+  };
+  const L = LOCK_TEXT[lang] || LOCK_TEXT.en;
+  const lockBox = document.getElementById('lock');
+  const lockOn = document.getElementById('lockOn');
+  const lockMinutes = document.getElementById('lockMinutes');
+  const lockError = document.getElementById('lockError');
+
+  function readLockInfo() {
+    if (!app || !app.lockInfo) return null;
+    try {
+      return JSON.parse(app.lockInfo());
+    } catch (err) {
+      console.warn('lockInfo', err);
+      return null;
+    }
+  }
+
+  // Touching the lock setting stops the saved address from opening by itself.
+  function stopAutoOpen() {
+    if (timer) { clearTimeout(timer); timer = null; error.textContent = ''; }
+  }
+
+  function saveLock() {
+    stopAutoOpen();
+    lockError.textContent = '';
+    const result = app.setLock(lockOn.checked, Number.parseInt(lockMinutes.value, 10));
+    if (result === 'asking') { lockOn.disabled = true; return; }
+    if (result === 'nolock') { lockOn.checked = false; lockError.textContent = L.noLock; }
+  }
+
+  // Called by the app after the fingerprint asked when switching the lock on.
+  window.aioLockSaved = function (result) {
+    lockOn.disabled = false;
+    if (result !== 'ok') { lockOn.checked = false; lockError.textContent = L.notConfirmed; }
+  };
+
+  const lockState = readLockInfo();
+  if (lockState && lockState.available === true) {
+    [1, 5, 15, 30].forEach(function (n) {
+      const option = document.createElement('option');
+      option.value = String(n);
+      option.textContent = L.min.replace('{n}', String(n));
+      lockMinutes.appendChild(option);
+    });
+    document.getElementById('lockLabel').textContent = L.on;
+    document.getElementById('lockAfter').textContent = L.after;
+    lockOn.checked = lockState.on === true;
+    lockMinutes.value = String(lockState.minutes || 5);
+    lockBox.hidden = false;
+    lockOn.addEventListener('change', saveLock);
+    lockMinutes.addEventListener('change', function () { if (lockOn.checked) saveLock(); else stopAutoOpen(); });
+    lockBox.addEventListener('focusin', stopAutoOpen);
+  }
 
   // A saved address opens by itself after a moment, unless the owner wants to change it (back button from the POS).
   if (saved && location.search.indexOf('change=1') < 0) {
