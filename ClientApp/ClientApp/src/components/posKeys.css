@@ -18,3 +18,6 @@
 .pos-screen .pos-item:focus-visible,
 .pos-screen .pos-chip:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
 .pos-keys-table kbd { white-space: nowrap; }
+/* KEY1b: windows take the focus when they open (no ring on the whole window); the order row picked with the arrows. */
+.pos-dialog:focus { outline: none; }
+.pos-page tr[data-order-id]:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: -3px; }

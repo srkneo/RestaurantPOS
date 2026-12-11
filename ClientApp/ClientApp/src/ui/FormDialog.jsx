@@ -1,27 +1,48 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useT } from '../i18n/I18nContext';
 import DialogHeader from './DialogHeader';
+import '../components/posKeys.css';
 
 // Dialog with a form: fields as children, Save and Cancel buttons. Escape cancels.
 // size: 'normal' for forms, 'wide' for tables and row editors. hideCancel: one button only (read-only pop-ups).
 // submitDisabled: the main button stays off until the form is complete (ADD1b: add-on group Min not met yet).
+// KEY1b (Mahesh, 11 Dec): the form takes the keyboard focus when it opens (unless a field already has it), Tab moves
+// between its fields, and Enter outside a field presses the main button (inside a field the browser already does that;
+// a button keeps its own Enter, a text area takes a new line). A switched-off main button ignores Enter too.
 export default function FormDialog({ open, title, submitLabel, busy = false, error, onCancel, onSubmit, children, size = 'normal', hideCancel = false, submitDisabled = false }) {
   const t = useT();
+  const formRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const form = formRef.current;
+    if (form && !form.contains(document.activeElement)) form.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') onCancel?.();
+      if (e.key === 'Escape') {
+        onCancel?.();
+        return;
+      }
+      if (e.key !== 'Enter' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      const form = formRef.current;
+      if (!form || (e.target !== form && form.contains(e.target))) return;
+      e.preventDefault();
+      if (busy || submitDisabled) return;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else onSubmit?.();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  }, [open, onCancel, onSubmit, busy, submitDisabled]);
 
   if (!open) return null;
 
   return (
     <div className="pos-overlay">
-      <form className={`pos-dialog${size === 'wide' ? ' pos-dialog-wide' : ''} d-flex flex-column gap-3`} role="dialog" aria-modal="true" aria-labelledby="pos-form-title" noValidate
+      <form ref={formRef} tabIndex={-1} className={`pos-dialog${size === 'wide' ? ' pos-dialog-wide' : ''} d-flex flex-column gap-3`} role="dialog" aria-modal="true" aria-labelledby="pos-form-title" noValidate
         onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }}>
         <DialogHeader id="pos-form-title" title={title} onClose={onCancel} />
         {children}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
@@ -11,6 +11,8 @@ import { formatMoney, parseServerDate } from '../ui/format';
 import { useCapabilities } from '../CapabilityContext';
 import { printDocument } from '../print/directPrint';
 import './OrderHistory.css';
+import './posKeys.css';
+import { orderKeyAction } from './dialogKeys';
 
 const REASONS = ['reasonCustomerLeft', 'reasonWrongOrder', 'reasonOutOfStock', 'reasonOther'];
 const OPEN = ['Received', 'Preparing', 'Ready', 'Served'];
@@ -259,6 +261,40 @@ const OrderHistory = () => {
   const { page, pageCount, pageItems, setPage, total, pageSize, setPageSize } = usePaged(filtered, 20, 'orders');
   const pager = <Pager page={page} pageCount={pageCount} total={total} onPage={setPage} pageSize={pageSize} onPageSize={setPageSize} />;
 
+  // KEY1b (Mahesh, 11 Dec): Down from the search box picks the first order, Up/Down move between orders, Enter or B opens
+  // the order's bill, H = the green Food delivered / Handed over button. Only what the row's buttons allow; nothing
+  // happens while a window is open or while typing.
+  const keyRef = useRef(null);
+  keyRef.current = (e) => {
+    if (document.querySelector('[aria-modal="true"]')) return;
+    const action = orderKeyAction(e);
+    if (!action) return;
+    const rows = [...document.querySelectorAll('tr[data-order-id]')];
+    const row = e.target?.closest?.('tr[data-order-id]') ?? null;
+    if (action === 'next' || action === 'prev') {
+      if (rows.length === 0) return;
+      const at = rows.indexOf(row);
+      const next = at < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, at + (action === 'next' ? 1 : -1)));
+      rows[next].focus();
+      e.preventDefault();
+      return;
+    }
+    const order = row ? pageItems.find((o) => String(o.id) === row.dataset.orderId) : null;
+    if (!order) return;
+    if (action === 'bill' && order.status !== 'Cancelled') {
+      e.preventDefault();
+      setBillOrderId(order.id);
+    } else if (action === 'done' && showKitchenOrTokens && CAN_FINISH.includes(order.status)) {
+      e.preventDefault();
+      markDone(order);
+    }
+  };
+  useEffect(() => {
+    const onKey = (e) => keyRef.current?.(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   return (
     <main className="pos-page">
       <div className="pos-page-head">
@@ -305,7 +341,7 @@ const OrderHistory = () => {
                   ? t('pos.takeawayName', { name: order.customerName || '' })
                   : t('pos.tableName', { number: order.table?.tableNumber ?? order.tableId });
                 return (
-                  <tr key={order.id}>
+                  <tr key={order.id} data-order-id={order.id} tabIndex={0}>
                     <td className="fw-bold">{order.tokenNumber}</td>
                     <td className="text-nowrap">{where}</td>
                     <td>

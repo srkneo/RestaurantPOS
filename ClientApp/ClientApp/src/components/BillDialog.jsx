@@ -12,6 +12,8 @@ import DialogHeader from '../ui/DialogHeader';
 import { useCapabilities } from '../CapabilityContext';
 import { printDocument } from '../print/directPrint';
 import { autoPrintAllowed, claimBillAutoPrint } from '../print/autoPrint';
+import { billKeyAction } from './dialogKeys';
+import './posKeys.css';
 
 export const METHODS = ['Cash', 'Upi'];
 const VOID_ROLES = ['manager', 'admin'];
@@ -84,6 +86,10 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [askWhatsApp, setAskWhatsApp] = useState(false);
   const [waPhone, setWaPhone] = useState('');
   const [waError, setWaError] = useState('');
+  // KEY1b: the window itself (takes the focus when it opens), the key handler of this render, a box to focus next.
+  const dialogRef = useRef(null);
+  const keyRef = useRef(null);
+  const [focusField, setFocusField] = useState(null);
 
   // PRN5b: a bill seen unpaid in this window and then paid in full prints by itself once (device setting, direct printer,
   // not for waiters); opening an already paid bill never prints it.
@@ -160,16 +166,26 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     load();
   }, [orderId, load]);
 
+  // KEY1b: keys of the bill window (dialogKeys.js); keyRef is set on every render below, so it sees the current bill.
   useEffect(() => {
     if (orderId == null) return undefined;
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      if (askWhatsApp) { setAskWhatsApp(false); return; }
-      onClose?.();
-    };
+    const onKey = (e) => keyRef.current?.(e);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [orderId, askWhatsApp, onClose]);
+  }, [orderId]);
+
+  // KEY1b: the window takes the keyboard focus when it opens, so Enter and the letter keys work at once.
+  useEffect(() => {
+    if (orderId == null) return;
+    const box = dialogRef.current;
+    if (box && !box.contains(document.activeElement)) box.focus();
+  }, [orderId]);
+
+  useEffect(() => {
+    if (!focusField) return;
+    document.getElementById(focusField)?.focus();
+    setFocusField(null);
+  }, [focusField]);
 
   if (orderId == null) return null;
 
@@ -391,10 +407,57 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     }
   };
 
+  // KEY1b (Mahesh, 11 Dec): C Cash, U UPI, a digit starts Cash received, Enter = the main button of what is open, P Print,
+  // W WhatsApp, D discount (before the bill is made), Esc closes. Each key runs the same function as its button and only
+  // when that button is on screen; the WhatsApp number, void, reprint PIN and credit note parts take only Enter and Esc.
+  const payOpen = stage === 'pay' && bill?.status === 'Unpaid' && due > 0;
+  const mainKey = () => {
+    if (askWhatsApp) { sendWhatsAppWithNumber(); return true; }
+    if (askReprint && bill) { approveReprint(); return true; }
+    if (voiding) { confirmVoid(); return true; }
+    if (stage === 'create') { createBill(); return true; }
+    if (payOpen && !cashTooLow) { pay(); return true; }
+    return false;
+  };
+  const billKeys = {
+    main: mainKey,
+    cash: () => { if (!payOpen) return false; setMethod('Cash'); return true; },
+    upi: () => { if (!payOpen) return false; setMethod('Upi'); return true; },
+    print: () => { if (stage !== 'pay' || !bill) return false; printBill(); return true; },
+    whatsapp: () => { if (stage !== 'pay' || !bill || bill.status === 'Void') return false; handleWhatsAppClick(); return true; },
+    discount: () => {
+      if (stage !== 'create') return false;
+      if (discountMode === 'none') setDiscountMode('amount');
+      setFocusField('bill-discount');
+      return true;
+    },
+  };
+  const typeCash = (digit) => {
+    const box = payOpen && method === 'Cash' ? document.getElementById('bill-tendered') : null;
+    if (!box) return false;
+    box.focus();
+    setTendered(digit);
+    setError('');
+    return true;
+  };
+  keyRef.current = (e) => {
+    const action = billKeyAction(e);
+    if (!action) return;
+    if (action === 'close') {
+      if (askWhatsApp) setAskWhatsApp(false);
+      else onClose?.();
+      return;
+    }
+    if (busy || crediting) return;
+    if ((askWhatsApp || voiding || askReprint) && action !== 'main') return;
+    const done = action.startsWith('digit:') ? typeCash(action.slice('digit:'.length)) : billKeys[action]?.() === true;
+    if (done) e.preventDefault();
+  };
+
   return (
     <>
     <div className="pos-overlay">
-      <div className="pos-dialog pos-bill-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="bill-title">
+      <div ref={dialogRef} tabIndex={-1} className="pos-dialog pos-bill-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="bill-title">
         <DialogHeader id="bill-title" title={bill ? t('bill.titleNumber', { number: bill.invoiceNumber }) : t('bill.title')} onClose={onClose} />
 
         {stage === 'loading' && <StateMessage kind="loading" />}

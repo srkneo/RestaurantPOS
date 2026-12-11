@@ -24,6 +24,7 @@ export default function ShortcutHelpDialog({ open, keys, hints, onHints, onClose
           </table>
         </div>
         <p className="small text-body-secondary mb-0">{t('keys.laptop')}</p>
+        <p className="small mb-0"><a href="/help#help-keys">{t('keys.fullList')}</a></p>
         <div className="form-check">
           <input id="pos-key-hints" type="checkbox" className="form-check-input" checked={hints} onChange={(e) => onHints(e.target.checked)} />
           <label htmlFor="pos-key-hints" className="form-check-label">{t('keys.showHints')}</label>

@@ -1,0 +1,92 @@
+# Keyboard shortcuts (work without a mouse)
+
+On a PC or laptop AllInOne POS works fully from the keyboard: the Chrome browser, the shop PC edition and the Android app with a keyboard.
+
+Rules for every key:
+
+- Every key does exactly what its button does, with the same checks: a waiter gets no bill keys, and a feature that is off has no key.
+- Letters, digits, **+**, **-** and **Delete** do nothing while the cursor is in a box (search, short code, customer name, note, amounts), so typing is never taken as a key. F-keys, **Ctrl** keys and **Alt** keys work everywhere.
+- On a laptop the F-keys may need the **Fn** key; the Ctrl keys do the same: **Ctrl+Enter** = F8, **Ctrl+Shift+Enter** = F9, **Ctrl+B** = F10, **Ctrl+F** = F3.
+- The keys never take keys the browser needs (Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+R, Ctrl+L, Ctrl+P, F5, F11, F12, Alt+F, Alt+E).
+
+## POS screen
+
+| Key | Does |
+|---|---|
+| **F2** or **/** | go to the Short code box (type the code, **Enter**; **3*code** adds 3) |
+| **F3** or **Ctrl+F** | go to the menu search |
+| **Down arrow** (in search or short code) | move into the dish tiles: arrow keys move, **Enter** adds the dish, **Esc** (or Up from the top row) goes back |
+| **Alt+1** ... **Alt+9** | category 1 to 9 (**Alt+0** = All) |
+| **F4** | switch Dine-in / Takeaway |
+| **F6** | choose table: type the table number and press **Enter** |
+| **Ctrl+Up** / **Ctrl+Down** | pick a line of the order (it gets a green outline) |
+| **+** / **-** | one more / one less of the picked line |
+| **Delete** | remove the picked line |
+| **N** | note on the picked line |
+| **F8** or **Ctrl+Enter** | Place order (KOT) |
+| **F9** or **Ctrl+Shift+Enter** | Place order and print the bill (not for waiters) |
+| **F10** or **Ctrl+B** | bill / pay window of this order (not for waiters) |
+| **F1** or **?** | the list of these keys, with a link to this page |
+
+## Every window (pop-up)
+
+| Key | Does |
+|---|---|
+| **Enter** | the main button (Save, Add, Confirm). Inside a note box Enter starts a new line; on a button Enter presses that button |
+| **Esc** | Cancel / close, nothing is changed |
+| **Tab** / **Shift+Tab** | next / previous field |
+| **1** ... **9** (Size window) | pick size 1 to 9 (a sold-out size is skipped) |
+| **Space** (Size window) | tick or untick the add-on or choice that has the focus; the group rules (Choose 1, Up to 3) still apply |
+| **Enter** (How much? window) | add the amount typed in the box |
+| **Alt+1** ... **Alt+8** (How much? window) | quick amount button 1 to 8 (also **1** ... **8** when the cursor is not in the box) |
+
+## Bill window
+
+| Key | Does |
+|---|---|
+| **D** | before the bill is made: open the discount box (amount in ₹) |
+| **Enter** | Make bill; then Record payment |
+| **C** / **U** | Cash / UPI |
+| **0** ... **9** | start typing the cash received (the change shows at once) |
+| **P** | Print bill (a reprint still asks for the manager PIN) |
+| **W** | send the bill on WhatsApp |
+| **Esc** | close the window |
+
+In the WhatsApp number, void and reprint PIN boxes **Enter** presses their own button (Send, Void bill, Approve).
+
+## Orders page
+
+| Key | Does |
+|---|---|
+| **Down arrow** (in the search box) | pick the first order |
+| **Up** / **Down** | previous / next order |
+| **Enter** or **B** | open the bill window of the picked order |
+| **H** | Food delivered (dine-in) or Handed over (takeaway), only where that green button shows |
+
+## Anywhere after sign-in
+
+| Key | Does |
+|---|---|
+| **Alt+P** | POS |
+| **Alt+O** | Orders |
+| **Alt+K** | Kitchen screen (only with the kitchen screen feature) |
+| **Alt+R** | Reports (manager and owner) |
+
+A key opens only a page that your role and your business's features allow; otherwise nothing happens.
+
+## Show shortcut hints
+
+Buttons on the POS show their key in small text (for example *Place order F8*). Turn this on or off for each device with **Show shortcut hints on this device** in the F1 window: it is on by default on a PC with a mouse and off on phones and tablets.
+
+The same list is in the app under **? → Help → Keyboard shortcuts**, in English, Gujarati and Hindi.
+
+## Cheat sheet (print and stick near the counter)
+
+| POS | Bill window | Anywhere |
+|---|---|---|
+| **F2** short code · **F3** search | **D** discount · **Enter** make bill | **Alt+P** POS |
+| **Alt+1-9** category · **F4** dine-in/takeaway | **C** cash · **U** UPI | **Alt+O** Orders |
+| **F6** table · **Ctrl+Up/Down** pick line | digits = cash received | **Alt+K** Kitchen |
+| **+ / -** quantity · **Delete** remove · **N** note | **Enter** record payment | **Alt+R** Reports |
+| **F8** place order · **F9** order + print bill | **P** print · **W** WhatsApp | **Esc** close any window |
+| **F10** bill · **F1** help | **Esc** close | **Enter** main button |

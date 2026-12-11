@@ -67,6 +67,7 @@ import FrontPage from './components/FrontPage';
 import SubscriptionBanner from './licence/SubscriptionBanner';
 import SupportBanner from './ui/SupportBanner';
 import ErrorBoundary from './ui/ErrorBoundary';
+import GlobalKeys from './components/GlobalKeys';
 
 const POS_ROLES = ['cashier', 'manager', 'admin'];
 // Captain mode: waiters use only the POS screen (take orders, add rounds), never billing.
@@ -166,6 +167,7 @@ function Layout() {
   return (
     <>
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}
+      {!pathname.startsWith('/print') && !guest && <GlobalKeys />}
       {!hideHeader && <AppHeader />}
       <ErrorBoundary>
       <Routes>
