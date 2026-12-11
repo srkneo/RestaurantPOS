@@ -52,8 +52,8 @@ function Get-SonarPages([scriptblock]$Fetch, [string]$UrlWithoutPage, [string]$L
     $items = @($res.$ListName | Where-Object { $_ })
     foreach ($it in $items) { [void]$all.Add($it) }
     $total = 0
-    if ($res.paging -and $res.paging.total -ne $null) { $total = [int]$res.paging.total }
-    elseif ($res.total -ne $null) { $total = [int]$res.total }
+    if ($res.paging -and $null -ne $res.paging.total) { $total = [int]$res.paging.total }
+    elseif ($null -ne $res.total) { $total = [int]$res.total }
     if ($items.Count -eq 0 -or $all.Count -ge $total -or $all.Count -ge $script:MaxItems) { break }
     $page++
   }
