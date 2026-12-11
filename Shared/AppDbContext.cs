@@ -71,6 +71,8 @@ namespace POSSystem.Data
             modelBuilder.Entity<KitchenOrder>().HasIndex(o => new { o.TenantId, o.OutletId, o.Status });
             modelBuilder.Entity<KitchenOrder>().HasIndex(o => new { o.TenantId, o.OutletId, o.CreatedAt });
             modelBuilder.Entity<MenuItem>().HasIndex(m => new { m.TenantId, m.OutletId });
+            // SC1: one short code per outlet among the dishes that have one.
+            modelBuilder.Entity<MenuItem>().HasIndex(m => new { m.TenantId, m.OutletId, m.ShortCode }).IsUnique().HasFilter("\"ShortCode\" IS NOT NULL");
             modelBuilder.Entity<RestaurantTable>().HasIndex(t => new { t.TenantId, t.OutletId, t.TableNumber }).IsUnique();
             modelBuilder.Entity<MenuCategory>().HasIndex(c => new { c.TenantId, c.OutletId, c.SortOrder });
             modelBuilder.Entity<KitchenOrder>().HasIndex(o => new { o.TenantId, o.OutletId, o.BusinessDate, o.TokenNumber });

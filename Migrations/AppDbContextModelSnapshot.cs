@@ -17,7 +17,7 @@ namespace RestaurantPOS.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1958,6 +1958,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<string>("ShortCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
@@ -1988,6 +1992,10 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("OutletId");
 
                     b.HasIndex("TenantId", "OutletId");
+
+                    b.HasIndex("TenantId", "OutletId", "ShortCode")
+                        .IsUnique()
+                        .HasFilter("\"ShortCode\" IS NOT NULL");
 
                     b.ToTable("MenuItems");
                 });

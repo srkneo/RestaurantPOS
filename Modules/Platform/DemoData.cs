@@ -48,7 +48,9 @@ namespace POSSystem.Platform
                         return new MenuItem
                         {
                             Name = m.Name, Price = m.Price, Category = category.Name, CategoryId = category.Id, IsVeg = m.Veg,
-                            IsAvailable = true, TaxRate = 5m, SortOrder = i + 1, SellUnit = m.SellUnit
+                            IsAvailable = true, TaxRate = 5m, SortOrder = i + 1, SellUnit = m.SellUnit,
+                            // SC1: demo dishes get short codes 1, 2, 3 ... so the demo shows the Short code box.
+                            ShortCode = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)
                         };
                     }).ToList();
                     db.MenuItems.AddRange(items);

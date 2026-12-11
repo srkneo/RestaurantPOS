@@ -130,6 +130,19 @@ namespace POSSystem.Platform
             foreach (var row in items.Where(x => !keptItems.Contains(x))) row.IsDeleted = true;
             await db.SaveChangesAsync(ct);
 
+            // SC1: short codes are set in two saves, so the unique index never sees one code on two dishes while codes move.
+            var sc1CloudCodes = s.Items.ToDictionary(x => x.Id, x => x.ShortCode);
+            string? Sc1Code(MenuItem row) =>
+                keptItems.Contains(row) && row.CloudId is int sc1Id && sc1CloudCodes.TryGetValue(sc1Id, out var sc1Value) ? sc1Value : null;
+            var sc1Changed = items.Where(x => x.ShortCode != Sc1Code(x)).ToList();
+            if (sc1Changed.Count > 0)
+            {
+                foreach (var row in sc1Changed) row.ShortCode = null;
+                await db.SaveChangesAsync(ct);
+                foreach (var row in sc1Changed) row.ShortCode = Sc1Code(row);
+                await db.SaveChangesAsync(ct);
+            }
+
             var itemIds = items.Where(x => x.CloudId is not null).ToDictionary(x => x.CloudId!.Value, x => x.Id);
 
             var variants = await db.ItemVariants.IgnoreQueryFilters().Where(x => x.TenantId == tenant).ToListAsync(ct);
