@@ -33,6 +33,10 @@ namespace POSSystem.Models
         // FAV1: owner/manager favourite dishes appear first on the POS menu.
         public bool IsFavorite { get; set; }
 
+        // SC1: optional short code typed on the POS (A-Z and 0-9, stored in capitals); unique per outlet among dishes that have one.
+        [MaxLength(10)]
+        public string? ShortCode { get; set; }
+
         // GST rate in percent (restaurants usually 5).
         public decimal TaxRate { get; set; } = 5m;
 
