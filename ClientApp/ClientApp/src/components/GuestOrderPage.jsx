@@ -6,7 +6,9 @@ import StateMessage from '../ui/StateMessage';
 import { formatMoney, newClientId } from '../ui/format';
 import './GuestOrderPage.css';
 
-const lineKey = (id, variantId, addOnIds) => `${id}|${variantId ?? ''}|${[...(addOnIds ?? [])].sort((a, b) => a - b).join(',')}`;
+const idList = (ids) => [...(ids ?? [])].sort((a, b) => a - b).join(',');
+// ADD1b: the add-on group choices (choiceIds) are part of the line too.
+const lineKey = (id, variantId, addOnIds, choiceIds) => `${id}|${variantId ?? ''}|${idList(addOnIds)}|${idList(choiceIds)}`;
 
 // Guest page behind a table's QR code (/t/<token>): no sign-in. Menu, cart, send the order, call a waiter or ask for the bill.
 export default function GuestOrderPage() {
@@ -58,17 +60,17 @@ export default function GuestOrderPage() {
   };
 
   const addLine = (line) => {
-    const key = lineKey(line.id, line.variantId, line.addOnIds);
+    const key = lineKey(line.id, line.variantId, line.addOnIds, line.choiceIds);
     setCart((prev) => {
       const found = prev.find((l) => l.key === key);
       if (found) return prev.map((l) => (l.key === key ? { ...l, quantity: Math.min(l.quantity + 1, 30) } : l));
-      return [...prev, { variantId: null, addOnIds: [], options: null, ...line, key, quantity: 1 }];
+      return [...prev, { variantId: null, addOnIds: [], choiceIds: [], options: null, ...line, key, quantity: 1 }];
     });
     setMessage(null);
   };
 
   const tap = (item) => {
-    if ((item.variants?.length ?? 0) > 0 || (item.addOns?.length ?? 0) > 0) {
+    if ((item.variants?.length ?? 0) > 0 || (item.addOns?.length ?? 0) > 0 || (item.groups?.length ?? 0) > 0) {
       setChoosing(item);
       return;
     }
@@ -94,6 +96,7 @@ export default function GuestOrderPage() {
             menuItemId: l.id, quantity: l.quantity,
             ...(l.variantId ? { variantId: l.variantId } : {}),
             ...(l.addOnIds?.length ? { addOnIds: l.addOnIds } : {}),
+            ...(l.choiceIds?.length ? { choiceIds: l.choiceIds } : {}),
           })),
         }),
       });
