@@ -87,6 +87,7 @@ export default function MenuPage() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'soldout' | category id
   const [numbering, setNumbering] = useState(false); // SC1: numbering button busy
+  const [newDishTaxRate, setNewDishTaxRate] = useState(null); // GST1a3b: '18' at specified premises, read once
 
   const load = useCallback(async () => {
     try {
@@ -122,9 +123,20 @@ export default function MenuPage() {
     });
     setPhotoSearchOpen(false);
     setForm(item
-      ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece', shortCode: item.shortCode ?? '' }
-      : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece', shortCode: '' });
+      ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece', shortCode: item.shortCode ?? '', outsideGst: !!item.outsideGst }
+      : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: newDishTaxRate ?? '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece', shortCode: '', outsideGst: false });
     setDialog('item');
+    // GST1a3b: a specified premises outlet (hotel room above Rs 7,500 a day) starts new dishes at 18% GST.
+    if (!item && newDishTaxRate === null) {
+      fetch('/api/admin/billing-settings')
+        .then(async (r) => {
+          const data = r?.ok ? await r.json().catch(() => null) : null;
+          const rate = data && !Array.isArray(data) && data.taxMode === 'Regular' && data.specifiedPremises === true ? '18' : '5';
+          setNewDishTaxRate(rate);
+          if (rate !== '5') setForm((f) => (f.name === '' && f.price === '' && f.taxRate === '5' ? { ...f, taxRate: rate } : f));
+        })
+        .catch(() => setNewDishTaxRate('5'));
+    }
     if (photoSearchAvailable === null) {
       fetch(`${API}/photo-search?q=a`)
         .then(async (r) => {
@@ -302,6 +314,8 @@ export default function MenuPage() {
           stationId: form.stationId ? Number(form.stationId) : null,
           sellUnit: form.sellUnit || 'piece',
           shortCode: (form.shortCode ?? '').trim(),
+          // GST1a3b: sent when ticked, or when the tick is taken off a dish outside GST (left out = keep).
+          ...(form.outsideGst || current?.outsideGst ? { outsideGst: !!form.outsideGst } : {}),
         };
         res = current ? await send(`${API}/items/${current.id}`, 'PUT', body) : await send(`${API}/items`, 'POST', body);
       } else if (dialog === 'station') {
@@ -503,6 +517,7 @@ export default function MenuPage() {
                         )}
                         <span>{item.name}</span>
                         {item.shortCode && <span className="badge text-bg-light border ms-1">{item.shortCode}</span>}
+                        {item.outsideGst && <span className="badge text-bg-warning border ms-1">{t('menu.outsideGst.tag')}</span>}
                       </td>
                       <td className="pos-menu-cat-cell" data-label={t('menu.category')}>{item.category}</td>
                       <td className="text-end text-nowrap" data-label={t('menu.price')}>{formatMoney(item.price)}</td>
@@ -633,7 +648,13 @@ export default function MenuPage() {
             <input id="item-available" type="checkbox" className="form-check-input" checked={!!form.isAvailable} onChange={set('isAvailable')} />
             <label htmlFor="item-available" className="mb-0 fw-semibold">{t('menu.available')}</label>
           </div>
+          <div className="pos-check">
+            <input id="item-outside-gst" type="checkbox" className="form-check-input" checked={!!form.outsideGst} onChange={set('outsideGst')}
+              aria-describedby={form.outsideGst ? 'item-outside-gst-hint' : undefined} />
+            <label htmlFor="item-outside-gst" className="mb-0 fw-semibold">{t('menu.outsideGst')}</label>
+          </div>
         </div>
+        {form.outsideGst && <p id="item-outside-gst-hint" className="pos-hint mb-0">{t('menu.outsideGst.hint')}</p>}
         <Field id="item-shortcode" label={t('menu.shortCode')} error={errors.shortcode}>
           <input id="item-shortcode" className={`form-control${errors.shortcode ? ' is-invalid' : ''}`} maxLength={10} autoComplete="off" autoCapitalize="characters"
             aria-describedby="item-shortcode-hint" value={form.shortCode ?? ''} onChange={set('shortCode')} />
