@@ -19,10 +19,10 @@ const mock = (plans, about) => vi.stubGlobal('fetch', vi.fn(async (url) => {
 
 const show = () => render(<MemoryRouter><I18nProvider><PricingPage /></I18nProvider></MemoryRouter>);
 
-// SUB1 (on purpose): two price tiers instead of one price.
+// SUB1 (on purpose): two price tiers instead of one price. PRICE1 (on purpose): shops 300 / 3,000.
 const PLANS = {
   trialDays: 30, signupOpen: true, monthly: 500, yearly: 5000,
-  tiers: [{ key: 'full', monthly: 500, yearly: 5000 }, { key: 'shop', monthly: 200, yearly: 2000 }],
+  tiers: [{ key: 'full', monthly: 500, yearly: 5000 }, { key: 'shop', monthly: 300, yearly: 3000 }],
 };
 
 describe('Pricing page', () => {
@@ -31,12 +31,13 @@ describe('Pricing page', () => {
     show();
     expect(await screen.findByText('₹500 a month')).toBeInTheDocument();
     expect(screen.getByText('or ₹5,000 a year')).toBeInTheDocument();
-    expect(screen.getByText('₹200 a month')).toBeInTheDocument();
-    expect(screen.getByText('or ₹2,000 a year')).toBeInTheDocument();
+    expect(screen.getByText('₹300 a month')).toBeInTheDocument();
+    expect(screen.getByText('or ₹3,000 a year')).toBeInTheDocument();
+    expect(screen.queryByText('₹200 a month')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Full restaurant' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Shops and counters' })).toBeInTheDocument();
     expect(screen.getByText(/Save ₹1,000/)).toBeInTheDocument();
-    expect(screen.getByText(/Save ₹400/)).toBeInTheDocument();
+    expect(screen.getByText(/Save ₹600/)).toBeInTheDocument();
     expect(screen.queryByText('₹1,000 a month')).not.toBeInTheDocument();
     expect(screen.getByText(/30 days free trial/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start free trial' })).toHaveAttribute('href', '/signup');

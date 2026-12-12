@@ -113,8 +113,8 @@ namespace RestaurantPOS.Tests
             var empty = new ConfigurationBuilder().Build();
             Assert.Equal(500m, SubscriptionPricing.Price(empty, "full", "monthly"));
             Assert.Equal(5000m, SubscriptionPricing.Price(empty, "full", "yearly"));
-            Assert.Equal(200m, SubscriptionPricing.Price(empty, "shop", "monthly"));
-            Assert.Equal(2000m, SubscriptionPricing.Price(empty, "shop", "yearly"));
+            Assert.Equal(300m, SubscriptionPricing.Price(empty, "shop", "monthly"));   // PRICE1 (on purpose): was 200
+            Assert.Equal(3000m, SubscriptionPricing.Price(empty, "shop", "yearly"));   // PRICE1 (on purpose): was 2000
             var set = new ConfigurationBuilder().AddInMemoryCollection(new System.Collections.Generic.Dictionary<string, string?>
             {
                 ["Pricing:Shop:Monthly"] = "250", ["Pricing:Full:Yearly"] = "-1", ["Pricing:Monthly"] = "999"
@@ -150,8 +150,8 @@ namespace RestaurantPOS.Tests
             Assert.Equal(new[] { "full", "shop" }, tiers.Select(t => t.GetProperty("key").GetString()).ToArray());
             Assert.Equal(500m, tiers[0].GetProperty("monthly").GetDecimal());
             Assert.Equal(5000m, tiers[0].GetProperty("yearly").GetDecimal());
-            Assert.Equal(200m, tiers[1].GetProperty("monthly").GetDecimal());
-            Assert.Equal(2000m, tiers[1].GetProperty("yearly").GetDecimal());
+            Assert.Equal(300m, tiers[1].GetProperty("monthly").GetDecimal());
+            Assert.Equal(3000m, tiers[1].GetProperty("yearly").GetDecimal());
             Assert.Equal(30, plans.GetProperty("trialDays").GetInt32());
         }
 
@@ -164,8 +164,8 @@ namespace RestaurantPOS.Tests
 
             var sub = await Read(await owner.GetAsync("/api/subscription"));
             Assert.Equal("shop", sub.GetProperty("tier").GetString());
-            Assert.Equal(200m, sub.GetProperty("monthly").GetDecimal());
-            Assert.Equal(2000m, sub.GetProperty("yearly").GetDecimal());
+            Assert.Equal(300m, sub.GetProperty("monthly").GetDecimal());
+            Assert.Equal(3000m, sub.GetProperty("yearly").GetDecimal());
             Assert.Equal(10, sub.GetProperty("graceDays").GetInt32());
             var trialUntil = Subscription.Today().AddDays(30);
             Assert.Equal(trialUntil.AddDays(11).ToString("yyyy-MM-dd"), sub.GetProperty("stopsOn").GetString());
@@ -173,7 +173,7 @@ namespace RestaurantPOS.Tests
             var paid = await platform.PostAsync($"/api/platform/tenants/{id}/payments", Json(new { plan = "yearly" }));
             Assert.Equal(HttpStatusCode.OK, paid.StatusCode);
             var history = await Read(await platform.GetAsync($"/api/platform/tenants/{id}/payments"));
-            Assert.Equal(2000m, history[0].GetProperty("amount").GetDecimal());
+            Assert.Equal(3000m, history[0].GetProperty("amount").GetDecimal());
         }
 
         [Fact]
@@ -223,7 +223,7 @@ namespace RestaurantPOS.Tests
             Assert.Equal("suspended", three.GetProperty("state").GetString());
             Assert.Equal(3, three.GetProperty("graceDays").GetInt32());
             Assert.Equal("shop", three.GetProperty("tier").GetString());
-            Assert.Equal(200m, (await Read(await owner.GetAsync("/api/subscription"))).GetProperty("monthly").GetDecimal());
+            Assert.Equal(300m, (await Read(await owner.GetAsync("/api/subscription"))).GetProperty("monthly").GetDecimal());
             Assert.Equal((HttpStatusCode)402, (await owner.PostAsync("/api/orders", Json(new { orderType = "Takeaway", items = Array.Empty<object>() }))).StatusCode);
 
             var never = await Read(await platform.PutAsync(url, Json(new { plan = "monthly", paidUntil, graceDays = 3, autoSuspend = false, priceTier = (string?)null })));

@@ -114,7 +114,8 @@ namespace POSSystem.Platform
             var shop = tier == Shop;
             var yearly = plan == "yearly";
             var key = $"Pricing:{(shop ? "Shop" : "Full")}:{(yearly ? "Yearly" : "Monthly")}";
-            var fallback = shop ? (yearly ? 2000m : 200m) : (yearly ? 5000m : 500m);
+            // PRICE1 (Mahesh, 12 Dec 2026): shops Rs 300 / Rs 3,000, full restaurant Rs 500 / Rs 5,000.
+            var fallback = shop ? (yearly ? 3000m : 300m) : (yearly ? 5000m : 500m);
             return decimal.TryParse(config[key], System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : fallback;
         }
 
