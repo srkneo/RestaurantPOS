@@ -73,6 +73,14 @@ export default function DayReport({ report, lang = 'en', width = 80 }) {
           <div className="receipt-line" />
           <Row label={`${t('print.creditNotes')} (${r.creditNotes.length})`} value={`-${money(r.creditTotal)}`} />
           {r.creditNotes.map((c) => <div key={c.id} className="receipt-note">{c.number} ({c.billNumber}) – {c.reason}</div>)}
+          {/* GST1c: GST given back on credit notes and the net GST of the day. */}
+          {(Number(r.creditCgst ?? 0) > 0 || Number(r.creditSgst ?? 0) > 0) && (
+            <>
+              <Row label={t('print.creditCgst')} value={`-${money(r.creditCgst)}`} />
+              <Row label={t('print.creditSgst')} value={`-${money(r.creditSgst)}`} />
+              <Row label={t('print.netGst')} value={money(Number(r.cgst) + Number(r.sgst) - Number(r.creditCgst ?? 0) - Number(r.creditSgst ?? 0))} />
+            </>
+          )}
           <Row label={t('print.netSales')} value={money(r.netSales)} strong />
         </>
       )}

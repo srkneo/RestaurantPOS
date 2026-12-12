@@ -95,6 +95,7 @@ AllInOne POS never adds a service charge to a bill, and no setting can switch on
 8. To close the bill window, tap the **X** in its top-right corner (it stays at the top while you scroll), **Close** at the bottom, or press **Esc**. Closing never changes the bill. Every other pop-up has the same **X**.
 
 9. **Customer GST details**: for a business customer, tap **Customer GST details** on an unpaid bill, type their GSTIN, name and address, and tap **Save GST details**. The printed bill and the WhatsApp bill then show **Billed to** with the name, address, customer GSTIN and SAC 996331. A GST bill of ₹50,000 or more opens this form by itself: the name and address are needed before you can take payment (GST rule). A bill with No GST takes a name and address but no GSTIN. A paid bill cannot be changed; make a credit note instead.
+10. **GST on the bill**: with Regular GST the printed bill is a **TAX INVOICE** with your name, address, GSTIN and FSSAI number, bill number, date, items, discount, taxable value, CGST and SGST for each rate, round off and *Computer-generated bill. No signature needed.* at the bottom. With Composition it is a **BILL OF SUPPLY** with the composition line and no tax. The WhatsApp message carries the same: *Tax invoice* or *Bill of supply*, your GSTIN and FSSAI, the date, the items, taxable value, CGST and SGST per rate and round off. A No GST bill has none of these lines.
 
 > 📷 Screenshot: bill dialog with payment methods and UPI QR
 > 
