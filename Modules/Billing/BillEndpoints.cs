@@ -121,6 +121,23 @@ namespace POSSystem.Billing
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("GetBillUpiQr").WithSummary("QR code (SVG) of the UPI payment link");
 
+            // BILL1b1: QR of the signed WhatsApp bill link (/bill/<token>) printed on the bill, when the owner turned it on.
+            app.MapGet("/api/bills/{id:int}/bill-qr.svg", async (int id, string? origin, AppDbContext db, IDataProtectionProvider protection) =>
+            {
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var site) || (site.Scheme != Uri.UriSchemeHttp && site.Scheme != Uri.UriSchemeHttps))
+                    return Results.BadRequest(new { message = "Give the address of this POS, like https://pos.example.com." });
+                if (await LoadOutlet(db) is not { } outlet || !outlet.GetSettings().BillQrOnBill) return Results.NotFound();
+                var bill = await db.Bills.AsNoTracking()
+                    .FirstOrDefaultAsync(b => b.Id == id && b.OutletId == outlet.Id && b.TenantId == outlet.TenantId);
+                if (bill == null || bill.Status == POSSystem.Models.BillStatus.Void) return Results.NotFound();
+                var link = $"{site.GetLeftPart(UriPartial.Authority)}/bill/{PublicBillEndpoints.TokenFor(protection, bill.TenantId, bill.Id)}";
+                using var generator = new QRCodeGenerator();
+                using var data = generator.CreateQrCode(link, QRCodeGenerator.ECCLevel.L);
+                return Results.Content(new SvgQRCode(data).GetGraphic(4), "image/svg+xml");
+            })
+                .RequireAuthorization(p => p.RequireRole(Till))
+                .WithName("GetBillLinkQr").WithSummary("QR code (SVG) of the WhatsApp bill link for the printed bill");
+
             app.MapPost("/api/bills/{id:int}/printed", (int id, BillService bills) =>
                 Run(async () => Results.Ok(new { printCount = await bills.MarkPrinted(id) })))
                 .RequireAuthorization(p => p.RequireRole(Till))
@@ -134,6 +151,9 @@ namespace POSSystem.Billing
                 {
                     TokensReady = await bills.HasCapability(POSSystem.Platform.Capabilities.Tokens)
                 };
+                // BILL1b1: the logo prints only when the owner turned it on and a logo is uploaded.
+                if (settings.LogoOnBill && !await db.OutletLogos.AnyAsync(l => l.OutletId == outlet.Id && l.TenantId == outlet.TenantId))
+                    settings = settings with { LogoOnBill = false };
                 // C7e: no feedback QR on bills when the business does not have feedback.
                 if (settings.FeedbackReady && !await GuestFeedbackEndpoints.FeedbackAllowed(db, config, licence, db.CurrentTenantId))
                     settings = settings with { FeedbackReady = false };
