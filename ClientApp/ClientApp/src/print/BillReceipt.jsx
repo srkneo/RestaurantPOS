@@ -110,6 +110,10 @@ export default function BillReceipt({
       )}
 
       {bill.taxNote && <div className="receipt-center receipt-note" style={{ marginTop: '2mm' }}>{bill.taxNote}</div>}
+      {/* GST1c: a tax invoice or bill of supply made by the POS carries the computer-generated note instead of a signature. */}
+      {(regular || bill.taxMode === 'Composition') && (
+        <div className="receipt-center receipt-note" data-testid="bill-signature-note">{t('print.signatureNote')}</div>
+      )}
       <div className="receipt-line" />
       {store.footer && <div className="receipt-center">{store.footer}</div>}
       {feedbackQrUrl && (
