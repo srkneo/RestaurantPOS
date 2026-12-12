@@ -7,7 +7,7 @@
 set -euo pipefail
 
 OUT="${1:-$HOME/licence-keys}"
-if [ -e "$OUT/licence-private.b64" ]; then
+if [[ -e "$OUT/licence-private.b64" ]]; then
   echo "Keys already exist in $OUT. Move them away first if you really want new ones."
   exit 1
 fi

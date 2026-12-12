@@ -6,12 +6,12 @@ cd "$(dirname "$0")"
 DB_CONTAINER="${DB_CONTAINER:-pos-db-1}"
 DAYS="${DAYS:-3}"
 
-env_value() { if [ -f .env ]; then grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- || true; fi; }
+env_value() { if [[ -f .env ]]; then grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- || true; fi; }
 
 notify() {
   local token chat
   token="$(env_value TELEGRAM_TOKEN)"; chat="$(env_value TELEGRAM_CHAT_ID)"
-  if [ -n "$token" ] && [ -n "$chat" ]; then
+  if [[ -n "$token" ]] && [[ -n "$chat" ]]; then
     curl -sS --max-time 10 -X POST "https://api.telegram.org/bot${token}/sendMessage" \
       -d chat_id="$chat" --data-urlencode text="$1" > /dev/null || true
   fi
@@ -65,7 +65,7 @@ problems="$(echo "$result" | grep -v '^bills checked|' | awk -F'|' '$2 > 0 { pri
 checked="$(echo "$result" | grep '^bills checked|' | cut -d'|' -f2)"
 echo "$(date -u +%FT%TZ) checked ${checked} bills from the last ${DAYS} days"
 
-if [ -n "$problems" ]; then
+if [[ -n "$problems" ]]; then
   echo "$problems"
   notify "❌ RestaurantPOS bill check on $(hostname): problems in the last ${DAYS} days (${checked} bills checked)
 ${problems}
