@@ -72,6 +72,10 @@ namespace POSSystem.Models
         // GST1a1: the customer's GSTIN (B2B bill) and address; their name is CustomerName.
         [MaxLength(15)] public string? BuyerGstin { get; set; }
         [MaxLength(300)] public string? BuyerAddress { get; set; }
+        // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
+        // keeps the original names after a staff member is renamed. Empty means the line is not printed.
+        [MaxLength(100)] public string? CashierName { get; set; }
+        [MaxLength(100)] public string? WaiterName { get; set; }
 
         [MaxLength(200)] public string RestaurantName { get; set; } = string.Empty;
         [MaxLength(200)] public string OutletName { get; set; } = string.Empty;
@@ -117,6 +121,9 @@ namespace POSSystem.Models
         public decimal TaxableValue { get; set; }
         public decimal Cgst { get; set; }
         public decimal Sgst { get; set; }
+        // BILL1a1: the dish's extras and add-on choices (as on the order, e.g. "Extra cheese, Crust: Thin"), printed under the
+        // dish. ItemName still holds the full bill name (dish + options) so reports and old bills are unchanged.
+        [MaxLength(500)] public string? Options { get; set; }
     }
 
     // Last invoice number per outlet per financial year. Raised inside the same database transaction as the bill,

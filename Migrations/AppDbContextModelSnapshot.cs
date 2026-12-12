@@ -1112,6 +1112,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("character varying(15)");
 
+                    b.Property<string>("CashierName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<decimal>("Cgst")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -1266,6 +1270,10 @@ namespace RestaurantPOS.Migrations
                     b.Property<DateTime?>("VoidedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("WaiterName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("KitchenOrderId");
@@ -1330,6 +1338,10 @@ namespace RestaurantPOS.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Options")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
