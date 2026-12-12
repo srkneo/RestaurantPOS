@@ -77,6 +77,7 @@ namespace POSSystem.Billing
                 .WithName("GetTallyXml").WithSummary("Day sales of a date range as Tally vouchers (XML for Tally Import Data)");
 
             app.MapAnalysisEndpoints();
+            app.MapGstReportEndpoints();
 
             return app;
         }
@@ -97,7 +98,7 @@ namespace POSSystem.Billing
             ).ToListAsync();
 
         // from/to as yyyy-MM-dd; one of them alone means that single day; neither means today. At most 92 days.
-        private static async Task<(DateOnly From, DateOnly To, string? Error)> Range(string? from, string? to, BillService bills)
+        internal static async Task<(DateOnly From, DateOnly To, string? Error)> Range(string? from, string? to, BillService bills)
         {
             var today = await bills.Today();
             DateOnly start = today, end = today;
@@ -197,10 +198,10 @@ namespace POSSystem.Billing
             return csv.ToString();
         }
 
-        private static string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+        internal static string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 
         // Quotes text with commas or quotes, and stops spreadsheet formulas (a name starting with = + - @ stays text).
-        private static string Cell(string? text)
+        internal static string Cell(string? text)
         {
             if (string.IsNullOrEmpty(text)) return string.Empty;
             var value = "=+-@".Contains(text[0]) ? "'" + text : text;
