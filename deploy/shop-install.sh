@@ -21,7 +21,7 @@ FILES="docker-compose.prod.yml Caddyfile deploy.sh backup.sh restore-test.sh bil
 LICENCE_KEY_FILE="licence-public.key"
 DEFAULT_LICENCE_URL="https://13-236-102-22.sslip.io"
 
-if [ "$(id -u)" -ne 0 ]; then echo "Run it with sudo:  sudo bash shop-install.sh"; exit 1; fi
+if [[ "$(id -u)" -ne 0 ]]; then echo "Run it with sudo:  sudo bash shop-install.sh"; exit 1; fi
 export HOME=/root
 DIR="$HOME/pos"
 
@@ -31,16 +31,16 @@ random_hex() { head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 
 ask() { # ask VARIABLE "Question: " [hidden]
   local name="$1" value=""
-  if [ -n "${!name:-}" ]; then return; fi
-  if [ ! -r /dev/tty ]; then echo "Set $name before running this script."; exit 1; fi
-  if [ -n "${3:-}" ]; then read -r -s -p "$2" value < /dev/tty; echo > /dev/tty; else read -r -p "$2" value < /dev/tty; fi
+  if [[ -n "${!name:-}" ]]; then return; fi
+  if [[ ! -r /dev/tty ]]; then echo "Set $name before running this script."; exit 1; fi
+  if [[ -n "${3:-}" ]]; then read -r -s -p "$2" value < /dev/tty; echo > /dev/tty; else read -r -p "$2" value < /dev/tty; fi
   printf -v "$name" '%s' "$value"
 }
 
 good_password() { # the POS wants 8+ characters with a capital letter, a small letter, a digit and a symbol
   local p="$1"
   local quote="'"
-  [ "${#p}" -ge 8 ] || return 1
+  [[ "${#p}" -ge 8 ]] || return 1
   case "$p" in *[A-Z]*) ;; *) return 1 ;; esac
   case "$p" in *[a-z]*) ;; *) return 1 ;; esac
   case "$p" in *[0-9]*) ;; *) return 1 ;; esac
@@ -51,7 +51,7 @@ good_password() { # the POS wants 8+ characters with a capital letter, a small l
 
 VERSION="${POS_VERSION:-${1:-}}"
 VERSION="${VERSION#v}"
-if [ -z "$VERSION" ]; then
+if [[ -z "$VERSION" ]]; then
   say "Looking up the newest version"
   # The newest release whose images are published (right after a release they may still be building).
   # Before Docker is installed this cannot be checked, so the newest tag is taken.
@@ -63,7 +63,7 @@ if [ -z "$VERSION" ]; then
     VERSION="$v"
     break
   done
-  if [ -z "$VERSION" ]; then echo "Could not find the newest version. Give it yourself:  sudo bash shop-install.sh 1.7.0"; exit 1; fi
+  if [[ -z "$VERSION" ]]; then echo "Could not find the newest version. Give it yourself:  sudo bash shop-install.sh 1.7.0"; exit 1; fi
 fi
 echo "Version: $VERSION"
 
@@ -71,7 +71,7 @@ if ! command -v docker > /dev/null 2>&1; then
   say "Installing Docker (needs internet, takes a few minutes)"
   for try in 1 2 3; do
     if fetch https://get.docker.com | sh; then break; fi
-    if [ "$try" -eq 3 ]; then echo "Docker could not be installed. Check the internet connection and run this script again."; exit 1; fi
+    if [[ "$try" -eq 3 ]]; then echo "Docker could not be installed. Check the internet connection and run this script again."; exit 1; fi
     sleep 10
   done
 fi
@@ -80,7 +80,7 @@ say "Getting the POS files"
 mkdir -p "$DIR/backups"
 cd "$DIR"
 for f in $FILES; do
-  if [ -n "${POS_FILES_DIR:-}" ]; then cp "$POS_FILES_DIR/$f" "$f"
+  if [[ -n "${POS_FILES_DIR:-}" ]]; then cp "$POS_FILES_DIR/$f" "$f"
   else
     fetch "https://raw.githubusercontent.com/$REPO/v$VERSION/deploy/$f" -o "$f" \
       || { echo "Could not download $f. Check the internet connection and run this script again."; exit 1; }
@@ -89,13 +89,13 @@ done
 
 # The public key that checks licences (it is not secret). It is committed in the repo as deploy/licence-public.key.
 LICENCE_ON=0
-if [ -z "${POS_NO_LICENCE:-}" ]; then
-  if [ -n "${POS_FILES_DIR:-}" ]; then
-    if [ -f "$POS_FILES_DIR/$LICENCE_KEY_FILE" ]; then cp "$POS_FILES_DIR/$LICENCE_KEY_FILE" "$LICENCE_KEY_FILE"; fi
+if [[ -z "${POS_NO_LICENCE:-}" ]]; then
+  if [[ -n "${POS_FILES_DIR:-}" ]]; then
+    if [[ -f "$POS_FILES_DIR/$LICENCE_KEY_FILE" ]]; then cp "$POS_FILES_DIR/$LICENCE_KEY_FILE" "$LICENCE_KEY_FILE"; fi
   else
     fetch "https://raw.githubusercontent.com/$REPO/v$VERSION/deploy/$LICENCE_KEY_FILE" -o "$LICENCE_KEY_FILE" 2> /dev/null || rm -f "$LICENCE_KEY_FILE"
   fi
-  if [ ! -s "$LICENCE_KEY_FILE" ]; then
+  if [[ ! -s "$LICENCE_KEY_FILE" ]]; then
     echo "The licence key file ($LICENCE_KEY_FILE) is missing for version $VERSION, so no licence can be checked."
     echo "Use a newer version, or set POS_NO_LICENCE=1 to install without a licence (tests only)."
     exit 1
@@ -104,16 +104,16 @@ if [ -z "${POS_NO_LICENCE:-}" ]; then
 fi
 
 FIRST_TIME=0
-if [ ! -f .env ]; then
+if [[ ! -f .env ]]; then
   FIRST_TIME=1
   say "First setup: the owner's sign-in"
   ask POS_OWNER_EMAIL "Owner's email (used to sign in): "
   until good_password "${POS_OWNER_PASSWORD:-}"; do
-    if [ -n "${POS_OWNER_PASSWORD:-}" ]; then echo "Use at least 8 characters with a capital letter, a small letter, a digit and a symbol (no single quote)."; fi
+    if [[ -n "${POS_OWNER_PASSWORD:-}" ]]; then echo "Use at least 8 characters with a capital letter, a small letter, a digit and a symbol (no single quote)."; fi
     POS_OWNER_PASSWORD=""
     ask POS_OWNER_PASSWORD "Owner's password: " hidden
   done
-  if [ "$LICENCE_ON" -eq 1 ] && [ -z "${POS_LICENCE_KEY:-}" ] && { : < /dev/tty; } 2> /dev/null; then
+  if [[ "$LICENCE_ON" -eq 1 ]] && [[ -z "${POS_LICENCE_KEY:-}" ]] && { : < /dev/tty; } 2> /dev/null; then
     read -r -p "Licence key (from support; press Enter to add it later in the app): " POS_LICENCE_KEY < /dev/tty
   fi
   umask 077
@@ -132,7 +132,7 @@ fi
 chmod 600 .env
 
 # Licence settings are refreshed on every run, so a new public key arrives with an update. The server address is kept.
-if [ "$LICENCE_ON" -eq 1 ]; then
+if [[ "$LICENCE_ON" -eq 1 ]]; then
   current_url="$(sed -n 's/^LICENCE_SERVER_URL=//p' .env | head -n 1)"
   sed -i '/^LICENCE_REQUIRED=/d;/^LICENCE_PUBLIC_KEY=/d;/^LICENCE_SERVER_URL=/d' .env
   {
@@ -142,7 +142,7 @@ if [ "$LICENCE_ON" -eq 1 ]; then
   } >> .env
 fi
 
-if [ -n "${GHCR_TOKEN:-}" ]; then
+if [[ -n "${GHCR_TOKEN:-}" ]]; then
   printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "${GHCR_USER:-srkneo}" --password-stdin > /dev/null
 fi
 
@@ -156,29 +156,29 @@ for i in $(seq 1 90); do
   if curl -fs --max-time 5 -o /dev/null http://localhost/health; then ok=1; break; fi
   sleep 2
 done
-if [ "$ok" -ne 1 ]; then
+if [[ "$ok" -ne 1 ]]; then
   echo "The POS did not start. See what went wrong with:"
   echo "  cd $DIR && docker compose --env-file .env --env-file version.env -f docker-compose.prod.yml logs --tail 50 api"
   exit 1
 fi
 
-if [ "$FIRST_TIME" -eq 1 ]; then
+if [[ "$FIRST_TIME" -eq 1 ]]; then
   # Check the owner's sign-in really works, then take the password out of the settings file.
   body="{\"email\":\"$(json_text "$POS_OWNER_EMAIL")\",\"password\":\"$(json_text "$POS_OWNER_PASSWORD")\"}"
   code=000
   for i in $(seq 1 15); do
     code="$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost/api/auth/login -H 'Content-Type: application/json' -d "$body" || true)"
-    if [ "$code" = "200" ]; then break; fi
+    if [[ "$code" = "200" ]]; then break; fi
     sleep 2
   done
-  if [ "$code" != "200" ]; then
+  if [[ "$code" != "200" ]]; then
     echo "The POS is running, but the owner's sign-in did not work (answer $code)."
     echo "See the reason with:  cd $DIR && docker compose --env-file .env --env-file version.env -f docker-compose.prod.yml logs --tail 50 api"
     exit 1
   fi
   sed -i "s/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=/" .env
 
-  if [ "$LICENCE_ON" -eq 1 ] && [ -n "${POS_LICENCE_KEY:-}" ]; then
+  if [[ "$LICENCE_ON" -eq 1 ]] && [[ -n "${POS_LICENCE_KEY:-}" ]]; then
     say "Activating the licence"
     jar="$(mktemp)"
     curl -s -o /dev/null -c "$jar" -X POST http://localhost/api/auth/login -H 'Content-Type: application/json' -d "$body" || true
@@ -194,10 +194,10 @@ fi
 ip="$(hostname -I 2> /dev/null | awk '{print $1}' || true)"
 say "The POS is running (version $VERSION)"
 echo "On this PC:             http://localhost"
-if [ -z "$ip" ]; then ip="<address of this PC>"; fi
+if [[ -z "$ip" ]]; then ip="<address of this PC>"; fi
 echo "On tills and tablets:   http://$ip   (same network or Wi-Fi as this PC)"
-if [ "$FIRST_TIME" -eq 1 ]; then echo "Sign in as the owner:   $POS_OWNER_EMAIL"; fi
-if [ "$LICENCE_ON" -eq 1 ]; then
+if [[ "$FIRST_TIME" -eq 1 ]]; then echo "Sign in as the owner:   $POS_OWNER_EMAIL"; fi
+if [[ "$LICENCE_ON" -eq 1 ]]; then
   licence_text="$(curl -fsS http://localhost/api/licence/status 2> /dev/null | grep -o '"message":"[^"]*"' | head -n 1 | cut -d'"' -f4 || true)"
   echo "Licence:                ${licence_text:-not known yet (sign in as the owner and open Licence)}"
 fi
