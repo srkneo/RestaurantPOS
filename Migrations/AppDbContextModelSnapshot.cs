@@ -1198,6 +1198,12 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int?>("PointsBalance")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PointsEarned")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("PricesIncludeTax")
                         .HasColumnType("boolean");
 

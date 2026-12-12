@@ -76,6 +76,10 @@ namespace POSSystem.Models
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }
         [MaxLength(100)] public string? WaiterName { get; set; }
+        // BILL1a3: loyalty points this bill earned and the guest's points right after it, set when a loyalty guest's bill
+        // becomes paid (LoyaltyRules.EarnAsync), so a reprint shows the same numbers. Null: no loyalty guest, the line is not printed.
+        public int? PointsEarned { get; set; }
+        public int? PointsBalance { get; set; }
 
         [MaxLength(200)] public string RestaurantName { get; set; } = string.Empty;
         [MaxLength(200)] public string OutletName { get; set; } = string.Empty;
