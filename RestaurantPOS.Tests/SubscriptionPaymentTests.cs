@@ -352,7 +352,14 @@ namespace RestaurantPOS.Tests
                 (await db.Tenants.IgnoreQueryFilters().SingleAsync(t => t.Id == id)).OutletType = "bakery";
                 await db.SaveChangesAsync();
             }
-            Assert.Contains("&am=200.00", (await Read(await owner.GetAsync("/api/subscription/pay-link?plan=monthly"))).GetProperty("link").GetString());
+            // PRICE1 (on purpose): the shop QR asks Rs 300 a month (was 200) and Rs 3,000 a year.
+            var shopMonthly = await Read(await owner.GetAsync("/api/subscription/pay-link?plan=monthly"));
+            Assert.Equal(300.00m, shopMonthly.GetProperty("amount").GetDecimal());
+            Assert.Contains("&am=300.00", shopMonthly.GetProperty("link").GetString());
+            Assert.DoesNotContain("&am=200.00", shopMonthly.GetProperty("link").GetString());
+            var shopYearly = await Read(await owner.GetAsync("/api/subscription/pay-link?plan=yearly"));
+            Assert.Equal(3000.00m, shopYearly.GetProperty("amount").GetDecimal());
+            Assert.Contains("&am=3000.00", shopYearly.GetProperty("link").GetString());
         }
     }
 }
