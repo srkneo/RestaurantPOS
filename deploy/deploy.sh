@@ -11,18 +11,18 @@ COMPOSE=(docker compose --env-file .env --env-file version.env -f docker-compose
 DB=pos-db-1
 READY_WAIT="${POS_READY_WAIT:-180}"
 
-if [ ! -f .env ]; then
+if [[ ! -f .env ]]; then
   echo ".env is missing. Copy .env.example to .env and fill it in."
   exit 1
 fi
 
 env_value() { grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- || true; }
 # OB5: log shipping to Grafana Cloud only when GRAFANA_LOKI_URL is set in .env.
-if [ -n "$(env_value GRAFANA_LOKI_URL)" ]; then COMPOSE+=(--profile monitoring); fi
+if [[ -n "$(env_value GRAFANA_LOKI_URL)" ]]; then COMPOSE+=(--profile monitoring); fi
 notify() {
   local token chat
   token="$(env_value TELEGRAM_TOKEN)"; chat="$(env_value TELEGRAM_CHAT_ID)"
-  if [ -n "$token" ] && [ -n "$chat" ]; then
+  if [[ -n "$token" ]] && [[ -n "$chat" ]]; then
     curl -sS --max-time 10 -X POST "https://api.telegram.org/bot${token}/sendMessage" \
       -d chat_id="$chat" --data-urlencode text="$1" > /dev/null || true
   fi
@@ -36,7 +36,7 @@ is_ready() {
 }
 wait_ready() {
   local waited=0
-  while [ "$waited" -lt "$READY_WAIT" ]; do
+  while [[ "$waited" -lt "$READY_WAIT" ]]; do
     if is_ready; then return 0; fi
     sleep 3
     waited=$((waited + 3))
@@ -45,16 +45,16 @@ wait_ready() {
 }
 
 previous=""
-if [ -f version.env ]; then previous="$(sed -n 's/^POS_VERSION=//p' version.env | head -n 1)"; fi
+if [[ -f version.env ]]; then previous="$(sed -n 's/^POS_VERSION=//p' version.env | head -n 1)"; fi
 # A first install has no version.env yet, and docker compose needs the file to exist.
-if [ ! -f version.env ]; then echo "POS_VERSION=$VERSION" > version.env; fi
+if [[ ! -f version.env ]]; then echo "POS_VERSION=$VERSION" > version.env; fi
 
 # app/ holds the Android app (APP1b2): the Android release workflow copies it there, Caddy serves it.
 mkdir -p backups update app
 # update/ is shared with the app (the "Update now" request, the update status and support's update policy).
 chmod 777 update
 backup=""
-if [ -n "$(docker ps -q -f name=^${DB}$)" ]; then
+if [[ -n "$(docker ps -q -f name=^${DB}$)" ]]; then
   backup="backups/before-$VERSION-$(date +%Y%m%d-%H%M%S).dump"
   docker exec "$DB" pg_dump -U pos -d restaurant_pos -Fc > "$backup.part"
   mv "$backup.part" "$backup"
@@ -64,7 +64,7 @@ if [ -n "$(docker ps -q -f name=^${DB}$)" ]; then
 fi
 
 # Pull first: if the new version cannot be downloaded, nothing changes and the running version stays.
-if [ -z "${POS_SKIP_PULL:-}" ]; then
+if [[ -z "${POS_SKIP_PULL:-}" ]]; then
   POS_VERSION="$VERSION" "${COMPOSE[@]}" pull
 fi
 echo "POS_VERSION=$VERSION" > version.env
@@ -73,10 +73,10 @@ echo "POS_VERSION=$VERSION" > version.env
 if ! wait_ready; then
   echo "Version $VERSION did not become ready within $READY_WAIT seconds. Last lines of its log:"
   "${COMPOSE[@]}" logs --tail 40 api || true
-  if [ -n "$previous" ] && [ "$previous" != "$VERSION" ]; then
+  if [[ -n "$previous" ]] && [[ "$previous" != "$VERSION" ]]; then
     echo "Putting version $previous back."
     "${COMPOSE[@]}" stop api web
-    if [ -n "$backup" ]; then
+    if [[ -n "$backup" ]]; then
       # A fresh database from the backup, so tables the new version added cannot get in the way later.
       docker exec "$DB" psql -U pos -d postgres -q -c 'DROP DATABASE IF EXISTS restaurant_pos WITH (FORCE)'
       docker exec "$DB" psql -U pos -d postgres -q -c 'CREATE DATABASE restaurant_pos'
@@ -105,20 +105,20 @@ docker image prune -f > /dev/null
 backup_at="30 21 * * *"; restore_at="0 22 * * 6"; check_at="30 22 * * *"
 if grep -q '^SHOP_PC=1' .env; then backup_at="0 3 * * *"; restore_at="30 3 * * 0"; check_at="0 4 * * *"; fi
 chmod +x backup.sh restore-test.sh bill-check.sh
-if [ -f auto-update.sh ]; then chmod +x auto-update.sh; fi
-if [ -f copy-backup.sh ]; then chmod +x copy-backup.sh; fi
+if [[ -f auto-update.sh ]]; then chmod +x auto-update.sh; fi
+if [[ -f copy-backup.sh ]]; then chmod +x copy-backup.sh; fi
 {
   crontab -l 2>/dev/null | grep -v -e 'pos/backup.sh' -e 'pos/restore-test.sh' -e 'pos/bill-check.sh' -e 'pos/auto-update.sh' -e 'pos/copy-backup.sh' || true
   echo "$backup_at $HOME/pos/backup.sh >> $HOME/pos/backups/backup.log 2>&1"
   echo "$restore_at $HOME/pos/restore-test.sh >> $HOME/pos/backups/restore-test.log 2>&1"
   echo "$check_at $HOME/pos/bill-check.sh >> $HOME/pos/backups/bill-check.log 2>&1"
   # Shop PC: update itself every night at 03:30 (after the backup), and check every 2 minutes for "Update now".
-  if grep -q '^SHOP_PC=1' .env && [ -f auto-update.sh ]; then
+  if grep -q '^SHOP_PC=1' .env && [[ -f auto-update.sh ]]; then
     echo "30 3 * * * $HOME/pos/auto-update.sh nightly >> $HOME/pos/backups/auto-update.log 2>&1"
     echo "*/2 * * * * $HOME/pos/auto-update.sh requested >> $HOME/pos/backups/auto-update.log 2>&1"
   fi
   # Shop PC: "Back up now" from the app (checked every 2 minutes).
-  if grep -q '^SHOP_PC=1' .env && [ -f copy-backup.sh ]; then
+  if grep -q '^SHOP_PC=1' .env && [[ -f copy-backup.sh ]]; then
     echo "*/2 * * * * $HOME/pos/copy-backup.sh requested >> $HOME/pos/backups/backup.log 2>&1"
   fi
 } | crontab -

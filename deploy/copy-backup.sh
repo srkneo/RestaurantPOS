@@ -14,8 +14,8 @@ main() {
   mkdir -p update
   chmod 777 update
 
-  if [ "${1:-}" = "requested" ]; then
-    [ -f update/backup-request ] || exit 0
+  if [[ "${1:-}" = "requested" ]]; then
+    [[ -f update/backup-request ]] || exit 0
     rm -f update/backup-request
     exec 8> update/.backup-lock
     flock -n 8 || exit 0
@@ -26,26 +26,26 @@ main() {
 
   local latest target="" where="" mnt="" mounted="" dev dir name
   latest="$(ls -1t backups/nightly/pos-*.dump 2> /dev/null | head -n 1)"
-  if [ -z "$latest" ]; then
+  if [[ -z "$latest" ]]; then
     status failed "" "" "There is no backup to copy yet."
     exit 1
   fi
 
   dev="$(blkid -L POSBACKUP 2> /dev/null || true)"
-  if [ -n "$dev" ]; then
+  if [[ -n "$dev" ]]; then
     where="USB disk"
     mnt="$(findmnt -n -o TARGET --source "$dev" 2> /dev/null | head -n 1)"
-    if [ -z "$mnt" ]; then
+    if [[ -z "$mnt" ]]; then
       mkdir -p /mnt/posbackup
       if mount "$dev" /mnt/posbackup; then mnt=/mnt/posbackup; mounted=1; fi
     fi
-    if [ -n "$mnt" ]; then target="$mnt/pos-backups"; fi
+    if [[ -n "$mnt" ]]; then target="$mnt/pos-backups"; fi
   else
     dir="$(grep -E '^BACKUP_COPY_DIR=' .env 2> /dev/null | tail -n 1 | cut -d= -f2-)"
-    if [ -n "$dir" ] && [ -d "$dir" ]; then target="$dir"; where="backup folder"; fi
+    if [[ -n "$dir" ]] && [[ -d "$dir" ]]; then target="$dir"; where="backup folder"; fi
   fi
 
-  if [ -z "$target" ]; then
+  if [[ -z "$target" ]]; then
     status no-disk "$latest" "" "No backup disk found. Plug in the USB disk named POSBACKUP."
     exit 0
   fi
@@ -53,7 +53,7 @@ main() {
   name="$(basename "$latest")"
   local rc=0
   if mkdir -p "$target" && cp "$latest" "$target/$name.part" && mv -f "$target/$name.part" "$target/$name" && sync \
-    && [ "$(stat -c %s "$latest")" = "$(stat -c %s "$target/$name")" ]; then
+    && [[ "$(stat -c %s "$latest")" = "$(stat -c %s "$target/$name")" ]]; then
     # Keep the 14 newest copies on the disk.
     ls -1t "$target"/pos-*.dump 2> /dev/null | tail -n +15 | xargs -r rm -f --
     COPIED=1
@@ -63,7 +63,7 @@ main() {
     status failed "$latest" "$where" "Could not copy to the $where. Is it full or write-protected?"
     rc=1
   fi
-  if [ -n "$mounted" ]; then umount /mnt/posbackup || true; fi
+  if [[ -n "$mounted" ]]; then umount /mnt/posbackup || true; fi
   exit "$rc"
 }
 
@@ -73,8 +73,8 @@ json_text() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr -d '\r
 status() {
   local now backup_at="" last="" tmp="update/backup-status.json.tmp"
   now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  if [ -n "$2" ] && [ -f "$2" ]; then backup_at="$(date -u -r "$2" +%Y-%m-%dT%H:%M:%SZ)"; fi
-  if [ "$COPIED" = "1" ]; then last="$now"
+  if [[ -n "$2" ]] && [[ -f "$2" ]]; then backup_at="$(date -u -r "$2" +%Y-%m-%dT%H:%M:%SZ)"; fi
+  if [[ "$COPIED" = "1" ]]; then last="$now"
   else last="$(grep -o '"lastCopiedAt":"[^"]*"' update/backup-status.json 2> /dev/null | cut -d'"' -f4)"; fi
   printf '{"checkedAt":"%s","backupAt":"%s","lastCopiedAt":"%s","target":"%s","result":"%s","message":"%s"}\n' \
     "$now" "$backup_at" "$last" "$(json_text "$3")" "$1" "$(json_text "$4")" > "$tmp"
