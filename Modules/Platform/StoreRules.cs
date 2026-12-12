@@ -8,8 +8,11 @@ using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
-    public record StoreProfileDto(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? ReceiptFooter, bool HasLogo);
-    public record StoreProfileRequest(string? RestaurantName, string? OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? ReceiptFooter);
+    public record StoreProfileDto(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? ReceiptFooter, bool HasLogo,
+        string? ReceiptHeader = null);
+    // BILL1b1: ReceiptHeader left out (null) by older screens keeps the saved header; blank text clears it.
+    public record StoreProfileRequest(string? RestaurantName, string? OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? ReceiptFooter,
+        string? ReceiptHeader = null);
     public record StoreSummaryDto(string RestaurantName, string OutletName, bool HasLogo);
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
@@ -48,6 +51,20 @@ namespace POSSystem.Platform
 
         private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+        // BILL1b1: the bill header prints under the address: at most 2 lines of 48 characters (blank lines and outer spaces dropped).
+        private const int HeaderLineCount = 2;
+        private const int HeaderLineLength = 48;
+        private const string HeaderMessage = "The bill header can have at most 2 lines of 48 characters.";
+
+        private static string[] HeaderLines(string value) =>
+            value.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
+
+        private static string? CleanHeader(string value)
+        {
+            var lines = HeaderLines(value);
+            return lines.Length == 0 ? null : string.Join("\n", lines);
+        }
+
         public static Dictionary<string, string[]> Validate(StoreProfileRequest req)
         {
             var errors = new Dictionary<string, string[]>();
@@ -63,6 +80,12 @@ namespace POSSystem.Platform
             var fssai = Clean(req.Fssai);
             if (fssai != null && !FssaiPattern.IsMatch(fssai)) errors["fssai"] = new[] { "The FSSAI licence number has 14 digits." };
             if (Clean(req.ReceiptFooter) is { Length: > 300 }) errors["receiptfooter"] = new[] { "The bill footer can be at most 300 characters." };
+            if (req.ReceiptHeader != null)
+            {
+                var headerLines = HeaderLines(req.ReceiptHeader);
+                if (headerLines.Length > HeaderLineCount || headerLines.Any(l => l.Length > HeaderLineLength))
+                    errors["receiptheader"] = new[] { HeaderMessage };
+            }
             return errors;
         }
 
@@ -75,10 +98,11 @@ namespace POSSystem.Platform
             outlet.Gstin = Clean(req.Gstin)?.ToUpperInvariant();
             outlet.Fssai = Clean(req.Fssai);
             outlet.ReceiptFooter = Clean(req.ReceiptFooter);
+            if (req.ReceiptHeader != null) outlet.ReceiptHeader = CleanHeader(req.ReceiptHeader);
         }
 
         public static StoreProfileDto ToProfile(Tenant tenant, Outlet outlet, bool hasLogo) =>
-            new(tenant.Name, outlet.Name, outlet.Address, outlet.Phone, outlet.Gstin, outlet.Fssai, outlet.ReceiptFooter, hasLogo);
+            new(tenant.Name, outlet.Name, outlet.Address, outlet.Phone, outlet.Gstin, outlet.Fssai, outlet.ReceiptFooter, hasLogo, outlet.ReceiptHeader);
 
         public static StoreSummaryDto ToSummary(Tenant tenant, Outlet outlet, bool hasLogo) => new(tenant.Name, outlet.Name, hasLogo);
 

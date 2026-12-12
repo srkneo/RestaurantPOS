@@ -15,7 +15,7 @@ using QRCoder;
 namespace POSSystem.Billing
 {
     public record PublicBillDto(BillDto Bill, int PaperWidth, string PrintLanguage,
-        string? UpiQrUrl, string? ReviewQrUrl, string? FeedbackToken, bool TokensReady = true);
+        string? UpiQrUrl, string? ReviewQrUrl, string? FeedbackToken, bool TokensReady = true, string? LogoUrl = null);
 
     // Signed public receipt links sent over WhatsApp (/bill/<token>): anonymous read-only view matching the printed bill.
     public static class PublicBillEndpoints
@@ -87,11 +87,27 @@ namespace POSSystem.Billing
                 var feedbackToken = print.FeedbackReady && bill.Status != BillStatus.Void
                     ? GuestFeedbackEndpoints.TokenFor(protection, bill.TenantId, bill.Id) : null;
 
+                // BILL1b1: the outlet logo, when it prints on bills and one is uploaded.
+                var logoOutletId = opened.Outlet?.Id ?? 0;
+                var logoUrl = print.LogoOnBill && logoOutletId > 0
+                    && await db.OutletLogos.AsNoTracking().AnyAsync(l => l.OutletId == logoOutletId && l.TenantId == bill.TenantId)
+                    ? $"/api/public/bill/{encodedToken}/logo" : null;
+
                 // Keep printed receipt details intact while omitting customer phone from the public payload.
                 var tokensReady = await BillService.HasCapabilityFor(db, config, licence, bill.TenantId, Capabilities.Tokens);
                 var dto = BillService.ToDto(bill) with { CustomerPhone = null };
-                return Results.Ok(new PublicBillDto(dto, print.PaperWidth, print.PrintLanguage, upiQrUrl, reviewQrUrl, feedbackToken, tokensReady));
+                return Results.Ok(new PublicBillDto(dto, print.PaperWidth, print.PrintLanguage, upiQrUrl, reviewQrUrl, feedbackToken, tokensReady, logoUrl));
             }).WithName("GetPublicBill").WithSummary("Anonymous printable bill behind a signed WhatsApp receipt link");
+
+            pub.MapGet("/logo", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection) =>
+            {
+                var opened = await Open(db, tenants, protection, token);
+                if (opened?.Outlet == null || !opened.Outlet.GetSettings().LogoOnBill) return Results.NotFound();
+                var outletId = opened.Outlet.Id;
+                var tenantId = opened.Bill.TenantId;
+                var logo = await db.OutletLogos.AsNoTracking().FirstOrDefaultAsync(l => l.OutletId == outletId && l.TenantId == tenantId);
+                return logo == null ? Results.NotFound() : Results.File(logo.Bytes, logo.ContentType);
+            }).WithName("GetPublicBillLogo").WithSummary("Outlet logo for a public bill link (when the logo prints on bills)");
 
             pub.MapGet("/upi-qr.svg", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection) =>
             {

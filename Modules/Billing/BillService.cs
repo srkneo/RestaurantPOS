@@ -16,7 +16,8 @@ namespace POSSystem.Billing
     public record BillLineDto(string ItemName, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
         decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null);
     public record PaymentDto(int Id, string Method, decimal Amount, decimal? Tendered, decimal? Change, string? Reference, DateTime ReceivedAt);
-    public record StoreOnBill(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? Footer);
+    public record StoreOnBill(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? Footer,
+        string? Header = null);
     public record BillDto(int Id, int OrderId, string InvoiceNumber, string Title, string? TaxNote, DateTime IssuedAt, DateOnly BusinessDate,
         string TaxMode, bool PricesIncludeTax, string Status, string OrderLabel, int TokenNumber, string? CustomerName, string? CustomerPhone,
         decimal ItemsTotal, decimal Discount, decimal TaxableValue, decimal Cgst, decimal Sgst, decimal RoundOff, decimal Total,
@@ -32,9 +33,10 @@ namespace POSSystem.Billing
     public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
-        int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null);
+        int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null,
+        bool? LogoOnBill = null, bool? BillQrOnBill = null);
     public record PrintSettingsDto(int PaperWidth, string PrintLanguage, bool UpiReady, bool ReviewReady = false, bool FeedbackReady = false, bool ReprintNeedsPin = true,
-        decimal SmallChangeLimit = 5m, bool TokensReady = false);
+        decimal SmallChangeLimit = 5m, bool TokensReady = false, bool LogoOnBill = false, bool BillQrOnBill = false);
     public record AddPaymentRequest(string? Method, decimal Amount, decimal? Tendered, string? Reference, int Version);
     public record SetBillPhoneRequest(string? Phone);
     public record SetBillBuyerRequest(string? Gstin, string? Name, string? Address, int Version);
@@ -181,6 +183,7 @@ namespace POSSystem.Billing
                 Gstin = outsideOnly ? null : outlet.Gstin,
                 Fssai = outlet.Fssai,
                 Footer = outlet.ReceiptFooter,
+                Header = outlet.ReceiptHeader,
                 Lines = totals.Lines.Select((l, n) => new BillLine
                 {
                     TenantId = _db.CurrentTenantId,
@@ -487,7 +490,7 @@ namespace POSSystem.Billing
             b.IssuedAt, b.BusinessDate, b.TaxMode.ToString(), b.PricesIncludeTax, b.Status.ToString(), b.OrderLabel, b.TokenNumber,
             b.CustomerName, b.CustomerPhone, b.ItemsTotal, b.Discount, b.TaxableValue, b.Cgst, b.Sgst, b.RoundOff, b.Total,
             b.VoidReason, b.VoidedAt, b.PrintCount, b.Version,
-            new StoreOnBill(b.RestaurantName, b.OutletName, b.Address, b.Phone, b.Gstin, b.Fssai, b.Footer),
+            new StoreOnBill(b.RestaurantName, b.OutletName, b.Address, b.Phone, b.Gstin, b.Fssai, b.Footer, b.Header),
             b.Lines.OrderBy(l => l.Id).Select(l => new BillLineDto(l.ItemName, l.Quantity, l.UnitPrice, l.TaxRate, l.Amount, l.Discount,
                 l.TaxableValue, l.Cgst, l.Sgst, l.Options)).ToList(),
             b.TaxMode == TaxMode.Regular ? BillCalculator.TaxSummary(b.Lines) : Array.Empty<TaxSummaryRow>(),
@@ -506,14 +509,14 @@ namespace POSSystem.Billing
         {
             var s = outlet.GetSettings();
             return new BillingSettingsDto(s.TaxMode.ToString(), s.PricesIncludeTax, s.BillPrefix, s.UpiId, s.UpiName, s.PaperWidth, s.PrintLanguage, s.SmallChangeLimit,
-                s.SpecifiedPremises);
+                s.SpecifiedPremises, s.LogoOnBill, s.BillQrOnBill);
         }
 
         public static PrintSettingsDto PrintSettingsOf(Outlet outlet)
         {
             var s = outlet.GetSettings();
             return new PrintSettingsDto(s.PaperWidth, s.PrintLanguage, !string.IsNullOrWhiteSpace(s.UpiId), !string.IsNullOrWhiteSpace(s.GoogleReviewUrl), s.FeedbackOnBill, s.ReprintNeedsPin,
-                s.SmallChangeLimit);
+                s.SmallChangeLimit, false, s.LogoOnBill, s.BillQrOnBill);
         }
 
         // Counts prints; the second and later prints of a bill are marked DUPLICATE on paper.
@@ -562,6 +565,9 @@ namespace POSSystem.Billing
             // GST1a3a: left out by older screens = keep; only a Regular GST outlet can be specified premises.
             if (dto.SpecifiedPremises is { } premises) s.SpecifiedPremises = premises;
             if (s.TaxMode != TaxMode.Regular) s.SpecifiedPremises = false;
+            // BILL1b1: left out by older screens = keep.
+            if (dto.LogoOnBill is { } logoOnBill) s.LogoOnBill = logoOnBill;
+            if (dto.BillQrOnBill is { } billQrOnBill) s.BillQrOnBill = billQrOnBill;
             outlet.Settings = s.ToJson();
         }
     }

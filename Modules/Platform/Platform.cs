@@ -48,6 +48,8 @@ namespace POSSystem.Models
         [MaxLength(15)] public string? Gstin { get; set; }
         [MaxLength(14)] public string? Fssai { get; set; }
         [MaxLength(300)] public string? ReceiptFooter { get; set; }
+        // BILL1b1: owner text printed under the address (tagline, timings, Instagram): at most 2 lines of 48 characters.
+        [MaxLength(100)] public string? ReceiptHeader { get; set; }
 
         public OutletSettings GetSettings() => OutletSettings.Parse(Settings);
     }
@@ -144,6 +146,9 @@ namespace POSSystem.Models
         // Receipt printer: 58 or 80 mm paper; bills and KOTs in English (en), Gujarati (gu) or Hindi (hi).
         public int PaperWidth { get; set; } = 80;
         public string PrintLanguage { get; set; } = "en";
+        // BILL1b1: the outlet logo prints at the top of bills; a QR of the WhatsApp bill link prints on bills (both off by default).
+        public bool LogoOnBill { get; set; }
+        public bool BillQrOnBill { get; set; }
         // Token screen announcement: off, chime or voice; voice language en, hi or gu.
         public string TokenSound { get; set; } = "voice";
         public string TokenVoiceLanguage { get; set; } = "en";
