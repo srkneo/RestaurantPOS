@@ -74,6 +74,10 @@ export function PrintBillPage() {
       reviewQrUrl: settings.reviewReady && bill.status !== 'Void' ? '/api/review-qr.svg' : null,
       feedbackQrUrl: settings.feedbackReady && bill.status !== 'Void'
         ? `/api/bills/${id}/feedback-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null,
+      // BILL1b2: the outlet logo and the QR of the WhatsApp bill link, when the owner turned them on.
+      logoUrl: settings.logoOnBill ? '/api/store/logo' : null,
+      billQrUrl: settings.billQrOnBill && bill.status !== 'Void'
+        ? `/api/bills/${id}/bill-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null,
     };
   }, [id]);
 
@@ -95,7 +99,7 @@ export function PrintBillPage() {
       <Toolbar onPrint={doPrint} />
       <BillReceipt bill={state.bill} lang={state.settings.printLanguage} width={state.settings.paperWidth}
         duplicate={state.duplicate} qrUrl={state.qrUrl} reviewQrUrl={state.reviewQrUrl} feedbackQrUrl={state.feedbackQrUrl}
-        bigToken={state.settings.tokensReady} />
+        bigToken={state.settings.tokensReady} logoUrl={state.logoUrl} billQrUrl={state.billQrUrl} />
     </>
   );
 }

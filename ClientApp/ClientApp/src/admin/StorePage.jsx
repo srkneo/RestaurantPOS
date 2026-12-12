@@ -51,7 +51,9 @@ export default function StorePage() {
                     phone: data.phone ?? '',
                     gstin: data.gstin ?? '',
                     fssai: data.fssai ?? '',
-                    receiptFooter: data.receiptFooter ?? ''
+                    receiptFooter: data.receiptFooter ?? '',
+                    // BILL1b2: bill header under the address (2 lines of 48); left out when an older server does not send it.
+                    ...(data.receiptHeader === undefined ? {} : { receiptHeader: data.receiptHeader ?? '' })
                 });
                 setHasLogo(!!data.hasLogo);
                 setLoadState('ready');
@@ -166,6 +168,18 @@ export default function StorePage() {
                                 {key === 'gstin' && <p className="pos-hint">{t('store.gstinHint')}</p>}
                             </Field>
                         ))}
+                        {form.receiptHeader !== undefined && (
+                            <Field id="store-receiptHeader" label={t('store.receiptHeader')} hint={t('store.receiptHeaderHint')} error={errors.receiptheader}>
+                                <textarea
+                                    id="store-receiptHeader"
+                                    className="form-control"
+                                    rows={2}
+                                    maxLength={100}
+                                    value={form.receiptHeader}
+                                    onChange={(e) => setForm((f) => ({ ...f, receiptHeader: e.target.value }))}
+                                />
+                            </Field>
+                        )}
                         {errors.general && <p className="text-danger mb-0" role="alert">{errors.general || t('common.error')}</p>}
                         <button type="submit" className="btn btn-primary px-4 align-self-start" disabled={busy}>{t('store.save')}</button>
                     </form>

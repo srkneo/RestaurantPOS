@@ -55,6 +55,7 @@ export default function PublicBillPage() {
         reviewQrUrl={data.reviewQrUrl}
         feedbackQrUrl={feedbackQrUrl}
         bigToken={data.tokensReady}
+        logoUrl={data.logoUrl ?? null}
       />
     </>
   );

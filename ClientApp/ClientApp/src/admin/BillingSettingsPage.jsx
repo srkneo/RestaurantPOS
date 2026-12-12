@@ -74,6 +74,9 @@ export default function BillingSettingsPage() {
             ...(form.smallChangeLimit !== '' && form.smallChangeLimit != null ? { smallChangeLimit: Number(form.smallChangeLimit) } : {}),
             // GST1a3b: specified premises only with Regular GST; left out when an older server did not send it.
             ...(form.specifiedPremises === undefined ? {} : { specifiedPremises: form.taxMode === 'Regular' && !!form.specifiedPremises }),
+            // BILL1b2: logo and WhatsApp bill QR on printed bills; left out when an older server did not send them.
+            ...(form.logoOnBill == null ? {} : { logoOnBill: !!form.logoOnBill }),
+            ...(form.billQrOnBill == null ? {} : { billQrOnBill: !!form.billQrOnBill }),
         };
         setBusy(true);
         try {
@@ -222,6 +225,43 @@ export default function BillingSettingsPage() {
                             <option value="hi">{t('billing.lang.hi')}</option>
                         </select>
                     </Field>
+                    {/* BILL1b2: logo and WhatsApp bill QR on printed bills (off by default). */}
+                    {form.logoOnBill != null && (
+                        <div>
+                            <div className="pos-check">
+                                <input
+                                    id="billing-logo"
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    aria-describedby="billing-logo-hint"
+                                    checked={!!form.logoOnBill}
+                                    onChange={(e) => setForm((f) => ({ ...f, logoOnBill: e.target.checked }))}
+                                />
+                                <label htmlFor="billing-logo" className="mb-0 fw-semibold">
+                                    {t('billing.logoOnBill')}
+                                </label>
+                            </div>
+                            <div id="billing-logo-hint" className="pos-hint mb-0">{t('billing.logoOnBillHint')}</div>
+                        </div>
+                    )}
+                    {form.billQrOnBill != null && (
+                        <div>
+                            <div className="pos-check">
+                                <input
+                                    id="billing-bill-qr"
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    aria-describedby="billing-bill-qr-hint"
+                                    checked={!!form.billQrOnBill}
+                                    onChange={(e) => setForm((f) => ({ ...f, billQrOnBill: e.target.checked }))}
+                                />
+                                <label htmlFor="billing-bill-qr" className="mb-0 fw-semibold">
+                                    {t('billing.billQrOnBill')}
+                                </label>
+                            </div>
+                            <div id="billing-bill-qr-hint" className="pos-hint mb-0">{t('billing.billQrOnBillHint')}</div>
+                        </div>
+                    )}
                     {form.smallChangeLimit !== '' && form.smallChangeLimit != null && (
                         <Field id="billing-small-change" label={t('billing.smallChange')} hint={t('billing.smallChangeHint')} error={errors.smallchangelimit}>
                             <input id="billing-small-change" type="number" min={0} max={20} step={1} className="form-control"
