@@ -14,7 +14,7 @@ using POSSystem.Platform;
 namespace POSSystem.Billing
 {
     public record BillLineDto(string ItemName, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
-        decimal TaxableValue, decimal Cgst, decimal Sgst);
+        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null);
     public record PaymentDto(int Id, string Method, decimal Amount, decimal? Tendered, decimal? Change, string? Reference, DateTime ReceivedAt);
     public record StoreOnBill(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? Footer);
     public record BillDto(int Id, int OrderId, string InvoiceNumber, string Title, string? TaxNote, DateTime IssuedAt, DateOnly BusinessDate,
@@ -24,7 +24,8 @@ namespace POSSystem.Billing
         IReadOnlyList<BillLineDto> Lines, IReadOnlyList<TaxSummaryRow> TaxSummary,
         decimal AmountPaid, decimal AmountDue, DateTime? PaidAt, IReadOnlyList<PaymentDto> Payments,
         DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null,
-        string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false);
+        string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
+        string? CashierName = null, string? WaiterName = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
@@ -98,7 +99,19 @@ namespace POSSystem.Billing
         };
 
         // checkDiscount gets the discount as a percent of the items before the bill is made, and can refuse it.
-        public async Task<Bill> CreateBill(int orderId, CreateBillRequest request, Func<decimal, Task>? checkDiscount = null)
+        // BILL1a1: the name QR orders carry as TakenBy (QrOrdering.TakenBy); such orders have no waiter on the bill.
+        public const string QrGuestTakenBy = "QR (guest)";
+
+        // BILL1a1: a staff name for the bill: trimmed, at most 100 characters, null when empty (the line is not printed).
+        public static string? StaffNameOnBill(string? name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            var trimmed = name.Trim();
+            return trimmed.Length <= 100 ? trimmed : trimmed[..100];
+        }
+
+        // cashierName: display name of the staff member making the bill (BILL1a1), kept on the bill for reprints.
+        public async Task<Bill> CreateBill(int orderId, CreateBillRequest request, Func<decimal, Task>? checkDiscount = null, string? cashierName = null)
         {
             var order = await _db.KitchenOrders.Include(o => o.Items).Include(o => o.Table).FirstOrDefaultAsync(o => o.Id == orderId)
                 ?? throw new KeyNotFoundException("Order not found.");
@@ -124,7 +137,8 @@ namespace POSSystem.Billing
                 outsideOnly = true;
             }
             var taxMode = outsideOnly ? TaxMode.None : settings.TaxMode;
-            var inputs = order.Items.OrderBy(i => i.Id)
+            var ordered = order.Items.OrderBy(i => i.Id).ToList();
+            var inputs = ordered
                 .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, i.UnitPrice,
                     taxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
@@ -158,6 +172,8 @@ namespace POSSystem.Billing
                 TokenNumber = order.TokenNumber,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
+                CashierName = StaffNameOnBill(cashierName),
+                WaiterName = order.OrderType == OrderType.DineIn && order.TakenBy != QrGuestTakenBy ? StaffNameOnBill(order.TakenBy) : null,
                 RestaurantName = tenant.Name,
                 OutletName = outlet.Name,
                 Address = outlet.Address,
@@ -165,9 +181,10 @@ namespace POSSystem.Billing
                 Gstin = outsideOnly ? null : outlet.Gstin,
                 Fssai = outlet.Fssai,
                 Footer = outlet.ReceiptFooter,
-                Lines = totals.Lines.Select(l => new BillLine
+                Lines = totals.Lines.Select((l, n) => new BillLine
                 {
                     TenantId = _db.CurrentTenantId,
+                    Options = ordered[n].Options,
                     ItemName = l.Name,
                     Quantity = l.Quantity,
                     UnitPrice = l.UnitPrice,
@@ -203,7 +220,8 @@ namespace POSSystem.Billing
             var outsideIds = await db.MenuItems.Where(m => menuIds.Contains(m.Id) && m.OutsideGst).Select(m => m.Id).ToListAsync();
             if (bill.OutsideGst ? order.Items.Any(i => !outsideIds.Contains(i.MenuItemId)) : bill.TaxMode != TaxMode.None && outsideIds.Count > 0)
                 throw new ArgumentException(MixedGstMessage);
-            var inputs = order.Items.OrderBy(i => i.Id == 0 ? int.MaxValue : i.Id)
+            var ordered = order.Items.OrderBy(i => i.Id == 0 ? int.MaxValue : i.Id).ToList();
+            var inputs = ordered
                 .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, i.UnitPrice,
                     bill.TaxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
@@ -211,9 +229,10 @@ namespace POSSystem.Billing
             var totals = BillCalculator.Calculate(inputs, bill.TaxMode, bill.PricesIncludeTax, Math.Min(bill.Discount, itemsTotal));
 
             db.BillLines.RemoveRange(bill.Lines);
-            bill.Lines = totals.Lines.Select(l => new BillLine
+            bill.Lines = totals.Lines.Select((l, n) => new BillLine
             {
                 TenantId = bill.TenantId,
+                Options = ordered[n].Options,
                 ItemName = l.Name,
                 Quantity = l.Quantity,
                 UnitPrice = l.UnitPrice,
@@ -470,12 +489,12 @@ namespace POSSystem.Billing
             b.VoidReason, b.VoidedAt, b.PrintCount, b.Version,
             new StoreOnBill(b.RestaurantName, b.OutletName, b.Address, b.Phone, b.Gstin, b.Fssai, b.Footer),
             b.Lines.OrderBy(l => l.Id).Select(l => new BillLineDto(l.ItemName, l.Quantity, l.UnitPrice, l.TaxRate, l.Amount, l.Discount,
-                l.TaxableValue, l.Cgst, l.Sgst)).ToList(),
+                l.TaxableValue, l.Cgst, l.Sgst, l.Options)).ToList(),
             b.TaxMode == TaxMode.Regular ? BillCalculator.TaxSummary(b.Lines) : Array.Empty<TaxSummaryRow>(),
             PaidOf(b), DueOf(b), b.PaidAt,
             b.Payments.OrderBy(p => p.Id).Select(p => new PaymentDto(p.Id, p.Method.ToString(), p.Amount, p.Tendered, p.Change, p.Reference, p.ReceivedAt)).ToList(),
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
-            string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b));
+            string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

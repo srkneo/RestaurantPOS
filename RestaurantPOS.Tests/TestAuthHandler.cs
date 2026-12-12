@@ -31,6 +31,9 @@ namespace RestaurantPOS.Tests
             // Optional: act as a real staff account (needed by "my account" endpoints such as 2-step sign-in).
             if (Request.Headers.TryGetValue("X-Test-User", out var userId) && !string.IsNullOrEmpty(userId.ToString()))
                 identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, userId.ToString()));
+            // Optional: the staff member's display name (the display_name claim of a real sign-in), used for names on orders and bills.
+            if (Request.Headers.TryGetValue("X-Test-Name", out var displayName) && !string.IsNullOrEmpty(displayName.ToString()))
+                identity.AddClaim(new Claim("display_name", displayName.ToString()));
             var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), "Test");
             return Task.FromResult(AuthenticateResult.Success(ticket));
         }

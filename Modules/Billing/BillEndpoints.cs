@@ -34,7 +34,7 @@ namespace POSSystem.Billing
                             approvals.Record("KitchenOrder", id.ToString(),
                                 $"Discount of {percent:0.##}% (cashier limit {max:0.##}%) allowed by {approvedBy}");
                         }
-                    });
+                    }, caller.FindFirst("display_name")?.Value);
                     return Results.Created($"/api/bills/{bill.Id}", PublicBillEndpoints.WithShareToken(protection, bill));
                 }))
                 .RequireAuthorization(p => p.RequireRole(Till))
