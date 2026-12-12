@@ -122,7 +122,8 @@ describe('PRN5a Set up printer', () => {
     setNav('serial', { requestPort: vi.fn(async () => { throw new DOMException('No port selected by the user.', 'NotFoundError'); }), getPorts: vi.fn(async () => []) });
     wrap(<PrinterSetupWizard open onClose={vi.fn()} />);
     const dialog = screen.getByRole('dialog', { name: 'Set up printer' });
-    expect(within(dialog).getByRole('radio', { name: /USB or Bluetooth printer on this computer/ })).toBeChecked();
+    // PRN6: the helper names this choice Serial / COM port (USB printers installed in Windows have their own choice).
+    expect(within(dialog).getByRole('radio', { name: /Serial \/ COM port/ })).toBeChecked();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Next' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Choose printer' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('No printer chosen. Check it is on and close by.');

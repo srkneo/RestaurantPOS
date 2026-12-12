@@ -4,19 +4,32 @@ import { useToast } from '../ui/ToastContext';
 import DialogHeader from '../ui/DialogHeader';
 import { availableRoutes, printDocument } from './directPrint';
 import { getPrinter, setPrinter } from './printerSetting';
-import { detectDevice, recommendedRoutes, NEEDS_CHOOSE } from './detectDevice';
+import {
+  detectDevice, recommendedRoutes, NEEDS_CHOOSE, USB_PC, UNSURE, connectionChoices, defaultChoice, routeForChoice,
+} from './detectDevice';
 import { chooseBlePrinter } from './routes/ble';
 import { chooseSerialPrinter } from './routes/serial';
 import { listPaired } from './routes/app';
 
 // PRN5a: "Set up printer" in three steps: how is it connected (recommended first), choose the printer once, test print.
+// PRN6: the first question names the connection. A USB printer installed in Windows prints through the print window (a
+// website cannot see Windows printers), so 'USB cable to this computer' goes straight to the test print and never opens
+// the serial or Bluetooth chooser. 'Not sure' keeps the PRN5a try-in-order flow.
 // Cancel puts this device's printer setting back as it was.
 const KEY = 'pos.printer';
+const USB_TIPS = 'In the print window choose your printer, Paper size 58 or 80 mm, Margins None and turn Background graphics on. To print without the window: make it the Windows default printer and start Chrome with --kiosk-printing.';
 
 const tr = (t, key, fallback, vars) => {
   const v = t(key, vars);
   return v === key ? fallback : v;
 };
+
+function tipsFor(t, choice, route) {
+  if (choice === USB_PC) return tr(t, 'printer.tips.usb', USB_TIPS);
+  if (route === 'ble') return tr(t, 'printer.tips.ble', 'Try Chunk size 100, then 20, on the Printer card.');
+  if (route === 'serial') return tr(t, 'printer.tips.serial', 'Try Speed 9600, 19200 or 115200 on the Printer card.');
+  return tr(t, 'printer.tips.other', 'Check the paper and that the printer is on, or try another way.');
+}
 
 export default function PrinterSetupWizard({ open, onClose }) {
   const t = useT();
@@ -27,9 +40,11 @@ export default function PrinterSetupWizard({ open, onClose }) {
     const names = availableRoutes(t).map((r) => r.name);
     return recommendedRoutes(device, names);
   }, [device, t, open]);
+  const choices = useMemo(() => connectionChoices(device, options), [device, options]);
   const labels = useMemo(() => Object.fromEntries(availableRoutes(t).map((r) => [r.name, r.label])), [t, open]);
   const [step, setStep] = useState('how');
-  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState('');
+  const [tryIndex, setTryIndex] = useState(0);
   const [deviceName, setDeviceName] = useState('');
   const [appPrinter, setAppPrinter] = useState('');
   const [width, setWidth] = useState('');
@@ -43,7 +58,8 @@ export default function PrinterSetupWizard({ open, onClose }) {
     if (!open) return;
     try { before.current = localStorage.getItem(KEY); } catch { before.current = null; }
     setStep('how');
-    setIndex(0);
+    setChoice('');
+    setTryIndex(0);
     setDeviceName('');
     setAppPrinter('');
     setError('');
@@ -54,9 +70,13 @@ export default function PrinterSetupWizard({ open, onClose }) {
 
   if (!open) return null;
 
-  const route = options[index] ?? 'browser';
+  // The highlighted choice keeps the detectDevice.js order until the user picks another one.
+  const recommended = defaultChoice(device, options);
+  const current = choices.includes(choice) ? choice : recommended;
+  const route = routeForChoice(current, options, tryIndex);
   const iosOnlyBrowser = device.kind === 'ios' && options.every((o) => o === 'browser');
   const paired = route === 'app' ? listPaired() : [];
+  const label = (name) => tr(t, `printer.conn.${name}`, labels[name] ?? name);
 
   const cancel = () => {
     try {
@@ -66,6 +86,11 @@ export default function PrinterSetupWizard({ open, onClose }) {
       // storage blocked
     }
     onClose?.(false);
+  };
+
+  const pick = (name) => {
+    setChoice(name);
+    setTryIndex(0);
   };
 
   const next = () => {
@@ -111,18 +136,20 @@ export default function PrinterSetupWizard({ open, onClose }) {
     onClose?.(true);
   };
 
+  // Not sure: the next way in the PRN5a order. A named connection: the next choice in the list (never Not sure).
   const tryOther = () => {
-    setIndex((i) => Math.min(i + 1, options.length - 1));
+    if (current === UNSURE) {
+      setTryIndex((i) => Math.min(i + 1, options.length - 1));
+    } else {
+      const following = choices[choices.indexOf(current) + 1];
+      if (following && following !== UNSURE) setChoice(following);
+    }
     setStep('how');
     setError('');
   };
 
   const help = (name) => tr(t, `printer.help.${name}`, '');
-  const tips = route === 'ble'
-    ? tr(t, 'printer.tips.ble', 'Try Chunk size 100, then 20, on the Printer card.')
-    : route === 'serial'
-      ? tr(t, 'printer.tips.serial', 'Try Speed 9600, 19200 or 115200 on the Printer card.')
-      : tr(t, 'printer.tips.other', 'Check the paper and that the printer is on, or try another way.');
+  const tips = tipsFor(t, current, route);
 
   return (
     <div className="pos-overlay">
@@ -138,18 +165,21 @@ export default function PrinterSetupWizard({ open, onClose }) {
         ) : step === 'how' ? (
           <>
             <fieldset className="d-flex flex-column gap-2 mb-0">
-              <legend className="h6">{tr(t, 'printer.setupHow', 'How is the printer connected?')}</legend>
-              {options.map((name, i) => (
+              <legend className="h6">{tr(t, 'printer.setupHow', 'How is your printer connected?')}</legend>
+              {choices.map((name) => (
                 <label key={name} className="pos-setup-choice d-flex flex-column gap-1 p-2 border rounded">
                   <span>
-                    <input type="radio" name="printer-setup-route" value={name} checked={i === index} onChange={() => setIndex(i)} />{' '}
-                    <strong>{labels[name] ?? name}</strong>
-                    {i === 0 && <span className="badge bg-success ms-2">{tr(t, 'printer.recommended', 'Recommended for this device')}</span>}
+                    <input type="radio" name="printer-setup-route" value={name} checked={name === current} onChange={() => pick(name)} />{' '}
+                    <strong>{label(name)}</strong>
+                    {name === recommended && <span className="badge bg-success ms-2">{tr(t, 'printer.recommended', 'Recommended for this device')}</span>}
                   </span>
                   {help(name) && <span className="pos-hint">{help(name)}</span>}
                 </label>
               ))}
             </fieldset>
+            {current === UNSURE && (
+              <p className="pos-hint mb-0">{tr(t, 'printer.unsureNext', `We will try: ${label(route)}`, { name: label(route) })}</p>
+            )}
             <div className="pos-dialog-actions">
               <button type="button" className="btn btn-outline-secondary" onClick={cancel}>{tr(t, 'common.cancel', 'Cancel')}</button>
               <button type="button" className="btn btn-primary" onClick={next}>{tr(t, 'printer.next', 'Next')}</button>
@@ -191,6 +221,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
                 <option value="80">{tr(t, 'printer.width.80', '80 mm')}</option>
               </select>
             </div>
+            {current === USB_PC && <p className="pos-hint mb-0">{tr(t, 'printer.tips.usb', USB_TIPS)}</p>}
             <div className="pos-dialog-actions">
               <button type="button" className="btn btn-outline-secondary" onClick={cancel}>{tr(t, 'common.cancel', 'Cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={printTest}>{tr(t, 'printer.printTest', 'Print test')}</button>
