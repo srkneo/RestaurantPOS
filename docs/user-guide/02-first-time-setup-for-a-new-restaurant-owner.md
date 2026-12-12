@@ -14,7 +14,7 @@ What it is for: everything printed at the top and bottom of the bill.
 1. Enter the business name and outlet name, address and phone.
 2. Enter your **GSTIN** (needed for GST bills) and **FSSAI** number.
 3. Upload your **logo** (it prints on bills and shows on screens).
-4. Write the **receipt footer**, e.g. "Thank you, visit again".
+4. Write the **bill header** if you want one (up to 2 lines of 48 characters, printed under the address, e.g. your opening hours or Instagram; a third line or a longer line is refused) and the **receipt footer**, e.g. "Thank you, visit again".
 5. Tap **Save**.
 
 ## 2. Billing – Admin ▾ → Billing
@@ -28,6 +28,8 @@ What it is for: how bills are calculated and printed.
 - **UPI ID and name**: e.g. yourshop@okaxis. The bill then shows a UPI QR with the exact amount.
 - **Paper width**: 80 mm or 58 mm thermal paper.
 - **Bill and KOT language**: English, Gujarati or Hindi.
+- **Print the logo on bills** (off by default): prints the logo you uploaded on the Store page at the top of every bill, in black and white. Without an uploaded logo nothing prints.
+- **Print a QR for the bill on WhatsApp** (off by default): every bill prints a QR with *Scan to get this bill on your phone*; the customer scans it and opens the same bill on the phone. A void bill prints no QR.
 - **Small change a cashier may waive (₹)**: 0–20, default 5 (see page 3).
 
 > 📷 Screenshot: Billing settings
