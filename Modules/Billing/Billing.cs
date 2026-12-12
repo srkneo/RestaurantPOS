@@ -88,6 +88,8 @@ namespace POSSystem.Models
         [MaxLength(15)] public string? Gstin { get; set; }
         [MaxLength(14)] public string? Fssai { get; set; }
         [MaxLength(300)] public string? Footer { get; set; }
+        // BILL1b1: the outlet's bill header when the bill was made (a reprint keeps it after the owner changes it).
+        [MaxLength(100)] public string? Header { get; set; }
 
         public int PrintCount { get; set; }
         public int Version { get; set; } = 1;
