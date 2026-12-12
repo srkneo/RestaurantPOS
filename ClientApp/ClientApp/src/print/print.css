@@ -26,6 +26,10 @@
 .receipt .num { text-align: right; white-space: nowrap; }
 .receipt-total { font-size: 1.3em; font-weight: 700; }
 .receipt-note { font-size: 0.85em; }
+/* BILL1a2: a long dish name wraps inside its own column, so qty, rate and amount stay on its first line; sizes and
+   add-ons print under the dish in small text. */
+.receipt-item-name { overflow-wrap: anywhere; }
+.receipt-option td { font-size: 0.85em; padding: 0 0 0.5mm 3mm; }
 .receipt-qr { width: 34mm; height: 34mm; display: block; margin: 2mm auto; }
 .receipt-58 .receipt-qr { width: 30mm; height: 30mm; }
 .kot-token { font-size: 2.2em; font-weight: 700; }
