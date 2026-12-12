@@ -32,6 +32,10 @@
 .receipt-option td { font-size: 0.85em; padding: 0 0 0.5mm 3mm; }
 .receipt-qr { width: 34mm; height: 34mm; display: block; margin: 2mm auto; }
 .receipt-58 .receipt-qr { width: 30mm; height: 30mm; }
+/* BILL1b2: logo at the top in black and white (48 mm = 384 dots on an 80 mm printer); the bill header keeps its 2 lines. */
+.receipt-logo { display: block; margin: 0 auto 2mm; max-width: 48mm; max-height: 24mm; object-fit: contain; filter: grayscale(1) contrast(1.5); }
+.receipt-58 .receipt-logo { max-width: 36mm; max-height: 18mm; }
+.receipt-header-text { white-space: pre-line; }
 .kot-token { font-size: 2.2em; font-weight: 700; }
 .kot-item { font-size: 1.15em; font-weight: 600; }
 .kot-note { font-style: italic; padding-left: 3mm; }

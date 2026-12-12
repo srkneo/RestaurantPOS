@@ -91,6 +91,10 @@ async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
     const reviewQrUrl = settings.reviewReady && bill.status !== 'Void' ? '/api/review-qr.svg' : null;
     const feedbackQrUrl = settings.feedbackReady && bill.status !== 'Void'
       ? `/api/bills/${id}/feedback-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null;
+    // BILL1b2: the outlet logo and the QR of the WhatsApp bill link, when the owner turned them on.
+    const logoUrl = settings.logoOnBill ? '/api/store/logo' : null;
+    const billQrUrl = settings.billQrOnBill && bill.status !== 'Void'
+      ? `/api/bills/${id}/bill-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null;
     return {
       widthMm,
       lang,
@@ -103,6 +107,8 @@ async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
         reviewQrUrl,
         feedbackQrUrl,
         bigToken: settings.tokensReady,
+        logoUrl,
+        billQrUrl,
       }),
     };
   }

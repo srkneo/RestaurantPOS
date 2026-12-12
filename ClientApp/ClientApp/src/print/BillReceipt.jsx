@@ -13,6 +13,8 @@ export default function BillReceipt({
   reviewQrUrl = null,
   feedbackQrUrl = null,
   bigToken = undefined,
+  logoUrl = null,
+  billQrUrl = null,
 }) {
   const t = printT(lang);
   const { has } = useCapabilities();
@@ -26,9 +28,13 @@ export default function BillReceipt({
   return (
     <div className={`receipt receipt-${width}`} data-testid="bill-receipt">
       <div className="receipt-center">
+        {/* BILL1b2: the outlet logo at the top (black and white, at most 48 mm = 384 printer dots wide) when the owner turned it on. */}
+        {logoUrl && <img className="receipt-logo" src={logoUrl} alt={t('print.logo')} data-testid="bill-logo" />}
         <div className="receipt-big">{store.restaurantName}</div>
         {store.outletName && store.outletName !== store.restaurantName && <div>{store.outletName}</div>}
         {store.address && <div>{store.address}</div>}
+        {/* BILL1b2: the owner's bill header (2 lines of 48, saved on the bill) under the address. */}
+        {store.header && <div className="receipt-header-text" data-testid="bill-header">{store.header}</div>}
         {store.phone && <div>{t('print.phone')}: {store.phone}</div>}
         {store.gstin && <div>{t('print.gstin')}: {store.gstin}</div>}
         {store.fssai && <div>{t('print.fssai')}: {store.fssai}</div>}
@@ -146,6 +152,13 @@ export default function BillReceipt({
         <div className="receipt-center">
           <img className="receipt-qr" src={reviewQrUrl} alt={t('print.reviewUs')} />
           <div className="receipt-note">{t('print.reviewUs')}</div>
+        </div>
+      )}
+      {/* BILL1b2: QR of the WhatsApp bill link, so the customer gets this bill on the phone. */}
+      {billQrUrl && (
+        <div className="receipt-center" data-testid="bill-link-qr">
+          <img className="receipt-qr" src={billQrUrl} alt={t('print.billQr')} />
+          <div className="receipt-note">{t('print.billQr')}</div>
         </div>
       )}
       <div className="receipt-center">{t('print.thanks')}</div>
