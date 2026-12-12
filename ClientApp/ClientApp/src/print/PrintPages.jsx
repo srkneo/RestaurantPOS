@@ -7,6 +7,7 @@ import KotTicket from './KotTicket';
 import DayReport from './DayReport';
 import CreditNoteReceipt from './CreditNoteReceipt';
 import TestReceipt from './TestReceipt';
+import { deviceLayout } from './printerSetting';
 
 // Time for the logo and the UPI QR image to load before the print dialog opens.
 export const PRINT_DELAY_MS = 400;
@@ -15,6 +16,12 @@ async function loadJson(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
+}
+
+// BILL1b3: the lang and width of a printed page: this device's choice first, then the shop's print settings.
+function layoutProps(settings) {
+  const { widthMm, lang } = deviceLayout(settings);
+  return { lang, width: widthMm };
 }
 
 function Toolbar({ onPrint }) {
@@ -97,7 +104,7 @@ export function PrintBillPage() {
   return (
     <>
       <Toolbar onPrint={doPrint} />
-      <BillReceipt bill={state.bill} lang={state.settings.printLanguage} width={state.settings.paperWidth}
+      <BillReceipt bill={state.bill} {...layoutProps(state.settings)}
         duplicate={state.duplicate} qrUrl={state.qrUrl} reviewQrUrl={state.reviewQrUrl} feedbackQrUrl={state.feedbackQrUrl}
         bigToken={state.settings.tokensReady} logoUrl={state.logoUrl} billQrUrl={state.billQrUrl} />
     </>
@@ -119,7 +126,7 @@ export function PrintKotPage() {
   return (
     <>
       <Toolbar onPrint={doPrint} />
-      <KotTicket order={state.order} lang={state.settings.printLanguage} width={state.settings.paperWidth} round={round} />
+      <KotTicket order={state.order} {...layoutProps(state.settings)} round={round} />
     </>
   );
 }
@@ -140,7 +147,7 @@ export function PrintDayPage() {
   return (
     <>
       <Toolbar onPrint={doPrint} />
-      <DayReport report={state.report} lang={state.settings.printLanguage} width={state.settings.paperWidth} />
+      <DayReport report={state.report} {...layoutProps(state.settings)} />
     </>
   );
 }
@@ -158,7 +165,7 @@ export function PrintCreditNotePage() {
   return (
     <>
       <Toolbar onPrint={doPrint} />
-      <CreditNoteReceipt note={state.note} lang={state.settings.printLanguage} width={state.settings.paperWidth} />
+      <CreditNoteReceipt note={state.note} {...layoutProps(state.settings)} />
     </>
   );
 }
@@ -178,7 +185,7 @@ export function PrintTestPage() {
   return (
     <>
       <Toolbar onPrint={doPrint} />
-      <TestReceipt businessName={state.about?.productName || 'AllInOne POS'} width={state.settings?.paperWidth || 80} />
+      <TestReceipt businessName={state.about?.productName || 'AllInOne POS'} width={layoutProps(state.settings).width} />
     </>
   );
 }

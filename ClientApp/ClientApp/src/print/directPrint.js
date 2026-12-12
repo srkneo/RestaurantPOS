@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { getPrinter, setPrinterStatus } from './printerSetting';
+import { deviceLayout, getPrinter, setPrinterStatus } from './printerSetting';
 import { receiptBytes } from './receiptBytes';
 import { androidAppRoute, buildHtmlDocument, inlineImages } from './routes/androidApp';
 import { bleRoute } from './routes/ble';
@@ -79,10 +79,10 @@ async function fetchJson(url) {
   return res.json();
 }
 
-async function loadElementAndMeta({ kind, id, round, date }, widthOverride) {
+// BILL1b3: this device's paper width and bill language (Printer on this device) win over the shop's print settings.
+async function loadElementAndMeta({ kind, id, round, date }, setting) {
   const settings = await fetchJson('/api/print-settings');
-  const widthMm = widthOverride ?? settings.paperWidth ?? 80;
-  const lang = settings.printLanguage ?? 'en';
+  const { widthMm, lang } = deviceLayout(settings, setting);
 
   if (kind === 'bill') {
     const bill = await fetchJson(`/api/bills/${id}`);
@@ -183,7 +183,7 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
 
   let unmount = null;
   try {
-    const { widthMm, lang, node } = await loadElementAndMeta({ kind, id, round, date }, setting.widthMm);
+    const { widthMm, lang, node } = await loadElementAndMeta({ kind, id, round, date }, setting);
     const rendered = await renderOffScreen(node);
     unmount = rendered.cleanup;
     if (route.wants === 'html') {
