@@ -553,6 +553,7 @@
   "print.waived": "છૂટા પૈસા માફ",
   "print.method.Points": "લૉયલ્ટી પૉઇન્ટ",
   "print.youSaved": "તમે ₹{amount} બચાવ્યા",
+  "print.points": "મળેલા પોઇન્ટ: {earned}, બેલેન્સ: {balance}",
   "approvalRules.title": "મેનેજર PIN",
   "approvalRules.reprint": "બિલ ફરી છાપવા કેશિયરને મેનેજર PIN જોઈએ",
   "approvalRules.hint": "Void અને ક્રેડિટ નોટ માટે હંમેશા મેનેજર જોઈએ. તમારા કાઉન્ટર પર ફરી છાપવું વારંવાર થતું હોય તો આ બંધ કરો.",

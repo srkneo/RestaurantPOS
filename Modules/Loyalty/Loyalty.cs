@@ -137,6 +137,9 @@ namespace POSSystem.Loyalty
             customer.LastVisitAt = now;
             customer.UpdatedAt = now;
             var points = PointsFor(MoneyOf(bill), settings.LoyaltyRupeesPerPoint);
+            // BILL1a3: the printed bill shows what this bill earned and the guest's points right after it (kept for reprints).
+            bill.PointsEarned = points;
+            bill.PointsBalance = customer.Points + points;
             if (points <= 0) return;
             customer.Points += points;
             db.LoyaltyMoves.Add(new LoyaltyMove

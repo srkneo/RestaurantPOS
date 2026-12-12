@@ -1256,6 +1256,7 @@
   "print.waived": "छुट्टे पैसे माफ़",
   "print.method.Points": "लॉयल्टी पॉइंट",
   "print.youSaved": "आपने ₹{amount} बचाए",
+  "print.points": "मिले पॉइंट: {earned}, बैलेंस: {balance}",
   "print.feedback": "हमें बताइए कैसा लगा",
   "print.reviewUs": "Google पर रेटिंग दें",
   "print.kot": "KOT",

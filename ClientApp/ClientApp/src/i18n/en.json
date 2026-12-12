@@ -553,6 +553,7 @@
   "print.waived": "Small change waived",
   "print.method.Points": "Loyalty points",
   "print.youSaved": "You saved ₹{amount}",
+  "print.points": "Points earned: {earned}, balance: {balance}",
   "approvalRules.title": "Manager PIN",
   "approvalRules.reprint": "Cashiers need a manager PIN to print a bill again",
   "approvalRules.hint": "Void and credit notes always need a manager. Turn this off if reprints are common at your counter.",
