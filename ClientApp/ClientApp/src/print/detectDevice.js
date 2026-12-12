@@ -25,3 +25,29 @@ export function recommendedRoutes(device, availableNames) {
 
 export const DIRECT_ROUTES = ['app', 'ble', 'serial', 'android-app', 'shop-pc'];
 export const NEEDS_CHOOSE = ['app', 'ble', 'serial'];
+
+// PRN6: the Set up printer helper first asks how the printer is connected. On a computer a USB printer installed in
+// Windows comes first and prints through the browser print window (a website cannot see Windows printers); then the
+// direct ways this device has, in the ORDER above (the print window is the USB choice there). Elsewhere the ORDER ways.
+// 'Not sure' is always last and tries the ways in the ORDER above, one after the other.
+export const USB_PC = 'usb-pc';
+export const UNSURE = 'unsure';
+
+export function connectionChoices(device, routes) {
+  const list = routes ?? [];
+  if (device?.kind === 'desktop') return [USB_PC, ...list.filter((name) => name !== 'browser'), UNSURE];
+  return [...list, UNSURE];
+}
+
+// The highlighted choice keeps the ORDER above; a computer with no direct way highlights the USB choice.
+export function defaultChoice(device, routes) {
+  const first = routes?.[0] ?? 'browser';
+  return device?.kind === 'desktop' && first === 'browser' ? USB_PC : first;
+}
+
+// The print route a choice uses; Not sure uses the way at tryIndex in the ORDER above.
+export function routeForChoice(choice, routes, tryIndex = 0) {
+  if (choice === USB_PC) return 'browser';
+  if (choice === UNSURE) return routes?.[tryIndex] ?? 'browser';
+  return choice;
+}
