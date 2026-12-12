@@ -1,6 +1,6 @@
 import React from 'react';
 import { useCapabilities } from '../CapabilityContext';
-import { printT, money, billDateTime, halfRate } from './printText';
+import { printT, money, billDateTime, halfRate, lineParts, totalQty, paidLabel } from './printText';
 import './print.css';
 
 // The printed bill. Everything comes from the saved bill, so a reprint always matches the original.
@@ -20,6 +20,8 @@ export default function BillReceipt({
   const store = bill.store ?? {};
   const regular = bill.taxMode === 'Regular';
   const payments = bill.payments ?? [];
+  // BILL1a2: each bill line with its dish name and options split (options print under the dish).
+  const rows = (bill.lines ?? []).map((line, n) => ({ ...lineParts(line), line, key: `line-${n}` }));
 
   return (
     <div className={`receipt receipt-${width}`} data-testid="bill-receipt">
@@ -45,6 +47,9 @@ export default function BillReceipt({
       <div className="receipt-row"><span>{t('print.billNo')}</span><span>{bill.invoiceNumber}</span></div>
       <div className="receipt-row"><span>{t('print.date')}</span><span>{billDateTime(bill.issuedAt)}</span></div>
       <div className="receipt-row"><span>{bill.orderLabel}</span><span>{t('print.token')} {bill.tokenNumber}</span></div>
+      {/* BILL1a2: who made the bill and, for dine-in, who took the order (saved on the bill, so a reprint matches). */}
+      {bill.cashierName && <div className="receipt-row"><span>{t('print.cashier')}</span><span>{bill.cashierName}</span></div>}
+      {bill.waiterName && <div className="receipt-row"><span>{t('print.waiter')}</span><span>{bill.waiterName}</span></div>}
       {/* GST1a2: a bill with the customer's GSTIN or address names who it is billed to (SAC 996331 with a GSTIN). */}
       {(bill.buyerGstin || bill.buyerAddress) && (
         <div className="receipt-buyer">
@@ -64,18 +69,24 @@ export default function BillReceipt({
           <tr><th>{t('print.item')}</th><th className="num">{t('print.qty')}</th><th className="num">{t('print.rate')}</th><th className="num">{t('print.amount')}</th></tr>
         </thead>
         <tbody>
-          {bill.lines.map((line, i) => (
-            <tr key={i}>
-              <td>{line.itemName}</td>
-              <td className="num">{line.quantity}</td>
-              <td className="num">{money(line.unitPrice)}</td>
-              <td className="num">{money(line.amount)}</td>
-            </tr>
+          {rows.map((row) => (
+            <React.Fragment key={row.key}>
+              <tr>
+                <td className="receipt-item-name">{row.name}</td>
+                <td className="num">{row.line.quantity}</td>
+                <td className="num">{money(row.line.unitPrice)}</td>
+                <td className="num">{money(row.line.amount)}</td>
+              </tr>
+              {row.options.map((option) => (
+                <tr key={`${row.key}-${option}`} className="receipt-option"><td colSpan={4}>{option}</td></tr>
+              ))}
+            </React.Fragment>
           ))}
         </tbody>
       </table>
 
       <div className="receipt-line" />
+      <div className="receipt-note" data-testid="bill-total-qty">{t('print.totalQty', { count: totalQty(bill.lines) })}</div>
       <div className="receipt-row"><span>{t('print.subtotal')}</span><span>{money(bill.itemsTotal)}</span></div>
       {Number(bill.discount) > 0 && <div className="receipt-row"><span>{t('print.discount')}</span><span>-{money(bill.discount)}</span></div>}
       {regular && <div className="receipt-row"><span>{t('print.taxable')}</span><span>{money(bill.taxableValue)}</span></div>}
@@ -87,11 +98,14 @@ export default function BillReceipt({
       ))}
       {Number(bill.roundOff) !== 0 && <div className="receipt-row"><span>{t('print.roundOff')}</span><span>{money(bill.roundOff)}</span></div>}
       <div className="receipt-row receipt-total"><span>{t('print.total')}</span><span>₹{money(bill.total)}</span></div>
+      {Number(bill.discount) > 0 && (
+        <div className="receipt-center receipt-note" data-testid="bill-you-saved">{t('print.youSaved', { amount: money(bill.discount) })}</div>
+      )}
 
       {payments.length > 0 && <div className="receipt-line" />}
       {payments.map((p) => (
         <React.Fragment key={p.id}>
-          <div className="receipt-row"><span>{t(`print.method.${p.method}`)}</span><span>{money(p.amount)}</span></div>
+          <div className="receipt-row"><span>{paidLabel(t, p.method)}</span><span>₹{money(p.amount)}</span></div>
           {p.tendered != null && <div className="receipt-row receipt-note"><span>{t('print.tendered')}</span><span>{money(p.tendered)}</span></div>}
           {p.change != null && Number(p.change) > 0 && <div className="receipt-row receipt-note"><span>{t('print.change')}</span><span>{money(p.change)}</span></div>}
         </React.Fragment>

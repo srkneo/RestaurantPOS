@@ -67,7 +67,7 @@ describe('Bill receipt', () => {
   it('shows payments, change and PAID; no QR', () => {
     const paid = { ...GST_BILL, status: 'Paid', amountDue: 0, payments: [{ id: 1, method: 'Cash', amount: 533, tendered: 600, change: 67 }] };
     render(<BillReceipt bill={paid} qrUrl="/api/bills/7/upi-qr.svg" duplicate />);
-    expect(screen.getByText('Cash')).toBeInTheDocument();
+    expect(screen.getByText('Paid by Cash')).toBeInTheDocument();
     expect(screen.getByText('600.00')).toBeInTheDocument();
     expect(screen.getByText('67.00')).toBeInTheDocument();
     expect(screen.getByText('PAID')).toBeInTheDocument();
