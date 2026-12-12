@@ -101,6 +101,12 @@ export default function BillReceipt({
       {Number(bill.discount) > 0 && (
         <div className="receipt-center receipt-note" data-testid="bill-you-saved">{t('print.youSaved', { amount: money(bill.discount) })}</div>
       )}
+      {/* BILL1a3: points this bill earned and the loyalty guest's balance after it (saved on the bill, so a reprint matches). */}
+      {bill.pointsBalance != null && (
+        <div className="receipt-center receipt-note" data-testid="bill-points">
+          {t('print.points', { earned: bill.pointsEarned ?? 0, balance: bill.pointsBalance })}
+        </div>
+      )}
 
       {payments.length > 0 && <div className="receipt-line" />}
       {payments.map((p) => (
