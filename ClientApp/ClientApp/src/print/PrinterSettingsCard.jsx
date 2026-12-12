@@ -34,6 +34,12 @@ export default function PrinterSettingsCard() {
     setSetting(setPrinter({ widthMm: v === '' ? null : Number(v) }));
   };
 
+  // BILL1b3: empty = print in the shop's Bill and KOT language.
+  const onLangChange = (e) => {
+    const v = e.target.value;
+    setSetting(setPrinter({ lang: v === '' ? null : v }));
+  };
+
   const onChooseBle = async () => {
     try {
       await chooseBlePrinter();
@@ -155,6 +161,16 @@ export default function PrinterSettingsCard() {
           <option value="">{t('printer.width.shop')}</option>
           <option value="58">{t('printer.width.58')}</option>
           <option value="80">{t('printer.width.80')}</option>
+        </select>
+      </div>
+      {/* BILL1b3: bills, KOTs and reports printed from this device use this language; empty = the shop setting. */}
+      <div>
+        <label htmlFor="printer-lang" className="form-label">{t('printer.lang')}</label>
+        <select id="printer-lang" className="form-select" value={setting.lang ?? ''} onChange={onLangChange}>
+          <option value="">{t('printer.width.shop')}</option>
+          <option value="en">{t('billing.lang.en')}</option>
+          <option value="gu">{t('billing.lang.gu')}</option>
+          <option value="hi">{t('billing.lang.hi')}</option>
         </select>
       </div>
       {routeValue === 'browser' ? (

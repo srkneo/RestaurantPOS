@@ -1750,6 +1750,7 @@
   "printer.width.shop": "Use the shop setting",
   "printer.width.58": "58 mm",
   "printer.width.80": "80 mm",
+  "printer.lang": "Bill language on this device",
   "printer.test": "Test print",
   "printer.testTitle": "Test print",
   "printer.deviceOnly": "This choice is saved on this device only.",

@@ -8,6 +8,44 @@ export const feed = (n = 3) => new Uint8Array([ESC, 0x64, n & 0xff]);
 export const cut = () => new Uint8Array([GS, 0x56, 0x42, 0x00]);
 export const dotsFor = (widthMm) => (Number(widthMm) === 58 ? 384 : 576);
 
+// BILL1b3: characters a line in the printer's own font (ESC/POS text): 32 on 58 mm paper, 48 on 80 mm.
+export const columnsFor = (widthMm) => (Number(widthMm) === 58 ? 32 : 48);
+
+// BILL1b3: cut a text into lines of at most cols characters, breaking between words; a word longer than a line is cut.
+export function wrapText(str, cols) {
+  const width = Math.max(1, Number(cols) || 48);
+  const lines = [];
+  let current = '';
+  for (const word of String(str ?? '').split(' ')) {
+    let rest = word;
+    while (rest.length > width) {
+      if (current) lines.push(current);
+      current = '';
+      lines.push(rest.slice(0, width));
+      rest = rest.slice(width);
+    }
+    const joined = current ? `${current} ${rest}` : rest;
+    if (joined.length <= width) {
+      current = joined;
+    } else {
+      lines.push(current);
+      current = rest;
+    }
+  }
+  lines.push(current);
+  return lines;
+}
+
+// BILL1b3: a left and a right text on one line of cols characters (a dish and its qty and amount): the right text
+// stays on the first line and a long left text wraps under itself.
+export function textRow(left, right, cols) {
+  const width = Math.max(2, Number(cols) || 48);
+  const end = String(right ?? '');
+  if (!end) return wrapText(left, width);
+  const [first, ...more] = wrapText(left, Math.max(1, width - end.length - 1));
+  return [first.padEnd(width - end.length) + end, ...more];
+}
+
 export function text(str) {
   const bytes = [];
   const s = String(str ?? '');
