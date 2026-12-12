@@ -3,6 +3,8 @@ import { useT } from '../i18n/I18nContext';
 import StateMessage from '../ui/StateMessage';
 import { formatMoney } from '../ui/format';
 import '../components/OrderHistory.css';
+import ReportTable from './ReportTable';
+import GstReportSection from './GstReportSection';
 
 // yyyy-MM-dd of a local date.
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -25,29 +27,8 @@ function quickRange(kind, base) {
   return { from: iso(today), to: iso(today) };
 }
 
-function Table({ title, head, rows, empty }) {
-  return (
-    <section className="pos-card p-3" aria-label={title}>
-      <h2 className="h5">{title}</h2>
-      {rows.length === 0 ? <p className="pos-hint mb-0">{empty}</p> : (
-        <div className="table-responsive">
-          <table className="table align-middle mb-0">
-            <thead>
-              <tr>{head.map((h, i) => <th key={h} scope="col" className={i === 0 ? '' : 'text-end'}>{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.key}>{r.cells.map((c, i) => <td key={i} className={i === 0 ? '' : 'text-end'}>{c}</td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
-
 // Owner and manager: sales for a range of days, and the GST bill list as CSV for the accountant.
+// GST1b2: the GST section (GstReportSection) follows the sales tables for the same days.
 export default function ReportsPage() {
   const t = useT();
   const [range, setRange] = useState(() => quickRange('today'));
@@ -128,22 +109,23 @@ export default function ReportsPage() {
             </div>
             <p className="pos-hint mb-0 mt-2">{t('reports.hint')}</p>
           </section>
-          <Table title={t('reports.byDay')} head={[t('reports.date'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
+          <ReportTable title={t('reports.byDay')} head={[t('reports.date'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
             rows={report.days.map((d) => ({ key: d.date, cells: [d.date, d.bills, n(d.total)] }))} />
-          <Table title={t('reports.byCategory')} head={[t('reports.category'), t('reports.qty'), t('reports.amount')]} empty={t('reports.empty')}
+          <ReportTable title={t('reports.byCategory')} head={[t('reports.category'), t('reports.qty'), t('reports.amount')]} empty={t('reports.empty')}
             rows={report.categories.map((c) => ({ key: c.category, cells: [c.category, c.quantity, n(c.amount)] }))} />
-          <Table title={t('reports.topItems')} head={[t('reports.item'), t('reports.qty'), t('reports.amount')]} empty={t('reports.empty')}
+          <ReportTable title={t('reports.topItems')} head={[t('reports.item'), t('reports.qty'), t('reports.amount')]} empty={t('reports.empty')}
             rows={report.items.slice(0, 20).map((i) => ({ key: i.itemName, cells: [i.itemName, i.quantity, n(i.amount)] }))} />
-          <Table title={t('reports.payments')} head={[t('reports.method'), t('reports.count'), t('reports.amount')]} empty={t('reports.empty')}
+          <ReportTable title={t('reports.payments')} head={[t('reports.method'), t('reports.count'), t('reports.amount')]} empty={t('reports.empty')}
             rows={report.payments.filter((p) => p.method !== 'Card' || Number(p.amount) > 0).map((p) => ({ key: p.method, cells: [t(`bill.method.${p.method}`), p.count, n(p.amount)] }))} />
-          <Table title={t('reports.byHour')} head={[t('reports.hour'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
+          <ReportTable title={t('reports.byHour')} head={[t('reports.hour'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
             rows={report.hours.map((h) => ({ key: h.hour, cells: [`${String(h.hour).padStart(2, '0')}:00`, h.bills, n(h.total)] }))} />
-          <Table title={t('reports.byStaff')} head={[t('reports.staff'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
+          <ReportTable title={t('reports.byStaff')} head={[t('reports.staff'), t('reports.bills'), t('reports.total')]} empty={t('reports.empty')}
             rows={report.staff.map((s) => ({ key: s.name ?? '-', cells: [s.name ?? t('reports.notRecorded'), s.bills, n(s.total)] }))} />
-          <Table title={t('reports.taxByRate')} head={[t('reports.rate'), t('reports.taxable'), t('reports.cgst'), t('reports.sgst')]} empty={t('reports.noGst')}
+          <ReportTable title={t('reports.taxByRate')} head={[t('reports.rate'), t('reports.taxable'), t('reports.cgst'), t('reports.sgst')]} empty={t('reports.noGst')}
             rows={report.taxSummary.map((r) => ({ key: r.taxRate, cells: [`${r.taxRate}%`, n(r.taxableValue), n(r.cgst), n(r.sgst)] }))} />
-          <Table title={t('reports.byExpense')} head={[t('reports.category'), t('reports.count'), t('reports.amount')]} empty={t('reports.noExpenses')}
+          <ReportTable title={t('reports.byExpense')} head={[t('reports.category'), t('reports.count'), t('reports.amount')]} empty={t('reports.noExpenses')}
             rows={(report.expenses ?? []).map((e) => ({ key: e.category, cells: [t(`expenses.cat.${e.category}`), e.count, n(e.amount)] }))} />
+          {report.from && report.to && <GstReportSection from={report.from} to={report.to} />}
         </div>
       )}
     </main>
