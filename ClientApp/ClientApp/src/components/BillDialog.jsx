@@ -698,7 +698,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
           {stage === 'pay' && bill && bill.status !== 'Void' && (
             <button type="button" className="btn btn-outline-success" onClick={handleWhatsAppClick}>{t('bill.whatsapp')}</button>
           )}
-          {stage === 'pay' && bill && !bill.creditedAt && !crediting && (
+          {stage === 'pay' && bill && !bill.creditedAt && !crediting && has('credit-notes') && (
             <button type="button" className="btn btn-outline-secondary" onClick={() => { setCrediting(true); setError(''); }}>{t('credit.button')}</button>
           )}
           <button type="button" className="btn btn-outline-secondary" onClick={onClose}>{t('common.close')}</button>

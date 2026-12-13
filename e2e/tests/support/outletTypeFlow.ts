@@ -131,4 +131,16 @@ export async function verifyOutletTypeFlow(page: Page, spec: OutletTypeSpec) {
   }
   await billDialog.getByRole('button', { name: 'Record payment' }).click();
   await expect(billDialog.getByText('Paid in full')).toBeVisible();
+
+  // QA2b: credit notes and combos follow the switch on the server and on the bill.
+  const creditNotes = await page.request.get('/api/credit-notes');
+  if (enabled.has('credit-notes')) {
+    expect(creditNotes.status()).toBe(200);
+  } else {
+    expect(creditNotes.status()).toBe(403);
+    expect((await creditNotes.json()).message).toBe('Credit notes is not in your plan. Ask your provider to switch it on.');
+    await expect(billDialog.getByRole('button', { name: 'Credit note', exact: true })).toHaveCount(0);
+  }
+  const combo = await page.request.get('/api/admin/menu/items/999999/combo');
+  expect(combo.status()).toBe(enabled.has('combos') ? 404 : 403);
 }
