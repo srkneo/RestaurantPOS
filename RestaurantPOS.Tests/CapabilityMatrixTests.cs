@@ -139,14 +139,8 @@ namespace RestaurantPOS.Tests
             Capabilities.SimpleCounter   // POS mode setting controlled on the client
         };
 
-        // QA2b closes these four known gaps behind RequireCapability:
-        private static readonly HashSet<string> KnownGaps = new(StringComparer.Ordinal)
-        {
-            Capabilities.Combos,
-            Capabilities.Shifts,
-            Capabilities.CreditNotes,
-            Capabilities.Expenses
-        };
+        // QA2b closed the last known gaps (combos, shifts, credit notes, expenses); a new gap is not allowed.
+        private static readonly HashSet<string> KnownGaps = new(StringComparer.Ordinal);
 
         [Theory]
         [MemberData(nameof(Keys))]

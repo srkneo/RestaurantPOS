@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Interfaces;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Billing
 {
@@ -71,12 +72,14 @@ namespace POSSystem.Billing
                 }))
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithTags("Billing")
+                .RequireCapability(Capabilities.CreditNotes)
                 .WithName("CreateCreditNote").WithSummary("Cancel a bill of an earlier day with a credit note (manager or manager PIN)");
 
             app.MapGet("/api/credit-notes/{id:int}", (int id, CreditNoteService notes) =>
                 Run(async () => await notes.Get(id) is { } note ? Results.Ok(await notes.ToDto(note)) : Results.NotFound()))
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithTags("Billing")
+                .RequireCapability(Capabilities.CreditNotes)
                 .WithName("GetCreditNote").WithSummary("One credit note with the bill it cancels");
 
             app.MapGet("/api/credit-notes", async (string? date, CreditNoteService notes) =>
@@ -92,6 +95,7 @@ namespace POSSystem.Billing
             })
             .RequireAuthorization(p => p.RequireRole("manager", "admin"))
             .WithTags("Billing")
+            .RequireCapability(Capabilities.CreditNotes)
             .WithName("GetCreditNotes").WithSummary("Credit notes issued on one business day (default today)");
 
             return app;

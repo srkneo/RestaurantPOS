@@ -315,7 +315,7 @@ namespace RestaurantPOS.Tests
             var paid = await Read(cash);
             Assert.Equal(33, Guest(f).Points);
 
-            SetTenant(f, 1, NoLoyalty);
+            SetTenant(f, 1, "[\"tables\",\"tokens\",\"credit-notes\"]");   // QA2b: loyalty off, credit notes still on
             var billId = paid.GetProperty("id").GetInt32();
             using (var scope = f.Services.CreateScope())
             {
