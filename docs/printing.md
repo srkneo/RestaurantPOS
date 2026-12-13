@@ -10,6 +10,14 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 4. Why Gujarati and Hindi print as images: low-cost 58 mm and 80 mm thermal printers do not ship Gujarati or Devanagari code pages in firmware. Rendering the receipt to an image prints crisp Gujarati, Hindi and `₹` totals identically on every printer.
 5. Device printer settings are stored only on that phone/tablet/PC in `localStorage` (`pos.printer`) so one till can use a thermal printer while the office laptop uses browser print.
 
+## Print logo and pictures on bills (PRN7b)
+
+- Owner setting in **Admin ▾ → Billing settings**, saved per business, **off by default** (cashiers and managers get 403, like the other bill switches).
+- **Off:** every direct print that sends printer bytes (Bluetooth, USB/serial, this app's printer, shop PC) is plain text in the printer's own font: no logo, no raster picture (no `GS v 0`), labels in English, the rupee sign printed as `Rs`, 32 characters a line on 58 mm and 48 on 80 mm. `src/print/plainText.js` walks the same React receipt (`BillReceipt`, `KotTicket`, `CreditNoteReceipt`, `DayReport`, `TestReceipt`) and turns rows, tables and lines into text. QR codes (UPI, feedback, Google review, WhatsApp bill link) are drawn by the printer with `GS ( k` (model 2, level M); their texts come from `GET /api/bills/{id}/qr-texts?origin=<POS address>` (cashier, manager, owner; 400 without a web address, 404 for another business's bill). If that call fails the bill prints without the QR codes. Gujarati or Hindi dish names print as `?` while it is off.
+- **On:** today's picture printing (logo, Gujarati/Hindi as a picture) with the PRN7a safe Bluetooth sending.
+- The browser print window and the Android print-service route (HTML) are not affected.
+- The Orders page and the kitchen screen show **Takeaway** without a dot when a takeaway order has no customer name (`components/orderWhere.js`).
+
 ## Routes
 
 | Route | Where it works | Target feature |
