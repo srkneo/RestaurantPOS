@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
@@ -8,15 +8,12 @@ import RequireCapability from './components/RequireCapability';
 import { CapabilityProvider } from './CapabilityContext';
 import { isTvApp } from './ui/tvApp';
 import POSMenu from './components/POSMenu';
-import KitchenDisplay from './components/KitchenDisplay';
-import TokenDisplay from './components/TokenDisplay';
 import OrderHistory from './components/OrderHistory';
 import Login from './components/Login';
 import StaffPage from './admin/StaffPage';
 import MenuPage from './admin/MenuPage';
 import MenuScanPage from './admin/MenuScanPage';
-import TablesPage from './admin/TablesPage';
-import QrSheetPage from './admin/QrSheetPage';
+import StateMessage from './ui/StateMessage';
 import GuestOrderPage from './components/GuestOrderPage';
 import FeedbackPage from './components/FeedbackPage';
 import StorePage from './admin/StorePage';
@@ -33,13 +30,8 @@ import DayClosePage from './components/DayClosePage';
 import DayReportPage from './admin/DayReportPage';
 import ReportsPage from './admin/ReportsPage';
 import AnalysisPage from './admin/AnalysisPage';
-import FeedbackListPage from './admin/FeedbackListPage';
+import { MODULE_ROUTES, lazyPage, navItem } from './modules/registry';
 import ActivityLogPage, { PlatformActivityLogPage } from './admin/ActivityLogPage';
-import ExpensesPage from './components/ExpensesPage';
-import StockPage from './components/StockPage';
-import StockReportPage from './components/StockReportPage';
-import ReservationsPage from './components/ReservationsPage';
-import CustomersPage from './components/CustomersPage';
 import NavGroup from './ui/NavGroup';
 import Icon from './ui/Icon';
 import OfflineBanner from './offline/OfflineBanner';
@@ -69,14 +61,8 @@ import SupportBanner from './ui/SupportBanner';
 import ErrorBoundary from './ui/ErrorBoundary';
 import GlobalKeys from './components/GlobalKeys';
 
-const POS_ROLES = ['cashier', 'manager', 'admin'];
-// Captain mode: waiters use only the POS screen (take orders, add rounds), never billing.
-const CAPTAIN_ROLES = [...POS_ROLES, 'waiter'];
-const KITCHEN_ROLES = ['kitchen', 'manager', 'admin'];
-const ADMIN_ROLES = ['admin'];
-const MENU_ROLES = ['admin', 'manager'];
-const STOCK_ROLES = ['admin', 'manager', 'cashier', 'kitchen'];
-const PLATFORM_ROLES = ['platform'];
+// M5: the role lists live in modules/roles.js so the module registry uses the same ones.
+import { POS_ROLES, CAPTAIN_ROLES, ADMIN_ROLES, MENU_ROLES, PLATFORM_ROLES } from './modules/roles';
 const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitchen'];
 
 export function HomeRedirect() {
@@ -112,26 +98,26 @@ function AppHeader() {
         {/* Grouped so the menu fits on one line; a group with a single page for this user shows as a plain link. */}
         <NavGroup label={t('nav.group.orders')} icon="receipt" items={[
           can(POS_ROLES) && { to: '/orders', label: t('nav.orders') },
-          can(CAPTAIN_ROLES) && { to: '/reservations', label: t('nav.reservations') },
-          can(POS_ROLES) && { to: '/customers', label: t('nav.customers') },
+          navItem('/reservations', can, t),
+          navItem('/customers', can, t),
           can(POS_ROLES) && { to: '/day-close', label: t('nav.dayClose') },
-          can(POS_ROLES) && { to: '/expenses', label: t('nav.expenses') },
+          navItem('/expenses', can, t),
           can(POS_ROLES) && { to: '/printer', label: t('printer.nav') },
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.kitchen')} icon="utensils" items={[
-          can(KITCHEN_ROLES) && { to: '/kitchen', label: t('nav.kitchen') },
-          can(KITCHEN_ROLES) && { to: '/tokens', label: t('nav.tokens') },
+          navItem('/kitchen', can, t),
+          navItem('/tokens', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.menu')} icon="book-open" items={[
           can(MENU_ROLES) && { to: '/admin/menu', label: t('nav.menu') },
-          can(STOCK_ROLES) && { to: '/stock', label: t('nav.stock') },
-          can(MENU_ROLES) && { to: '/admin/tables', label: t('nav.tables') },
+          navItem('/stock', can, t),
+          navItem('/admin/tables', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.reports')} icon="chart-line" items={[
           can(MENU_ROLES) && { to: '/reports/day', label: t('nav.dayReport') },
           can(MENU_ROLES) && { to: '/admin/reports', label: t('nav.reports') },
           can(MENU_ROLES) && { to: '/admin/analysis', label: t('nav.analysis') },
-          can(MENU_ROLES) && { to: '/admin/feedback', label: t('nav.feedback') },
+          navItem('/admin/feedback', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.admin')} icon="gear" items={adminMenuItems(user.roles, t, licenceRequired)} />
         {can(PLATFORM_ROLES) && <NavLink to="/platform" end><Icon name="building" className="me-1" />{t('nav.platform')}</NavLink>}
@@ -186,19 +172,14 @@ function Layout() {
         <Route path="/reports/day" element={<RequireRole roles={MENU_ROLES}><DayReportPage /></RequireRole>} />
         <Route path="/admin/reports" element={<RequireRole roles={MENU_ROLES}><ReportsPage /></RequireRole>} />
         <Route path="/admin/analysis" element={<RequireRole roles={MENU_ROLES}><AnalysisPage /></RequireRole>} />
-        <Route path="/admin/feedback" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="feedback"><FeedbackListPage /></RequireCapability></RequireRole>} />
-        <Route path="/expenses" element={<RequireRole roles={POS_ROLES}><RequireCapability capability="expenses"><ExpensesPage /></RequireCapability></RequireRole>} />
-        <Route path="/stock" element={<RequireRole roles={STOCK_ROLES}><RequireCapability capability="stock"><StockPage /></RequireCapability></RequireRole>} />
-        <Route path="/stock/report" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="stock"><StockReportPage /></RequireCapability></RequireRole>} />
-        <Route path="/reservations" element={<RequireRole roles={CAPTAIN_ROLES}><RequireCapability capability="reservations"><ReservationsPage /></RequireCapability></RequireRole>} />
-        <Route path="/customers" element={<RequireRole roles={POS_ROLES}><RequireCapability capability="loyalty"><CustomersPage /></RequireCapability></RequireRole>} />
-        <Route path="/kitchen" element={<RequireRole roles={KITCHEN_ROLES}><RequireCapability capability="kitchen-screen"><KitchenDisplay /></RequireCapability></RequireRole>} />
-        <Route path="/tokens" element={<RequireRole roles={KITCHEN_ROLES}><RequireCapability capability="tokens"><TokenDisplay /></RequireCapability></RequireRole>} />
+        {/* M5: module pages come from the module registry and load only when opened with their capability on. */}
+        {MODULE_ROUTES.map((r) => {
+          const Page = lazyPage(r);
+          return <Route key={r.path} path={r.path} element={<RequireRole roles={r.roles}><RequireCapability capability={r.capability}><Suspense fallback={<StateMessage kind="loading" />}><Page /></Suspense></RequireCapability></RequireRole>} />;
+        })}
         <Route path="/admin/menu" element={<RequireRole roles={MENU_ROLES}><MenuPage /></RequireRole>} />
         <Route path="/admin/menu/scan" element={<RequireRole roles={MENU_ROLES}><MenuScanPage /></RequireRole>} />
         <Route path="/admin/staff" element={<RequireRole roles={ADMIN_ROLES}><StaffPage /></RequireRole>} />
-        <Route path="/admin/tables" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="tables"><TablesPage /></RequireCapability></RequireRole>} />
-        <Route path="/admin/tables/qr" element={<RequireRole roles={MENU_ROLES}><RequireCapability capability="qr-ordering"><QrSheetPage /></RequireCapability></RequireRole>} />
         <Route path="/t/:token" element={<GuestOrderPage />} />
         <Route path="/feedback/:token" element={<FeedbackPage />} />
         <Route path="/bill/:token" element={<PublicBillPage />} />
