@@ -10,6 +10,7 @@ import RowMenu from '../ui/RowMenu';
 import { formatMoney, parseServerDate } from '../ui/format';
 import { useCapabilities } from '../CapabilityContext';
 import { printDocument } from '../print/directPrint';
+import { orderWhere } from './orderWhere';
 import './OrderHistory.css';
 import './posKeys.css';
 import { orderKeyAction } from './dialogKeys';
@@ -337,9 +338,7 @@ const OrderHistory = () => {
                 const items = getItems(order);
                 const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
                 const created = parseServerDate(order.createdAt);
-                const where = order.orderType === 'Takeaway'
-                  ? t('pos.takeawayName', { name: order.customerName || '' })
-                  : t('pos.tableName', { number: order.table?.tableNumber ?? order.tableId });
+                const where = orderWhere(t, order);
                 return (
                   <tr key={order.id} data-order-id={order.id} tabIndex={0}>
                     <td className="fw-bold">{order.tokenNumber}</td>

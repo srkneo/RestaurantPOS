@@ -705,6 +705,8 @@
   "billing.logoOnBillHint": "લોગો સ્ટોર માહિતી પાના પર અપલોડ કરો. પ્રિન્ટર તેને કાળા-સફેદમાં છાપે છે.",
   "billing.billQrOnBill": "WhatsApp પર બિલ માટે QR છાપો",
   "billing.billQrOnBillHint": "ગ્રાહક તેને સ્કેન કરીને આ બિલ ફોન પર મેળવે છે.",
+  "billing.picturesOnBill": "બિલ પર લોગો અને ચિત્રો છાપો",
+  "billing.picturesOnBillHint": "બંધ: બ્લૂટૂથ, USB અને શોપ PC પ્રિન્ટરને સાદું અંગ્રેજી લખાણ અને પ્રિન્ટરના પોતાના QR મળે છે, જે ઝડપથી અને સાફ છપાય છે. ગુજરાતી કે હિન્દી લખાણ, વાનગીનાં નામ અને લોગો માટે તેને ચાલુ કરો. પ્રિન્ટ વિન્ડો પર અસર નથી.",
   "billing.lang.en": "English",
   "billing.lang.gu": "ગુજરાતી",
   "billing.lang.hi": "હિન્દી",

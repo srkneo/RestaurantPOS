@@ -79,10 +79,26 @@ async function fetchJson(url) {
   return res.json();
 }
 
+// PRN7b: the texts behind the bill's QR images, keyed by the image src; nothing when the server cannot give them.
+async function qrTexts(id, { qrUrl, reviewQrUrl, feedbackQrUrl, billQrUrl }) {
+  if (!qrUrl && !reviewQrUrl && !feedbackQrUrl && !billQrUrl) return {};
+  const texts = await fetchJson(`/api/bills/${id}/qr-texts?origin=${encodeURIComponent(window.location.origin)}`).catch(() => null);
+  const bySrc = {};
+  const pairs = [[qrUrl, texts?.upi], [reviewQrUrl, texts?.review], [feedbackQrUrl, texts?.feedback], [billQrUrl, texts?.billLink]];
+  for (const [src, value] of pairs) {
+    if (src && typeof value === 'string' && value) bySrc[src] = value;
+  }
+  return bySrc;
+}
+
 // BILL1b3: this device's paper width and bill language (Printer on this device) win over the shop's print settings.
-async function loadElementAndMeta({ kind, id, round, date }, setting) {
+// PRN7b: bytesRoute = a printer that gets ESC/POS bytes. With Print logo and pictures on bills OFF (the default, also on
+// an older server) such a print is plain English text without the logo, and the QR codes get their texts for GS ( k.
+async function loadElementAndMeta({ kind, id, round, date }, setting, bytesRoute = false) {
   const settings = await fetchJson('/api/print-settings');
   const { widthMm, lang } = deviceLayout(settings, setting);
+  const pictures = settings?.picturesOnBill === true || !bytesRoute;
+  const printLang = pictures ? lang : 'en';
 
   if (kind === 'bill') {
     const bill = await fetchJson(`/api/bills/${id}`);
@@ -92,15 +108,18 @@ async function loadElementAndMeta({ kind, id, round, date }, setting) {
     const feedbackQrUrl = settings.feedbackReady && bill.status !== 'Void'
       ? `/api/bills/${id}/feedback-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null;
     // BILL1b2: the outlet logo and the QR of the WhatsApp bill link, when the owner turned them on.
-    const logoUrl = settings.logoOnBill ? '/api/store/logo' : null;
+    const logoUrl = pictures && settings.logoOnBill ? '/api/store/logo' : null;
     const billQrUrl = settings.billQrOnBill && bill.status !== 'Void'
       ? `/api/bills/${id}/bill-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null;
+    const qrBySrc = pictures ? {} : await qrTexts(id, { qrUrl, reviewQrUrl, feedbackQrUrl, billQrUrl });
     return {
       widthMm,
       lang,
+      pictures,
+      qrBySrc,
       node: React.createElement(BillReceipt, {
         bill,
-        lang,
+        lang: printLang,
         width: widthMm,
         duplicate: bill.printCount > 0,
         qrUrl,
@@ -114,19 +133,19 @@ async function loadElementAndMeta({ kind, id, round, date }, setting) {
   }
   if (kind === 'kot') {
     const order = await fetchJson(`/api/orders/${id}`);
-    return { widthMm, lang, node: React.createElement(KotTicket, { order, lang, width: widthMm, round }) };
+    return { widthMm, lang, pictures, qrBySrc: {}, node: React.createElement(KotTicket, { order, lang: printLang, width: widthMm, round }) };
   }
   if (kind === 'credit-note') {
     const note = await fetchJson(`/api/credit-notes/${id}`);
-    return { widthMm, lang, node: React.createElement(CreditNoteReceipt, { note, lang, width: widthMm }) };
+    return { widthMm, lang, pictures, qrBySrc: {}, node: React.createElement(CreditNoteReceipt, { note, lang: printLang, width: widthMm }) };
   }
   if (kind === 'day') {
     const query = date ? `?date=${encodeURIComponent(date)}` : '';
     const report = await fetchJson(`/api/reports/day${query}`);
-    return { widthMm, lang, node: React.createElement(DayReport, { report, lang, width: widthMm }) };
+    return { widthMm, lang, pictures, qrBySrc: {}, node: React.createElement(DayReport, { report, lang: printLang, width: widthMm }) };
   }
   const about = await fetchJson('/api/about').catch(() => ({}));
-  return { widthMm, lang, node: React.createElement(TestReceipt, { businessName: about?.productName || 'AllInOne POS', width: widthMm }) };
+  return { widthMm, lang, pictures, qrBySrc: {}, node: React.createElement(TestReceipt, { businessName: about?.productName || 'AllInOne POS', width: widthMm }) };
 }
 
 // PRN5ad: wait (at most 1 s) for the receipt fonts so html-to-image draws the real letters.
@@ -183,7 +202,7 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
 
   let unmount = null;
   try {
-    const { widthMm, lang, node } = await loadElementAndMeta({ kind, id, round, date }, setting);
+    const { widthMm, lang, pictures, qrBySrc, node } = await loadElementAndMeta({ kind, id, round, date }, setting, route.wants !== 'html');
     const rendered = await renderOffScreen(node);
     unmount = rendered.cleanup;
     if (route.wants === 'html') {
@@ -191,7 +210,7 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
       const html = buildHtmlDocument(rendered.element);
       await sendWithRetry(route, setting.route, [html], { kind, id, round, date, widthMm, lang, setting, url, showToast, t }, retryDelayMs);
     } else {
-      const bytes = await receiptBytes({ element: rendered.element, widthMm, lang });
+      const bytes = await receiptBytes({ element: rendered.element, widthMm, lang, pictures, qrBySrc });
       await sendWithRetry(route, setting.route, bytes, { kind, id, round, date, widthMm, lang, setting }, retryDelayMs);
     }
     setPrinterStatus(true);

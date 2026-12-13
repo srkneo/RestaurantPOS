@@ -173,3 +173,22 @@ export function imageBytes(canvas, widthDots, { floydSteinberg = false, bandRows
   }
   return concat(...chunks);
 }
+
+// PRN7b: QR codes the printer draws itself (GS ( k, model 2, error level M): a few bytes instead of a picture.
+// size is the dot size of one QR square (1-16). Empty data or data over QR_MAX_BYTES gives no bytes (the QR is left out).
+export const QR_MAX_BYTES = 700;
+
+export function qrCode(data, size = 6) {
+  const bytes = new TextEncoder().encode(String(data ?? ''));
+  if (bytes.length === 0 || bytes.length > QR_MAX_BYTES) return new Uint8Array(0);
+  const dot = Math.max(1, Math.min(16, Math.floor(Number(size)) || 6));
+  const stored = bytes.length + 3;
+  return concat(
+    new Uint8Array([GS, 0x28, 0x6b, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00]),
+    new Uint8Array([GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x43, dot]),
+    new Uint8Array([GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x45, 0x31]),
+    new Uint8Array([GS, 0x28, 0x6b, stored & 0xff, (stored >> 8) & 0xff, 0x31, 0x50, 0x30]),
+    bytes,
+    new Uint8Array([GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x51, 0x30]),
+  );
+}
