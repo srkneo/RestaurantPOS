@@ -24,7 +24,7 @@ Every pull request and every push to master runs these checks on GitHub. The run
 
 1. Open the SonarCloud check on the pull request; it lists the new issues.
 2. The runner treats it like a failed test: the next letter of the task fixes those issues.
-3. Never add `// NOSONAR` or `#pragma warning disable`, and never mark an issue "won't fix" automatically. A real false positive goes to `E:\Projects\tasks\sonar\false-positives.md` for Mahesh.
+3. Never add `// NOSONAR` or `#pragma warning disable`, and never mark an issue "won't fix" automatically. A real false positive goes to `docs/sonar-false-positives.md` (in the repo, with the reason) for Mahesh to mark in SonarCloud.
 
 ## Sonar issues become fix tasks (SQ2)
 

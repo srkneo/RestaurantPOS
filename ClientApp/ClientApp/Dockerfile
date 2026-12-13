@@ -1,7 +1,7 @@
 FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 ARG APP_VERSION=dev
 ENV VITE_APP_VERSION=$APP_VERSION
