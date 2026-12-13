@@ -2520,6 +2520,10 @@ namespace RestaurantPOS.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Section")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
