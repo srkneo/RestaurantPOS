@@ -17,6 +17,14 @@ object PrintLogic {
         return current.equals(saved, ignoreCase = true)
     }
 
+    // APK3 (Mahesh, 13 Dec 2026): the page sends a bill to Open ESC/POS Print Service with an intent:// link whose
+    // scheme is print-intent. Only that link is handed to Android as an intent; every other intent:// link is ignored.
+    fun isPrintIntent(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        val u = url.trim()
+        return u.startsWith("intent:", ignoreCase = true) && u.contains(";scheme=print-intent;", ignoreCase = true)
+    }
+
     // Pages that may open inside the app: the saved POS address and the cloud POS. Others open in the phone's browser.
     fun opensInApp(url: String?, savedUrl: String?): Boolean {
         val host = hostOf(url) ?: return false
