@@ -24,15 +24,15 @@
 <body>
 <main>
   <h1>AllInOne POS</h1>
-  <label for="address" id="label"></label>
+  <label for="address" id="label">POS address</label>
   <input id="address" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p class="hint" id="hint"></p>
   <p class="error" id="error" role="alert"></p>
   <button id="open" type="button"></button>
   <button id="change" class="link" type="button" hidden></button>
   <section class="lock" id="lock" hidden>
-    <label class="row"><input type="checkbox" id="lockOn"> <span id="lockLabel"></span></label>
-    <label class="row"><span id="lockAfter"></span> <select id="lockMinutes"></select></label>
+    <label class="row"><input type="checkbox" id="lockOn"> <span id="lockLabel">Lock the app with fingerprint</span></label>
+    <label class="row"><span id="lockAfter">Lock after</span> <select id="lockMinutes"></select></label>
     <p class="error" id="lockError" role="alert"></p>
   </section>
 </main>

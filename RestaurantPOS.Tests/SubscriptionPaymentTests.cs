@@ -207,7 +207,7 @@ namespace RestaurantPOS.Tests
             var (owner, id, name) = await BusinessAsync(f, platform);
             Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync("/api/subscription/claim", Json(new { plan = "monthly" }))).StatusCode);
             // The signup message is sent in the background, so look only at the payment message.
-            var text = Assert.Single(sender.Sent.ToList().Where(m => m.Contains("says it paid")));
+            var text = Assert.Single(sender.Sent.ToList(), m => m.Contains("says it paid"));
             Assert.Contains(name, text);
             Assert.Contains($"(#{id})", text);
             Assert.Contains("₹500", text);
