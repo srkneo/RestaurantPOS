@@ -129,7 +129,7 @@ describe('BILL1b3 paper width and bill language per device', () => {
 
   it('prints 58 mm bills compact: smaller margins and QR codes', () => {
     const css = readFileSync(resolve(__dirname, 'print.css'), 'utf8');
-    expect(css).toContain('.receipt-58 { padding: 2mm 0; line-height: 1.25; }');
+    expect(css).toContain('.receipt-58 { padding: 2mm 2mm; line-height: 1.25; }');
     expect(css).toContain('.receipt-58 .receipt-line { margin: 1mm 0; }');
     expect(css).toContain('.receipt-58 .receipt-qr { width: 26mm; height: 26mm; margin: 1mm auto; }');
     expect(css).not.toContain('width: 30mm');

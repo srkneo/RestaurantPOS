@@ -73,10 +73,21 @@ function usePrintPage(load, afterPrint) {
 
 export function PrintBillPage() {
   const { id } = useParams();
+  // BUGFIX5: KOT and bill (/print/bill/7?auto=1&kot=21&round=2): the order's KOT prints first, then the bill on its own page,
+  // in one print. A KOT that cannot be loaded is left out; the bill still prints.
+  const [search] = useSearchParams();
+  const kotParam = search.get('kot') ?? '';
+  const kotId = /^\d+$/.test(kotParam) ? kotParam : null;
+  const kotRound = Number(search.get('round')) || null;
   const load = useCallback(async () => {
-    const [bill, settings] = await Promise.all([loadJson(`/api/bills/${id}`), loadJson('/api/print-settings')]);
+    const [bill, settings, kotOrder] = await Promise.all([
+      loadJson(`/api/bills/${id}`),
+      loadJson('/api/print-settings'),
+      kotId ? loadJson(`/api/orders/${kotId}`).catch(() => null) : Promise.resolve(null),
+    ]);
     const showQr = settings.upiReady && bill.status === 'Unpaid' && Number(bill.amountDue) > 0;
     return {
+      kotOrder,
       bill, settings, duplicate: bill.printCount > 0, qrUrl: showQr ? `/api/bills/${id}/upi-qr.svg?due=${bill.amountDue}` : null,
       reviewQrUrl: settings.reviewReady && bill.status !== 'Void' ? '/api/review-qr.svg' : null,
       feedbackQrUrl: settings.feedbackReady && bill.status !== 'Void'
@@ -86,7 +97,7 @@ export function PrintBillPage() {
       billQrUrl: settings.billQrOnBill && bill.status !== 'Void'
         ? `/api/bills/${id}/bill-qr.svg?origin=${encodeURIComponent(window.location.origin)}` : null,
     };
-  }, [id]);
+  }, [id, kotId]);
 
   // Counted after printing; any later print of this bill says DUPLICATE.
   const afterPrint = useCallback(async (setState) => {
@@ -104,9 +115,12 @@ export function PrintBillPage() {
   return (
     <>
       <Toolbar onPrint={doPrint} />
-      <BillReceipt bill={state.bill} {...layoutProps(state.settings)}
-        duplicate={state.duplicate} qrUrl={state.qrUrl} reviewQrUrl={state.reviewQrUrl} feedbackQrUrl={state.feedbackQrUrl}
-        bigToken={state.settings.tokensReady} logoUrl={state.logoUrl} billQrUrl={state.billQrUrl} />
+      {state.kotOrder && <KotTicket order={state.kotOrder} {...layoutProps(state.settings)} round={kotRound} />}
+      <div className={state.kotOrder ? 'kot-break' : undefined} data-testid="bill-page">
+        <BillReceipt bill={state.bill} {...layoutProps(state.settings)}
+          duplicate={state.duplicate} qrUrl={state.qrUrl} reviewQrUrl={state.reviewQrUrl} feedbackQrUrl={state.feedbackQrUrl}
+          bigToken={state.settings.tokensReady} logoUrl={state.logoUrl} billQrUrl={state.billQrUrl} />
+      </div>
     </>
   );
 }

@@ -1,17 +1,19 @@
 /* Thermal receipts: 80 mm paper prints about 72 mm wide, 58 mm paper about 48 mm. */
+/* BUGFIX5: the width includes 1 mm clear at each side (2 mm on 58 mm paper), so the printer never cuts off a number at either edge. */
 .receipt {
+  box-sizing: border-box;
   font-family: 'Inter', Arial, sans-serif;
   font-size: 12px;
   line-height: 1.35;
   color: #000;
   background: #fff;
   margin: 0 auto;
-  padding: 4mm 0;
+  padding: 4mm 1mm;
 }
 .receipt-80 { width: 72mm; }
 .receipt-58 { width: 48mm; font-size: 11px; }
 /* BILL1b3: 58 mm compact: smaller margins, lines and QR codes, so a bill fits the 48 mm print area (32 characters a line). */
-.receipt-58 { padding: 2mm 0; line-height: 1.25; }
+.receipt-58 { padding: 2mm 2mm; line-height: 1.25; }
 .receipt-58 .receipt-line { margin: 1mm 0; }
 .receipt-center { text-align: center; }
 .receipt-big { font-size: 1.35em; font-weight: 700; }
@@ -21,12 +23,18 @@
 .receipt-token-big { font-size: 2.4em; font-weight: 700; line-height: 1.1; }
 .receipt-flag { font-weight: 700; border: 1px solid #000; display: inline-block; padding: 0 2mm; margin-top: 1mm; }
 .receipt-line { border-top: 1px dashed #000; margin: 2mm 0; }
-.receipt-row { display: flex; justify-content: space-between; gap: 2mm; }
-.receipt-row > :last-child { text-align: right; white-space: nowrap; }
+/* BUGFIX5c: allow long customer or cashier names to wrap inside 58 mm paper instead of overflowing the right edge. */
+.receipt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; flex-wrap: wrap; }
+.receipt-row > :first-child { min-width: 0; }
+.receipt-row > :last-child { text-align: right; margin-left: auto; max-width: 100%; overflow-wrap: anywhere; }
 .receipt table { width: 100%; border-collapse: collapse; }
 .receipt th, .receipt td { padding: 0.5mm 0; vertical-align: top; }
 .receipt th { text-align: left; font-weight: 600; border-bottom: 1px dashed #000; }
 .receipt .num { text-align: right; white-space: nowrap; }
+/* BUGFIX5: a gap before each number column, so qty 1 and rate 190.00 never read as 1190.00 and the headers never touch. */
+.receipt th.num, .receipt td.num { padding-left: 1.5mm; }
+.receipt-58 table { font-size: 10px; }
+.receipt-58 th.num, .receipt-58 td.num { padding-left: 1mm; }
 .receipt-total { font-size: 1.3em; font-weight: 700; }
 .receipt-note { font-size: 0.85em; }
 /* BILL1a2: a long dish name wraps inside its own column, so qty, rate and amount stay on its first line; sizes and
@@ -51,5 +59,6 @@
   @page { margin: 0; }
   body { background: #fff !important; }
   .print-toolbar, .pos-header { display: none !important; }
-  .receipt { padding: 0; }
+  .receipt { padding: 0 1mm; }
+  .receipt-58 { padding: 0 2mm; }
 }

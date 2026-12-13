@@ -30,8 +30,9 @@ test('KOTP1 KOT & bill places the order, makes the unpaid bill and opens its pri
   const bill = await billRes.json();
   const orderId = /\/api\/orders\/(\d+)\/bill/.exec(new URL(billRes.url()).pathname)?.[1];
 
+  // BUGFIX5: the print window shows the KOT first, then the bill.
   await expect.poll(async () => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened.find((u) => u.startsWith('/print/bill/')) ?? ''))
-    .toBe(`/print/bill/${bill.id}?auto=1`);
+    .toBe(`/print/bill/${bill.id}?auto=1&kot=${orderId}`);
   await expect(page.getByText('Bill made and sent to print.')).toBeVisible();
 
   // The bill is made for that order and stays unpaid.
