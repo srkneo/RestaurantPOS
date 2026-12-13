@@ -53,9 +53,18 @@ export function availableRoutes(t = (k) => k) {
   return list;
 }
 
-export function documentUrl({ kind, id, round = null, date = '', auto = true }) {
+export function documentUrl({ kind, id, round = null, date = '', auto = true, kot = null, kotRound = null }) {
   const autoQuery = auto ? 'auto=1' : '';
-  if (kind === 'bill') return `/print/bill/${id}${autoQuery ? `?${autoQuery}` : ''}`;
+  if (kind === 'bill') {
+    // BUGFIX5: KOT and bill in the print window: ?kot=<order id> puts that order's KOT first (its own page), then the bill, in one print.
+    const params = [];
+    if (autoQuery) params.push(autoQuery);
+    if (kot != null && /^\d+$/.test(String(kot))) {
+      params.push(`kot=${kot}`);
+      if (kotRound && Number(kotRound) > 1) params.push(`round=${kotRound}`);
+    }
+    return `/print/bill/${id}${params.length ? `?${params.join('&')}` : ''}`;
+  }
   if (kind === 'kot') {
     const params = [];
     if (autoQuery) params.push(autoQuery);
@@ -189,14 +198,17 @@ async function sendWithRetry(route, routeName, payload, ctx, retryDelayMs) {
   }
 }
 
-export async function printDocument({ kind, id = null, round = null, date = '', auto = true, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS }) {
+// BUGFIX5: kot and kotRound are used only when the print window opens (no direct printer); a direct printer prints the bill alone.
+export async function printDocument({
+  kind, id = null, round = null, date = '', auto = true, kot = null, kotRound = null, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS,
+}) {
   const url = documentUrl({ kind, id, round, date, auto });
   preferAppRoute();
   const setting = getPrinter();
   const route = setting.route !== 'browser' ? routes.get(setting.route) : null;
 
   if (!route || !route.available?.()) {
-    window.open(url, '_blank', 'noopener');
+    window.open(kot == null ? url : documentUrl({ kind, id, round, date, auto, kot, kotRound }), '_blank', 'noopener');
     return { ok: true, route: 'browser' };
   }
 
