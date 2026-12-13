@@ -86,6 +86,7 @@ More outlet types and integrations must not make the system fragile. Every chang
 **4. Safe releases**
 - New capabilities start switched off, are tried on a demo business first, then switched on for everyone.
 - After each release the hourly check watches the error alerts (QA5); if errors jump it pauses new work, tells Mahesh and points to the rollback steps in the runbook.
+- Error counts (QA5a, `Shared/ErrorCounts.cs`): each server counts its requests and its server errors (status 500 and up, including crashes the exception handler turns into 500) since start and per minute for the last hour, in memory only. Health checks and the order hub are not counted. Public `GET /health/errors` gives version, startedAtUtc, uptimeSeconds, requests, errors, lastHourRequests and lastHourErrors (numbers only, no paths, messages or settings). A restart sets the counts back to zero, which the watch sees from startedAtUtc. QA5b adds the watch script and the rollback steps.
 - A release only goes out when the E2E tests on GitHub passed for that exact code.
 
 **5. Complexity budget**

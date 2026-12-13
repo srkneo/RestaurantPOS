@@ -61,6 +61,8 @@ try
     builder.Services.AddTelegramErrorAlerts(builder.Configuration);
     builder.Services.AddSubscriptionReminders();
     builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database", tags: new[] { "ready" });
+    // QA5a: request and server error counts for GET /health/errors (the release watch reads them).
+    builder.Services.AddSingleton<ErrorCounter>();
     builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
     builder.Services.AddScoped<IOrderRepository, OrderRepository>();
@@ -134,9 +136,12 @@ try
     app.MapClientErrorEndpoints();
     app.MapSecurityEventEndpoints();
     app.MapDiagnosticsEndpoints();
+    app.MapErrorCountEndpoints();
 
     // OB1: request ID first, so every later log line and error response carries it.
     app.UseRequestIds();
+    // QA5a: count every request and every 500; it sits outside the exception handler, so handled crashes count too.
+    app.UseErrorCounts();
 
     // Requests slower than 1 second go to the log with their path, so load tests show where time is spent.
     app.Use(async (context, next) =>
