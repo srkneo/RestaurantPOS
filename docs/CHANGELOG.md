@@ -2,6 +2,22 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.16 (13 Dec 2026): GST bills and reports, fuller printed bills, new shop prices and safe Bluetooth printing
+
+- **New price for shops and counters**: the Shops and counters tier is now ₹300/month or ₹3,000/year (was ₹200 and ₹2,000). Full restaurant stays ₹500/month or ₹5,000/year. Paid-until dates do not change; the new price applies from the next payment.
+- **Customer GST details on a bill**: on an unpaid bill tap **Customer GST details**, type the customer's GSTIN, name and address and tap **Save GST details**. The printed and WhatsApp bill then show **Billed to** with the GSTIN and SAC 996331. A GST bill of ₹50,000 or more needs the customer's name and address before it can be paid.
+- **Hotels and alcohol**: **Specified premises** in Billing settings (only with Regular GST) is for hotels with a room tariff above ₹7,500 a day: new dishes start at 18% GST and GST bills carry a note. Tick **Outside GST (alcohol, state VAT)** on a dish such as beer; at a GST outlet these dishes go on their own plain bill, never on a GST bill with other dishes.
+- **GST report and GSTR-1**: Reports shows a GST section for the chosen days: taxable value, CGST and SGST by rate, B2B bills, B2C by rate, credit notes, net GST, sales outside GST and the invoice series. Pick a month and tap **Download GSTR-1 (JSON)** for the GST offline tool (needs your GSTIN on the Store page) or **Download GSTR-1 (Excel CSV)** for your accountant.
+- **GST on the WhatsApp bill and Z report**: GST bills carry a computer-generated note; the WhatsApp text shows your GSTIN, FSSAI number, taxable value, CGST and SGST per rate and the round-off; the Z report shows GST on credit notes and net GST.
+- **Printed bills show more**: Cashier and, for a dine-in table, Waiter; sizes and add-ons under each dish; long dish names keep Qty, Rate and Amount on the first line; Total qty; one Paid by line per payment; You saved; and for loyalty guests Points earned and the balance.
+- **Bill header, logo and bill QR**: write up to 2 header lines on the Store page. In Billing settings, **Print the logo on bills** and **Print a QR for the bill on WhatsApp** (*Scan to get this bill on your phone*) are off until you switch them on.
+- **Paper and language per device**: the **Printer on this device** card has **Paper width** and **Bill language on this device** (both on **Use the shop setting** at first). 58 mm paper gets a compact layout.
+- **Set up printer asks first**: *How is your printer connected?* A USB printer installed in Windows goes straight to the print window with tips; Bluetooth, Serial / COM port, the Android app or the shop PC are offered where this device can use them; **Not sure** tries the ways in order as before.
+- **Bluetooth printers no longer print rows of symbols**: **Bluetooth speed** (Safe, the default, Normal or Fast) replaces Chunk size. Pictures go in small bands, so a lost packet spoils one band only; a job over 64 KB is refused with a message; if the test print is not clear, the helper first tries again at Safe.
+- **Print logo and pictures on bills** (owner, **Admin ▾ → Billing settings**, off at first): while it is off, Bluetooth, USB, Android app and shop PC printers print plain English text and draw QR codes with the printer's own QR command. Switch it on for the logo and for Gujarati or Hindi letters. The browser print window is not affected.
+- **Fixes**: the Orders page and kitchen screen show **Takeaway** without a stray dot when the order has no customer name.
+- **Behind the scenes**: Sonar High issues fixed: GitHub actions pinned to commit SHAs, small server and script fixes, and `[[ ]]` tests in all deploy scripts.
+
 ## v2.5.15 (11 Dec 2026): Keyboard shortcuts, short codes, add-on groups, auto-print and the Android app
 
 - **Work without a mouse**: keyboard shortcuts for the POS (F2 short code, F3 search, arrows on the dishes, Alt+1-9 categories, F8 Place order, F9 KOT & print bill, F10 bill, F1 help), every window (Enter, Esc), the bill window, the Orders page and Alt+P / O / K / R between pages. See **Help → Keyboard shortcuts** for a printable cheat sheet.
