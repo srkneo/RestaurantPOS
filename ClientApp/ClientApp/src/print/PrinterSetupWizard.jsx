@@ -26,7 +26,7 @@ const tr = (t, key, fallback, vars) => {
 
 function tipsFor(t, choice, route) {
   if (choice === USB_PC) return tr(t, 'printer.tips.usb', USB_TIPS);
-  if (route === 'ble') return tr(t, 'printer.tips.ble', 'Try Chunk size 100, then 20, on the Printer card.');
+  if (route === 'ble') return tr(t, 'printer.tips.ble', 'It printed at Bluetooth speed Safe. Check the paper and that the printer is close by, or try another way.');
   if (route === 'serial') return tr(t, 'printer.tips.serial', 'Try Speed 9600, 19200 or 115200 on the Printer card.');
   return tr(t, 'printer.tips.other', 'Check the paper and that the printer is on, or try another way.');
 }
@@ -53,6 +53,9 @@ export default function PrinterSetupWizard({ open, onClose }) {
   // PRN5b2: the auto-print boxes on the last step (saved at once; Cancel puts the whole setting back).
   const [autoBill, setAutoBill] = useState(false);
   const [autoKot, setAutoKot] = useState(false);
+  // PRN7a: a Bluetooth test that did not print clearly is printed once more at Bluetooth speed Safe first.
+  const [safeRetried, setSafeRetried] = useState(false);
+  const [retryNote, setRetryNote] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +69,8 @@ export default function PrinterSetupWizard({ open, onClose }) {
     setWidth(getPrinter().widthMm ? String(getPrinter().widthMm) : '');
     setAutoBill(getPrinter().autoPrintBill === true);
     setAutoKot(getPrinter().autoPrintKot === true);
+    setSafeRetried(false);
+    setRetryNote('');
   }, [open]);
 
   if (!open) return null;
@@ -136,8 +141,22 @@ export default function PrinterSetupWizard({ open, onClose }) {
     onClose?.(true);
   };
 
+  const notClear = async () => {
+    if (route === 'ble' && !safeRetried) {
+      setSafeRetried(true);
+      setPrinter({ bleSpeed: 'safe' });
+      setRetryNote(tr(t, 'printer.bleSafeRetry', 'Printing the test again at Bluetooth speed Safe.'));
+      await printTest();
+      return;
+    }
+    setRetryNote('');
+    setStep('tips');
+  };
+
   // Not sure: the next way in the PRN5a order. A named connection: the next choice in the list (never Not sure).
   const tryOther = () => {
+    setSafeRetried(false);
+    setRetryNote('');
     if (current === UNSURE) {
       setTryIndex((i) => Math.min(i + 1, options.length - 1));
     } else {
@@ -229,6 +248,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
           </>
         ) : step === 'result' ? (
           <>
+            {retryNote && <p className="pos-hint mb-0">{retryNote}</p>}
             <p className="mb-0">{tr(t, 'printer.printedOk', 'Did it print clearly?')}</p>
             {route !== 'browser' && (
               <div className="d-flex flex-column gap-1">
@@ -246,7 +266,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
               </div>
             )}
             <div className="pos-dialog-actions">
-              <button type="button" className="btn btn-outline-secondary" onClick={() => setStep('tips')}>{tr(t, 'printer.no', 'No')}</button>
+              <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => { void notClear(); }}>{tr(t, 'printer.no', 'No')}</button>
               <button type="button" className="btn btn-primary" onClick={yes}>{tr(t, 'printer.yesSave', 'Yes, save')}</button>
             </div>
           </>

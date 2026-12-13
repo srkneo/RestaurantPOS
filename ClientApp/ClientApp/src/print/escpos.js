@@ -113,8 +113,11 @@ function getGreyPixels(canvas, targetWidth, targetHeight) {
   return grey;
 }
 
-// Encodes a canvas into GS v 0 raster chunks of at most 255 rows per command.
-export function imageBytes(canvas, widthDots, { floydSteinberg = false } = {}) {
+// PRN7a: rows per GS v 0 command. Small bands: a packet lost over Bluetooth spoils one band, not the rest of the bill.
+export const BAND_ROWS = 24;
+
+// Encodes a canvas into GS v 0 raster bands of at most BAND_ROWS rows per command (bandRows up to 255).
+export function imageBytes(canvas, widthDots, { floydSteinberg = false, bandRows = BAND_ROWS } = {}) {
   const rawWidth = widthDots || canvas.width || 384;
   const width = Math.max(8, Math.ceil(rawWidth / 8) * 8);
   const scale = canvas.width ? width / canvas.width : 1;
@@ -143,9 +146,10 @@ export function imageBytes(canvas, widthDots, { floydSteinberg = false } = {}) {
   const xL = bytesPerRow & 0xff;
   const xH = (bytesPerRow >> 8) & 0xff;
   const chunks = [];
+  const bandHeight = Math.max(1, Math.min(255, Math.floor(Number(bandRows)) || BAND_ROWS));
 
-  for (let yStart = 0; yStart < height; yStart += 255) {
-    const rows = Math.min(255, height - yStart);
+  for (let yStart = 0; yStart < height; yStart += bandHeight) {
+    const rows = Math.min(bandHeight, height - yStart);
     const block = new Uint8Array(8 + rows * bytesPerRow);
     block[0] = GS;
     block[1] = 0x76;

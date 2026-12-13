@@ -4,7 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import { getPrinter, setPrinter } from './printerSetting';
 import { availableRoutes, printDocument } from './directPrint';
 import { ANDROID_APP_RELEASES_URL } from './routes/androidApp';
-import { chooseBlePrinter, CHUNK_SIZES, DEFAULT_CHUNK } from './routes/ble';
+import { chooseBlePrinter, BLE_SPEEDS, speedOf } from './routes/ble';
 import { chooseSerialPrinter, BAUD_RATES, DEFAULT_BAUD } from './routes/serial';
 import { onShopPcChange, refreshShopPc } from './routes/shopPc';
 import ShopPrinterSettings from './ShopPrinterSettings';
@@ -51,8 +51,9 @@ export default function PrinterSettingsCard() {
     }
   };
 
-  const onChunkChange = (e) => {
-    setSetting(setPrinter({ chunkSize: Number(e.target.value) }));
+  // PRN7a: Bluetooth speed (Safe 20 / Normal 100 / Fast 180 bytes a chunk) replaces the raw chunk size.
+  const onSpeedChange = (e) => {
+    setSetting(setPrinter({ bleSpeed: e.target.value }));
   };
 
   const onChooseSerial = async () => {
@@ -107,10 +108,11 @@ export default function PrinterSettingsCard() {
             </span>
           </div>
           <div>
-            <label htmlFor="printer-chunk" className="form-label">{t('printer.chunk')}</label>
-            <select id="printer-chunk" className="form-select" value={setting.chunkSize ?? DEFAULT_CHUNK} onChange={onChunkChange}>
-              {CHUNK_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+            <label htmlFor="printer-ble-speed" className="form-label">{t('printer.bleSpeed')}</label>
+            <select id="printer-ble-speed" className="form-select" value={speedOf(setting)} onChange={onSpeedChange}>
+              {Object.keys(BLE_SPEEDS).map((s) => <option key={s} value={s}>{t(`printer.bleSpeed.${s}`)}</option>)}
             </select>
+            <p className="pos-hint mb-0 mt-1">{t('printer.bleSpeedHelp')}</p>
           </div>
         </div>
       )}
