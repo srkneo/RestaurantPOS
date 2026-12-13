@@ -67,6 +67,10 @@ try
     builder.Services.AddHostedService<SecurityEventCleanup>();
     builder.Services.AddScoped<IOrderService, OrderService>();
     builder.Services.AddScoped<BillService>();
+    // QA4a: outgoing work for outside services (adapters are registered by later tasks, one per service).
+    builder.Services.AddSingleton(new POSSystem.Integrations.AdapterPolicy());
+    builder.Services.AddScoped<POSSystem.Integrations.IntegrationOutbox>();
+    builder.Services.AddScoped<POSSystem.Integrations.IntegrationDispatcher>();
     builder.Services.AddScoped<DayCloseService>();
     builder.Services.AddScoped<TipService>();
     builder.Services.AddScoped<ExpenseService>();
