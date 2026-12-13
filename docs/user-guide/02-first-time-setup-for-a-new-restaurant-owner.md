@@ -57,7 +57,8 @@ What it is for: the tables guests sit at (a new business starts with 10). Only w
 
 1. **Add table**, give it a number or name (e.g. 5, Garden 2).
 2. A table that was never used can be **deleted**; a used one can be set **Not in use**.
-3. **Print QR sheet**: one QR per table for guests to order from their phone (page 9).
+3. **Floor or section** (optional, up to 40 letters, e.g. Ground floor, Party hall): tables with the same name show together on the **Table view**. Leave it empty for no section.
+4. **Print QR sheet**: one QR per table for guests to order from their phone (page 9).
 
 ## 5. Menu – Menu & stock ▾ → Menu
 

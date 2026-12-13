@@ -59,6 +59,15 @@ Every key for every screen (windows, bill window, Orders page, Alt+P / O / K / R
 > 📷 Screenshot: table grid with Free / Token / Bill printed / Paid / Reserved
 > 
 
+## Table view: all tables at a glance
+
+**Table view** in the top menu (only when your business has Tables) shows every table, grouped by floor or section (set under **Menu & stock ▾ → Tables**, page 2). Tables with no section are under **Other tables**.
+
+- Colours: **Free**, **Running** (order open), **Bill printed** and **Paid**. A running table shows how many minutes it has been open and its amount so far (before tax; once the bill is printed, the bill total).
+- Tap a table to open the POS with that table chosen, then add dishes as usual. On a running table the new items join its order.
+- The small icons under a table: **eye** sees the order, **print** makes and prints the bill, **cash register** takes the payment once the bill is printed, and on a paid table **Customer left** frees it. Waiters get only the eye.
+- **Refresh** loads the tables again (they also change by themselves when an order changes). **Pick up** opens the POS for a takeaway order. The owner and manager also get **Add table**.
+
 ## More items for the same table (running tab)
 
 Choose the same table: the screen says "Table 5 has token 12 open. New items are added to it." Add dishes and place – they go to the kitchen as the next round on the **same token**.

@@ -20,7 +20,7 @@ const OFF = 'This feature is not in your plan. Ask your provider to switch it on
 const t = (key) => `T:${key}`;
 
 // The pages that must be separate bundles (M5). AppRouter may not import them directly.
-const PAGES = ['ReservationsPage', 'CustomersPage', 'ExpensesPage', 'KitchenDisplay', 'TokenDisplay', 'StockPage', 'StockReportPage', 'TablesPage', 'QrSheetPage', 'FeedbackListPage'];
+const PAGES = ['ReservationsPage', 'CustomersPage', 'ExpensesPage', 'KitchenDisplay', 'TokenDisplay', 'StockPage', 'StockReportPage', 'TablesPage', 'QrSheetPage', 'FeedbackListPage', 'TableViewPage'];
 
 function stubCapabilities(keys) {
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ capabilities: keys }) })));
@@ -85,6 +85,7 @@ describe('Module registry (M5)', () => {
       '/stock': STOCK_ROLES,
       '/stock/report': MENU_ROLES,
       '/admin/tables': MENU_ROLES,
+      '/tables': CAPTAIN_ROLES,
       '/admin/tables/qr': MENU_ROLES,
       '/admin/feedback': MENU_ROLES,
     });

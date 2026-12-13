@@ -17,7 +17,7 @@ export default function TablesPage() {
     const [loadState, setLoadState] = useState('loading');
     const [mode, setMode] = useState(null);
     const [current, setCurrent] = useState(null);
-    const [form, setForm] = useState({ tableNumber: '', sortOrder: '0', isActive: true });
+    const [form, setForm] = useState({ tableNumber: '', sortOrder: '0', isActive: true, section: '' });
     const [errors, setErrors] = useState({});
     const [busy, setBusy] = useState(false);
     const [deleting, setDeleting] = useState(null);
@@ -54,6 +54,12 @@ export default function TablesPage() {
         setForm({ ...form, sortOrder: e.target.value });
     };
 
+    // TBL1 (Mahesh, 13 Dec 2026): floor or section for the table view; the names already used are offered as suggestions.
+    const handleSectionChange = (e) => {
+        setForm({ ...form, section: e.target.value });
+    };
+    const sections = [...new Set(tables.map((tb) => (tb.section ?? '').trim()).filter(Boolean))];
+
     const handleIsActiveChange = (e) => {
         setForm({ ...form, isActive: e.target.checked });
     };
@@ -67,7 +73,9 @@ export default function TablesPage() {
         const body = {
             tableNumber: form.tableNumber.trim(),
             sortOrder: Number(form.sortOrder) || 0,
-            isActive: form.isActive
+            isActive: form.isActive,
+            // TBL1: no section is sent when the box is empty; the server then saves none.
+            section: form.section.trim() || undefined
         };
 
         setBusy(true);
@@ -113,7 +121,7 @@ export default function TablesPage() {
                             setMode('add');
                             setCurrent(null);
                             setErrors({});
-                            setForm({ tableNumber: '', sortOrder: String(tables.length + 1), isActive: true });
+                            setForm({ tableNumber: '', sortOrder: String(tables.length + 1), isActive: true, section: '' });
                         }}>
                             {t('tables.add')}
                         </button>
@@ -133,6 +141,7 @@ export default function TablesPage() {
                             <tr>
                                 <th>{t('tables.number')}</th>
                                 <th>{t('tables.position')}</th>
+                                <th>{t('tables.section')}</th>
                                 <th>{t('staff.status')}</th>
                                 <th></th>
                             </tr>
@@ -142,6 +151,7 @@ export default function TablesPage() {
                                 <tr key={table.id}>
                                     <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{table.tableNumber}</td>
                                     <td className="text-nowrap" data-label={t('tables.position')}>{table.sortOrder}</td>
+                                    <td className="pos-wrap-cell" data-label={t('tables.section')}>{table.section ?? ''}</td>
                                     <td data-label={t('staff.status')}>
                                         <span className={`pos-status ${table.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
                                             {table.isActive ? t('tables.inUse') : t('tables.notInUse')}
@@ -153,7 +163,7 @@ export default function TablesPage() {
                                                 setMode('edit');
                                                 setCurrent(table);
                                                 setErrors({});
-                                                setForm({ tableNumber: table.tableNumber, sortOrder: String(table.sortOrder), isActive: table.isActive });
+                                                setForm({ tableNumber: table.tableNumber, sortOrder: String(table.sortOrder), isActive: table.isActive, section: table.section ?? '' });
                                             }}>
                                                 {t('tables.edit')}
                                             </button>
@@ -185,6 +195,13 @@ export default function TablesPage() {
                 </Field>
                 <Field id="table-position" label={t('tables.position')}>
                     <input id="table-position" type="number" className="form-control" value={form.sortOrder} onChange={handleSortOrderChange} />
+                </Field>
+                <Field id="table-section" label={t('tables.section')} error={errors.section} hint={t('tables.sectionHint')}>
+                    <input id="table-section" className="form-control" maxLength={40} list="table-sections" autoComplete="off"
+                        value={form.section} onChange={handleSectionChange} />
+                    <datalist id="table-sections">
+                        {sections.map((s) => <option key={s} value={s} />)}
+                    </datalist>
                 </Field>
                 <div className="pos-check">
                     <input id="table-active" type="checkbox" className="form-check-input" checked={form.isActive} onChange={handleIsActiveChange} />

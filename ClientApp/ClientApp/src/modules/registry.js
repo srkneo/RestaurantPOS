@@ -53,6 +53,8 @@ export const MODULES = [
     capability: 'tables',
     routes: [
       { path: '/admin/tables', roles: MENU_ROLES, label: 'nav.tables', load: () => import('../admin/TablesPage') },
+      // TBL1 (Mahesh, 13 Dec 2026): all tables by floor or section; waiters use it too, to open a table on the POS.
+      { path: '/tables', roles: CAPTAIN_ROLES, label: 'nav.tableView', load: () => import('../components/TableViewPage') },
     ],
   },
   {

@@ -1,0 +1,16 @@
+/* TBL1 (Mahesh, 13 Dec 2026): table view. Tile colours come from POSMenu.css (pos-tile-free, -occupied, -billed, -paid). */
+.tv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.tv-legend { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; padding: 0; margin: 0 0 12px; font-size: 0.9rem; }
+.tv-legend li { display: flex; align-items: center; gap: 6px; }
+.tv-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; }
+.tv-section { margin-bottom: 18px; }
+.tv-section h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.tv-tile { width: 100%; justify-content: center; }
+.tv-tile-minutes { font-size: 0.8rem; font-weight: 500; opacity: 0.85; }
+.tv-tile-number { font-size: 1.25rem; }
+.tv-tile-amount { font-size: 0.9rem; }
+.tv-tile-icons { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.tv-icon-btn { min-width: 40px; min-height: 36px; }
+.tv-order-lines { list-style: none; padding: 0; margin: 0; }
+.tv-order-lines li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.tv-order-total { display: flex; justify-content: space-between; font-weight: 700; }
