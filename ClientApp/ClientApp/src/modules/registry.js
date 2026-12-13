@@ -1,0 +1,95 @@
+import { lazy } from 'react';
+import { POS_ROLES, CAPTAIN_ROLES, KITCHEN_ROLES, MENU_ROLES, STOCK_ROLES } from './roles';
+
+// M5: the screens that belong to a module that can be switched off per plan (a capability).
+// Each page is a separate bundle: the browser downloads it only when someone opens the page and the capability is on.
+// route.label is the menu entry (a translation key); a route without a label has no menu entry of its own.
+export const MODULES = [
+  {
+    id: 'reservations',
+    capability: 'reservations',
+    routes: [
+      { path: '/reservations', roles: CAPTAIN_ROLES, label: 'nav.reservations', load: () => import('../components/ReservationsPage') },
+    ],
+  },
+  {
+    id: 'loyalty',
+    capability: 'loyalty',
+    routes: [
+      { path: '/customers', roles: POS_ROLES, label: 'nav.customers', load: () => import('../components/CustomersPage') },
+    ],
+  },
+  {
+    id: 'expenses',
+    capability: 'expenses',
+    routes: [
+      { path: '/expenses', roles: POS_ROLES, label: 'nav.expenses', load: () => import('../components/ExpensesPage') },
+    ],
+  },
+  {
+    id: 'kitchen-screen',
+    capability: 'kitchen-screen',
+    routes: [
+      { path: '/kitchen', roles: KITCHEN_ROLES, label: 'nav.kitchen', load: () => import('../components/KitchenDisplay') },
+    ],
+  },
+  {
+    id: 'tokens',
+    capability: 'tokens',
+    routes: [
+      { path: '/tokens', roles: KITCHEN_ROLES, label: 'nav.tokens', load: () => import('../components/TokenDisplay') },
+    ],
+  },
+  {
+    id: 'stock',
+    capability: 'stock',
+    routes: [
+      { path: '/stock', roles: STOCK_ROLES, label: 'nav.stock', load: () => import('../components/StockPage') },
+      { path: '/stock/report', roles: MENU_ROLES, load: () => import('../components/StockReportPage') },
+    ],
+  },
+  {
+    id: 'tables',
+    capability: 'tables',
+    routes: [
+      { path: '/admin/tables', roles: MENU_ROLES, label: 'nav.tables', load: () => import('../admin/TablesPage') },
+    ],
+  },
+  {
+    id: 'qr-ordering',
+    capability: 'qr-ordering',
+    routes: [
+      { path: '/admin/tables/qr', roles: MENU_ROLES, load: () => import('../admin/QrSheetPage') },
+    ],
+  },
+  {
+    id: 'feedback',
+    capability: 'feedback',
+    routes: [
+      { path: '/admin/feedback', roles: MENU_ROLES, label: 'nav.feedback', load: () => import('../admin/FeedbackListPage') },
+    ],
+  },
+];
+
+// Every module route with its module and capability.
+export const MODULE_ROUTES = MODULES.flatMap((m) => m.routes.map((r) => ({ ...r, module: m.id, capability: m.capability })));
+
+const pages = new Map();
+
+// One lazy component per route, made once, so React keeps the page when the app re-renders.
+export function lazyPage(route) {
+  if (!pages.has(route.path)) pages.set(route.path, lazy(route.load));
+  return pages.get(route.path);
+}
+
+export function moduleRoute(path) {
+  return MODULE_ROUTES.find((r) => r.path === path);
+}
+
+// The menu entry of a module route for this user, or false (unknown path, no menu entry, or not their role).
+// The menu itself still hides it when the capability is off (NavGroup and capabilityFor).
+export function navItem(path, can, t) {
+  const route = moduleRoute(path);
+  if (!route || !route.label || !can(route.roles)) return false;
+  return { to: route.path, label: t(route.label) };
+}

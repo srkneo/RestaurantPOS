@@ -122,6 +122,8 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
 
 ## ClientApp
 
+- **Module registry (M5)**: `src/modules/registry.js` lists each switchable module (reservations, loyalty, expenses, kitchen-screen, tokens, stock, tables, qr-ordering, feedback) with its pages, roles and menu entry. `AppRouter.jsx` maps those pages from the registry with `React.lazy`, so each page is its own bundle and is downloaded only when opened with its capability on. `ROUTE_CAPABILITIES` in `CapabilityContext.jsx` comes from the registry. Role lists are in `src/modules/roles.js`. A new switchable page goes into the registry, not straight into `AppRouter.jsx`.
+
 - **Purpose**: React/Vite SPA shell: routing, auth and capability guards, trilingual i18n (`en`, `gu`, `hi`), shared dialog/form/table UI primitives and offline order queue.
 - **Namespaces**: none (`ClientApp/ClientApp/src/NOTES.md`).
 - **API paths**: none (consumes module APIs).

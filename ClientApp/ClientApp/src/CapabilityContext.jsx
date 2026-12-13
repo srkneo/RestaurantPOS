@@ -1,23 +1,16 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
+import { MODULE_ROUTES } from './modules/registry';
 
 // C8: the features (capabilities) the signed-in business may use, from GET /api/me/capabilities.
 // keys null = everything: nobody signed in, the platform owner, or the server could not answer (an offline till keeps
 // working; the server still refuses what is off, C6).
 const CapabilityContext = createContext({ keys: null, loading: false, has: () => true });
 
-// Pages that belong to a capability. The more specific path comes first.
-export const ROUTE_CAPABILITIES = [
-  ['/admin/tables/qr', 'qr-ordering'],
-  ['/admin/tables', 'tables'],
-  ['/admin/feedback', 'feedback'],
-  ['/reservations', 'reservations'],
-  ['/expenses', 'expenses'],
-  ['/kitchen', 'kitchen-screen'],
-  ['/tokens', 'tokens'],
-  ['/stock', 'stock'],
-  ['/customers', 'loyalty'],
-];
+// Pages that belong to a capability, from the module registry (M5). The more specific path comes first.
+export const ROUTE_CAPABILITIES = MODULE_ROUTES
+  .map((r) => [r.path, r.capability])
+  .sort((a, b) => b[0].length - a[0].length);
 
 // FIX7: setup checklist steps (SetupPage step ids) and Settings page sections that belong to a capability.
 // A step or section not listed here is always shown; a hidden setup step never counts as left to do.
