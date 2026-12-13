@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.16 (13 Dec 2026).
+> Version covered: 2.5.17 (13 Dec 2026).
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -25,6 +25,7 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 
 ## What is new
 
+- **v2.5.17 (13 Dec 2026)**: **KOT & print bill** prints the KOT and the bill together in the browser print window (USB printer in Windows); 58 mm bills keep a gap between Qty, Rate and Amount and no number is cut at the edges.
 - **v2.5.16 (13 Dec 2026)**: new Shops and counters price ₹300/month or ₹3,000/year; Customer GST details on bills, Specified premises for hotels and Outside GST dishes; GST report with GSTR-1 download (JSON and Excel CSV); GST lines on the WhatsApp bill and Z report; printed bills with cashier and waiter, add-ons, Total qty, Paid by, You saved and loyalty points; bill header, logo and bill QR; paper width and bill language per device; Set up printer asks how the printer is connected; **Bluetooth speed → Safe** stops symbol printing; **Print logo and pictures on bills** (off: plain text bills).
 - **v2.5.15 (11 Dec 2026)**: the whole POS works without a mouse ([Keyboard shortcuts](keyboard-shortcuts.md) with a printable cheat sheet); short codes; KOT & bill in one tap; add-on groups with prices per size; kitchen tickets with type, KOT number, timer and who placed it; Touch size Large; Set up printer helper, auto-print and the printer chip; the AllInOne POS Android app (download from the About page, optional fingerprint lock); service charge never added by default.
 - **v2.5.14 (9 Dec 2026)**: kitchen screen with a TV remote or keyboard (arrows, OK, 1-9) and the screen stays on; one printer on the shop PC for every phone (shop PC edition); web side of the Android app printer.

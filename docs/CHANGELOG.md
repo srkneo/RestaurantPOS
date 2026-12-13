@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.17 (13 Dec 2026): KOT and bill print together in the print window, narrow bills fit the paper
+
+- **KOT & print bill in the print window**: with a USB printer installed in Windows (the browser print window), **KOT & print bill** now prints the KOT and then the bill in one print window. Before, only the bill came out. Bluetooth and other direct printers work as before, and the KOT is never printed twice.
+- **Narrow bills fit the paper**: on 58 mm (48 mm printable) bills, Qty, Rate and Amount have a gap between them, and no number at the right or left edge is cut off.
+
 ## v2.5.16 (13 Dec 2026): GST bills and reports, fuller printed bills, new shop prices and safe Bluetooth printing
 
 - **New price for shops and counters**: the Shops and counters tier is now ₹300/month or ₹3,000/year (was ₹200 and ₹2,000). Full restaurant stays ₹500/month or ₹5,000/year. Paid-until dates do not change; the new price applies from the next payment.
