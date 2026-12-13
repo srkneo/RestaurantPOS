@@ -25,6 +25,7 @@ Rules for every key:
 | **N** | note on the picked line |
 | **F8** or **Ctrl+Enter** | Place order (KOT) |
 | **F9** or **Ctrl+Shift+Enter** | Place order and print the bill (not for waiters) |
+| **Shift+F9** | Bill only: place the order and print just the bill, no KOT prints (the kitchen screen still shows the order; not for waiters) |
 | **F10** or **Ctrl+B** | bill / pay window of this order (not for waiters) |
 | **F1** or **?** | the list of these keys, with a link to this page |
 
@@ -47,6 +48,7 @@ Rules for every key:
 | **D** | before the bill is made: open the discount box (amount in ₹) |
 | **Enter** | Make bill; then Record payment |
 | **C** / **U** | Cash / UPI |
+| **Shift+C** / **Shift+U** | record the whole amount due as paid in cash / by UPI, in one key (same as the **Paid in cash** / **Paid by UPI** buttons) |
 | **0** ... **9** | start typing the cash received (the change shows at once) |
 | **P** | Print bill (a reprint still asks for the manager PIN) |
 | **W** | send the bill on WhatsApp |
