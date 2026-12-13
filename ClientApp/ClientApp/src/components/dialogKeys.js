@@ -25,6 +25,9 @@ export function billKeyAction(e) {
   }
   if (isTyping(target)) return null;
   if (/^\d$/.test(key)) return `digit:${key}`;
+  // BILL2 (Mahesh, 13 Dec 2026): Shift+C / Shift+U record the whole amount due as paid in cash / by UPI in one key.
+  if (e.shiftKey && key.toLowerCase() === 'c') return 'cashExact';
+  if (e.shiftKey && key.toLowerCase() === 'u') return 'upiExact';
   return BILL_LETTERS.get(key.toLowerCase()) ?? null;
 }
 

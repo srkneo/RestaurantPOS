@@ -14,6 +14,7 @@ import { useCapabilities } from '../CapabilityContext';
 import { printDocument } from '../print/directPrint';
 import { autoPrintAllowed, claimBillAutoPrint } from '../print/autoPrint';
 import { billKeyAction } from './dialogKeys';
+import { hintsOn } from './posKeys';
 import './posKeys.css';
 
 export const METHODS = ['Cash', 'Upi'];
@@ -287,6 +288,31 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     });
   };
 
+  // BILL2 (Mahesh, 13 Dec 2026): Shift+C / Shift+U or the Paid exactly buttons record the whole amount due in one step,
+  // in cash (cash received = the amount, nothing to give back) or by UPI, with the same server checks as Record payment.
+  const payExact = (m) => {
+    if (!bill || bill.status !== 'Unpaid' || !(due > 0)) return;
+    run(async () => {
+      const { res, data } = await postJson(`/api/bills/${bill.id}/payments`, {
+        method: m,
+        amount: due,
+        tendered: m === 'Cash' ? due : null,
+        reference: m !== 'Cash' && reference.trim() ? reference.trim() : null,
+        version: bill.version,
+      });
+      if (res.ok) {
+        showBill(data);
+        onChanged?.();
+        if (data.status === 'Paid') showToast(t('bill.paidToast', { number: data.invoiceNumber }));
+      } else if (res.status === 409) {
+        setError(t('pos.conflict'));
+        await load();
+      } else {
+        setError(data.message || t('common.error'));
+      }
+    });
+  };
+
   // Guest a few rupees short and no coins: close the bill by waiving what is left (the server checks the outlet's limit).
   const waive = () => run(async () => {
     const { res, data } = await postJson(`/api/bills/${bill.id}/payments`, { method: 'Waived', amount: due, tendered: null, reference: null, version: bill.version });
@@ -421,6 +447,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   // W WhatsApp, D discount (before the bill is made), Esc closes. Each key runs the same function as its button and only
   // when that button is on screen; the WhatsApp number, void, reprint PIN and credit note parts take only Enter and Esc.
   const payOpen = stage === 'pay' && bill?.status === 'Unpaid' && due > 0;
+  const hints = hintsOn();
   const mainKey = () => {
     if (askWhatsApp) { sendWhatsAppWithNumber(); return true; }
     if (askReprint && bill) { void approveReprint(); return true; }
@@ -433,6 +460,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     main: mainKey,
     cash: () => { if (!payOpen) return false; setMethod('Cash'); return true; },
     upi: () => { if (!payOpen) return false; setMethod('Upi'); return true; },
+    cashExact: () => { if (!payOpen) return false; payExact('Cash'); return true; },
+    upiExact: () => { if (!payOpen) return false; payExact('Upi'); return true; },
     print: () => { if (stage !== 'pay' || !bill) return false; printBill(); return true; },
     whatsapp: () => { if (stage !== 'pay' || !bill || bill.status === 'Void') return false; handleWhatsAppClick(); return true; },
     discount: () => {
@@ -565,6 +594,16 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                   {METHODS.map((m) => (
                     <button key={m} type="button" className="pos-chip" aria-pressed={method === m} onClick={() => setMethod(m)}>{t(`bill.method.${m}`)}</button>
                   ))}
+                </div>
+                <div className="pos-bill-choices" role="group" aria-label={t('bill.exactGroup')}>
+                  <button type="button" className="btn btn-outline-success btn-sm bill-exact-cash" disabled={busy} onClick={() => payExact('Cash')}>
+                    {t('bill.exactCash', { amount: formatMoney(due) })}
+                    {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+C</kbd>}
+                  </button>
+                  <button type="button" className="btn btn-outline-success btn-sm bill-exact-upi" disabled={busy} onClick={() => payExact('Upi')}>
+                    {t('bill.exactUpi', { amount: formatMoney(due) })}
+                    {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+U</kbd>}
+                  </button>
                 </div>
                 <div>
                   <label htmlFor="bill-amount" className="form-label">{t('bill.amount')}</label>

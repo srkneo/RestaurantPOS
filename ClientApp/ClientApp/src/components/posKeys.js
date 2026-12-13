@@ -40,6 +40,8 @@ export function posKeyAction(e) {
     const digit = (ctrl || e.shiftKey) ? null : altDigit(e);
     return digit === null ? null : `category:${digit}`;
   }
+  // BILL2 (Mahesh, 13 Dec 2026): Shift+F9 = Bill only: place the order and print the bill, with no KOT print.
+  if (key === 'F9' && e.shiftKey && !ctrl) return 'billOnly';
   if (F_KEYS.has(key)) return (ctrl || e.shiftKey) ? null : F_KEYS.get(key);
   if (ctrl) {
     if (key === 'Enter') return e.shiftKey ? 'placeBill' : 'place';
@@ -83,6 +85,7 @@ export function posShortcutList({ hasCodes, canTable, canType, canBill }) {
     ['N', 'keys.note'],
     ['F8 / Ctrl+Enter', 'keys.place'],
     canBill && ['F9 / Ctrl+Shift+Enter', 'keys.placeBill'],
+    canBill && ['Shift+F9', 'keys.billOnly'],
     canBill && ['F10 / Ctrl+B', 'keys.bill'],
     ['F1 / ?', 'keys.help'],
   ].filter(Boolean);

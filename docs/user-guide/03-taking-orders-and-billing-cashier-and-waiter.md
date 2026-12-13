@@ -27,6 +27,7 @@ On a PC or laptop the POS works fully from the keyboard. Letters, **+**, **-** a
 | **N** | note on the picked line |
 | **F8** or **Ctrl+Enter** | Place order (KOT) |
 | **F9** or **Ctrl+Shift+Enter** | Place order and print the bill (not for waiters) |
+| **Shift+F9** | Bill only: place the order and print just the bill, no KOT (not for waiters) |
 | **F10** or **Ctrl+B** | bill / pay window of the table's open order or of the order just placed (not for waiters) |
 | **F1** or **?** | the list of these keys |
 
@@ -48,6 +49,10 @@ Every key for every screen (windows, bill window, Orders page, Alt+P / O / K / R
 4. Tap **Place order**. You get a **token number**; the kitchen screen shows it at once. Tap **Print KOT** for a kitchen slip.
 
 **One tap for KOT and bill:** next to **Place order** there is a second button, **KOT & bill** (it says **KOT & print bill** when this device has a direct printer set up). It places the order exactly like **Place order** (the KOT goes to the kitchen and prints by itself when auto-print KOT is on), then makes the bill with no discount and prints it at once: on the direct printer, otherwise the print window opens. In the print window (for example a USB printer on Windows) the KOT and the bill come out in one print: the KOT first, then the bill on its own page; for a running table the KOT shows only the new items. The bill stays unpaid; take the payment later with **Bill & pay** as usual. For a table that already has a running order, the new items join it and the updated bill is printed. Without a connection the order is saved on the till as usual and a message asks you to make the bill from **Orders** when you are back online. Waiters do not see this button.
+
+**Bill only, no KOT:** when nothing needs a kitchen slip, tap **Bill only (no KOT)** (it says **Print bill only (no KOT)** when this device has a direct printer) or press **Shift+F9**. It places the order and prints only the bill: no KOT prints, even when auto-print KOT is on, but the kitchen screen still shows the order and **Print KOT** still works later. The bill stays unpaid like **KOT & bill**. Waiters do not see this button.
+
+**Paid exactly in one tap:** in the bill window **Paid in cash** and **Paid by UPI** (or **Shift+C** / **Shift+U**) record the whole amount due at once, with nothing to give back. Use **Record payment** for a part payment or when the guest hands over more cash.
 
 **58 mm paper:** the bill keeps a small gap before the Qty, Rate and Amount columns and 2 mm of room at both edges, so the numbers never run together and no number (bill no, date, amounts, taxes, total) is cut off at the edge. If the right edge is still cut, set the paper size in the print window to 58 mm and the margins to None.
 
@@ -130,4 +135,4 @@ After payment the table shows **Paid**. Guests often stay and chat or order agai
 
 ## Waiters
 
-Waiters sign in on their phone, open **POS**, pick the table and place orders exactly as above. They cannot make bills or take payment, so they see only **Place order** (no **KOT & bill**).
+Waiters sign in on their phone, open **POS**, pick the table and place orders exactly as above. They cannot make bills or take payment, so they see only **Place order** (no **KOT & bill** and no **Bill only**).

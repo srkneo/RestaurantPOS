@@ -1,6 +1,12 @@
 {
   "app.name": "AllInOne POS",
   "nav.pos": "POS",
+  "keys.billOnly": "Bill only: place order and print the bill, no KOT",
+  "pos.billOnly": "Bill only (no KOT)",
+  "pos.printBillOnly": "Print bill only (no KOT)",
+  "bill.exactGroup": "Paid exactly",
+  "bill.exactCash": "Paid in cash {amount}",
+  "bill.exactUpi": "Paid by UPI {amount}",
   "nav.orders": "Orders",
   "nav.kitchen": "Kitchen",
   "nav.signOut": "Sign out",
