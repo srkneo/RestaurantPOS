@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Menu
 {
@@ -47,7 +48,8 @@ namespace POSSystem.Menu
         public static WebApplication MapComboEndpoints(this WebApplication app)
         {
             var admin = app.MapGroup("/api/admin/menu/items/{id:int}/combo")
-                .RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Menu admin");
+                .RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Menu admin")
+                .RequireCapability(Capabilities.Combos);
 
             admin.MapGet("/", async (int id, AppDbContext db) =>
             {

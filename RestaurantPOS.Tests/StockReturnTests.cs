@@ -26,7 +26,7 @@ namespace RestaurantPOS.Tests
 
         public StockReturnTests(WebApplicationFactory<Program> factory) => _factory = factory;
 
-        private const string NoStock = "[\"tables\"]";
+        private const string NoStock = "[\"tables\",\"credit-notes\"]";   // QA2b: credit notes have their own switch
         private const string WrongKind = "Choose purchase, used, waste or count.";
 
         private record Setup(WebApplicationFactory<Program> Factory, int TableId, int PaneerId, int MilkId, int CurdCupId, int ChaiId,

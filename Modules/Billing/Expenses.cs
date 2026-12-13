@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
 using POSSystem.Models;
+using POSSystem.Platform;
 
 namespace POSSystem.Billing
 {
@@ -129,6 +130,7 @@ namespace POSSystem.Billing
             })
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithTags("Expenses")
+                .RequireCapability(Capabilities.Expenses)
                 .WithName("AddExpense").WithSummary("Record money spent (from the till = cash out of the open shift)");
 
             app.MapGet("/api/expenses", async (string? date, ExpenseService expenses) =>
@@ -143,6 +145,7 @@ namespace POSSystem.Billing
             })
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithTags("Expenses")
+                .RequireCapability(Capabilities.Expenses)
                 .WithName("GetExpenses").WithSummary("Expenses of one business day (today by default)");
 
             return app;

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Interfaces;
+using POSSystem.Platform;
 
 namespace POSSystem.Billing
 {
@@ -17,7 +18,7 @@ namespace POSSystem.Billing
 
         public static WebApplication MapDayCloseEndpoints(this WebApplication app)
         {
-            var shifts = app.MapGroup("/api/shifts").WithTags("Day close");
+            var shifts = app.MapGroup("/api/shifts").WithTags("Day close").RequireCapability(Capabilities.Shifts);
 
             shifts.MapGet("/current", async (DayCloseService service) =>
                 Results.Ok(new CurrentShiftDto(await service.Current() is { } shift ? await service.Describe(shift) : null)))
