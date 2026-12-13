@@ -6,7 +6,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 
 1. The POS buttons call `printDocument({ kind, id, round, date })` in `src/print/directPrint.js`.
 2. On the default **Browser print window** route, it opens `/print/...` and triggers `window.print()` just as before.
-3. On a direct thermal printer route (`Android`, `BLE`, `USB/Serial`, `Shop PC`, or the Android app), `receiptBytes.js` renders the same React receipt layout (`BillReceipt`, `KotTicket`, `CreditNoteReceipt`, `DayReport`, `TestReceipt`) to an off-screen canvas via `html-to-image`, converts pixels to monochrome dots (384 px for 58 mm, 576 px for 80 mm), and packs `GS v 0` bitmap chunks (up to 255 rows each) followed by feed and partial cut (`GS V 1`).
+3. On a direct thermal printer route (`Android`, `BLE`, `USB/Serial`, `Shop PC`, or the Android app), `receiptBytes.js` renders the same React receipt layout (`BillReceipt`, `KotTicket`, `CreditNoteReceipt`, `DayReport`, `TestReceipt`) to an off-screen canvas via `html-to-image`, converts pixels to monochrome dots (384 px for 58 mm, 576 px for 80 mm), and packs `GS v 0` bitmap bands (24 rows each since PRN7a, `BAND_ROWS` in `escpos.js`) between `ESC @` and feed and partial cut (`GS V 1`).
 4. Why Gujarati and Hindi print as images: low-cost 58 mm and 80 mm thermal printers do not ship Gujarati or Devanagari code pages in firmware. Rendering the receipt to an image prints crisp Gujarati, Hindi and `₹` totals identically on every printer.
 5. Device printer settings are stored only on that phone/tablet/PC in `localStorage` (`pos.printer`) so one till can use a thermal printer while the office laptop uses browser print.
 
@@ -41,10 +41,10 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 
 - Listed in **Print with** only where the browser has Web Bluetooth (Android Chrome/Edge, desktop Chrome/Edge). iPhone and Firefox do not list it (`src/print/routes/ble.js`).
 - Setup on each device: set **Print with** to **Bluetooth printer (BLE)**, tap **Choose printer**, pick the printer in the Bluetooth list. The name is saved on this device (`pos.printer.deviceName`); later prints need no chooser.
-- Sends ESC/POS bytes (same `receiptBytes` as PRN1) in chunks (**Chunk size** 20/100/180/512, default 180). Tries the common printer services (`18f0`, `e7810a71…`, `49535343…`, `ff00`) and uses the first writable characteristic. One reconnect resumes at the failed chunk; the link drops after 60 s idle.
+- Sends ESC/POS bytes (same `receiptBytes` as PRN1) in small chunks set by **Bluetooth speed** (PRN7a): **Safe** 20 bytes (default), **Normal** 100, **Fast** 180; an old saved chunk size counts as Safe. Every chunk is written with a response when the printer offers `write` (the printer paces the sending); a printer that only has write-without-response gets a 15 ms pause after each chunk. Pictures go in `GS v 0` bands of at most 24 rows, each with its own header, so a lost packet spoils one band instead of printing metres of symbols. A job over 64 KB is refused before anything is sent (toast **This print is too big for the Bluetooth printer. Use the print window.**). Tries the common printer services (`18f0`, `e7810a71…`, `49535343…`, `ff00`) and uses the first writable characteristic. One reconnect, then sending goes on from the start of the band that failed (never from the middle of a band); a second failure stops with the error; the link drops after 60 s idle.
 - No printer chosen, or the browser forgot it: toast **No Bluetooth printer chosen. Tap Choose printer.** with **Use print window**.
 - Printers that are Bluetooth Classic only (SPP, no BLE) are not found here: use the Android printer app (PRN1) or, on Windows, pair it to get a COM port for PRN3.
-- Real-printer test (Mahesh): Test print at chunk 180; if text is garbled or cut, try 100, then 20.
+- Real-printer test (Mahesh): Test print at Bluetooth speed Safe. In **Set up printer**, answering **No** to **Did it print clearly?** first prints the test once more at Safe, then shows the tips and **Try another way**.
 
 ## USB or Bluetooth printer on this computer (PRN3)
 
