@@ -325,7 +325,8 @@ const POSMenu = () => {
   // A printed but unpaid bill (Billed) is a running tab too: new items join the same token and the bill is worked out again.
   const tab = !editing && (tableInfo?.status === 'Occupied' || tableInfo?.status === 'Billed') && tableInfo.orderId ? tableInfo : null;
 
-  const addRound = async (open, andBill = false) => {
+  // BILL2: withKot false = Bill only (Shift+F9): the order still goes to the kitchen screen, but no KOT prints.
+  const addRound = async (open, andBill = false, withKot = true) => {
     try {
       const res = await fetch(`/api/orders/${open.orderId}/add-items`, {
         method: 'POST',
@@ -346,13 +347,13 @@ const POSMenu = () => {
       showToast(t(open.status === 'Billed' ? 'pos.roundAddedBill' : 'pos.roundAdded', { token: open.tokenNumber }));
       setLastPlaced({ id: open.orderId, tokenNumber: open.tokenNumber, round });
       // PRN5b: the new round's KOT prints by itself when this device has auto-print KOT on.
-      const kotPrinted = autoPrintAllowed('kot', userRoles);
+      const kotPrinted = withKot && autoPrintAllowed('kot', userRoles);
       if (kotPrinted) {
         const kot = printDocument({ kind: 'kot', id: open.orderId, round: round > 1 ? round : null, showToast, t });
         if (andBill) await Promise.resolve(kot).catch(() => {}); // KOTP1: the kitchen slip goes out before the bill
       }
       // BUGFIX5: a KOT that did not print by itself (print window) prints first in the bill's print window.
-      if (andBill) await billAndPrint(open.orderId, kotPrinted ? null : { id: open.orderId, round: round > 1 ? round : null });
+      if (andBill) await billAndPrint(open.orderId, kotPrinted || !withKot ? null : { id: open.orderId, round: round > 1 ? round : null });
       resetOrder();
       refreshTables();
     } catch {
@@ -391,7 +392,7 @@ const POSMenu = () => {
     }
   };
 
-  const placeOrder = async (andBill = false) => {
+  const placeOrder = async (andBill = false, withKot = true) => {
     if (placingRef.current) return; // KOTP1: a double tap places one order and makes one bill
     // A table with a printed, unpaid bill takes more items on the same token (see tab above).
     if (!editing && orderType === 'DineIn' && !selectedTable && !simple) {
@@ -423,7 +424,7 @@ const POSMenu = () => {
     placingRef.current = true;
     setPlacing(true);
     if (tab) {
-      await addRound(tab, andBill);
+      await addRound(tab, andBill, withKot);
       placingRef.current = false;
       setPlacing(false);
       return;
@@ -461,7 +462,7 @@ const POSMenu = () => {
         showToast(t('pos.orderPlaced', { token: data.tokenNumber }));
         setLastPlaced({ id: data.orderId, tokenNumber: data.tokenNumber });
         // PRN5b: the KOT prints by itself when this device has auto-print KOT on.
-        const kotPrinted = autoPrintAllowed('kot', userRoles);
+        const kotPrinted = withKot && autoPrintAllowed('kot', userRoles);
         if (kotPrinted) {
           const kot = printDocument({ kind: 'kot', id: data.orderId, showToast, t });
           if (andBill) await Promise.resolve(kot).catch(() => {}); // KOTP1: the kitchen slip goes out before the bill
@@ -469,7 +470,7 @@ const POSMenu = () => {
         refreshTables();
         resetOrder();
         // BUGFIX5: a KOT that did not print by itself (print window) prints first in the bill's print window.
-        if (andBill) await billAndPrint(data.orderId, kotPrinted ? null : { id: data.orderId });
+        if (andBill) await billAndPrint(data.orderId, kotPrinted || !withKot ? null : { id: data.orderId });
         else if ((simple || orderSettings?.payFirst === true) && !isWaiter) setBillOrderId(data.orderId);
       }
     } catch {
@@ -592,6 +593,11 @@ const POSMenu = () => {
     placeBill: () => {
       if (isWaiter || editing || placing) return false;
       placeOrder(true);
+      return true;
+    },
+    billOnly: () => {
+      if (isWaiter || editing || placing) return false;
+      placeOrder(true, false);
       return true;
     },
     bill: () => {
@@ -840,6 +846,12 @@ const POSMenu = () => {
           <button type="button" className="btn btn-outline-primary pos-place-bill" onClick={() => placeOrder(true)} disabled={placing}>
             {directPrinter ? t('pos.kotPrintBill') : t('pos.kotBill')}
             {hints && <kbd className="pos-key-hint" aria-hidden="true">F9</kbd>}
+          </button>
+        )}
+        {!isWaiter && !editing && (
+          <button type="button" className="btn btn-outline-secondary pos-bill-only" onClick={() => placeOrder(true, false)} disabled={placing}>
+            {directPrinter ? t('pos.printBillOnly') : t('pos.billOnly')}
+            {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+F9</kbd>}
           </button>
         )}
         <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
