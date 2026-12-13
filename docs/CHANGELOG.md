@@ -6,6 +6,7 @@ What each release gives users, in plain English. Newest first.
 
 - **Bill only (no KOT)**: a new POS button next to **KOT & bill**, or **Shift+F9**, places the order and prints just the bill. No KOT prints, even when auto-print KOT is on; the kitchen screen still shows the order. Waiters do not get it.
 - **Paid exactly in one key**: in the bill window, **Paid in cash** and **Paid by UPI** buttons (or **Shift+C** / **Shift+U**) record the whole amount due at once. **C** and **U** still only pick the method, and **Record payment** stays for part payments and change.
+- **Android app printer hand-off**: inside the AllInOne POS Android app, choosing **Android printer app (Open ESC/POS Print Service)** opens the printer service app directly instead of showing Printer app not found.
 
 ## v2.5.17 (13 Dec 2026): KOT and bill print together in the print window, narrow bills fit the paper
 
