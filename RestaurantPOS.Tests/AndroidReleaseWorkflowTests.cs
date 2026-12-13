@@ -48,7 +48,7 @@ namespace RestaurantPOS.Tests
         {
             var y = Workflow();
             foreach (var name in new[] { "ANDROID_KEYSTORE_B64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD" })
-                Assert.Equal(1, Regex.Matches(y, @"secrets\." + name + @"\b").Count);
+                Assert.Single(Regex.Matches(y, @"secrets\." + name + @"\b"));
             Assert.DoesNotMatch(new Regex(@"(?m)^\s*-?\s*run:.*\$\{\{\s*secrets\."), y);
             Assert.DoesNotMatch(new Regex(@"echo[^\n]*\$ANDROID_KEY"), y);
             Assert.Contains("::notice::No Android signing secrets yet", y);

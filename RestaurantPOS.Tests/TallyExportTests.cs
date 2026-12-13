@@ -147,8 +147,8 @@ namespace RestaurantPOS.Tests
             var from = today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             var to = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             var xml = XDocument.Parse(await (await manager.GetAsync($"/api/reports/tally.xml?from={from}&to={to}")).Content.ReadAsStringAsync());
-            var sale = Assert.Single(xml.Descendants("VOUCHER").Where(v => (string?)v.Attribute("VCHTYPE") == "Sales"));
-            var credit = Assert.Single(xml.Descendants("VOUCHER").Where(v => (string?)v.Attribute("VCHTYPE") == "Credit Note"));
+            var sale = Assert.Single(xml.Descendants("VOUCHER"), v => (string?)v.Attribute("VCHTYPE") == "Sales");
+            var credit = Assert.Single(xml.Descendants("VOUCHER"), v => (string?)v.Attribute("VCHTYPE") == "Credit Note");
             var total = bill.GetProperty("total").GetDecimal();
             Assert.Equal(-total, Amount(sale, "POS Unpaid Bills"));
             Assert.Equal(total, Amount(credit, "POS Unpaid Bills"));

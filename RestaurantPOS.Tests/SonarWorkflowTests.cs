@@ -64,7 +64,7 @@ namespace RestaurantPOS.Tests
         public void SQ1_Token_Only_Comes_From_The_Secret_And_Is_Never_Printed()
         {
             var y = Workflow();
-            Assert.Equal(1, Regex.Matches(y, @"secrets\.SONAR_TOKEN").Count);
+            Assert.Single(Regex.Matches(y, @"secrets\.SONAR_TOKEN"));
             Assert.DoesNotMatch(new Regex(@"echo[^\n]*SONAR_TOKEN"), y);
             Assert.DoesNotMatch(new Regex(@"sqp_|squ_|sqa_"), y);
             Assert.DoesNotMatch(new Regex(@"(?m)^\s*-?\s*run:.*\$\{\{\s*secrets\."), y);

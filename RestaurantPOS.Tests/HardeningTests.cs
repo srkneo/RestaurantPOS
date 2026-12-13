@@ -88,7 +88,7 @@ namespace RestaurantPOS.Tests
             var text = ErrorAlertSender.Compose("Anand pilot", items, dropped);
             Assert.StartsWith("⚠️ Anand pilot: 55 error(s)", text);
             Assert.Contains("and 45 more", text);
-            Assert.Equal(0, queue.Take(10).Items.Count);
+            Assert.Empty(queue.Take(10).Items);
         }
     }
 }
