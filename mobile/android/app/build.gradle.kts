@@ -34,7 +34,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // SQ3c (Sonar kotlin:S7204): R8 shrinks and obfuscates the release APK; proguard-rules.pro keeps the
+            // @JavascriptInterface bridge methods (AioPrinter, AioApp) that the web pages call by name.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (aioKeystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }

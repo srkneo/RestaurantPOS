@@ -36,6 +36,10 @@ jobs:
       - name: Build the debug APK
         timeout-minutes: 20
         run: gradle --no-daemon assembleDebug
+      # SQ3c: the release APK is shrunk and obfuscated by R8 (unsigned here), so a missing keep rule fails this check.
+      - name: Build the release APK (R8)
+        timeout-minutes: 20
+        run: gradle --no-daemon assembleRelease
       - uses: actions/upload-artifact@v7
         with:
           name: app-debug
