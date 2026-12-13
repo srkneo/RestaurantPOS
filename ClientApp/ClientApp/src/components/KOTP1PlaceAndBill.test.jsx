@@ -70,7 +70,8 @@ describe('KOTP1 KOT & bill on the POS', () => {
     await addFries();
     fireEvent.click(screen.getByRole('button', { name: 'KOT & bill' }));
 
-    await waitFor(() => expect(open).toHaveBeenCalledWith('/print/bill/77?auto=1', '_blank', 'noopener'));
+    // BUGFIX5: one print window with the KOT first, then the bill.
+    await waitFor(() => expect(open).toHaveBeenCalledWith('/print/bill/77?auto=1&kot=21', '_blank', 'noopener'));
     expect(open).toHaveBeenCalledTimes(1);
     expect(posts(calls, '/api/orders')).toHaveLength(1);
     const billPosts = posts(calls, '/api/orders/21/bill');
@@ -102,7 +103,7 @@ describe('KOTP1 KOT & bill on the POS', () => {
     await addFries();
     fireEvent.click(screen.getByRole('button', { name: 'KOT & bill' }));
 
-    await waitFor(() => expect(open).toHaveBeenCalledWith('/print/bill/88?auto=1', '_blank', 'noopener'));
+    await waitFor(() => expect(open).toHaveBeenCalledWith('/print/bill/88?auto=1&kot=21', '_blank', 'noopener'));
   });
 
   it('a waiter without bill rights sees only Place order (negative)', async () => {
