@@ -1,8 +1,8 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBan, faBookOpen, faBuilding, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleQuestion, faGear, faHeadset,
-  faKey, faPen, faReceipt, faRightFromBracket, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
+  faBan, faBookOpen, faBuilding, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleQuestion, faEye, faGear, faHeadset,
+  faKey, faPen, faPrint, faReceipt, faRightFromBracket, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Font Awesome Free icons (icons CC BY 4.0, code MIT), listed on the About page. Only the icons named here are bundled.
@@ -17,10 +17,13 @@ const ICONS = {
   'chevron-left': faChevronLeft,
   'chevron-right': faChevronRight,
   'circle-question': faCircleQuestion,
+  // TBL1 (Mahesh, 13 Dec 2026): see order and print bill on the table view.
+  eye: faEye,
   gear: faGear,
   headset: faHeadset,
   key: faKey,
   pen: faPen,
+  print: faPrint,
   receipt: faReceipt,
   'right-from-bracket': faRightFromBracket,
   'rotate-left': faRotateLeft,

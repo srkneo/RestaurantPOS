@@ -522,6 +522,32 @@ const POSMenu = () => {
     .filter((type) => !orderSettings || (type === 'DineIn' ? orderSettings.dineInEnabled : orderSettings.takeawayEnabled));
   const canPickTable = !simple && !editing && orderType === 'DineIn' && tables.length > 0;
   const canSwitchType = !editing && orderTypes.length > 1;
+
+  // TBL1 (Mahesh, 13 Dec 2026): the table view opens /pos?table=<id> (dine-in with that table chosen) and /pos?type=Takeaway
+  // (Pick up). Used once per link, after the tables and settings are in, so the business's first order type does not undo it.
+  // A table that is not in the list (deleted or not in use) chooses nothing and says so.
+  const tableLink = editId ? null : searchParams.get('table');
+  const typeLink = editId ? null : searchParams.get('type');
+  const linkUsed = useRef('');
+  useEffect(() => {
+    if (loadState !== 'ready' || (!tableLink && !typeLink)) return;
+    const link = `${tableLink ?? ''}|${typeLink ?? ''}`;
+    if (linkUsed.current === link) return;
+    linkUsed.current = link;
+    if (tableLink) {
+      const found = tables.find((tb) => String(tb.id) === tableLink);
+      if (!found || !orderTypes.includes('DineIn')) {
+        showToast(t('tableView.unknownTable'), 'error');
+        return;
+      }
+      typeChosen.current = true;
+      setOrderType('DineIn');
+      setSelectedTable(String(found.id));
+    } else if (typeLink === 'Takeaway' && orderTypes.includes('Takeaway')) {
+      typeChosen.current = true;
+      setOrderType('Takeaway');
+    }
+  }, [loadState, tableLink, typeLink, tables, orderTypes, showToast, t]);
   const billFor = tab?.orderId ?? lastPlaced?.id ?? null;
   const shortcutKeys = posShortcutList({ hasCodes, canTable: canPickTable, canType: canSwitchType, canBill: !isWaiter });
   const focusBox = (id) => {
