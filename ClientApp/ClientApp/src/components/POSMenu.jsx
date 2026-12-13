@@ -310,6 +310,20 @@ const POSMenu = () => {
 
   const setNote = (key, note) => setCart((prev) => prev.map((l) => (l.key === key ? { ...l, note } : l)));
 
+  // QTY1 (Mahesh, 13 Dec 2026): tap the number on a line to type the quantity. Enter or leaving the box saves it,
+  // Escape keeps the old one. Empty, 0 or not a whole number keeps the old quantity; above the limit becomes the limit.
+  const [qtyEdit, setQtyEdit] = useState(null);
+  const saveQty = () => {
+    if (!qtyEdit) return;
+    const { key, text: typed } = qtyEdit;
+    setQtyEdit(null);
+    const n = Number(String(typed).trim());
+    if (!Number.isInteger(n) || n < 1) return;
+    if (n > MAX_QTY) showToast(t('pos.qtyLimit', { max: MAX_QTY }), 'error');
+    const quantity = Math.min(n, MAX_QTY);
+    setCart((prev) => prev.map((l) => (l.key === key ? { ...l, quantity } : l)));
+  };
+
   const lines = () => cart.map((l) => ({
     menuItemId: l.id, quantity: l.quantity, note: l.note?.trim() || null,
     ...(l.variantId ? { variantId: l.variantId } : {}),
@@ -827,7 +841,20 @@ const POSMenu = () => {
                     <div className="pos-line-price">{formatMoney(l.price * l.quantity)}</div>
                   </div>
                   <button type="button" className="pos-qty-btn" aria-label={t('pos.oneLess', { name: l.name })} onClick={() => changeQty(l, -1)}>−</button>
-                  <span className="pos-qty">{l.quantity}</span>
+                  {qtyEdit?.key === l.key ? (
+                    <input className="form-control pos-qty-input" type="text" inputMode="numeric" maxLength={3} autoFocus
+                      aria-label={t('pos.typeQty', { name: l.name })} value={qtyEdit.text}
+                      onChange={(e) => setQtyEdit({ key: l.key, text: e.target.value.replace(/\D/g, '') })}
+                      onFocus={(e) => e.target.select()}
+                      onBlur={saveQty}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); saveQty(); }
+                        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setQtyEdit(null); }
+                      }} />
+                  ) : (
+                    <button type="button" className="pos-qty" aria-label={t('pos.changeQty', { name: l.name, qty: l.quantity })}
+                      onClick={() => setQtyEdit({ key: l.key, text: String(l.quantity) })}>{l.quantity}</button>
+                  )}
                   <button type="button" className="pos-qty-btn" aria-label={t('pos.oneMore', { name: l.name })} onClick={() => changeQty(l, 1)}>+</button>
                 </div>
                 {noteOpen === l.key || l.note ? (
