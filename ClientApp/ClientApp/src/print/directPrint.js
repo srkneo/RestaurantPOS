@@ -26,7 +26,7 @@ routes.set('app', appRoute);
 export const PRINT_RETRY_MS = 1500;
 const RECONNECT_ROUTES = new Set(['ble', 'serial', 'app']);
 // Setup problems: trying again cannot help, so the toast shows at once.
-const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter']);
+const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter', 'tooBig']);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -206,6 +206,7 @@ export async function printDocument({ kind, id = null, round = null, date = '', 
     if (showToast) {
       const known = {
         notFound: ['printer.notFound', 'No Bluetooth printer chosen. Tap Choose printer.'],
+        tooBig: ['printer.tooBig', 'This print is too big for the Bluetooth printer. Use the print window.'],
         serialNotFound: ['printer.serialNotFound', 'No printer chosen on this computer. Tap Choose printer.'],
         usbBusy: ['printer.usbBusy', 'Windows is using this USB printer. Use the print window, or pick a USB-serial printer.'],
         shopNoPrinter: ['printer.shopNoPrinter', 'No printer is set up on the shop PC.'],

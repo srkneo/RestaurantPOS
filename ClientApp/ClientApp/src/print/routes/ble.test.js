@@ -8,18 +8,21 @@ function setBluetooth(value) {
 }
 
 // PRN2: Web Bluetooth route with a fake navigator.bluetooth that records every write.
-function fakePrinter({ serviceUuid = BLE_SERVICES[0].service, withoutResponse = true, failAtWrite = null, failTimes = 1, name = 'BT-58' } = {}) {
+// PRN7a: the printer offers 'write' (with response) unless withResponse is false.
+function fakePrinter({ serviceUuid = BLE_SERVICES[0].service, withResponse = true, failAtWrite = null, failTimes = 1, name = 'BT-58' } = {}) {
   const writes = [];
   let writeCount = 0;
   let failuresLeft = failAtWrite == null ? 0 : failTimes;
+  const record = async (data) => {
+    writeCount += 1;
+    if (failuresLeft > 0 && writeCount === failAtWrite) { failuresLeft -= 1; writeCount -= 1; throw new DOMException('GATT disconnected', 'NetworkError'); }
+    writes.push(Array.from(data));
+  };
   const characteristic = {
-    properties: withoutResponse ? { writeWithoutResponse: true, write: true } : { write: true },
-    writeValueWithoutResponse: vi.fn(async (data) => {
-      writeCount += 1;
-      if (failuresLeft > 0 && writeCount === failAtWrite) { failuresLeft -= 1; writeCount -= 1; throw new DOMException('GATT disconnected', 'NetworkError'); }
-      writes.push(Array.from(data));
-    }),
-    writeValue: vi.fn(async (data) => { writes.push(Array.from(data)); }),
+    properties: withResponse ? { writeWithoutResponse: true, write: true } : { writeWithoutResponse: true },
+    writeValueWithResponse: vi.fn(record),
+    writeValueWithoutResponse: vi.fn(record),
+    writeValue: vi.fn(record),
   };
   const services = new Map([[serviceUuid, { getCharacteristic: vi.fn(async () => characteristic), getCharacteristics: vi.fn(async () => [characteristic]) }]]);
   const gatt = {
@@ -37,8 +40,9 @@ function fakePrinter({ serviceUuid = BLE_SERVICES[0].service, withoutResponse = 
 }
 
 const bytesOf = (n) => Uint8Array.from({ length: n }, (_, i) => i % 256);
+const pause = vi.fn(async () => {});
 
-beforeEach(() => { resetBle(); localStorage.clear(); });
+beforeEach(() => { resetBle(); localStorage.clear(); pause.mockClear(); });
 afterEach(() => { resetBle(); delete window.navigator.bluetooth; vi.unstubAllGlobals(); vi.useRealTimers(); localStorage.clear(); });
 
 describe('PRN2 Bluetooth (BLE) route', () => {
@@ -61,50 +65,54 @@ describe('PRN2 Bluetooth (BLE) route', () => {
     expect(opts.optionalServices).toEqual(BLE_SERVICES.map((s) => s.service));
   });
 
-  it('writes every byte in order in 180-byte chunks, the last one shorter', async () => {
+  it('PRN7a: writes every byte in order in 20-byte chunks (Safe) by default, the last one shorter', async () => {
     const p = fakePrinter();
     setBluetooth(p.bluetooth);
     await chooseBlePrinter();
-    const data = bytesOf(400);
-    await sendBle(data, { setting: getPrinter() });
-    expect(p.writes.map((w) => w.length)).toEqual([180, 180, 40]);
-    expect(p.writes.flat()).toEqual(Array.from(data));
-    expect(p.characteristic.writeValueWithoutResponse).toHaveBeenCalledTimes(3);
-  });
-
-  it('uses the chunk size chosen in the settings', async () => {
-    const p = fakePrinter();
-    setBluetooth(p.bluetooth);
-    await chooseBlePrinter();
-    setPrinter({ chunkSize: 20 });
-    await sendBle(bytesOf(50), { setting: getPrinter() });
+    const data = bytesOf(50);
+    await sendBle(data, { setting: getPrinter(), pause });
     expect(p.writes.map((w) => w.length)).toEqual([20, 20, 10]);
+    expect(p.writes.flat()).toEqual(Array.from(data));
   });
 
-  it('uses writeValue when the printer has no write-without-response', async () => {
-    const p = fakePrinter({ withoutResponse: false });
+  it('PRN7a: Bluetooth speed Normal sends 100 bytes and Fast 180 bytes a chunk', async () => {
+    const p = fakePrinter();
     setBluetooth(p.bluetooth);
     await chooseBlePrinter();
-    await sendBle(bytesOf(10), { setting: getPrinter() });
-    expect(p.characteristic.writeValue).toHaveBeenCalledTimes(1);
+    setPrinter({ bleSpeed: 'normal' });
+    await sendBle(bytesOf(250), { setting: getPrinter(), pause });
+    expect(p.writes.map((w) => w.length)).toEqual([100, 100, 50]);
+    p.writes.length = 0;
+    setPrinter({ bleSpeed: 'fast' });
+    await sendBle(bytesOf(400), { setting: getPrinter(), pause });
+    expect(p.writes.map((w) => w.length)).toEqual([180, 180, 40]);
+  });
+
+  it('PRN7a: uses write with response when the printer has write, and no pause is needed', async () => {
+    const p = fakePrinter();
+    setBluetooth(p.bluetooth);
+    await chooseBlePrinter();
+    await sendBle(bytesOf(10), { setting: getPrinter(), pause });
+    expect(p.characteristic.writeValueWithResponse).toHaveBeenCalledTimes(1);
     expect(p.characteristic.writeValueWithoutResponse).not.toHaveBeenCalled();
+    expect(pause).not.toHaveBeenCalled();
   });
 
   it('finds the printer service that the printer really has (later service in the list)', async () => {
     const p = fakePrinter({ serviceUuid: BLE_SERVICES[2].service });
     setBluetooth(p.bluetooth);
     await chooseBlePrinter();
-    await sendBle(bytesOf(5), { setting: getPrinter() });
+    await sendBle(bytesOf(5), { setting: getPrinter(), pause });
     expect(p.writes.flat()).toEqual([0, 1, 2, 3, 4]);
   });
 
-  it('reconnects once after a disconnect and finishes from the failed chunk', async () => {
-    const p = fakePrinter({ failAtWrite: 4, chunk: 100 });
+  it('reconnects once after a disconnect and finishes text from the failed chunk', async () => {
+    const p = fakePrinter({ failAtWrite: 4 });
     setBluetooth(p.bluetooth);
     await chooseBlePrinter();
-    setPrinter({ chunkSize: 100 });
+    setPrinter({ bleSpeed: 'normal' });
     const data = bytesOf(450);
-    await sendBle(data, { setting: getPrinter() });
+    await sendBle(data, { setting: getPrinter(), pause });
     expect(p.writes.flat()).toEqual(Array.from(data));
     expect(p.writes).toHaveLength(5);
   });
@@ -113,21 +121,21 @@ describe('PRN2 Bluetooth (BLE) route', () => {
     const p = fakePrinter({ failAtWrite: 2, failTimes: 2 });
     setBluetooth(p.bluetooth);
     await chooseBlePrinter();
-    await expect(sendBle(bytesOf(400), { setting: getPrinter() })).rejects.toThrow();
+    await expect(sendBle(bytesOf(400), { setting: getPrinter(), pause })).rejects.toThrow();
   });
 
   it('with no chosen printer it fails with code notFound', async () => {
     const p = fakePrinter();
     p.bluetooth.getDevices = vi.fn(async () => []);
     setBluetooth(p.bluetooth);
-    await expect(sendBle(bytesOf(10), { setting: getPrinter() })).rejects.toMatchObject({ code: 'notFound' });
+    await expect(sendBle(bytesOf(10), { setting: getPrinter(), pause })).rejects.toMatchObject({ code: 'notFound' });
   });
 
   it('after a page reload it finds the saved printer by name without the picker', async () => {
     const p = fakePrinter({ name: 'BT-58' });
     setBluetooth(p.bluetooth);
     setPrinter({ route: 'ble', deviceName: 'BT-58' });
-    await sendBle(bytesOf(10), { setting: getPrinter() });
+    await sendBle(bytesOf(10), { setting: getPrinter(), pause });
     expect(p.bluetooth.requestDevice).not.toHaveBeenCalled();
     expect(p.writes.flat()).toHaveLength(10);
   });
@@ -137,7 +145,7 @@ describe('PRN2 Bluetooth (BLE) route', () => {
     const p = fakePrinter();
     setBluetooth(p.bluetooth);
     await chooseBlePrinter();
-    await sendBle(bytesOf(10), { setting: getPrinter() });
+    await sendBle(bytesOf(10), { setting: getPrinter(), pause });
     expect(p.gatt.connected).toBe(true);
     vi.advanceTimersByTime(IDLE_MS - 1);
     expect(p.gatt.disconnect).not.toHaveBeenCalled();

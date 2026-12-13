@@ -48,7 +48,7 @@ describe('Printer on this device: Bluetooth (BLE)', () => {
     expect(within(select).queryByRole('option', { name: 'Bluetooth printer (BLE)' })).not.toBeInTheDocument();
   });
 
-  it('Choose printer saves and shows the printer name; chunk size is saved on this device', async () => {
+  it('Choose printer saves and shows the printer name; Bluetooth speed is saved on this device', async () => {
     const bt = fakeBluetooth('SHREYANS-588');
     setBluetooth(bt);
     renderCard();
@@ -58,8 +58,10 @@ describe('Printer on this device: Bluetooth (BLE)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Choose printer' }));
     expect(await screen.findByText('Printer: SHREYANS-588')).toBeInTheDocument();
     expect(getPrinter()).toMatchObject({ route: 'ble', deviceName: 'SHREYANS-588' });
-    fireEvent.change(screen.getByLabelText('Chunk size'), { target: { value: '20' } });
-    expect(getPrinter().chunkSize).toBe(20);
+    expect(screen.getByLabelText('Bluetooth speed')).toHaveValue('safe');
+    fireEvent.change(screen.getByLabelText('Bluetooth speed'), { target: { value: 'normal' } });
+    expect(getPrinter().bleSpeed).toBe('normal');
+    expect(screen.queryByLabelText('Chunk size')).toBeNull();
   });
 
   it('closing the Bluetooth list without choosing changes nothing and shows no error', async () => {

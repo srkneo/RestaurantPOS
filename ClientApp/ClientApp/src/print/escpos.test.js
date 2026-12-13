@@ -60,9 +60,9 @@ describe('PRN0 ESC/POS encoder', () => {
     ]);
   });
 
-  it('splits a 300-row image into chunks of 255 + 45 rows', () => {
+  it('splits a 300-row image into chunks of 255 + 45 rows when bandRows is 255', () => {
     const canvas = fakeCanvas(8, 300, () => [0, 0, 0, 255]);
-    const bytes = imageBytes(canvas, 8);
+    const bytes = imageBytes(canvas, 8, { bandRows: 255 });
     expect(bytes[0]).toBe(GS);
     expect(bytes[4]).toBe(1);
     expect(bytes[6]).toBe(255);
