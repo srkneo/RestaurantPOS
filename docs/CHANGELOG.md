@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.18 (13 Dec 2026): Bill only with no KOT, and paid exactly in cash or UPI in one key
+
+- **Bill only (no KOT)**: a new POS button next to **KOT & bill**, or **Shift+F9**, places the order and prints just the bill. No KOT prints, even when auto-print KOT is on; the kitchen screen still shows the order. Waiters do not get it.
+- **Paid exactly in one key**: in the bill window, **Paid in cash** and **Paid by UPI** buttons (or **Shift+C** / **Shift+U**) record the whole amount due at once. **C** and **U** still only pick the method, and **Record payment** stays for part payments and change.
+
 ## v2.5.17 (13 Dec 2026): KOT and bill print together in the print window, narrow bills fit the paper
 
 - **KOT & print bill in the print window**: with a USB printer installed in Windows (the browser print window), **KOT & print bill** now prints the KOT and then the bill in one print window. Before, only the bill came out. Bluetooth and other direct printers work as before, and the KOT is never printed twice.
