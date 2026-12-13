@@ -98,6 +98,19 @@ class MainActivity : Activity() {
                 val url = request.url.toString()
                 if (url.startsWith(START_PAGE)) return false
                 if (PrintLogic.opensInApp(url, savedUrl())) return false
+                // APK3: ACTION_VIEW cannot open an intent:// link, so the printer app never opened. Parse it as an intent.
+                if (url.startsWith("intent:", ignoreCase = true)) {
+                    if (PrintLogic.isPrintIntent(url)) {
+                        try {
+                            val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+                            intent.addCategory(Intent.CATEGORY_BROWSABLE)
+                            intent.component = null
+                            intent.selector = null
+                            startActivity(intent)
+                        } catch (e: Exception) { /* printer app not installed: the page shows its own message */ }
+                    }
+                    return true
+                }
                 try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { /* no browser */ }
                 return true
             }

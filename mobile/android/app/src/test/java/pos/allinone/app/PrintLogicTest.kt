@@ -20,6 +20,14 @@ class PrintLogicTest {
     }
 
     @Test
+    fun onlyThePrinterIntentIsHandedToAndroid() {
+        assertTrue(PrintLogic.isPrintIntent("intent://#Intent;scheme=print-intent;S.content=H4sI;end"))
+        assertFalse(PrintLogic.isPrintIntent("intent://evil#Intent;scheme=market;package=x.y;end"))
+        assertFalse(PrintLogic.isPrintIntent("https://vyompos.in/print-intent"))
+        assertFalse(PrintLogic.isPrintIntent(null))
+    }
+
+    @Test
     fun otherSitesOpenInThePhonesBrowser() {
         assertTrue(PrintLogic.opensInApp("http://192.168.1.20/orders", "http://192.168.1.20"))
         assertTrue(PrintLogic.opensInApp("https://vyompos.in/login", "http://192.168.1.20"))
