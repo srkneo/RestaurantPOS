@@ -68,7 +68,7 @@ jobs:
         timeout-minutes: 10
         working-directory: ClientApp/ClientApp
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm i --no-save "@vitest/coverage-v8@$(node -p "require('vitest/package.json').version")"
           npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov
       - name: End the analysis

@@ -76,7 +76,7 @@ jobs:
           # Looked up signed in: GitHub often refuses anonymous calls from shared test machines.
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin > /dev/null
           VER=""
-          for v in $(curl -fsSL -H "Authorization: Bearer $GHCR_TOKEN" "https://api.github.com/repos/${{ github.repository }}/tags?per_page=100" \
+          for v in $(curl --proto '=https' --proto-redir '=https' -fsSL -H "Authorization: Bearer $GHCR_TOKEN" "https://api.github.com/repos/${{ github.repository }}/tags?per_page=100" \
               | grep -o '"name": *"v[0-9]*\.[0-9]*\.[0-9]*"' | grep -o '[0-9]*\.[0-9]*\.[0-9]*' | sort -rV); do
             if docker manifest inspect "ghcr.io/srkneo/restaurantpos-api:$v" > /dev/null 2>&1 \
               && docker manifest inspect "ghcr.io/srkneo/restaurantpos-web:$v" > /dev/null 2>&1; then VER="$v"; break; fi

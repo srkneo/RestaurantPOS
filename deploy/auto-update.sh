@@ -45,7 +45,7 @@ main() {
   else
     local auth=()
     if [[ -n "${GITHUB_TOKEN:-}" ]]; then auth=(-H "Authorization: Bearer $GITHUB_TOKEN"); fi
-    if ! tags="$(curl -fsSL --connect-timeout 20 --max-time 60 "${auth[@]}" "https://api.github.com/repos/$repo/tags?per_page=100" 2> /dev/null)"; then
+    if ! tags="$(curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 20 --max-time 60 "${auth[@]}" "https://api.github.com/repos/$repo/tags?per_page=100" 2> /dev/null)"; then
       status offline "Could not reach the internet to look for updates. Billing is not affected."
       exit 0
     fi
@@ -84,7 +84,7 @@ main() {
   status updating "Updating from $current to $target. The POS restarts for about a minute." "$target"
   log="$upd/last-update.log"
   script="$(mktemp)"
-  if ! curl -fsSL --connect-timeout 20 --max-time 120 "https://raw.githubusercontent.com/$repo/v$target/deploy/shop-install.sh" -o "$script"; then
+  if ! curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 20 --max-time 120 "https://raw.githubusercontent.com/$repo/v$target/deploy/shop-install.sh" -o "$script"; then
     rm -f "$script"
     status failed "Could not download the update. Billing is not affected; it is tried again next night." "$target"
     exit 1
@@ -121,7 +121,7 @@ old_enough() {
   sha="$(printf '%s' "$3" | tr -d ' \n\r' | grep -o "\"name\":\"v$1\",[^}]*\"sha\":\"[0-9a-f]*\"" | grep -o '[0-9a-f]\{40\}' | head -n 1)"
   [[ -n "$sha" ]] || return 0
   if [[ -n "${GITHUB_TOKEN:-}" ]]; then auth=(-H "Authorization: Bearer $GITHUB_TOKEN"); fi
-  when="$(curl -fsSL --connect-timeout 20 --max-time 60 "${auth[@]}" "https://api.github.com/repos/srkneo/RestaurantPOS/commits/$sha" 2> /dev/null \
+  when="$(curl --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 20 --max-time 60 "${auth[@]}" "https://api.github.com/repos/srkneo/RestaurantPOS/commits/$sha" 2> /dev/null \
     | grep -o '"date": *"[^"]*"' | tail -n 1 | grep -o '[0-9][0-9T:.-]*Z')" || return 0
   [[ -n "$when" ]] || return 0
   epoch="$(date -d "$when" +%s 2> /dev/null)" || return 0
