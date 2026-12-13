@@ -19,5 +19,10 @@ namespace POSSystem.Models
         public bool IsActive { get; set; } = true;
 
         public int SortOrder { get; set; }
+
+        // TBL1 (Mahesh, 13 Dec 2026): the floor or section the table is in (Ground floor, Basement, Party hall), so the
+        // table view can group the tables. Empty = no section.
+        [MaxLength(40)]
+        public string? Section { get; set; }
     }
 }

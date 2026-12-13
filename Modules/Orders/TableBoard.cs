@@ -10,7 +10,10 @@ using POSSystem.Models;
 namespace POSSystem.Orders
 {
     // One table on the POS: Free, Occupied (an open order) or Billed (the bill is printed, not paid yet).
-    public record TableStatusDto(int Id, string TableNumber, string Status, int? OrderId, int? TokenNumber, int? OrderVersion, DateTime? Since);
+    // TBL1: Section = floor or section of the table (null = none). Amount = the running total of the open order's items
+    // (before tax); once the bill is printed, the bill total. Null for a free or paid table.
+    public record TableStatusDto(int Id, string TableNumber, string Status, int? OrderId, int? TokenNumber, int? OrderVersion, DateTime? Since,
+        string? Section = null, decimal? Amount = null);
 
     public record MoveTableRequest(int TableId, int Version);
 
@@ -27,7 +30,7 @@ namespace POSSystem.Orders
         public static async Task<List<TableStatusDto>> Load(AppDbContext db)
         {
             var tables = await db.RestaurantTables.Where(t => t.IsActive && t.OutletId == db.CurrentOutletId)
-                .OrderBy(t => t.SortOrder).ThenBy(t => t.Id).Select(t => new { t.Id, t.TableNumber }).ToListAsync();
+                .OrderBy(t => t.SortOrder).ThenBy(t => t.Id).Select(t => new { t.Id, t.TableNumber, t.Section }).ToListAsync();
             var ids = tables.Select(t => t.Id).ToList();
             var outlet = await db.Outlets.AsNoTracking().FirstOrDefaultAsync(o => o.Id == db.CurrentOutletId);
             var today = Today(outlet);
@@ -38,19 +41,32 @@ namespace POSSystem.Orders
                 .Select(o => new { o.Id, TableId = o.TableId!.Value, o.TokenNumber, o.Version, o.CreatedAt, o.CompletedAt, o.Status }).ToListAsync();
             var open = held.Where(o => o.Status != OrderStatus.Completed).ToList();
             var orderIds = open.Select(o => o.Id).ToList();
-            var billed = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Unpaid)
-                .Select(b => b.KitchenOrderId).ToListAsync();
+            var unpaid = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Unpaid)
+                .Select(b => new { b.KitchenOrderId, b.Total }).ToListAsync();
+            var billed = unpaid.Select(b => b.KitchenOrderId).ToList();
+            // TBL1: the running amount of each open order comes from its lines (prices are fixed when the order is placed),
+            // rounded per line to paise like the bill does.
+            var lines = await db.OrderItems.Where(i => orderIds.Contains(i.KitchenOrderId))
+                .Select(i => new { i.KitchenOrderId, i.Quantity, i.UnitPrice }).ToListAsync();
+            decimal AmountOf(int orderId)
+            {
+                var printed = unpaid.FirstOrDefault(b => b.KitchenOrderId == orderId);
+                if (printed != null) return printed.Total;
+                return lines.Where(l => l.KitchenOrderId == orderId)
+                    .Sum(l => Math.Round(l.Quantity * l.UnitPrice, 2, MidpointRounding.AwayFromZero));
+            }
             return tables.Select(t =>
             {
                 // A table normally has one open order; if an older screen made two, the newest one is the running tab.
                 var order = open.Where(o => o.TableId == t.Id).OrderByDescending(o => o.Id).FirstOrDefault();
                 if (order != null)
-                    return new TableStatusDto(t.Id, t.TableNumber, billed.Contains(order.Id) ? "Billed" : "Occupied", order.Id, order.TokenNumber, order.Version, order.CreatedAt);
+                    return new TableStatusDto(t.Id, t.TableNumber, billed.Contains(order.Id) ? "Billed" : "Occupied", order.Id, order.TokenNumber, order.Version, order.CreatedAt,
+                        t.Section, AmountOf(order.Id));
                 // Paid, guests still at the table: no running tab (a new order starts a new token), Since = paid time.
                 var paid = held.Where(o => o.TableId == t.Id && o.Status == OrderStatus.Completed).OrderByDescending(o => o.Id).FirstOrDefault();
                 return paid == null
-                    ? new TableStatusDto(t.Id, t.TableNumber, "Free", null, null, null, null)
-                    : new TableStatusDto(t.Id, t.TableNumber, "Paid", null, paid.TokenNumber, null, paid.CompletedAt ?? paid.CreatedAt);
+                    ? new TableStatusDto(t.Id, t.TableNumber, "Free", null, null, null, null, t.Section)
+                    : new TableStatusDto(t.Id, t.TableNumber, "Paid", null, paid.TokenNumber, null, paid.CompletedAt ?? paid.CreatedAt, t.Section);
             }).ToList();
         }
 
