@@ -149,6 +149,9 @@ namespace POSSystem.Models
         // BILL1b1: the outlet logo prints at the top of bills; a QR of the WhatsApp bill link prints on bills (both off by default).
         public bool LogoOnBill { get; set; }
         public bool BillQrOnBill { get; set; }
+        // PRN7b: direct prints (Bluetooth, USB/serial, this app's printer, shop PC) carry the logo and pictures only when this
+        // is on (off by default: plain English text, QR codes drawn by the printer). The browser print window is not affected.
+        public bool PicturesOnBill { get; set; }
         // Token screen announcement: off, chime or voice; voice language en, hi or gu.
         public string TokenSound { get; set; } = "voice";
         public string TokenVoiceLanguage { get; set; } = "en";

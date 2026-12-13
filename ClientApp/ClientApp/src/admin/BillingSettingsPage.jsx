@@ -77,6 +77,8 @@ export default function BillingSettingsPage() {
             // BILL1b2: logo and WhatsApp bill QR on printed bills; left out when an older server did not send them.
             ...(form.logoOnBill == null ? {} : { logoOnBill: !!form.logoOnBill }),
             ...(form.billQrOnBill == null ? {} : { billQrOnBill: !!form.billQrOnBill }),
+            // PRN7b: logo and pictures on direct prints (off = plain text); left out when an older server did not send it.
+            ...(form.picturesOnBill == null ? {} : { picturesOnBill: !!form.picturesOnBill }),
         };
         setBusy(true);
         try {
@@ -260,6 +262,25 @@ export default function BillingSettingsPage() {
                                 </label>
                             </div>
                             <div id="billing-bill-qr-hint" className="pos-hint mb-0">{t('billing.billQrOnBillHint')}</div>
+                        </div>
+                    )}
+                    {/* PRN7b: off by default: direct prints are plain English text with QR codes drawn by the printer. */}
+                    {form.picturesOnBill != null && (
+                        <div>
+                            <div className="pos-check">
+                                <input
+                                    id="billing-pictures"
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    aria-describedby="billing-pictures-hint"
+                                    checked={!!form.picturesOnBill}
+                                    onChange={(e) => setForm((f) => ({ ...f, picturesOnBill: e.target.checked }))}
+                                />
+                                <label htmlFor="billing-pictures" className="mb-0 fw-semibold">
+                                    {t('billing.picturesOnBill')}
+                                </label>
+                            </div>
+                            <div id="billing-pictures-hint" className="pos-hint mb-0">{t('billing.picturesOnBillHint')}</div>
                         </div>
                     )}
                     {form.smallChangeLimit !== '' && form.smallChangeLimit != null && (

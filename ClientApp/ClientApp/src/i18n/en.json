@@ -705,6 +705,8 @@
   "billing.logoOnBillHint": "Upload the logo on the Store profile page. Printers print it in black and white.",
   "billing.billQrOnBill": "Print a QR for the bill on WhatsApp",
   "billing.billQrOnBillHint": "The customer scans it to get this bill on the phone.",
+  "billing.picturesOnBill": "Print logo and pictures on bills",
+  "billing.picturesOnBillHint": "Off: Bluetooth, USB and shop PC printers get plain English text and the printer's own QR codes, which print fast and clean. Turn it on for Gujarati or Hindi labels and dish names, and for the logo. The print window is not affected.",
   "billing.lang.en": "English",
   "billing.lang.gu": "Gujarati",
   "billing.lang.hi": "Hindi",

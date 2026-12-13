@@ -34,13 +34,15 @@ namespace POSSystem.Billing
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
         int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null,
-        bool? LogoOnBill = null, bool? BillQrOnBill = null);
+        bool? LogoOnBill = null, bool? BillQrOnBill = null, bool? PicturesOnBill = null);
     public record PrintSettingsDto(int PaperWidth, string PrintLanguage, bool UpiReady, bool ReviewReady = false, bool FeedbackReady = false, bool ReprintNeedsPin = true,
-        decimal SmallChangeLimit = 5m, bool TokensReady = false, bool LogoOnBill = false, bool BillQrOnBill = false);
+        decimal SmallChangeLimit = 5m, bool TokensReady = false, bool LogoOnBill = false, bool BillQrOnBill = false, bool PicturesOnBill = false);
     public record AddPaymentRequest(string? Method, decimal Amount, decimal? Tendered, string? Reference, int Version);
     public record SetBillPhoneRequest(string? Phone);
     public record SetBillBuyerRequest(string? Gstin, string? Name, string? Address, int Version);
     public record UpiLinkDto(string Link, decimal Amount, string UpiId);
+    // PRN7b: the texts behind the bill's QR codes (null = that QR is not on the bill), for plain-text printing.
+    public record BillQrTextsDto(string? Upi, string? Feedback, string? Review, string? BillLink);
 
     public class BillExistsException : Exception
     {
@@ -509,14 +511,14 @@ namespace POSSystem.Billing
         {
             var s = outlet.GetSettings();
             return new BillingSettingsDto(s.TaxMode.ToString(), s.PricesIncludeTax, s.BillPrefix, s.UpiId, s.UpiName, s.PaperWidth, s.PrintLanguage, s.SmallChangeLimit,
-                s.SpecifiedPremises, s.LogoOnBill, s.BillQrOnBill);
+                s.SpecifiedPremises, s.LogoOnBill, s.BillQrOnBill, s.PicturesOnBill);
         }
 
         public static PrintSettingsDto PrintSettingsOf(Outlet outlet)
         {
             var s = outlet.GetSettings();
             return new PrintSettingsDto(s.PaperWidth, s.PrintLanguage, !string.IsNullOrWhiteSpace(s.UpiId), !string.IsNullOrWhiteSpace(s.GoogleReviewUrl), s.FeedbackOnBill, s.ReprintNeedsPin,
-                s.SmallChangeLimit, false, s.LogoOnBill, s.BillQrOnBill);
+                s.SmallChangeLimit, false, s.LogoOnBill, s.BillQrOnBill, s.PicturesOnBill);
         }
 
         // Counts prints; the second and later prints of a bill are marked DUPLICATE on paper.
@@ -568,6 +570,8 @@ namespace POSSystem.Billing
             // BILL1b1: left out by older screens = keep.
             if (dto.LogoOnBill is { } logoOnBill) s.LogoOnBill = logoOnBill;
             if (dto.BillQrOnBill is { } billQrOnBill) s.BillQrOnBill = billQrOnBill;
+            // PRN7b: left out by older screens = keep.
+            if (dto.PicturesOnBill is { } picturesOnBill) s.PicturesOnBill = picturesOnBill;
             outlet.Settings = s.ToJson();
         }
     }

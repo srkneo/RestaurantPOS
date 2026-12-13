@@ -138,6 +138,33 @@ namespace POSSystem.Billing
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("GetBillLinkQr").WithSummary("QR code (SVG) of the WhatsApp bill link for the printed bill");
 
+            // PRN7b: the texts behind the bill's QR codes (UPI, feedback, Google review, WhatsApp bill link), so a plain-text
+            // print draws them with the printer's own QR command instead of a picture. A QR the bill would not show is null.
+            app.MapGet("/api/bills/{id:int}/qr-texts", async (int id, string? origin, AppDbContext db, BillService bills,
+                IDataProtectionProvider protection, Microsoft.Extensions.Configuration.IConfiguration config,
+                POSSystem.Platform.LicenceService licence) =>
+            {
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var site) || (site.Scheme != Uri.UriSchemeHttp && site.Scheme != Uri.UriSchemeHttps))
+                    return Results.BadRequest(new { message = "Give the address of this POS, like https://pos.example.com." });
+                if (await LoadOutlet(db) is not { } outlet) return Results.NotFound();
+                var bill = await db.Bills.AsNoTracking()
+                    .FirstOrDefaultAsync(b => b.Id == id && b.OutletId == outlet.Id && b.TenantId == outlet.TenantId);
+                if (bill == null) return Results.NotFound();
+                var s = outlet.GetSettings();
+                var root = site.GetLeftPart(UriPartial.Authority);
+                var live = bill.Status != POSSystem.Models.BillStatus.Void;
+                var upi = bill.Status == POSSystem.Models.BillStatus.Unpaid && !string.IsNullOrWhiteSpace(s.UpiId)
+                    ? await UpiText(bills, bill.Id) : null;
+                var feedback = live && s.FeedbackOnBill && await GuestFeedbackEndpoints.FeedbackAllowed(db, config, licence, db.CurrentTenantId)
+                    ? $"{root}/feedback/{GuestFeedbackEndpoints.TokenFor(protection, bill.TenantId, bill.Id)}" : null;
+                var review = live && !string.IsNullOrWhiteSpace(s.GoogleReviewUrl) ? s.GoogleReviewUrl : null;
+                var billLink = live && s.BillQrOnBill
+                    ? $"{root}/bill/{PublicBillEndpoints.TokenFor(protection, bill.TenantId, bill.Id)}" : null;
+                return Results.Ok(new BillQrTextsDto(upi, feedback, review, billLink));
+            })
+                .RequireAuthorization(p => p.RequireRole(Till))
+                .WithName("GetBillQrTexts").WithSummary("Texts of the bill's QR codes, for plain-text printing");
+
             app.MapPost("/api/bills/{id:int}/printed", (int id, BillService bills) =>
                 Run(async () => Results.Ok(new { printCount = await bills.MarkPrinted(id) })))
                 .RequireAuthorization(p => p.RequireRole(Till))
@@ -181,6 +208,19 @@ namespace POSSystem.Billing
 
             app.MapPublicBillEndpoints();
             return app;
+        }
+
+        // PRN7b: the UPI link of the amount still due; null when nothing is due.
+        private static async Task<string?> UpiText(BillService bills, int billId)
+        {
+            try
+            {
+                return (await bills.UpiLink(billId)).Link;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
         }
 
         private static Task<POSSystem.Models.Outlet?> LoadOutlet(AppDbContext db) =>

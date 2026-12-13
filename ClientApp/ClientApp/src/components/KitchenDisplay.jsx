@@ -9,6 +9,7 @@ import { useCapabilities } from '../CapabilityContext';
 import { formatTimer, kitchenStage, LATE_AFTER_MIN, minutesSince, parseServerDate } from '../ui/format';
 import { useWakeLock } from '../ui/useWakeLock';
 import { READY_SHOWN_MS } from './TokenDisplay';
+import { orderWhere } from './orderWhere';
 import './KitchenDisplay.css';
 
 const ACTIVE = ['Received', 'Preparing'];
@@ -369,9 +370,7 @@ const KitchenDisplay = () => {
           const cooking = order.status === 'Preparing';
           const lastRound = lastRoundOf(order);
           const dineIn = order.orderType !== 'Takeaway';
-          const where = order.orderType === 'Takeaway'
-            ? t('pos.takeawayName', { name: order.customerName || '' })
-            : t('pos.tableName', { number: order.table?.tableNumber ?? order.tableId });
+          const where = orderWhere(t, order);
           return (
             <article
               key={order.id}
