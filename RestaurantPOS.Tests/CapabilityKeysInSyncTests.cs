@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using POSSystem.Platform;
 using Xunit;
+using Xunit.Sdk;
 
 namespace RestaurantPOS.Tests
 {
@@ -19,18 +20,44 @@ namespace RestaurantPOS.Tests
             return dir!.FullName;
         }
 
-        private static IReadOnlyList<(string Path, string Key)> ReadRouteCapabilities(string contextText)
+        // M5 moved route capabilities from CapabilityContext.jsx to modules/registry.js.
+        internal static IReadOnlyList<(string Path, string Key)> ReadRouteCapabilities(string contextText, string? registryText = null)
         {
-            var block = Regex.Match(contextText, @"export\s+const\s+ROUTE_CAPABILITIES\s*=\s*\[(?<body>.*?)\];", RegexOptions.Singleline);
-            Assert.True(block.Success, "ROUTE_CAPABILITIES not found in CapabilityContext.jsx");
-            return Regex.Matches(block.Groups["body"].Value, @"\[\s*'([^']+)'\s*,\s*'([^']+)'\s*\]")
-                .Select(m => (m.Groups[1].Value, m.Groups[2].Value))
-                .ToList();
+            var arrayBlock = Regex.Match(contextText, @"export\s+const\s+ROUTE_CAPABILITIES\s*=\s*\[(?<body>[^;]*?)\];", RegexOptions.Singleline);
+            if (arrayBlock.Success)
+            {
+                return Regex.Matches(arrayBlock.Groups["body"].Value, @"\[\s*'([^']+)'\s*,\s*'([^']+)'\s*\]")
+                    .Select(m => (m.Groups[1].Value, m.Groups[2].Value))
+                    .ToList();
+            }
+
+            var moduleBlock = Regex.Match(contextText, @"export\s+const\s+ROUTE_CAPABILITIES\s*=\s*MODULE_ROUTES(?<body>[^;]*);", RegexOptions.Singleline);
+            Assert.True(moduleBlock.Success, "ROUTE_CAPABILITIES not found in CapabilityContext.jsx");
+            Assert.False(string.IsNullOrWhiteSpace(registryText), "modules/registry.js not found");
+
+            var modulesBlock = Regex.Match(registryText!, @"export\s+const\s+MODULES\s*=\s*\[(?<body>.*?)\n\];", RegexOptions.Singleline);
+            Assert.True(modulesBlock.Success, "MODULES not found in modules/registry.js");
+
+            var routes = new List<(string Path, string Key)>();
+            foreach (Match mod in Regex.Matches(modulesBlock.Groups["body"].Value, @"capability:\s*'(?<key>[^']+)'\s*,\s*routes:\s*\[(?<routes>[^\]]*?)\]", RegexOptions.Singleline))
+            {
+                var key = mod.Groups["key"].Value;
+                foreach (Match r in Regex.Matches(mod.Groups["routes"].Value, @"path:\s*'(?<path>[^']+)'"))
+                    routes.Add((r.Groups["path"].Value, key));
+            }
+            Assert.NotEmpty(routes);
+            return routes;
+        }
+
+        private static string? ReadRegistryText(string root)
+        {
+            var path = Path.Combine(root, "ClientApp", "ClientApp", "src", "modules", "registry.js");
+            return File.Exists(path) ? File.ReadAllText(path) : null;
         }
 
         private static IReadOnlyList<string> ReadObjectMapKeys(string contextText, string exportName)
         {
-            var block = Regex.Match(contextText, $@"export\s+const\s+{Regex.Escape(exportName)}\s*=\s*\{{(?<body>.*?)\}};", RegexOptions.Singleline);
+            var block = Regex.Match(contextText, $@"export\s+const\s+{Regex.Escape(exportName)}\s*=\s*\{{(?<body>[^}}]*?)\}};", RegexOptions.Singleline);
             Assert.True(block.Success, $"{exportName} not found in CapabilityContext.jsx");
             return Regex.Matches(block.Groups["body"].Value, @":\s*'([^']+)'")
                 .Select(m => m.Groups[1].Value)
@@ -43,9 +70,10 @@ namespace RestaurantPOS.Tests
             var root = RepoRoot();
             var contextText = File.ReadAllText(Path.Combine(root, "ClientApp", "ClientApp", "src", "CapabilityContext.jsx"));
             var routerText = File.ReadAllText(Path.Combine(root, "ClientApp", "ClientApp", "src", "AppRouter.jsx"));
+            var registryText = ReadRegistryText(root);
             var known = new HashSet<string>(Capabilities.Keys, StringComparer.Ordinal);
 
-            foreach (var (path, key) in ReadRouteCapabilities(contextText))
+            foreach (var (path, key) in ReadRouteCapabilities(contextText, registryText))
                 Assert.True(known.Contains(key), $"Unknown capability '{key}' for route '{path}' in ROUTE_CAPABILITIES.");
 
             foreach (var key in ReadObjectMapKeys(contextText, "SETUP_STEP_CAPABILITIES"))
@@ -67,10 +95,12 @@ namespace RestaurantPOS.Tests
             var root = RepoRoot();
             var contextText = File.ReadAllText(Path.Combine(root, "ClientApp", "ClientApp", "src", "CapabilityContext.jsx"));
             var routerText = File.ReadAllText(Path.Combine(root, "ClientApp", "ClientApp", "src", "AppRouter.jsx"));
-            var routeCaps = ReadRouteCapabilities(contextText);
+            var routeCaps = ReadRouteCapabilities(contextText, ReadRegistryText(root));
 
+            var usesRegistryRoutes = routerText.Contains("MODULE_ROUTES.map", StringComparison.Ordinal)
+                && routerText.Contains("<RequireCapability capability={r.capability}>", StringComparison.Ordinal);
             var routeMatches = Regex.Matches(routerText, @"<Route\s+path=""([^""]+)""[^\n]*?capability=""([^""]+)""");
-            Assert.NotEmpty(routeMatches);
+            Assert.True(usesRegistryRoutes || routeMatches.Count > 0, "No guarded routes found in AppRouter.jsx.");
 
             foreach (Match m in routeMatches)
             {
@@ -80,6 +110,12 @@ namespace RestaurantPOS.Tests
                 Assert.False(string.IsNullOrEmpty(matched.Key), $"Route '{path}' (capability '{expectedKey}') in AppRouter.jsx has no matching entry in ROUTE_CAPABILITIES.");
                 Assert.Equal(expectedKey, matched.Key);
             }
+        }
+
+        [Fact]
+        public void ReadRouteCapabilities_RefusesMissingRegistryText_Negative()
+        {
+            Assert.ThrowsAny<XunitException>(() => ReadRouteCapabilities("export const ROUTE_CAPABILITIES = MODULE_ROUTES;", null));
         }
     }
 }
