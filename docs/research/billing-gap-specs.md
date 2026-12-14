@@ -132,6 +132,8 @@ Built as full code (v2.5-1V08-COMP1a-complimentary-server.txt): `POST /api/order
 
 ## 09 COMP1b: Complimentary (screens)
 
+Built as full code (v2.5-1V09-COMP1b-complimentary-screens.txt): the Complimentary panel is in the bill window only (before Make bill, or on an unpaid bill with no payment). It is not on the POS order line menu, because changing an order's dishes builds the lines again and would drop the mark; the user guide says to mark dishes free last.
+
 - On the POS order line menu and in the bill window: Complimentary with reason and PIN; the line shows "Free" and the menu price struck out. Printed bill shows the lines at 0 and a "Complimentary: Rs X (reason)" line.
 - Vitest: reason required; PIN for cashier; waiter has no option. E2E: manager makes one dessert free, bill total drops by its price. User guide 03.
 

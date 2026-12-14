@@ -16,6 +16,7 @@ import { autoPrintAllowed, claimBillAutoPrint } from '../print/autoPrint';
 import { billKeyAction } from './dialogKeys';
 import { hintsOn } from './posKeys';
 import './posKeys.css';
+import ComplimentaryPanel, { canComplimentary } from './ComplimentaryPanel';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -63,6 +64,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const isApprover = roles.some((r) => VOID_ROLES.includes(r));  // managers and the owner need no PIN
 
   const [stage, setStage] = useState('loading'); // loading | create | pay | error
+  // COMP1b: the complimentary panel is open (before Make bill, or on an unpaid bill with no payment yet).
+  const [comping, setComping] = useState(false);
   const [bill, setBill] = useState(null);
   const [upiReady, setUpiReady] = useState(false);
   const [smallChangeLimit, setSmallChangeLimit] = useState(5);
@@ -569,7 +572,17 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 <div className="form-text">{t('bill.chargeHint')}</div>
               </div>
             )}
-            <button type="button" className="btn btn-primary pos-bill-main" disabled={busy} onClick={createBill}>{t('bill.make')}</button>
+            {/* COMP1b */}
+            {canComplimentary(roles) && !comping && (
+              <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
+                <i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.button')}
+              </button>
+            )}
+            {comping && (
+              <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
+                onDone={() => { setComping(false); showToast(t('comp.done')); load(); onChanged?.(); }} />
+            )}
+            <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || comping} onClick={createBill}>{t('bill.make')}</button>
           </>
         )}
 
@@ -580,6 +593,9 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               {Number(bill.discount) > 0 && <div><span>{t('bill.discountGiven')}</span><span>{formatMoney(bill.discount)}</span></div>}
               {Number(bill.packingCharge) > 0 && <div data-testid="bill-packing-line"><span>{t('print.chargePacking')}</span><span>{formatMoney(bill.packingCharge)}</span></div>}
               {Number(bill.deliveryCharge) > 0 && <div data-testid="bill-delivery-line"><span>{t('print.chargeDelivery')}</span><span>{formatMoney(bill.deliveryCharge)}</span></div>}
+              {Number(bill.complimentaryValue) > 0 && (
+                <div data-testid="bill-comp-line"><span>{t('bill.complimentaryLine', { amount: formatMoney(bill.complimentaryValue), reason: bill.complimentaryReason ?? '' })}</span><span /></div>
+              )}
               <div><span>{t('bill.paidSoFar')}</span><span>{formatMoney(bill.amountPaid)}</span></div>
               <div><span>{t('bill.due')}</span><strong>{formatMoney(due)}</strong></div>
             </div>
@@ -593,6 +609,20 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             )}
 
             {bill.status === 'Paid' && <p className="pos-bill-paid" role="status">{t('bill.paid')}</p>}
+            {/* COMP1b: only while nothing is paid yet */}
+            {bill.status === 'Unpaid' && (bill.payments ?? []).length === 0 && (
+              <>
+                {canComplimentary(roles) && !comping && (
+                  <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
+                    <i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.button')}
+                  </button>
+                )}
+                {comping && (
+                  <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
+                    onDone={() => { setComping(false); showToast(t('comp.done')); load(); onChanged?.(); }} />
+                )}
+              </>
+            )}
             {bill.status === 'Unpaid' && due > 0 && due <= smallChangeLimit && (bill.payments ?? []).some((p) => p.method !== 'Waived') && (
               <button type="button" className="btn btn-outline-secondary align-self-start" disabled={busy} onClick={waive}>
                 {t('bill.waive', { amount: formatMoney(due) })}

@@ -112,6 +112,10 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 2. Discount (optional): amount or %. Above the cashier limit a manager enters their **PIN**.
 3. Tap **Make bill** – you get a numbered GST bill. **Print bill** it (on Android with **Open ESC/POS Print Service** chosen under **Orders ▾ → Printer**, it prints directly to your Bluetooth thermal printer without opening the print window).
 
+## Complimentary (free) dishes
+
+To give a dish free, open the bill window (**Bill & pay**) and press **Complimentary**. Tick the dishes, or **Whole order**, type a reason (for example "Birthday guest") and press **Make complimentary**. A cashier also types a manager PIN. Free dishes print at 0 with "(Free)", with no tax, and the bill shows "Complimentary: ₹X (reason)". A whole free order gives a bill of 0 that is already paid. You can do this before the bill is made, or on an unpaid bill before any payment; after a payment it is refused. Mark dishes free last: changing the order's dishes afterwards takes the free mark off, so mark them again. The kitchen, stock and item counts still count free dishes, and the day report shows the complimentary value apart from sales.
+
 ## Service charge
 
 AllInOne POS never adds a service charge to a bill, and no setting can switch one on. The bill total is the items, minus any discount, plus GST and the small round-off - nothing else. Indian rules (CCPA guidelines of 4 July 2022, upheld by the Delhi High Court on 28 March 2025) say a restaurant must not add a service charge by default or under another name. A guest who wants to give more can leave a tip, which is kept apart from the bill (only when your plan has Tips).

@@ -85,7 +85,7 @@ export default function BillReceipt({
           {rows.map((row) => (
             <React.Fragment key={row.key}>
               <tr>
-                <td className="receipt-item-name">{row.line.chargeKind ? t(`print.charge${row.line.chargeKind}`) : row.name}</td>
+                <td className="receipt-item-name">{row.line.chargeKind ? t(`print.charge${row.line.chargeKind}`) : row.name}{row.line.complimentary ? ` ${t('print.free')}` : ''}</td>
                 <td className="num">{row.line.quantity}</td>
                 <td className="num">{money(row.line.unitPrice)}</td>
                 <td className="num">{money(row.line.amount)}</td>
@@ -102,6 +102,10 @@ export default function BillReceipt({
       <div className="receipt-note" data-testid="bill-total-qty">{t('print.totalQty', { count: totalQty(bill.lines) })}</div>
       <div className="receipt-row"><span>{t('print.subtotal')}</span><span>{money(bill.itemsTotal)}</span></div>
       {Number(bill.discount) > 0 && <div className="receipt-row"><span>{t('print.discount')}</span><span>-{money(bill.discount)}</span></div>}
+      {/* COMP1b: the menu value given free, not part of the total */}
+      {Number(bill.complimentaryValue) > 0 && (
+        <div className="receipt-row" data-testid="bill-comp-row"><span>{t('print.complimentary', { reason: bill.complimentaryReason ?? '' })}</span><span>{money(bill.complimentaryValue)}</span></div>
+      )}
       {regular && <div className="receipt-row"><span>{t('print.taxable')}</span><span>{money(bill.taxableValue)}</span></div>}
       {regular && (bill.taxSummary ?? []).filter((row) => Number(row.taxRate) > 0).map((row) => (
         <React.Fragment key={row.taxRate}>

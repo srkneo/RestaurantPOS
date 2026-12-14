@@ -52,6 +52,8 @@ export function billWhatsAppUrl(bill, t, feedbackLink = null, billLink = null) {
     lines.push(t('share.billLine', { qty: line.quantity, item, amount: formatMoney(line.amount) }));
   });
   if (Number(bill.discount) > 0) lines.push(t('share.billDiscount', { amount: formatMoney(bill.discount) }));
+  // COMP1b: the value given free, with its reason.
+  if (Number(bill.complimentaryValue) > 0) lines.push(t('share.billComplimentary', { amount: formatMoney(bill.complimentaryValue), reason: bill.complimentaryReason ?? '' }));
   lines.push(...taxLines(bill, t));
   if (Number(bill.roundOff ?? 0) !== 0) lines.push(t('share.billRoundOff', { amount: formatMoney(bill.roundOff) }));
   lines.push(t('share.billTotal', { total: formatMoney(bill.total) }));
