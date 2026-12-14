@@ -15,6 +15,8 @@ import './POSMenu.css';
 import './posKeys.css';
 import ShortcutHelpDialog from './ShortcutHelpDialog';
 import HeldOrdersDialog from './HeldOrdersDialog';
+import OpenItemDialog from './OpenItemDialog';
+import { canAddOpenItem, needsOpenPin, openMax, openCartLine, openOrderLine, hasOpenLines } from './openItemsPos';
 import { MAX_HELD, heldKey, readHeld, holdOrder, removeHeld, resumeLines } from './heldOrders';
 import { posKeyAction, nextTileIndex, nextLineIndex, posShortcutList, hintsOn, setHintsOn, isTyping } from './posKeys';
 import { useAuth } from '../AuthContext';
@@ -75,6 +77,9 @@ const POSMenu = () => {
   const [deliveryAddress, setDeliveryAddress] = useState(''); // DLV1b
   // HOLD1: orders put aside on this till (device storage per business and outlet).
   const [heldOpen, setHeldOpen] = useState(false);
+  // OPEN1b: false, 'add' or 'pin'. The manager PIN stays in memory for this order only (never saved on the device).
+  const [openItemOpen, setOpenItemOpen] = useState(false);
+  const openPin = useRef('');
   const [heldList, setHeldList] = useState([]);
   const [noteOpen, setNoteOpen] = useState(null);
   // The item whose size and extras are being chosen.
@@ -196,6 +201,7 @@ const POSMenu = () => {
 
   const resetOrder = useCallback(() => {
     setCart([]);
+    openPin.current = '';
     setSelectedTable('');
     setCustomerName('');
     setCustomerPhone('');
@@ -232,6 +238,7 @@ const POSMenu = () => {
           key: lineKey(i.menuItemId, i.variantId, i.addOnIds, i.choiceIds), id: i.menuItemId, name: i.itemName, price: Number(i.unitPrice),
           quantity: i.quantity, note: i.note || '', variantId: i.variantId ?? null, addOnIds: i.addOnIds ?? [], choiceIds: i.choiceIds ?? [],
           options: i.options ?? null, measure: i.measure ?? null,
+          ...(i.isOpenItem ? { open: true, key: `open-${i.id}` } : {}),
         })));
       } catch {
         if (active) showToast(tRef.current('common.error'), 'error');
@@ -333,13 +340,14 @@ const POSMenu = () => {
     setCart((prev) => prev.map((l) => (l.key === key ? { ...l, quantity } : l)));
   };
 
-  const lines = () => cart.map((l) => ({
+  const lines = () => cart.map((l) => (l.open ? openOrderLine(l) : {
     menuItemId: l.id, quantity: l.quantity, note: l.note?.trim() || null,
     ...(l.variantId ? { variantId: l.variantId } : {}),
     ...(l.addOnIds?.length ? { addOnIds: l.addOnIds } : {}),
     ...(l.choiceIds?.length ? { choiceIds: l.choiceIds } : {}),
     ...(l.measure ? { measure: l.measure } : {}),
   }));
+  const withPin = (body) => (openPin.current && hasOpenLines(cart) ? { ...body, approverPin: openPin.current } : body);
 
   const tableInfo = orderType === 'DineIn' ? tables.find((tb) => String(tb.id) === selectedTable) : null;
   // Simple counter (bakery): no table, no customer name, and the bill opens as soon as the order is placed.
@@ -352,6 +360,12 @@ const POSMenu = () => {
   const heldStore = heldKey(auth?.user);
   useEffect(() => { setHeldList(readHeld(heldStore)); }, [heldStore]);
   const canHold = !editing && !tab;
+  const canAddOpen = !isWaiter && canAddOpenItem(userRoles);
+  const addOpenItem = (item, pin) => {
+    if (pin) openPin.current = pin;
+    setCart((prev) => [...prev, openCartLine(item)]);
+    setOpenItemOpen(false);
+  };
   const holdCurrent = (quiet = false) => {
     if (!canHold || cart.length === 0) return null;
     const result = holdOrder(heldStore, { cart, orderType, table: selectedTable, customerName, customerPhone, deliveryAddress }, menuItems);
@@ -389,7 +403,7 @@ const POSMenu = () => {
       const res = await fetch(`/api/orders/${open.orderId}/add-items`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: lines(), version: open.orderVersion }),
+        body: JSON.stringify(withPin({ items: lines(), version: open.orderVersion })),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 409) {
@@ -398,6 +412,7 @@ const POSMenu = () => {
         return;
       }
       if (!res.ok) {
+        if (res.status === 403) openPin.current = '';
         showToast(data.message || t('pos.orderFailed'), 'error');
         return;
       }
@@ -482,6 +497,11 @@ const POSMenu = () => {
       showToast(t('pos.needItems'), 'error');
       return;
     }
+    // OPEN1b: an open item that came back from Held, or after a wrong PIN, asks a cashier for the PIN again.
+    if (hasOpenLines(cart) && needsOpenPin(userRoles) && !openPin.current) {
+      setOpenItemOpen('pin');
+      return;
+    }
     const newOrder = editing ? null : {
       orderType,
       table: orderType === 'DineIn' && selectedTable ? Number(selectedTable) : null,
@@ -493,6 +513,11 @@ const POSMenu = () => {
     };
     // No server: keep the new order on this till; it is sent by itself when the connection is back (same clientOrderId, so never twice).
     const keepOffline = async () => {
+      // OPEN1b: only the server can check a cashier's manager PIN, so such an order is never kept offline.
+      if (hasOpenLines(cart) && needsOpenPin(userRoles)) {
+        showToast(t('openItem.needsConnection'), 'error');
+        return;
+      }
       await saveOffline(newOrder);
       showToast(andBill ? t('pos.savedOfflineNoBill') : t('pos.savedOffline'));
       resetOrder();
@@ -510,12 +535,12 @@ const POSMenu = () => {
         ? await fetch(`/api/orders/${editing.id}/items`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: lines(), version: editing.version }),
+          body: JSON.stringify(withPin({ items: lines(), version: editing.version })),
         })
         : await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newOrder),
+          body: JSON.stringify(withPin(newOrder)),
         });
       if (!editing && isUnreachable(res.status)) {
         await keepOffline();
@@ -527,6 +552,7 @@ const POSMenu = () => {
         return;
       }
       if (!res.ok) {
+        if (res.status === 403) openPin.current = '';
         showToast(data.message || t('pos.orderFailed'), 'error');
         return;
       }
@@ -745,7 +771,7 @@ const POSMenu = () => {
       }
       return;
     }
-    const windowOpen = choosing || weighing || billOrderId != null || confirmClear || tableGrid || heldOpen || document.querySelector('[aria-modal="true"]');
+    const windowOpen = choosing || weighing || billOrderId != null || confirmClear || tableGrid || heldOpen || openItemOpen || document.querySelector('[aria-modal="true"]');
     if (loadState !== 'ready' || windowOpen) return;
     const action = posKeyAction(e);
     if (action && runKey(action, e.target)) e.preventDefault();
@@ -991,6 +1017,12 @@ const POSMenu = () => {
             {hints && <kbd className="pos-key-hint" aria-hidden="true">F7</kbd>}
           </button>
         )}
+        {canAddOpen && (
+          <button type="button" className="btn btn-outline-secondary" data-testid="pos-open-item" onClick={() => setOpenItemOpen('add')}>
+            <i className="fa-solid fa-pen-to-square me-1" aria-hidden="true" />
+            {t('openItem.button')}
+          </button>
+        )}
         {canHold && heldList.length > 0 && (
           <button type="button" className="btn btn-outline-primary" onClick={() => setHeldOpen(true)}>
             {t('hold.list', { count: heldList.length })}
@@ -1025,6 +1057,9 @@ const POSMenu = () => {
       <ShortcutHelpDialog open={helpOpen} keys={shortcutKeys} hints={hints} onHints={toggleHints} onClose={() => setHelpOpen(false)} />
       <HeldOrdersDialog open={heldOpen} list={heldList} tables={tables} onResume={resumeHeld}
         onRemove={(held) => setHeldList(removeHeld(heldStore, held.id))} onClose={() => setHeldOpen(false)} />
+      <OpenItemDialog open={!!openItemOpen} pinOnly={openItemOpen === 'pin'} needsPin={needsOpenPin(userRoles) && !openPin.current}
+        maxPrice={openMax(orderSettings)} onAdd={addOpenItem} onClose={() => setOpenItemOpen(false)}
+        onPin={(pin) => { openPin.current = pin; setOpenItemOpen(false); showToast(t('openItem.pinSaved')); }} />
       {tableGrid && (
         <div className="pos-overlay" role="presentation" onClick={() => setTableGrid(false)}>
           <div className="pos-dialog pos-dialog-wide d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-table-grid-title" onClick={(e) => e.stopPropagation()}>
