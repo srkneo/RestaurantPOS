@@ -23,6 +23,7 @@ Rules for every key:
 | **+** / **-** | one more / one less of the picked line |
 | **Delete** | remove the picked line |
 | **N** | note on the picked line |
+| **F7** | Hold this order (the Held button brings it back) |
 | **F8** or **Ctrl+Enter** | Place order (KOT) |
 | **F9** or **Ctrl+Shift+Enter** | Place order and print the bill (not for waiters) |
 | **Shift+F9** | Bill only: place the order and print just the bill, no KOT prints (the kitchen screen still shows the order; not for waiters) |
