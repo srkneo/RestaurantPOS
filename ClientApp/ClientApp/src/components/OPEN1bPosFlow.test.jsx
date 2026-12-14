@@ -69,6 +69,10 @@ describe('OPEN1b POS and Settings flows', () => {
     await screen.findByTestId('pos-open-item');
 
     fireEvent.click(screen.getByTestId('pos-open-item'));
+    expect(screen.getByRole('dialog', { name: 'Add an open item' })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Add an open item' })).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog', { name: 'Add an open item' })).toBeNull();
+    fireEvent.click(screen.getByTestId('pos-open-item'));
     const dlg = screen.getByRole('dialog', { name: 'Add an open item' });
     fireEvent.change(within(dlg).getByLabelText('Name'), { target: { value: 'Cake topping' } });
     fireEvent.change(within(dlg).getByLabelText('Price (₹)'), { target: { value: '350' } });
