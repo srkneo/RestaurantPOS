@@ -72,6 +72,8 @@ namespace POSSystem.Models
         // GST1a1: the customer's GSTIN (B2B bill) and address; their name is CustomerName.
         [MaxLength(15)] public string? BuyerGstin { get; set; }
         [MaxLength(300)] public string? BuyerAddress { get; set; }
+        // DLV1a: copied from a delivery order when the bill is made, printed under the customer.
+        [MaxLength(300)] public string? DeliveryAddress { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }

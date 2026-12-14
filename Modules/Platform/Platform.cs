@@ -101,6 +101,8 @@ namespace POSSystem.Models
 
         public bool DineInEnabled { get; set; } = true;
         public bool TakeawayEnabled { get; set; } = true;
+        // DLV1a: the owner turns delivery orders on in Settings; off for every outlet type until then.
+        public bool DeliveryEnabled { get; set; }
         public OrderType DefaultOrderType { get; set; } = OrderType.DineIn;
         public bool KitchenScreenEnabled { get; set; } = true;
         // Simple counter (bakery, sweet shop): dine-in needs no table, takeaway needs no name, and the bill opens as soon as the order is placed.

@@ -8,7 +8,9 @@ namespace POSSystem.Models
     public enum OrderType
     {
         DineIn,
-        Takeaway
+        Takeaway,
+        // DLV1a: sent to the customer's address; never has a table.
+        Delivery
     }
 
     public class KitchenOrder : TenantEntity
@@ -29,6 +31,10 @@ namespace POSSystem.Models
 
         [MaxLength(20)]
         public string? CustomerPhone { get; set; }
+
+        // DLV1a: where a delivery order goes; empty for dine-in and takeaway.
+        [MaxLength(300)]
+        public string? DeliveryAddress { get; set; }
 
         public List<OrderItem> Items { get; set; } = new List<OrderItem>();
         public OrderStatus Status { get; set; } = OrderStatus.Received;
