@@ -13,6 +13,7 @@ All project information lives here as Markdown, in the repo. Notion is no longer
 - [Supermarket (DMart style) features and needs](supermarket-dmart-style.md): checkout, weighing, pricing, stock, returns, counter control, many stores
 - [Product structure](product-structure.md): core, feature modules, vertical modules, outlet types, accounts plan and recent decisions
 - [Research: F1 Software features](research/f1-software-features.md): what a Gujarat billing and accounting package offers (requirements only)
+- [Billing gap specs (13 Dec 2026)](research/billing-gap-specs.md): 30 small tasks for delivery, hold, complimentary, open item, pay later, move items, BOGO, menus, split, offers, charges, advance orders, guests, customer history, quick settle
 - [Roadmap, decisions and workflow](roadmap-decisions.md): history of versions and decisions (moved from Notion)
 
 ## Running it
