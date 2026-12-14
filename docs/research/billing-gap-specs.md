@@ -88,6 +88,8 @@ Built as full code (v2.5-1V03b-CHG1ab-packing-delivery-charges.txt): charges are
 
 ## 04 CHG1b: Packing and delivery charges (screens)
 
+Built as full code (v2.5-1V04-CHG1b-charges-screens.txt): the cashier changes or removes a charge in the bill window before pressing Make bill (a printed bill is not changed afterwards); the printed bill and WhatsApp text show the charge lines in the bill language.
+
 - Settings (owner): two amount fields with help text.
 - Bill window: Packing and Delivery lines with an edit (pencil) to change or remove for this bill.
 - Printed bill and WhatsApp bill page: the two lines above the tax lines.
