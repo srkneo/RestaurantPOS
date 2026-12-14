@@ -80,6 +80,10 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [pin, setPin] = useState('');
   const [askReprint, setAskReprint] = useState(false);
   const [discountPin, setDiscountPin] = useState(false);
+  // CHG1b: the order type decides which charges can be changed before the bill is made (none on dine-in).
+  const [orderType, setOrderType] = useState(null);
+  const [packingCharge, setPackingCharge] = useState('');
+  const [deliveryCharge, setDeliveryCharge] = useState('');
   const [crediting, setCrediting] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -134,6 +138,14 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
       setReprintNeedsPin(settings.reprintNeedsPin !== false);
       if (billRes.status === 404) {
         setBill(null);
+        let order = null;
+        try {
+          const orderRes = await fetch(`/api/orders/${orderId}`);
+          if (orderRes?.ok) order = await orderRes.json();
+        } catch {
+          order = null;
+        }
+        setOrderType(order?.orderType ?? null);
         setStage('create');
       } else if (billRes.ok) {
         showBill(await billRes.json());
@@ -235,6 +247,16 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
       body = discountMode === 'percent' ? { discountPercent: value } : { discountAmount: value };
     }
     if (discountPin && pin.trim()) body = { ...body, approverPin: pin.trim() };
+    // CHG1b: an empty field keeps the outlet's usual charge; 0 removes it from this bill.
+    const chargeFields = [];
+    if (orderType === 'Takeaway' || orderType === 'Delivery') chargeFields.push(['packingCharge', packingCharge, 500]);
+    if (orderType === 'Delivery') chargeFields.push(['deliveryCharge', deliveryCharge, 1000]);
+    for (const [key, raw, max] of chargeFields) {
+      if (raw.trim() === '') continue;
+      const value = parseAmount(raw);
+      if (Number.isNaN(value) || value < 0 || value > max) { setError(t('bill.badCharge')); return; }
+      body = { ...body, [key]: value };
+    }
     run(async () => {
       const { res, data } = await postJson(`/api/orders/${orderId}/bill`, body);
       if (res.ok) {
@@ -528,6 +550,25 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                   style={{ WebkitTextSecurity: 'disc' }} data-lpignore="true" data-1p-ignore="true" value={pin} onChange={(e) => setPin(e.target.value)} />
               </div>
             )}
+            {(orderType === 'Takeaway' || orderType === 'Delivery') && (
+              <div>
+                <div className="row g-2">
+                  <div className="col">
+                    <label htmlFor="bill-packing" className="form-label">{t('bill.packingCharge')}</label>
+                    <input id="bill-packing" className="form-control" inputMode="decimal" placeholder={t('bill.usualCharge')}
+                      value={packingCharge} onChange={(e) => setPackingCharge(e.target.value)} />
+                  </div>
+                  {orderType === 'Delivery' && (
+                    <div className="col">
+                      <label htmlFor="bill-delivery" className="form-label">{t('bill.deliveryCharge')}</label>
+                      <input id="bill-delivery" className="form-control" inputMode="decimal" placeholder={t('bill.usualCharge')}
+                        value={deliveryCharge} onChange={(e) => setDeliveryCharge(e.target.value)} />
+                    </div>
+                  )}
+                </div>
+                <div className="form-text">{t('bill.chargeHint')}</div>
+              </div>
+            )}
             <button type="button" className="btn btn-primary pos-bill-main" disabled={busy} onClick={createBill}>{t('bill.make')}</button>
           </>
         )}
@@ -537,6 +578,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             <div className="pos-bill-summary">
               <div><span>{t('bill.total')}</span><strong>{formatMoney(bill.total)}</strong></div>
               {Number(bill.discount) > 0 && <div><span>{t('bill.discountGiven')}</span><span>{formatMoney(bill.discount)}</span></div>}
+              {Number(bill.packingCharge) > 0 && <div data-testid="bill-packing-line"><span>{t('print.chargePacking')}</span><span>{formatMoney(bill.packingCharge)}</span></div>}
+              {Number(bill.deliveryCharge) > 0 && <div data-testid="bill-delivery-line"><span>{t('print.chargeDelivery')}</span><span>{formatMoney(bill.deliveryCharge)}</span></div>}
               <div><span>{t('bill.paidSoFar')}</span><span>{formatMoney(bill.amountPaid)}</span></div>
               <div><span>{t('bill.due')}</span><strong>{formatMoney(due)}</strong></div>
             </div>

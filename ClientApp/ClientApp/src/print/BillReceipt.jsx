@@ -85,7 +85,7 @@ export default function BillReceipt({
           {rows.map((row) => (
             <React.Fragment key={row.key}>
               <tr>
-                <td className="receipt-item-name">{row.name}</td>
+                <td className="receipt-item-name">{row.line.chargeKind ? t(`print.charge${row.line.chargeKind}`) : row.name}</td>
                 <td className="num">{row.line.quantity}</td>
                 <td className="num">{money(row.line.unitPrice)}</td>
                 <td className="num">{money(row.line.amount)}</td>

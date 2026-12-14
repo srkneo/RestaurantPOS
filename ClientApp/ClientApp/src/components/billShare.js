@@ -47,7 +47,9 @@ export function billWhatsAppUrl(bill, t, feedbackLink = null, billLink = null) {
   if (bill.buyerAddress) lines.push(t('share.billTo', { name: bill.customerName ?? '', address: bill.buyerAddress }));
   if (bill.buyerGstin) lines.push(t('share.billGstin', { gstin: bill.buyerGstin, sac: bill.sac ?? '' }));
   (bill.lines ?? []).forEach((line) => {
-    lines.push(t('share.billLine', { qty: line.quantity, item: line.itemName, amount: formatMoney(line.amount) }));
+    // CHG1b: packing and delivery charge lines in the reader's language.
+    const item = line.chargeKind ? t(`print.charge${line.chargeKind}`) : line.itemName;
+    lines.push(t('share.billLine', { qty: line.quantity, item, amount: formatMoney(line.amount) }));
   });
   if (Number(bill.discount) > 0) lines.push(t('share.billDiscount', { amount: formatMoney(bill.discount) }));
   lines.push(...taxLines(bill, t));
