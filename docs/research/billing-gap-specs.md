@@ -97,6 +97,8 @@ Built as full code (v2.5-1V04b-CHG1bb-charges-screens.txt): the cashier changes 
 
 ## 05 HOLD1: Hold an order (screens only)
 
+Built as full code (v2.5-1V05b-HOLD1b-hold-order.txt): F7 holds; a dish that cannot be added on resume is named in a message (not shown struck out).
+
 - POS Hold button (and a free shortcut key; check posKeys.js for clashes and add it to the keys help): puts the current order that is not yet sent to the kitchen aside on this device (lines, type, customer fields, table, notes), and clears the POS. Running table orders already on the server cannot be held (button hidden).
 - Held (N) button opens the list: time held, type, table or name, item count, amount. Resume puts it back (if the POS has lines, they are held first). Remove deletes it.
 - Kept in the device's local storage per business and outlet, at most 20; works offline. On resume, prices and availability are taken from the current menu: a line whose item is gone or unavailable is shown struck out with a note and not added.
