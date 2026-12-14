@@ -2,6 +2,7 @@
 reads Billing -> Menu BillService.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
 reads Billing -> Orders BillService.cs KitchenOrders
+reads Billing -> Orders Complimentary.cs KitchenOrders
 reads Billing -> Orders SalesReports.cs KitchenOrders
 reads Billing -> Orders Tips.cs KitchenOrders
 reads Inventory -> Menu Recipes.cs MenuItems
@@ -44,6 +45,9 @@ uses Billing -> Orders BillService.cs OrderConflictException
 uses Billing -> Orders BillService.cs OrderStateException
 uses Billing -> Orders BillService.cs OrderStatus
 uses Billing -> Orders BillService.cs OrderType
+uses Billing -> Orders Complimentary.cs KitchenOrder
+uses Billing -> Orders Complimentary.cs OrderItem
+uses Billing -> Orders Complimentary.cs OrderStatus
 uses Billing -> Orders CreditNoteService.cs OrderConflictException
 uses Billing -> Orders DayCloseEndpoints.cs OrderConflictException
 uses Billing -> Orders DayCloseService.cs OrderConflictException
@@ -115,6 +119,8 @@ uses Loyalty -> Billing Loyalty.cs PaymentMethod
 uses Menu -> Orders MenuOptionsEndpoints.cs OrderItem
 uses Menu -> Orders MenuOptionsEndpoints.cs OrderItemRequest
 uses Menu -> Platform MenuImportEndpoints.cs LogoAndAuditEndpoints
+uses Orders -> Billing OrderDtos.cs Complimentary
+uses Orders -> Billing OrderItem.cs Complimentary
 uses Orders -> Billing OrderService.cs BillStatus
 uses Orders -> Billing QrOrdering.cs BillStatus
 uses Orders -> Billing TableBoard.cs BillStatus

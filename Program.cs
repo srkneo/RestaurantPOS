@@ -110,6 +110,7 @@ try
     app.MapMeCapabilityEndpoints();
     app.MapSubscriptionEndpoints();
     app.MapBillEndpoints();
+    app.MapComplimentaryEndpoints();
     app.MapDayCloseEndpoints();
     app.MapTipEndpoints();
     app.MapReportEndpoints();
