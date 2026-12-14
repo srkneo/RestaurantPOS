@@ -132,7 +132,10 @@ export default function SettingsPage() {
             // KDSR2: sent only when the server gave it (older screens and tests send the same body as before).
             ...(form.readyTokenMinutes != null ? { readyTokenMinutes: Number(form.readyTokenMinutes) } : {}),
             // KDS4: sent only when the server gave it, like readyTokenMinutes.
-            ...(form.lateAfterMinutes != null ? { lateAfterMinutes: Number(form.lateAfterMinutes) } : {})
+            ...(form.lateAfterMinutes != null ? { lateAfterMinutes: Number(form.lateAfterMinutes) } : {}),
+            // CHG1b: sent only when the server gave them, like lateAfterMinutes.
+            ...(form.packingCharge != null ? { packingCharge: Number(form.packingCharge) } : {}),
+            ...(form.deliveryCharge != null ? { deliveryCharge: Number(form.deliveryCharge) } : {})
         };
         if ('quickAmountsKg' in form || quickKgText.trim() !== '') body.quickAmountsKg = kgParsed.value;
         if ('quickAmountsLitre' in form || quickLitreText.trim() !== '') body.quickAmountsLitre = litreParsed.value;
@@ -308,6 +311,19 @@ export default function SettingsPage() {
                                 onChange={text('maxItemQuantity')}
                             />
                         </Field>
+                        {form.packingCharge != null && (
+                            <>
+                                <Field id="set-packing-charge" label={t('settings.packingCharge')} error={errors.packingcharge}>
+                                    <input id="set-packing-charge" type="number" min="0" max="500" step="0.5" className="form-control"
+                                        value={form.packingCharge} onChange={text('packingCharge')} />
+                                </Field>
+                                <Field id="set-delivery-charge" label={t('settings.deliveryCharge')} error={errors.deliverycharge}>
+                                    <input id="set-delivery-charge" type="number" min="0" max="1000" step="0.5" className="form-control"
+                                        value={form.deliveryCharge ?? 0} onChange={text('deliveryCharge')} />
+                                </Field>
+                                <div className="form-text mb-3">{t('settings.chargesHelp')}</div>
+                            </>
+                        )}
                         <Field
                             id="set-text-size"
                             label={t('settings.menuTextSize')}
