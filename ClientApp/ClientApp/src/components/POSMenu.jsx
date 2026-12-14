@@ -77,8 +77,8 @@ const POSMenu = () => {
   const [deliveryAddress, setDeliveryAddress] = useState(''); // DLV1b
   // HOLD1: orders put aside on this till (device storage per business and outlet).
   const [heldOpen, setHeldOpen] = useState(false);
-  // OPEN1b: false, 'add' or 'pin'. The manager PIN stays in memory for this order only (never saved on the device).
-  const [openItemOpen, setOpenItemOpen] = useState(false);
+  // OPEN1b: null, 'add' or 'pin'. Keep null (not false) so === 'pin' is valid across all types.
+  const [openItemOpen, setOpenItemOpen] = useState(null);
   const openPin = useRef('');
   const [heldList, setHeldList] = useState([]);
   const [noteOpen, setNoteOpen] = useState(null);
@@ -364,7 +364,7 @@ const POSMenu = () => {
   const addOpenItem = (item, pin) => {
     if (pin) openPin.current = pin;
     setCart((prev) => [...prev, openCartLine(item)]);
-    setOpenItemOpen(false);
+    setOpenItemOpen(null);
   };
   const holdCurrent = (quiet = false) => {
     if (!canHold || cart.length === 0) return null;
@@ -1058,8 +1058,8 @@ const POSMenu = () => {
       <HeldOrdersDialog open={heldOpen} list={heldList} tables={tables} onResume={resumeHeld}
         onRemove={(held) => setHeldList(removeHeld(heldStore, held.id))} onClose={() => setHeldOpen(false)} />
       <OpenItemDialog open={!!openItemOpen} pinOnly={openItemOpen === 'pin'} needsPin={needsOpenPin(userRoles) && !openPin.current}
-        maxPrice={openMax(orderSettings)} onAdd={addOpenItem} onClose={() => setOpenItemOpen(false)}
-        onPin={(pin) => { openPin.current = pin; setOpenItemOpen(false); showToast(t('openItem.pinSaved')); }} />
+        maxPrice={openMax(orderSettings)} onAdd={addOpenItem} onClose={() => setOpenItemOpen(null)}
+        onPin={(pin) => { openPin.current = pin; setOpenItemOpen(null); showToast(t('openItem.pinSaved')); }} />
       {tableGrid && (
         <div className="pos-overlay" role="presentation" onClick={() => setTableGrid(false)}>
           <div className="pos-dialog pos-dialog-wide d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-table-grid-title" onClick={(e) => e.stopPropagation()}>
