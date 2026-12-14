@@ -221,7 +221,7 @@ const OrderHistory = () => {
   };
 
   const mergeChoices = merging
-    ? orders.filter((o) => o.id !== merging.id && o.orderType !== 'Takeaway' && OPEN.includes(o.status))
+    ? orders.filter((o) => o.id !== merging.id && o.orderType === 'DineIn' && OPEN.includes(o.status))
     : [];
 
   const confirmMerge = () => {
@@ -368,10 +368,10 @@ const OrderHistory = () => {
                         )}
                         {showKitchenOrTokens && CAN_FINISH.includes(order.status) && (
                           <button type="button" className="btn btn-success btn-sm px-3" onClick={() => markDone(order)}>
-                            {order.orderType === 'DineIn' ? t('orders.served') : t('orders.collected')}
+                            {order.orderType === 'DineIn' ? t('orders.served') : order.orderType === 'Delivery' ? t('orders.sentOut') : t('orders.collected')}
                           </button>
                         )}
-                        {(order.status === 'Received' || (order.orderType !== 'Takeaway' && OPEN.includes(order.status))) && (
+                        {(order.status === 'Received' || (order.orderType === 'DineIn' && OPEN.includes(order.status))) && (
                           <RowMenu label={t('orders.more')}>
                             {order.status === 'Received' && (
                               <>
@@ -379,7 +379,7 @@ const OrderHistory = () => {
                                 <button type="button" className="pos-more-item text-danger" onClick={() => openCancel(order)}>{t('orders.cancel')}</button>
                               </>
                             )}
-                            {order.orderType !== 'Takeaway' && OPEN.includes(order.status) && (
+                            {order.orderType === 'DineIn' && OPEN.includes(order.status) && (
                               <>
                                 <button type="button" className="pos-more-item" onClick={() => openMove(order)}>{t('orders.move')}</button>
                                 <button type="button" className="pos-more-item"

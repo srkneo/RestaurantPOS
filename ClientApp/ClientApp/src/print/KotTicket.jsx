@@ -37,9 +37,12 @@ export default function KotTicket({ order, lang = 'en', width = 80, round = null
             {round > 1 && <div className="receipt-big">{t('print.round', { round })}</div>}
             <div className="kot-token">#{order.tokenNumber}</div>
             <div className="receipt-big">
-              {dineIn && order.table ? t('print.table', { table: order.table.tableNumber }) : t('print.takeaway')}
+              {dineIn && order.table ? t('print.table', { table: order.table.tableNumber })
+                : order.orderType === 'Delivery' ? t('print.delivery') : t('print.takeaway')}
             </div>
             {!dineIn && order.customerName && <div>{order.customerName}</div>}
+            {/* DLV1b: the address goes with the food. */}
+            {order.orderType === 'Delivery' && order.deliveryAddress && <div className="kot-address">{order.deliveryAddress}</div>}
             <div>{billDateTime(order.createdAt)}</div>
           </div>
           <div className="receipt-line" />
