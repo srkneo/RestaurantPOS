@@ -129,7 +129,7 @@ namespace POSSystem.Billing
 
             var days = bills.GroupBy(b => b.BusinessDate).OrderBy(g => g.Key)
                 .Select(g => new DaySalesDto(g.Key, g.Count(), g.Sum(b => b.Total))).ToList();
-            var items = bills.SelectMany(b => b.Lines).GroupBy(l => l.ItemName)
+            var items = bills.SelectMany(b => b.Lines).Where(l => l.ChargeKind == null).GroupBy(l => l.ItemName)
                 .Select(g => new ItemSalesDto(g.Key, g.Sum(l => l.Quantity), g.Sum(l => l.Amount)))
                 .OrderByDescending(i => i.Amount).ThenBy(i => i.ItemName).ToList();
             // Category from the menu item behind each order line (amounts before discount, like the item list).

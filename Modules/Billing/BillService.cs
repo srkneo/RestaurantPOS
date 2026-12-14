@@ -14,7 +14,7 @@ using POSSystem.Platform;
 namespace POSSystem.Billing
 {
     public record BillLineDto(string ItemName, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
-        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null);
+        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null, string? ChargeKind = null);
     public record PaymentDto(int Id, string Method, decimal Amount, decimal? Tendered, decimal? Change, string? Reference, DateTime ReceivedAt);
     public record StoreOnBill(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? Footer,
         string? Header = null);
@@ -27,11 +27,13 @@ namespace POSSystem.Billing
         DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null,
         string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
         string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null,
-        string? DeliveryAddress = null);
+        string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
-    public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null);
+    // CHG1a: PackingCharge and DeliveryCharge change (or with 0 remove) the outlet's charge on this one bill.
+    public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null,
+        decimal? PackingCharge = null, decimal? DeliveryCharge = null);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
         int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null,
@@ -151,6 +153,8 @@ namespace POSSystem.Billing
             var discount = DiscountOf(request, itemsTotal);
             if (checkDiscount != null && discount > 0 && itemsTotal > 0) await checkDiscount(discount * 100m / itemsTotal);
             var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount);
+            var charges = ChargesFor(order.OrderType, settings, request.PackingCharge, request.DeliveryCharge);
+            var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, taxMode, settings.PricesIncludeTax);
 
             var now = DateTime.UtcNow;
             var businessDate = BusinessClock.BusinessDate(now, outlet.TimeZone, outlet.BusinessDayStartHour);
@@ -168,11 +172,13 @@ namespace POSSystem.Billing
                 PricesIncludeTax = settings.PricesIncludeTax,
                 ItemsTotal = totals.ItemsTotal,
                 Discount = totals.Discount,
-                TaxableValue = totals.TaxableValue,
-                Cgst = totals.Cgst,
-                Sgst = totals.Sgst,
-                RoundOff = totals.RoundOff,
-                Total = totals.Total,
+                TaxableValue = charged.TaxableValue,
+                Cgst = charged.Cgst,
+                Sgst = charged.Sgst,
+                RoundOff = charged.RoundOff,
+                Total = charged.Total,
+                PackingCharge = charges.Where(c => c.Kind == PackingKind).Sum(c => BillCalculator.Paise(c.Amount)),
+                DeliveryCharge = charges.Where(c => c.Kind == DeliveryKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 OrderLabel = order.OrderType switch
                 {
                     OrderType.DineIn => order.Table != null ? $"Table {order.Table.TableNumber}" : "Dine-in",
@@ -208,6 +214,8 @@ namespace POSSystem.Billing
                     Sgst = l.Sgst
                 }).ToList()
             };
+
+            foreach (var chargeLine in ChargeBillLines(chargeLines, charges, _db.CurrentTenantId)) bill.Lines.Add(chargeLine);
 
             // Number and bill are saved together: if saving fails, the number is not used up.
             await using var tx = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
@@ -255,13 +263,17 @@ namespace POSSystem.Billing
                 Cgst = l.Cgst,
                 Sgst = l.Sgst
             }).ToList();
+            // CHG1a: the bill keeps its own charges when more items come.
+            var charges = SavedCharges(bill);
+            var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, bill.TaxMode, bill.PricesIncludeTax);
+            foreach (var chargeLine in ChargeBillLines(chargeLines, charges, bill.TenantId)) bill.Lines.Add(chargeLine);
             bill.ItemsTotal = totals.ItemsTotal;
             bill.Discount = totals.Discount;
-            bill.TaxableValue = totals.TaxableValue;
-            bill.Cgst = totals.Cgst;
-            bill.Sgst = totals.Sgst;
-            bill.RoundOff = totals.RoundOff;
-            bill.Total = totals.Total;
+            bill.TaxableValue = charged.TaxableValue;
+            bill.Cgst = charged.Cgst;
+            bill.Sgst = charged.Sgst;
+            bill.RoundOff = charged.RoundOff;
+            bill.Total = charged.Total;
             bill.Version++;
         }
 
@@ -457,6 +469,59 @@ namespace POSSystem.Billing
             return BusinessClock.BusinessDate(DateTime.UtcNow, outlet.TimeZone, outlet.BusinessDayStartHour);
         }
 
+        // CHG1a: packing and delivery charges.
+        public const string PackingKind = "Packing";
+        public const string DeliveryKind = "Delivery";
+        public const string PackingName = "Packing charge";
+        public const string DeliveryName = "Delivery charge";
+        public const string ChargesDineInMessage = "Packing and delivery charges are only for takeaway and delivery orders.";
+        public const string DeliveryChargeOnlyMessage = "A delivery charge is only for delivery orders.";
+        public const string PackingRangeMessage = "The packing charge must be from 0 to 500.";
+        public const string DeliveryRangeMessage = "The delivery charge must be from 0 to 1000.";
+
+        // The charges for a new bill: the outlet's amounts, or the cashier's for this bill (0 removes one). Dine-in never has any.
+        public static List<ChargeInput> ChargesFor(OrderType type, OutletSettings settings, decimal? packing, decimal? delivery)
+        {
+            if (packing is < 0m or > OutletSettings.MaxPackingCharge) throw new ArgumentException(PackingRangeMessage);
+            if (delivery is < 0m or > OutletSettings.MaxDeliveryCharge) throw new ArgumentException(DeliveryRangeMessage);
+            if (type == OrderType.DineIn && (packing > 0m || delivery > 0m)) throw new ArgumentException(ChargesDineInMessage);
+            if (type == OrderType.Takeaway && delivery > 0m) throw new ArgumentException(DeliveryChargeOnlyMessage);
+            var list = new List<ChargeInput>();
+            if (type == OrderType.DineIn) return list;
+            var packingAmount = BillCalculator.Paise(packing ?? Math.Clamp(settings.PackingCharge, 0m, OutletSettings.MaxPackingCharge));
+            if (packingAmount > 0) list.Add(new ChargeInput(PackingKind, PackingName, packingAmount));
+            if (type == OrderType.Delivery)
+            {
+                var deliveryAmount = BillCalculator.Paise(delivery ?? Math.Clamp(settings.DeliveryCharge, 0m, OutletSettings.MaxDeliveryCharge));
+                if (deliveryAmount > 0) list.Add(new ChargeInput(DeliveryKind, DeliveryName, deliveryAmount));
+            }
+            return list;
+        }
+
+        private static List<ChargeInput> SavedCharges(Bill bill)
+        {
+            var list = new List<ChargeInput>();
+            if (bill.PackingCharge > 0) list.Add(new ChargeInput(PackingKind, PackingName, bill.PackingCharge));
+            if (bill.DeliveryCharge > 0) list.Add(new ChargeInput(DeliveryKind, DeliveryName, bill.DeliveryCharge));
+            return list;
+        }
+
+        private static IEnumerable<BillLine> ChargeBillLines(IReadOnlyList<BillLineResult> lines, IReadOnlyList<ChargeInput> charges, int tenantId) =>
+            lines.Select((l, n) => new BillLine
+            {
+                TenantId = tenantId,
+                ChargeKind = charges[n].Kind,
+                ItemName = l.Name,
+                Quantity = l.Quantity,
+                UnitPrice = l.UnitPrice,
+                TaxRate = l.TaxRate,
+                Amount = l.Amount,
+                Discount = 0m,
+                TaxableValue = l.TaxableValue,
+                Cgst = l.Cgst,
+                Sgst = l.Sgst
+            });
+
         public static decimal DiscountOf(CreateBillRequest request, decimal itemsTotal)
         {
             if (request.DiscountPercent.HasValue && request.DiscountAmount.HasValue)
@@ -501,13 +566,13 @@ namespace POSSystem.Billing
             b.VoidReason, b.VoidedAt, b.PrintCount, b.Version,
             new StoreOnBill(b.RestaurantName, b.OutletName, b.Address, b.Phone, b.Gstin, b.Fssai, b.Footer, b.Header),
             b.Lines.OrderBy(l => l.Id).Select(l => new BillLineDto(l.ItemName, l.Quantity, l.UnitPrice, l.TaxRate, l.Amount, l.Discount,
-                l.TaxableValue, l.Cgst, l.Sgst, l.Options)).ToList(),
+                l.TaxableValue, l.Cgst, l.Sgst, l.Options, l.ChargeKind)).ToList(),
             b.TaxMode == TaxMode.Regular ? BillCalculator.TaxSummary(b.Lines) : Array.Empty<TaxSummaryRow>(),
             PaidOf(b), DueOf(b), b.PaidAt,
             b.Payments.OrderBy(p => p.Id).Select(p => new PaymentDto(p.Id, p.Method.ToString(), p.Amount, p.Tendered, p.Change, p.Reference, p.ReceivedAt)).ToList(),
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
-            b.PointsEarned, b.PointsBalance, b.DeliveryAddress);
+            b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

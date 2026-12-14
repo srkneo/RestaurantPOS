@@ -74,6 +74,9 @@ namespace POSSystem.Models
         [MaxLength(300)] public string? BuyerAddress { get; set; }
         // DLV1a: copied from a delivery order when the bill is made, printed under the customer.
         [MaxLength(300)] public string? DeliveryAddress { get; set; }
+        // CHG1a: packing and delivery charges on this bill (before tax), copied when the bill is made so a reprint never changes.
+        public decimal PackingCharge { get; set; }
+        public decimal DeliveryCharge { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }
@@ -132,6 +135,8 @@ namespace POSSystem.Models
         // BILL1a1: the dish's extras and add-on choices (as on the order, e.g. "Extra cheese, Crust: Thin"), printed under the
         // dish. ItemName still holds the full bill name (dish + options) so reports and old bills are unchanged.
         [MaxLength(500)] public string? Options { get; set; }
+        // CHG1a: "Packing" or "Delivery" for a charge line; null for a dish. Item reports leave charge lines out.
+        [MaxLength(20)] public string? ChargeKind { get; set; }
     }
 
     // Last invoice number per outlet per financial year. Raised inside the same database transaction as the bill,

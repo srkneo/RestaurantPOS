@@ -138,7 +138,7 @@ namespace POSSystem.Billing
             var itemDateRows = await (
                 from l in db.BillLines.AsNoTracking()
                 join b in db.Bills.AsNoTracking() on l.BillId equals b.Id
-                where b.OutletId == outletId && b.BusinessDate >= prevFrom && b.BusinessDate <= endDate && b.Status != BillStatus.Void
+                where b.OutletId == outletId && b.BusinessDate >= prevFrom && b.BusinessDate <= endDate && b.Status != BillStatus.Void && l.ChargeKind == null
                 group l by new { l.ItemName, b.BusinessDate } into g
                 select new ItemDateRow(
                     g.Key.ItemName,

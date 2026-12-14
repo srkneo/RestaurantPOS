@@ -29,7 +29,7 @@ namespace POSSystem.Billing
         int VoidCount, decimal VoidTotal, IReadOnlyList<VoidedBillDto> VoidedBills, IReadOnlyList<ShiftDto> Shifts,
         IReadOnlyList<CreditNoteSummaryDto> CreditNotes, decimal CreditTaxable, decimal CreditCgst, decimal CreditSgst, decimal CreditTotal,
         decimal NetSales, decimal TipTotal = 0m, decimal ExpenseTotal = 0m, decimal ExpenseFromTill = 0m,
-        int FeedbackCount = 0, decimal? FeedbackAverage = null);
+        int FeedbackCount = 0, decimal? FeedbackAverage = null, decimal PackingCharges = 0m, decimal DeliveryCharges = 0m);
 
     // Till shifts (open with float, cash in/out, close with count) and the end-of-day (Z) report.
     public class DayCloseService
@@ -181,7 +181,7 @@ namespace POSSystem.Billing
                     || (p.Method == nameof(PaymentMethod.Card) ? p.Amount > 0 : p.Count > 0))
                 .ToList();
             var unpaid = bills.Where(b => b.Status != BillStatus.Paid).ToList();
-            var items = bills.SelectMany(b => b.Lines)
+            var items = bills.SelectMany(b => b.Lines).Where(l => l.ChargeKind == null)
                 .GroupBy(l => l.ItemName)
                 .Select(g => new ItemSalesDto(g.Key, g.Sum(l => l.Quantity), g.Sum(l => l.Amount)))
                 .OrderByDescending(i => i.Amount).ThenBy(i => i.ItemName).ToList();
@@ -216,7 +216,9 @@ namespace POSSystem.Billing
                 shifts, creditList, credits.Sum(c => c.TaxableValue), credits.Sum(c => c.Cgst), credits.Sum(c => c.Sgst),
                 credits.Sum(c => c.Total), bills.Sum(b => b.Total) - credits.Sum(c => c.Total),
                 tipTotal, dayExpenses.Sum(e => e.Amount), dayExpenses.Where(e => e.PaidFrom == ExpensePaidFrom.Till).Sum(e => e.Amount),
-                ratings.Count, feedbackAverage);
+                ratings.Count, feedbackAverage,
+                bills.SelectMany(b => b.Lines).Where(l => l.ChargeKind == POSSystem.Billing.BillService.PackingKind).Sum(l => l.Amount),
+                bills.SelectMany(b => b.Lines).Where(l => l.ChargeKind == POSSystem.Billing.BillService.DeliveryKind).Sum(l => l.Amount));
         }
     }
 }
