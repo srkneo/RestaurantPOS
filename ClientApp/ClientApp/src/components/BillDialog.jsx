@@ -580,7 +580,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             )}
             {comping && (
               <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
-                onDone={() => { setComping(false); showToast(t('comp.done')); load(); onChanged?.(); }} />
+                onDone={() => { setComping(false); showToast(t('comp.done')); void load(); onChanged?.(); }} />
             )}
             <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || comping} onClick={createBill}>{t('bill.make')}</button>
           </>
@@ -619,7 +619,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 )}
                 {comping && (
                   <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
-                    onDone={() => { setComping(false); showToast(t('comp.done')); load(); onChanged?.(); }} />
+                    onDone={() => { setComping(false); showToast(t('comp.done')); void load(); onChanged?.(); }} />
                 )}
               </>
             )}
