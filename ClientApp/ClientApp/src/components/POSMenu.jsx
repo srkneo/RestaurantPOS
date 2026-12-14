@@ -14,6 +14,8 @@ import { formatMoney, minutesSince, newClientId } from '../ui/format';
 import './POSMenu.css';
 import './posKeys.css';
 import ShortcutHelpDialog from './ShortcutHelpDialog';
+import HeldOrdersDialog from './HeldOrdersDialog';
+import { MAX_HELD, heldKey, readHeld, holdOrder, removeHeld, resumeLines } from './heldOrders';
 import { posKeyAction, nextTileIndex, nextLineIndex, posShortcutList, hintsOn, setHintsOn, isTyping } from './posKeys';
 import { useAuth } from '../AuthContext';
 import { saveOffline, isUnreachable } from '../offline/orderQueue';
@@ -71,6 +73,9 @@ const POSMenu = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState(''); // DLV1b
+  // HOLD1: orders put aside on this till (device storage per business and outlet).
+  const [heldOpen, setHeldOpen] = useState(false);
+  const [heldList, setHeldList] = useState([]);
   const [noteOpen, setNoteOpen] = useState(null);
   // The item whose size and extras are being chosen.
   const [choosing, setChoosing] = useState(null);
@@ -342,6 +347,41 @@ const POSMenu = () => {
   // Running tab: the table already has an open order, so these items become its next round.
   // A printed but unpaid bill (Billed) is a running tab too: new items join the same token and the bill is worked out again.
   const tab = !editing && (tableInfo?.status === 'Occupied' || tableInfo?.status === 'Billed') && tableInfo.orderId ? tableInfo : null;
+
+  // HOLD1: only an order that is not on the server yet can be held (not an edit, not a round on a running table).
+  const heldStore = heldKey(auth?.user);
+  useEffect(() => { setHeldList(readHeld(heldStore)); }, [heldStore]);
+  const canHold = !editing && !tab;
+  const holdCurrent = (quiet = false) => {
+    if (!canHold || cart.length === 0) return null;
+    const result = holdOrder(heldStore, { cart, orderType, table: selectedTable, customerName, customerPhone, deliveryAddress }, menuItems);
+    if (!result.ok) {
+      showToast(t(result.error === 'full' ? 'hold.full' : 'hold.failed', { max: MAX_HELD }), 'error');
+      return null;
+    }
+    setHeldList(result.list);
+    resetOrder();
+    if (!quiet) showToast(t('hold.done'));
+    return result.list;
+  };
+  const resumeHeld = (held) => {
+    if (!canHold) return;
+    // Lines already on the POS are held first, so nothing is lost.
+    if (cart.length > 0 && holdCurrent(true) == null) return;
+    const { lines, dropped } = resumeLines(held, menuItems);
+    setHeldList(removeHeld(heldStore, held.id));
+    resetOrder();
+    typeChosen.current = true;
+    setOrderType(held.orderType || 'DineIn');
+    setSelectedTable(held.table ?? '');
+    setCustomerName(held.customerName ?? '');
+    setCustomerPhone(held.customerPhone ?? '');
+    setDeliveryAddress(held.deliveryAddress ?? '');
+    setCart(lines);
+    setHeldOpen(false);
+    if (dropped.length > 0) showToast(t('hold.dropped', { items: dropped.join(', ') }), 'error');
+    else showToast(t('hold.resumed'));
+  };
 
   // BILL2: withKot false = Bill only (Shift+F9): the order still goes to the kitchen screen, but no KOT prints.
   const addRound = async (open, andBill = false, withKot = true) => {
@@ -672,6 +712,7 @@ const POSMenu = () => {
       setBillOrderId(billFor);
       return true;
     },
+    hold: () => holdCurrent() != null,
     help: () => {
       setHelpOpen(true);
       return true;
@@ -704,7 +745,7 @@ const POSMenu = () => {
       }
       return;
     }
-    const windowOpen = choosing || weighing || billOrderId != null || confirmClear || tableGrid || document.querySelector('[aria-modal="true"]');
+    const windowOpen = choosing || weighing || billOrderId != null || confirmClear || tableGrid || heldOpen || document.querySelector('[aria-modal="true"]');
     if (loadState !== 'ready' || windowOpen) return;
     const action = posKeyAction(e);
     if (action && runKey(action, e.target)) e.preventDefault();
@@ -944,6 +985,17 @@ const POSMenu = () => {
         <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
           {t('pos.clearOrder')}
         </button>
+        {canHold && (
+          <button type="button" className="btn btn-outline-secondary" onClick={() => holdCurrent()} disabled={cart.length === 0}>
+            {t('hold.button')}
+            {hints && <kbd className="pos-key-hint" aria-hidden="true">F7</kbd>}
+          </button>
+        )}
+        {canHold && heldList.length > 0 && (
+          <button type="button" className="btn btn-outline-primary" onClick={() => setHeldOpen(true)}>
+            {t('hold.list', { count: heldList.length })}
+          </button>
+        )}
       </aside>
 
       {/* Phones and tablets: the order is below a long menu, so this bar shows the total and jumps to it. */}
@@ -971,6 +1023,8 @@ const POSMenu = () => {
       />
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} />
       <ShortcutHelpDialog open={helpOpen} keys={shortcutKeys} hints={hints} onHints={toggleHints} onClose={() => setHelpOpen(false)} />
+      <HeldOrdersDialog open={heldOpen} list={heldList} tables={tables} onResume={resumeHeld}
+        onRemove={(held) => setHeldList(removeHeld(heldStore, held.id))} onClose={() => setHeldOpen(false)} />
       {tableGrid && (
         <div className="pos-overlay" role="presentation" onClick={() => setTableGrid(false)}>
           <div className="pos-dialog pos-dialog-wide d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-table-grid-title" onClick={(e) => e.stopPropagation()}>
