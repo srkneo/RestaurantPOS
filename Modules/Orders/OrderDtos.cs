@@ -25,7 +25,8 @@ namespace POSSystem.Dtos
         string? CancelReason,
         string? TakenBy = null,
         DateTime? ReadyAt = null,
-        DateTime? CalledAt = null);
+        DateTime? CalledAt = null,
+        string? DeliveryAddress = null);
 
     public static class OrderMapping
     {
@@ -47,6 +48,7 @@ namespace POSSystem.Dtos
             o.CancelReason,
             o.TakenBy,
             o.ReadyAt,
-            o.CalledAt);
+            o.CalledAt,
+            o.DeliveryAddress);
     }
 }

@@ -26,7 +26,8 @@ namespace POSSystem.Billing
         decimal AmountPaid, decimal AmountDue, DateTime? PaidAt, IReadOnlyList<PaymentDto> Payments,
         DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null,
         string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
-        string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null);
+        string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null,
+        string? DeliveryAddress = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
@@ -172,10 +173,16 @@ namespace POSSystem.Billing
                 Sgst = totals.Sgst,
                 RoundOff = totals.RoundOff,
                 Total = totals.Total,
-                OrderLabel = order.OrderType == OrderType.DineIn ? (order.Table != null ? $"Table {order.Table.TableNumber}" : "Dine-in") : "Takeaway",
+                OrderLabel = order.OrderType switch
+                {
+                    OrderType.DineIn => order.Table != null ? $"Table {order.Table.TableNumber}" : "Dine-in",
+                    OrderType.Delivery => "Delivery",
+                    _ => "Takeaway"
+                },
                 TokenNumber = order.TokenNumber,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
+                DeliveryAddress = order.DeliveryAddress,
                 CashierName = StaffNameOnBill(cashierName),
                 WaiterName = order.OrderType == OrderType.DineIn && order.TakenBy != QrGuestTakenBy ? StaffNameOnBill(order.TakenBy) : null,
                 RestaurantName = tenant.Name,
@@ -500,7 +507,7 @@ namespace POSSystem.Billing
             b.Payments.OrderBy(p => p.Id).Select(p => new PaymentDto(p.Id, p.Method.ToString(), p.Amount, p.Tendered, p.Change, p.Reference, p.ReceivedAt)).ToList(),
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
-            b.PointsEarned, b.PointsBalance);
+            b.PointsEarned, b.PointsBalance, b.DeliveryAddress);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

@@ -10,6 +10,8 @@ public class OrderRequest
     public int? Table { get; set; }
     public string? CustomerName { get; set; }
     public string? CustomerPhone { get; set; }
+    // DLV1a: only read for a delivery order.
+    public string? DeliveryAddress { get; set; }
     public List<OrderItemRequest> Items { get; set; } = new();
     public Guid? ClientOrderId { get; set; }
 
