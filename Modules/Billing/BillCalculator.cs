@@ -9,6 +9,8 @@ namespace POSSystem.Billing
     public record BillLineResult(string Name, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
         decimal TaxableValue, decimal Cgst, decimal Sgst);
     public record TaxSummaryRow(decimal TaxRate, decimal TaxableValue, decimal Cgst, decimal Sgst);
+    // CHG1a: a packing or delivery charge on the bill (Kind is "Packing" or "Delivery").
+    public record ChargeInput(string Kind, string Name, decimal Amount);
     public record BillTotals(IReadOnlyList<BillLineResult> Lines, decimal ItemsTotal, decimal Discount, decimal TaxableValue,
         decimal Cgst, decimal Sgst, decimal RoundOff, decimal Total);
 
@@ -58,6 +60,46 @@ namespace POSSystem.Billing
             var beforeRounding = taxableTotal + cgstTotal + sgstTotal;
             var total = Math.Round(beforeRounding, 0, MidpointRounding.AwayFromZero);
             return new BillTotals(results, itemsTotal, discount, taxableTotal, cgstTotal, sgstTotal, total - beforeRounding, total);
+        }
+
+        // CHG1a: charges come after the discount (a discount never reduces them) and are taxed at the bill's GST rate as part
+        // of the same supply: the highest dish rate on a regular GST bill, no tax otherwise. Then the total is rounded again.
+        // Returns the new totals and one line per charge, in the order given (charges of 0 are left out by the caller).
+        public static (BillTotals Totals, IReadOnlyList<BillLineResult> Charges) AddCharges(BillTotals totals, IReadOnlyList<ChargeInput> charges,
+            TaxMode mode, bool pricesIncludeTax)
+        {
+            var rate = mode == TaxMode.Regular ? totals.Lines.Select(l => l.TaxRate).DefaultIfEmpty(0m).Max() : 0m;
+            var chargeLines = new List<BillLineResult>();
+            foreach (var charge in charges)
+            {
+                var amount = Paise(charge.Amount);
+                if (amount < 0) throw new ArgumentException("A charge cannot be below 0.");
+                decimal chargeTaxable = amount, chargeCgst = 0m, chargeSgst = 0m;
+                if (rate > 0)
+                {
+                    if (pricesIncludeTax)
+                    {
+                        var preTax = Paise(amount * 100m / (100m + rate));
+                        chargeCgst = Paise(preTax * rate / 200m);
+                        chargeSgst = chargeCgst;
+                        chargeTaxable = amount - chargeCgst - chargeSgst;
+                    }
+                    else
+                    {
+                        chargeCgst = Paise(amount * rate / 200m);
+                        chargeSgst = chargeCgst;
+                    }
+                }
+                chargeLines.Add(new BillLineResult(charge.Name, 1, amount, rate, amount, 0m, chargeTaxable, chargeCgst, chargeSgst));
+            }
+            if (chargeLines.Count == 0) return (totals, chargeLines);
+            var taxableTotal = totals.TaxableValue + chargeLines.Sum(c => c.TaxableValue);
+            var cgstTotal = totals.Cgst + chargeLines.Sum(c => c.Cgst);
+            var sgstTotal = totals.Sgst + chargeLines.Sum(c => c.Sgst);
+            var beforeRounding = taxableTotal + cgstTotal + sgstTotal;
+            var total = Math.Round(beforeRounding, 0, MidpointRounding.AwayFromZero);
+            return (totals with { TaxableValue = taxableTotal, Cgst = cgstTotal, Sgst = sgstTotal, RoundOff = total - beforeRounding, Total = total },
+                chargeLines);
         }
 
         // Each line gets its share of the discount by amount, rounded down to paise; the paise left over go one each to the lines

@@ -18,7 +18,7 @@ namespace POSSystem.Platform
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
         bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null,
         bool? ShowPosPhotos = null, int? ReadyTokenMinutes = null, string? TouchSize = null, int? LateAfterMinutes = null,
-        bool? DeliveryEnabled = null)
+        bool? DeliveryEnabled = null, decimal? PackingCharge = null, decimal? DeliveryCharge = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -117,6 +117,8 @@ namespace POSSystem.Platform
                 || (dto.DefaultOrderType == OrderType.Delivery && dto.DeliveryEnabled != true))
                 errors["defaultordertype"] = new[] { "The default order type must be turned on." };
             if (dto.MaxItemQuantity is < 1 or > 999) errors["maxitemquantity"] = new[] { "The quantity limit must be from 1 to 999." };
+            if (dto.PackingCharge is < 0m or > OutletSettings.MaxPackingCharge) errors["packingcharge"] = new[] { POSSystem.Billing.BillService.PackingRangeMessage };
+            if (dto.DeliveryCharge is < 0m or > OutletSettings.MaxDeliveryCharge) errors["deliverycharge"] = new[] { POSSystem.Billing.BillService.DeliveryRangeMessage };
             if (dto.FirstToken is < 1 or > 9999) errors["firsttoken"] = new[] { "The first token must be from 1 to 9999." };
             if (dto.MenuTextSize != null && dto.MenuTextSize is not ("small" or "normal" or "large"))
                 errors["menutextsize"] = new[] { "Choose small, normal or large." };
@@ -190,7 +192,7 @@ namespace POSSystem.Platform
                 s.ReadyTokenMinutes is >= 1 and <= 240 ? s.ReadyTokenMinutes : 15,
                 s.TouchSize == "large" ? "large" : "normal",
                 s.LateAfterMinutes is >= 1 and <= 120 ? s.LateAfterMinutes : 15,
-                s.DeliveryEnabled)
+                s.DeliveryEnabled, s.PackingCharge, s.DeliveryCharge)
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -219,6 +221,8 @@ namespace POSSystem.Platform
             if (dto.TouchSize != null) s.TouchSize = dto.TouchSize;
             if (dto.LateAfterMinutes is int lateMinutes) s.LateAfterMinutes = lateMinutes;
             if (dto.DeliveryEnabled is bool delivery) s.DeliveryEnabled = delivery;
+            if (dto.PackingCharge is decimal packing) s.PackingCharge = POSSystem.Billing.BillCalculator.Paise(packing);
+            if (dto.DeliveryCharge is decimal deliveryCharge) s.DeliveryCharge = POSSystem.Billing.BillCalculator.Paise(deliveryCharge);
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)
