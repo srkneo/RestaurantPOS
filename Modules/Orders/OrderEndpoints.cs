@@ -43,6 +43,21 @@ namespace POSSystem.Orders
                 return Results.Ok(orders.Select(o => o.ToDto()));
             }).WithName("GetOrders").WithSummary("List orders of one business day (today by default)");
 
+            // DLV1a: the newest delivery address for a mobile number in this business, so the POS can fill it in.
+            app.MapGet("/api/orders/last-address", async (string? phone, AppDbContext db) =>
+            {
+                var mobile = DeliveryRules.Mobile(phone);
+                if (mobile == null) return Results.BadRequest(new { message = DeliveryRules.NeedsMobile });
+                var last = await db.KitchenOrders.AsNoTracking()
+                    .Where(o => o.OrderType == OrderType.Delivery && o.CustomerPhone == mobile && o.DeliveryAddress != null)
+                    .OrderByDescending(o => o.Id)
+                    .Select(o => new { customerName = o.CustomerName, deliveryAddress = o.DeliveryAddress })
+                    .FirstOrDefaultAsync();
+                return last == null ? Results.NoContent() : Results.Ok(last);
+            })
+            .RequireAuthorization(p => p.RequireRole("admin", "manager", "cashier", "waiter"))
+            .WithName("GetLastDeliveryAddress").WithSummary("Newest delivery address for a mobile number");
+
             app.MapGet("/api/orders/{id:int}", async (int id, IOrderService orderService) =>
             {
                 var order = await orderService.GetOrder(id);

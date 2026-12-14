@@ -17,7 +17,8 @@ namespace POSSystem.Platform
     public record OutletSettingsDto(string TimeZone, int BusinessDayStartHour, bool DineInEnabled, bool TakeawayEnabled, OrderType DefaultOrderType,
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
         bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null,
-        bool? ShowPosPhotos = null, int? ReadyTokenMinutes = null, string? TouchSize = null, int? LateAfterMinutes = null)
+        bool? ShowPosPhotos = null, int? ReadyTokenMinutes = null, string? TouchSize = null, int? LateAfterMinutes = null,
+        bool? DeliveryEnabled = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -112,7 +113,8 @@ namespace POSSystem.Platform
             if (!BusinessClock.IsKnownZone(dto.TimeZone)) errors["timezone"] = new[] { "Unknown time zone. Use for example Asia/Kolkata." };
             if (dto.BusinessDayStartHour is < 0 or > 23) errors["businessdaystarthour"] = new[] { "The business day starts at an hour from 0 to 23." };
             if (!dto.DineInEnabled && !dto.TakeawayEnabled) errors["ordertypes"] = new[] { "Turn on at least one order type." };
-            else if ((dto.DefaultOrderType == OrderType.DineIn && !dto.DineInEnabled) || (dto.DefaultOrderType == OrderType.Takeaway && !dto.TakeawayEnabled))
+            else if ((dto.DefaultOrderType == OrderType.DineIn && !dto.DineInEnabled) || (dto.DefaultOrderType == OrderType.Takeaway && !dto.TakeawayEnabled)
+                || (dto.DefaultOrderType == OrderType.Delivery && dto.DeliveryEnabled != true))
                 errors["defaultordertype"] = new[] { "The default order type must be turned on." };
             if (dto.MaxItemQuantity is < 1 or > 999) errors["maxitemquantity"] = new[] { "The quantity limit must be from 1 to 999." };
             if (dto.FirstToken is < 1 or > 9999) errors["firsttoken"] = new[] { "The first token must be from 1 to 9999." };
@@ -187,7 +189,8 @@ namespace POSSystem.Platform
                 s.ShowPosPhotos,
                 s.ReadyTokenMinutes is >= 1 and <= 240 ? s.ReadyTokenMinutes : 15,
                 s.TouchSize == "large" ? "large" : "normal",
-                s.LateAfterMinutes is >= 1 and <= 120 ? s.LateAfterMinutes : 15)
+                s.LateAfterMinutes is >= 1 and <= 120 ? s.LateAfterMinutes : 15,
+                s.DeliveryEnabled)
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -215,6 +218,7 @@ namespace POSSystem.Platform
             if (dto.ReadyTokenMinutes is int readyMinutes) s.ReadyTokenMinutes = readyMinutes;
             if (dto.TouchSize != null) s.TouchSize = dto.TouchSize;
             if (dto.LateAfterMinutes is int lateMinutes) s.LateAfterMinutes = lateMinutes;
+            if (dto.DeliveryEnabled is bool delivery) s.DeliveryEnabled = delivery;
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)

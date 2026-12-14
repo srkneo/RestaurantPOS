@@ -70,6 +70,7 @@ namespace POSSystem.Services
             var orderType = orderRequest.OrderType ?? settings.DefaultOrderType;
             if (orderType == OrderType.DineIn && !settings.DineInEnabled) throw new ArgumentException("Dine-in orders are turned off for this outlet.");
             if (orderType == OrderType.Takeaway && !settings.TakeawayEnabled) throw new ArgumentException("Takeaway orders are turned off for this outlet.");
+            if (orderType == OrderType.Delivery && !settings.DeliveryEnabled) throw new ArgumentException(DeliveryRules.TurnedOff);
 
             int? tableId = null;
             string? customerName = string.IsNullOrWhiteSpace(orderRequest.CustomerName) ? null : orderRequest.CustomerName.Trim();
@@ -77,7 +78,16 @@ namespace POSSystem.Services
             if (customerName is { Length: > 100 }) throw new ArgumentException("Customer name can be at most 100 characters.");
             if (customerPhone != null && !PhonePattern.IsMatch(customerPhone)) throw new ArgumentException("Enter a valid phone number.");
 
-            if (orderType == OrderType.DineIn)
+            string? deliveryAddress = null;
+            if (orderType == OrderType.Delivery)
+            {
+                // DLV1a: name, a 10-digit mobile (kept as 10 digits) and an address; never a table.
+                if (orderRequest.Table is > 0) throw new ArgumentException(DeliveryRules.NoTable);
+                if (customerName == null) throw new ArgumentException(DeliveryRules.NeedsName);
+                customerPhone = DeliveryRules.Mobile(customerPhone) ?? throw new ArgumentException(DeliveryRules.NeedsMobile);
+                deliveryAddress = DeliveryRules.Address(orderRequest.DeliveryAddress) ?? throw new ArgumentException(DeliveryRules.NeedsAddress);
+            }
+            else if (orderType == OrderType.DineIn)
             {
                 // A simple counter (bakery) serves dine-in guests without table numbers.
                 if (orderRequest.Table is not > 0)
@@ -105,6 +115,7 @@ namespace POSSystem.Services
                 TableId = tableId,
                 CustomerName = customerName,
                 CustomerPhone = customerPhone,
+                DeliveryAddress = deliveryAddress,
                 Status = OrderStatus.Received,
                 Items = orderItems,
                 BusinessDate = businessDate,
@@ -439,6 +450,7 @@ namespace POSSystem.Services
                 TableId = order.TableId,
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
+                DeliveryAddress = order.DeliveryAddress,
                 Status = order.Status,
                 PreparingAt = order.PreparingAt,
                 ReadyAt = order.ReadyAt,
