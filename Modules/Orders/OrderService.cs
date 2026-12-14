@@ -156,7 +156,9 @@ namespace POSSystem.Services
                 if (line.Note is { Length: > 200 }) throw new ArgumentException("A note can be at most 200 characters.");
             }
 
-            var ids = requested.Select(i => i.MenuItemId).Distinct().ToList();
+            // OPEN1a: open items use the outlet's hidden "Open item"; only the other lines are checked against the menu.
+            var openItem = requested.Any(POSSystem.Models.OpenItems.IsOpen) ? await POSSystem.Models.OpenItems.HiddenItem(_context) : null;
+            var ids = requested.Where(i => !POSSystem.Models.OpenItems.IsOpen(i)).Select(i => i.MenuItemId).Distinct().ToList();
             var menu = await _context.MenuItems.Where(m => ids.Contains(m.Id) && !m.IsDeleted).ToDictionaryAsync(m => m.Id);
             foreach (var id in ids)
             {
@@ -192,6 +194,7 @@ namespace POSSystem.Services
             var includes = await POSSystem.Menu.Combos.IncludesFor(_context, ids);
             return requested.Select(i =>
             {
+                if (POSSystem.Models.OpenItems.IsOpen(i)) return POSSystem.Models.OpenItems.Line(i, openItem!, settings);
                 var line = POSSystem.Menu.MenuOptions.PriceLine(i, menu[i.MenuItemId], variants, addOns, addOnGroups);
                 if (includes.TryGetValue(i.MenuItemId, out var parts)) line.Includes = parts;
                 var stationId = menu[i.MenuItemId].StationId;

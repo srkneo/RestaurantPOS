@@ -108,6 +108,8 @@ namespace POSSystem.Models
         public const decimal MaxDeliveryCharge = 1000m;
         public decimal PackingCharge { get; set; }
         public decimal DeliveryCharge { get; set; }
+        // OPEN1a: highest price of one open item, in rupees (1 to 100000).
+        public decimal OpenItemMaxPrice { get; set; } = 2000m;
         public OrderType DefaultOrderType { get; set; } = OrderType.DineIn;
         public bool KitchenScreenEnabled { get; set; } = true;
         // Simple counter (bakery, sweet shop): dine-in needs no table, takeaway needs no name, and the bill opens as soon as the order is placed.

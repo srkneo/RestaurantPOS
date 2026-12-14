@@ -64,8 +64,11 @@ namespace POSSystem.Orders
                 return order == null ? Results.NotFound() : Results.Ok(order.ToDto());
             }).WithName("GetOrder").WithSummary("Get one order");
 
-            app.MapPost("/api/orders", async (OrderRequest orderRequest, IOrderService orderService, ILogger<OrderService> logger, System.Security.Claims.ClaimsPrincipal user) =>
+            app.MapPost("/api/orders", async (OrderRequest orderRequest, IOrderService orderService, ILogger<OrderService> logger, System.Security.Claims.ClaimsPrincipal user,
+                POSSystem.Billing.ApprovalService approvals) =>
             {
+                // OPEN1a: open items need a cashier, manager or owner (a cashier with a manager PIN).
+                if (await OpenItems.Allow(user, orderRequest.Items, orderRequest.ApproverPin, approvals) is IResult refused) return refused;
                 try
                 {
                     orderRequest.TakenBy = user.FindFirst("display_name")?.Value;
@@ -106,12 +109,16 @@ namespace POSSystem.Orders
                 }))
                 .WithName("CancelOrder").WithSummary("Cancel an order before cooking starts");
 
-            app.MapPost("/api/orders/{id:int}/items", async (int id, UpdateOrderItemsRequest request, IOrderService orderService) =>
-                await Change(() => orderService.UpdateOrderItems(id, request.Items, request.Version), order => Results.Ok(order.ToDto())))
+            app.MapPost("/api/orders/{id:int}/items", async (int id, UpdateOrderItemsRequest request, IOrderService orderService,
+                System.Security.Claims.ClaimsPrincipal user, POSSystem.Billing.ApprovalService approvals) =>
+                await OpenItems.Allow(user, request.Items, request.ApproverPin, approvals) is IResult refused ? refused
+                    : await Change(() => orderService.UpdateOrderItems(id, request.Items, request.Version), order => Results.Ok(order.ToDto())))
                 .WithName("UpdateOrderItems").WithSummary("Change the items of an order before cooking starts");
 
-            app.MapPost("/api/orders/{id:int}/add-items", async (int id, UpdateOrderItemsRequest request, IOrderService orderService) =>
-                await Change(() => orderService.AddItems(id, request.Items, request.Version), order => Results.Ok(order.ToDto())))
+            app.MapPost("/api/orders/{id:int}/add-items", async (int id, UpdateOrderItemsRequest request, IOrderService orderService,
+                System.Security.Claims.ClaimsPrincipal user, POSSystem.Billing.ApprovalService approvals) =>
+                await OpenItems.Allow(user, request.Items, request.ApproverPin, approvals) is IResult refused ? refused
+                    : await Change(() => orderService.AddItems(id, request.Items, request.Version), order => Results.Ok(order.ToDto())))
                 .WithName("AddOrderRound").WithSummary("Add a new round of items to a table's open order");
 
             app.MapPost("/api/orders/{id:int}/move", async (int id, MoveTableRequest request, IOrderService orderService) =>

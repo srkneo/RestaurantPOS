@@ -14,6 +14,8 @@ public class OrderRequest
     public string? DeliveryAddress { get; set; }
     public List<OrderItemRequest> Items { get; set; } = new();
     public Guid? ClientOrderId { get; set; }
+    // OPEN1a: manager PIN typed by a cashier who adds an open item.
+    public string? ApproverPin { get; set; }
 
     // Set by the server from the signed-in user, never read from the request body.
     [System.Text.Json.Serialization.JsonIgnore]
@@ -32,6 +34,9 @@ public class OrderItemRequest
     public List<int>? ChoiceIds { get; set; }
     // Weighed items only: how much, in kg or litres (0.25 = 250 g). The price still comes from the menu.
     public decimal? Measure { get; set; }
+    // OPEN1a: an open item has a typed name and price; MenuItemId is then ignored.
+    public string? OpenName { get; set; }
+    public decimal? OpenPrice { get; set; }
 }
 
 public class StatusUpdateRequest
@@ -50,4 +55,6 @@ public class UpdateOrderItemsRequest
 {
     public List<OrderItemRequest> Items { get; set; } = new();
     public int Version { get; set; }
+    // OPEN1a: manager PIN when a cashier's change has an open item.
+    public string? ApproverPin { get; set; }
 }

@@ -8,7 +8,7 @@ namespace POSSystem.Dtos
     public record TableDto(int Id, string TableNumber);
     public record OrderItemDto(int Id, int MenuItemId, string ItemName, decimal UnitPrice, int Quantity, string? Note,
         int? VariantId = null, List<int>? AddOnIds = null, string? Options = null, int? StationId = null, string? StationName = null, int Round = 1,
-        string? Includes = null, decimal? Measure = null, List<int>? ChoiceIds = null);
+        string? Includes = null, decimal? Measure = null, List<int>? ChoiceIds = null, bool IsOpenItem = false);
     public record OrderDto(
         int Id,
         int TokenNumber,
@@ -39,7 +39,7 @@ namespace POSSystem.Dtos
             o.CreatedAt,
             o.Items.Select(i => new OrderItemDto(i.Id, i.MenuItemId, i.ItemName, i.UnitPrice, i.Quantity, i.Note,
                 i.VariantId, POSSystem.Menu.MenuOptions.AddOnIdList(i.AddOnIds), i.Options, i.StationId, i.StationName, i.Round, i.Includes, i.Measure,
-                POSSystem.Menu.MenuOptions.AddOnIdList(i.ChoiceIds))).ToList(),
+                POSSystem.Menu.MenuOptions.AddOnIdList(i.ChoiceIds), i.IsOpenItem)).ToList(),
             o.OrderType.ToString(),
             o.CustomerName,
             o.CustomerPhone,

@@ -2227,6 +2227,9 @@ namespace RestaurantPOS.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("IsOpenItem")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsVeg")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -2420,6 +2423,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("Includes")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("IsOpenItem")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("ItemName")
                         .IsRequired()

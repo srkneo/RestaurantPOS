@@ -106,6 +106,8 @@ Built as full code (v2.5-1V05b-HOLD1b-hold-order.txt): F7 holds; a dish that can
 
 ## 06 OPEN1a: Open item (server)
 
+Built as full code (v2.5-1V06-OPEN1a-open-item-server.txt): the hidden "Open item" is made once per outlet at 5% GST; reports list open lines by their typed names. The PIN is also asked when a cashier edits an order that holds an open line (the whole item list is sent again on an edit).
+
 - An order line can be an open item: `OpenName` (1-60) and `OpenPrice` (> 0, up to the outlet's `OpenItemMaxPrice`, default 2000) instead of a menu item. It is stored against one hidden "Open item" menu item per business (made on first use, never shown on menus, the QR menu or menu lists), with the outlet's normal food tax rate.
 - Who: owner and manager; cashier only with a manager PIN (ApprovalService, new rule "open-item"); waiters and QR guests never (400/403).
 - Not linked to stock or recipes. Reports list open items under "Open items" with the typed names. Bill line uses the typed name.
