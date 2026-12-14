@@ -122,6 +122,8 @@ Built as full code (v2.5-1V07b-OPEN1bb-open-item-screens.txt): the PIN is asked 
 
 ## 08 COMP1a: Complimentary (server)
 
+Built as full code (v2.5-1V08-COMP1a-complimentary-server.txt): `POST /api/orders/{id}/complimentary` with `itemIds` or `wholeOrder`, `reason`, `approverPin` and `free` (false takes it off). The mark is on the order line, so a bill made later, or an unpaid bill worked out again, shows it. The day report has `ComplimentaryValue`. The approval is written to the audit log.
+
 - Mark lines, or the whole order, as complimentary with a reason (3-100 characters, required) and a manager PIN (new approval rule "complimentary"; owner and manager without PIN).
 - BillLine: `Complimentary` (bool). Bill: `ComplimentaryValue` (menu value of those lines) and `ComplimentaryReason`. Those lines have amount 0 and no tax on the bill (no price charged; confirm with a CA). Stock, recipes and item quantity reports still count them; sales reports show "Complimentary" value separately from sales and discounts.
 - A whole complimentary order gives a bill of 0 that is Paid at once with no payment.
