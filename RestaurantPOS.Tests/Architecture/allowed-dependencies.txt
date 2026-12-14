@@ -9,6 +9,7 @@ reads Inventory -> Menu StockLinkEndpoints.cs MenuItems
 reads Orders -> Billing OrderService.cs Bills
 reads Orders -> Billing QrOrdering.cs Bills
 reads Orders -> Billing TableBoard.cs Bills
+reads Orders -> Menu OpenItems.cs MenuItems
 reads Orders -> Menu OrderService.cs ItemAddOns
 reads Orders -> Menu OrderService.cs ItemVariants
 reads Orders -> Menu OrderService.cs KitchenStations
@@ -117,6 +118,7 @@ uses Menu -> Platform MenuImportEndpoints.cs LogoAndAuditEndpoints
 uses Orders -> Billing OrderService.cs BillStatus
 uses Orders -> Billing QrOrdering.cs BillStatus
 uses Orders -> Billing TableBoard.cs BillStatus
+uses Orders -> Menu OpenItems.cs MenuItem
 uses Orders -> Menu QrOrdering.cs Combos
 uses Orders -> Menu QrOrdering.cs IMenuItemService
 uses Orders -> Menu QrOrdering.cs MenuHours
@@ -148,4 +150,5 @@ uses Platform -> Orders DemoData.cs RestaurantTable
 uses Platform -> Orders OutletTypes.cs OrderType
 uses Platform -> Orders Platform.cs OrderType
 uses Platform -> Orders PlatformEndpoints.cs RestaurantTable
+uses Platform -> Orders StoreRules.cs OpenItems
 uses Platform -> Orders StoreRules.cs OrderType

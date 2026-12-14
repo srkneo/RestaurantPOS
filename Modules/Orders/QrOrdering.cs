@@ -106,6 +106,8 @@ namespace POSSystem.Orders
                 if (!outlet.GetSettings().QrOrderingEnabled || !await QrAllowed(db, config, licence, table.TenantId))
                     return GuestOff();
                 var items = request.Items ?? new List<OrderItemRequest>();
+                // OPEN1a: guests order from the menu only.
+                if (OpenItems.Any(items)) return Results.BadRequest(new { message = OpenItems.NotForGuests });
                 if (items.Sum(i => Math.Max(i.Quantity, 0)) > MaxQuantityPerOrder)
                     return Results.BadRequest(new { message = $"At most {MaxQuantityPerOrder} items at a time. Please ask the staff for big orders." });
 
