@@ -53,6 +53,8 @@ What it is for: how your outlet works.
 - **Feedback QR on bill** and your **Google review link**.
 - **Allow support access**: lets your provider sign in as **Support** to help you (2 hours, a red banner on every screen, payments, refunds, voids and password changes blocked, every change in **Admin ▾ → Activity log**). Untick it to refuse support logins; your provider then sees "This business has turned off support access."
 
+**Open items.** "Highest price of one open item" stops a typing mistake: an open item (a dish typed on the POS with its own name and price) can cost at most this much (₹2000 at first, up to ₹100000).
+
 ## 4. Tables – Menu & stock ▾ → Tables
 
 What it is for: the tables guests sit at (a new business starts with 10). Only when your business has the Tables feature (page 3).

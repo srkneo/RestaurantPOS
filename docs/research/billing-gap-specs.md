@@ -115,6 +115,8 @@ Built as full code (v2.5-1V06-OPEN1a-open-item-server.txt): the hidden "Open ite
 
 ## 07 OPEN1b: Open item (screens)
 
+Built as full code (v2.5-1V07-OPEN1b-open-item-screens.txt): the PIN is asked inside the Open item window and kept in memory for that order only; a held order with an open item asks a cashier for the PIN again when it is placed; a cashier's open item is never kept offline.
+
 - POS Open item button: name, price, quantity, then manager PIN when needed. Settings (owner): Open item max price.
 - Vitest: dialog checks (empty name, price above max); PIN asked for a cashier; waiter sees no button. E2E: manager adds "Birthday cake decoration" at 350 and it prints on the bill. User guide 03.
 
