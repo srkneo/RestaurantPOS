@@ -37,6 +37,8 @@ What it is for: how bills are calculated and printed.
 
 ## 3. Settings – Admin ▾ → Settings
 
+**Packing and delivery charges.** Set a packing charge for every takeaway or delivery order and a delivery charge for every delivery order (0 means none; packing up to ₹500, delivery up to ₹1000). They print as their own lines on the bill, before tax, and are never added to dine-in bills. On a regular GST bill they are taxed at the bill's GST rate (the highest dish rate on that bill); please confirm this with your CA.
+
 What it is for: how your outlet works.
 
 - **Outlet type** (set by your provider): restaurant, cafe, takeaway counter, cloud kitchen, bakery, dairy, sweet and farsan shop, ice-cream parlour, juice bar, tea and coffee stall, pan shop, food truck, fruit and vegetable shop or custom. It decides which features you have (kitchen screen, simple counter, tables, QR ordering, loyalty, reservations). Settings shows it as "Outlet type: ... (set by your provider)" in your language; ask your provider to change it.
