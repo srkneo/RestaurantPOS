@@ -61,6 +61,12 @@ export function resumeLines(held, menuItems) {
   const lines = [];
   const dropped = [];
   for (const line of held.lines) {
+    // OPEN1b: an open item keeps its typed name and price.
+    if (line.open) {
+      const { basePrice, ...openLine } = line;
+      lines.push(openLine);
+      continue;
+    }
     const item = menuItems.find((i) => i.id === line.id);
     if (!item || item.isAvailable === false) {
       dropped.push(line.name);

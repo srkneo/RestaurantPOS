@@ -135,7 +135,9 @@ export default function SettingsPage() {
             ...(form.lateAfterMinutes != null ? { lateAfterMinutes: Number(form.lateAfterMinutes) } : {}),
             // CHG1b: sent only when the server gave them, like lateAfterMinutes.
             ...(form.packingCharge != null ? { packingCharge: Number(form.packingCharge) } : {}),
-            ...(form.deliveryCharge != null ? { deliveryCharge: Number(form.deliveryCharge) } : {})
+            ...(form.deliveryCharge != null ? { deliveryCharge: Number(form.deliveryCharge) } : {}),
+            // OPEN1b: sent only when the server gave it.
+            ...(form.openItemMaxPrice != null ? { openItemMaxPrice: Number(form.openItemMaxPrice) } : {})
         };
         if ('quickAmountsKg' in form || quickKgText.trim() !== '') body.quickAmountsKg = kgParsed.value;
         if ('quickAmountsLitre' in form || quickLitreText.trim() !== '') body.quickAmountsLitre = litreParsed.value;
@@ -322,6 +324,15 @@ export default function SettingsPage() {
                                         value={form.deliveryCharge ?? 0} onChange={text('deliveryCharge')} />
                                 </Field>
                                 <div className="form-text mb-3">{t('settings.chargesHelp')}</div>
+                            </>
+                        )}
+                        {form.openItemMaxPrice != null && (
+                            <>
+                                <Field id="set-open-item-max" label={t('settings.openItemMax')} error={errors.openitemmaxprice}>
+                                    <input id="set-open-item-max" type="number" min="1" max="100000" step="1" className="form-control"
+                                        value={form.openItemMaxPrice} onChange={text('openItemMaxPrice')} />
+                                </Field>
+                                <div className="form-text mb-3">{t('settings.openItemHelp')}</div>
                             </>
                         )}
                         <Field
