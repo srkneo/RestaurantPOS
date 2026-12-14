@@ -36,6 +36,10 @@ namespace POSSystem.Models
         [MaxLength(300)]
         public string? DeliveryAddress { get; set; }
 
+        // COMP1a: why dishes of this order are complimentary (3 to 100 characters).
+        [MaxLength(100)]
+        public string? ComplimentaryReason { get; set; }
+
         public List<OrderItem> Items { get; set; } = new List<OrderItem>();
         public OrderStatus Status { get; set; } = OrderStatus.Received;
 

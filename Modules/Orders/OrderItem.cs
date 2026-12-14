@@ -34,6 +34,8 @@ namespace POSSystem.Models
         public string? StationName { get; set; }
         // OPEN1a: a line with a typed name and price; MenuItemId points at the outlet's hidden "Open item".
         public bool IsOpenItem { get; set; }
+        // COMP1a: on the house; the kitchen, stock and item counts still see it, the bill shows it at 0.
+        public bool Complimentary { get; set; }
 
         // Running tab: 1 for the first order, 2 for the next items added to the same table, and so on.
         // The kitchen screen and the KOT of a new round show only that round.

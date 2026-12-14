@@ -1193,6 +1193,14 @@ namespace RestaurantPOS.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<string>("ComplimentaryReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("ComplimentaryValue")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -1428,6 +1436,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("ChargeKind")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("Complimentary")
+                        .HasColumnType("boolean");
 
                     b.Property<decimal>("Discount")
                         .HasPrecision(12, 2)
@@ -1926,6 +1937,10 @@ namespace RestaurantPOS.Migrations
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ComplimentaryReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -2419,6 +2434,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("ChoiceIds")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
+
+                    b.Property<bool>("Complimentary")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Includes")
                         .HasMaxLength(300)

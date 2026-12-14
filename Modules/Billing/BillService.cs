@@ -14,7 +14,7 @@ using POSSystem.Platform;
 namespace POSSystem.Billing
 {
     public record BillLineDto(string ItemName, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
-        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null, string? ChargeKind = null);
+        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null, string? ChargeKind = null, bool Complimentary = false);
     public record PaymentDto(int Id, string Method, decimal Amount, decimal? Tendered, decimal? Change, string? Reference, DateTime ReceivedAt);
     public record StoreOnBill(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? Footer,
         string? Header = null);
@@ -27,7 +27,7 @@ namespace POSSystem.Billing
         DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null,
         string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
         string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null,
-        string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m);
+        string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m, decimal ComplimentaryValue = 0m, string? ComplimentaryReason = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
@@ -146,7 +146,7 @@ namespace POSSystem.Billing
             var taxMode = outsideOnly ? TaxMode.None : settings.TaxMode;
             var ordered = order.Items.OrderBy(i => i.Id).ToList();
             var inputs = ordered
-                .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, i.UnitPrice,
+                .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, Complimentary.PriceOf(i),
                     taxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
@@ -203,6 +203,7 @@ namespace POSSystem.Billing
                 {
                     TenantId = _db.CurrentTenantId,
                     Options = ordered[n].Options,
+                    Complimentary = ordered[n].Complimentary,
                     ItemName = l.Name,
                     Quantity = l.Quantity,
                     UnitPrice = l.UnitPrice,
@@ -216,6 +217,8 @@ namespace POSSystem.Billing
             };
 
             foreach (var chargeLine in ChargeBillLines(chargeLines, charges, _db.CurrentTenantId)) bill.Lines.Add(chargeLine);
+            // COMP1a: complimentary value and reason; a fully complimentary bill of 0 is Paid at once.
+            Complimentary.Apply(bill, order);
 
             // Number and bill are saved together: if saving fails, the number is not used up.
             await using var tx = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
@@ -242,7 +245,7 @@ namespace POSSystem.Billing
                 throw new ArgumentException(MixedGstMessage);
             var ordered = order.Items.OrderBy(i => i.Id == 0 ? int.MaxValue : i.Id).ToList();
             var inputs = ordered
-                .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, i.UnitPrice,
+                .Select(i => new BillLineInput(POSSystem.Menu.MenuOptions.BillName(i), i.Quantity, Complimentary.PriceOf(i),
                     bill.TaxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
@@ -253,6 +256,7 @@ namespace POSSystem.Billing
             {
                 TenantId = bill.TenantId,
                 Options = ordered[n].Options,
+                Complimentary = ordered[n].Complimentary,
                 ItemName = l.Name,
                 Quantity = l.Quantity,
                 UnitPrice = l.UnitPrice,
@@ -274,6 +278,7 @@ namespace POSSystem.Billing
             bill.Sgst = charged.Sgst;
             bill.RoundOff = charged.RoundOff;
             bill.Total = charged.Total;
+            Complimentary.Apply(bill, order);
             bill.Version++;
         }
 
@@ -566,13 +571,13 @@ namespace POSSystem.Billing
             b.VoidReason, b.VoidedAt, b.PrintCount, b.Version,
             new StoreOnBill(b.RestaurantName, b.OutletName, b.Address, b.Phone, b.Gstin, b.Fssai, b.Footer, b.Header),
             b.Lines.OrderBy(l => l.Id).Select(l => new BillLineDto(l.ItemName, l.Quantity, l.UnitPrice, l.TaxRate, l.Amount, l.Discount,
-                l.TaxableValue, l.Cgst, l.Sgst, l.Options, l.ChargeKind)).ToList(),
+                l.TaxableValue, l.Cgst, l.Sgst, l.Options, l.ChargeKind, l.Complimentary)).ToList(),
             b.TaxMode == TaxMode.Regular ? BillCalculator.TaxSummary(b.Lines) : Array.Empty<TaxSummaryRow>(),
             PaidOf(b), DueOf(b), b.PaidAt,
             b.Payments.OrderBy(p => p.Id).Select(p => new PaymentDto(p.Id, p.Method.ToString(), p.Amount, p.Tendered, p.Change, p.Reference, p.ReceivedAt)).ToList(),
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
-            b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge);
+            b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge, b.ComplimentaryValue, b.ComplimentaryReason);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);
