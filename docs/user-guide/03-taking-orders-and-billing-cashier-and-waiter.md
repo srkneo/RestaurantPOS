@@ -84,6 +84,10 @@ Order type **Takeaway**, enter the customer name (and phone if your settings ask
 
 The owner turns on **Delivery orders** in **Admin ▾ → Settings** (off until then). On the POS choose **Delivery** (or press **F4** until it is chosen), type the customer's **Mobile (10 digits)**, name and **Delivery address**, add dishes and place. When the mobile has ordered delivery before, its last address fills in by itself; change it if the customer moved. The KOT and the bill show the address, and the bill shows the mobile. Delivery orders have no table, so Move, Merge and Split are not offered; on the Orders page mark them **Sent out** when they leave.
 
+## Hold an order
+
+A customer is still choosing and the next one is waiting? Press **Hold** (or **F7**). The order is put aside on this till and the POS is cleared. **Held (N)** lists the held orders with the time, type, table or name, item count and amount; **Resume** puts one back (an order already on the POS is held first), **Remove** deletes it. Up to 20 orders can be held on one till; they stay on that device only (they are not sent anywhere), and they work without internet. On resume the prices come from today's menu; a dish that is gone or not available is left out and named in a message. Orders already sent to the kitchen, and new rounds on a running table, cannot be held.
+
 ## Packing and delivery charges
 
 If the owner has set them, a takeaway bill gets the packing charge and a delivery bill gets the packing and delivery charges. Before you press **Make bill** you can type a different amount for this one bill, or 0 to remove it; leave the box empty for the usual amount. A discount never reduces these charges. Dine-in bills never have them.
