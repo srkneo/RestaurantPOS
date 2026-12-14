@@ -68,6 +68,13 @@ export default function BillReceipt({
       {!bill.buyerGstin && !bill.buyerAddress && bill.customerName && (
         <div className="receipt-row"><span>{t('print.customer')}</span><span>{bill.customerName}</span></div>
       )}
+      {/* DLV1b: a delivery bill says where it goes and the mobile to call. */}
+      {bill.deliveryAddress && (
+        <div className="receipt-buyer" data-testid="deliver-to">
+          <div>{t('print.deliverTo')}{bill.customerPhone ? `: ${bill.customerPhone}` : ''}</div>
+          <div>{bill.deliveryAddress}</div>
+        </div>
+      )}
 
       <div className="receipt-line" />
       <table>

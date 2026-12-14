@@ -175,6 +175,8 @@ export default function SettingsPage() {
                         <h2 className="h5 mb-0">{t('settings.orderTypes')}</h2>
                         {checkbox('dineInEnabled', 'set-dinein', 'settings.dineInEnabled')}
                         {checkbox('takeawayEnabled', 'set-takeaway', 'settings.takeawayEnabled')}
+                        {/* DLV1a/DLV1b: off until the owner turns it on. */}
+                        {checkbox('deliveryEnabled', 'set-delivery', 'settings.deliveryEnabled')}
                         {errors.ordertypes && <div className="invalid-feedback d-block">{errors.ordertypes}</div>}
                         <Field
                             id="set-default"
@@ -189,6 +191,7 @@ export default function SettingsPage() {
                             >
                                 <option value="DineIn">{t('pos.dineIn')}</option>
                                 <option value="Takeaway">{t('pos.takeaway')}</option>
+                                {form.deliveryEnabled && <option value="Delivery">{t('pos.delivery')}</option>}
                             </select>
                         </Field>
                         {checkbox('takeawayNeedsName', 'set-needname', 'settings.takeawayNeedsName')}

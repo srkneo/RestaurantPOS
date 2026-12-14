@@ -23,6 +23,7 @@ import { autoPrintAllowed } from '../print/autoPrint';
 import { getPrinter } from '../print/printerSetting';
 import PrinterSetupBanner from '../print/PrinterSetupBanner';
 import PrinterStatusChip from '../print/PrinterStatusChip';
+import { deliveryMobile, deliveryReady } from './deliveryRules';
 
 const MAX_QTY = 99;
 
@@ -69,6 +70,7 @@ const POSMenu = () => {
   const [reserved, setReserved] = useState({});
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState(''); // DLV1b
   const [noteOpen, setNoteOpen] = useState(null);
   // The item whose size and extras are being chosen.
   const [choosing, setChoosing] = useState(null);
@@ -192,6 +194,7 @@ const POSMenu = () => {
     setSelectedTable('');
     setCustomerName('');
     setCustomerPhone('');
+    setDeliveryAddress('');
     setNoteOpen(null);
     clientOrderId.current = newClientId();
   }, []);
@@ -219,6 +222,7 @@ const POSMenu = () => {
         setSelectedTable(order.tableId ? String(order.tableId) : '');
         setCustomerName(order.customerName || '');
         setCustomerPhone(order.customerPhone || '');
+        setDeliveryAddress(order.deliveryAddress || '');
         setCart(order.items.map((i) => ({
           key: lineKey(i.menuItemId, i.variantId, i.addOnIds, i.choiceIds), id: i.menuItemId, name: i.itemName, price: Number(i.unitPrice),
           quantity: i.quantity, note: i.note || '', variantId: i.variantId ?? null, addOnIds: i.addOnIds ?? [], choiceIds: i.choiceIds ?? [],
@@ -406,11 +410,28 @@ const POSMenu = () => {
     }
   };
 
+  // DLV1b: a known mobile fills its last delivery address (and the name when it is empty); nothing is overwritten.
+  const fillLastAddress = async () => {
+    const mobile = orderType === 'Delivery' && !editing && !deliveryAddress.trim() ? deliveryMobile(customerPhone) : null;
+    if (!mobile) return;
+    const res = await fetch(`/api/orders/last-address?phone=${mobile}`).catch(() => null);
+    if (!res || res.status !== 200) return;
+    const found = await res.json().catch(() => null);
+    if (!found?.deliveryAddress) return;
+    setDeliveryAddress((now) => (now.trim() ? now : found.deliveryAddress));
+    if (found.customerName) setCustomerName((now) => (now.trim() ? now : found.customerName));
+    showToast(t('pos.addressFilled'));
+  };
+
   const placeOrder = async (andBill = false, withKot = true) => {
     if (placingRef.current) return; // KOTP1: a double tap places one order and makes one bill
     // A table with a printed, unpaid bill takes more items on the same token (see tab above).
     if (!editing && orderType === 'DineIn' && !selectedTable && !simple) {
       showToast(t('pos.needTable'), 'error');
+      return;
+    }
+    if (!editing && orderType === 'Delivery' && !deliveryReady({ customerName, customerPhone, deliveryAddress })) {
+      showToast(t('pos.needDeliveryDetails'), 'error');
       return;
     }
     if (!editing && orderType === 'Takeaway' && orderSettings?.takeawayNeedsName !== false && !simple && !customerName.trim()) {
@@ -426,6 +447,7 @@ const POSMenu = () => {
       table: orderType === 'DineIn' && selectedTable ? Number(selectedTable) : null,
       customerName: customerName.trim() || null,
       customerPhone: customerPhone.trim() || null,
+      ...(orderType === 'Delivery' ? { deliveryAddress: deliveryAddress.trim() } : {}),
       items: lines(),
       clientOrderId: clientOrderId.current,
     };
@@ -525,15 +547,19 @@ const POSMenu = () => {
   const orderPanel = useRef(null);
   const total = cart.reduce((sum, l) => sum + l.price * l.quantity, 0);
   const tableNumber = tables.find((tb) => String(tb.id) === selectedTable)?.tableNumber;
-  const orderLabel = orderType === 'Takeaway'
+  const orderLabel = orderType === 'Delivery'
+    ? (customerName.trim() ? t('pos.deliveryName', { name: customerName.trim() }) : t('pos.delivery'))
+    : orderType === 'Takeaway'
     ? (customerName.trim() ? t('pos.takeawayName', { name: customerName.trim() }) : t('pos.takeaway'))
     : (tableNumber ? t('pos.tableName', { number: tableNumber }) : '');
 
   // KEY1a (Mahesh, 11 Dec): keyboard shortcuts, spec tasks/specs/KEY1-keyboard-shortcuts.md. Each key does exactly what
   // its button does (same checks, same roles); nothing happens while a window is open, and letters, +, - and Delete are
   // typing while the cursor is in a text box (posKeys.js).
-  const orderTypes = ['DineIn', 'Takeaway']
-    .filter((type) => !orderSettings || (type === 'DineIn' ? orderSettings.dineInEnabled : orderSettings.takeawayEnabled));
+  // DLV1b: Delivery shows only when the owner turned it on (deliveryEnabled from /api/store/settings).
+  const orderTypes = ['DineIn', 'Takeaway', 'Delivery']
+    .filter((type) => (type === 'Delivery' ? orderSettings?.deliveryEnabled === true
+      : !orderSettings || (type === 'DineIn' ? orderSettings.dineInEnabled : orderSettings.takeawayEnabled)));
   const canPickTable = !simple && !editing && orderType === 'DineIn' && tables.length > 0;
   const canSwitchType = !editing && orderTypes.length > 1;
 
@@ -557,9 +583,9 @@ const POSMenu = () => {
       typeChosen.current = true;
       setOrderType('DineIn');
       setSelectedTable(String(found.id));
-    } else if (typeLink === 'Takeaway' && orderTypes.includes('Takeaway')) {
+    } else if ((typeLink === 'Takeaway' || typeLink === 'Delivery') && orderTypes.includes(typeLink)) {
       typeChosen.current = true;
-      setOrderType('Takeaway');
+      setOrderType(typeLink);
     }
   }, [loadState, tableLink, typeLink, tables, orderTypes, showToast, t]);
   const billFor = tab?.orderId ?? lastPlaced?.id ?? null;
@@ -604,7 +630,8 @@ const POSMenu = () => {
     type: () => {
       if (!canSwitchType) return false;
       typeChosen.current = true;
-      setOrderType(orderType === 'DineIn' ? 'Takeaway' : 'DineIn');
+      // DLV1b: F4 goes to the next order type that is turned on (dine-in, takeaway, delivery).
+      setOrderType(orderTypes[(orderTypes.indexOf(orderType) + 1) % orderTypes.length]);
       return true;
     },
     table: () => {
@@ -719,13 +746,13 @@ const POSMenu = () => {
           {orderTypes.map((type) => (
             <button key={type} type="button" className="pos-chip" aria-pressed={orderType === type} disabled={!!editing}
               onClick={() => { typeChosen.current = true; setOrderType(type); }}>
-              {type === 'DineIn' ? t('pos.dineIn') : t('pos.takeaway')}
+              {type === 'DineIn' ? t('pos.dineIn') : type === 'Delivery' ? t('pos.delivery') : t('pos.takeaway')}
             </button>
           ))}
           {hints && canSwitchType && <kbd className="pos-key-hint" aria-hidden="true">F4</kbd>}
         </div>
         <div className="pos-filters">
-          {simple ? null : orderType === 'DineIn' ? (
+          {simple && orderType !== 'Delivery' ? null : orderType === 'DineIn' ? (
             <div className="pos-field-table">
               <label htmlFor="pos-table" className="form-label">{t('pos.table')}</label>
               {hints && canPickTable && <kbd className="pos-key-hint" aria-hidden="true">F6</kbd>}
@@ -749,10 +776,17 @@ const POSMenu = () => {
                   value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
               </div>
               <div className="pos-field-phone">
-                <label htmlFor="pos-phone" className="form-label">{t('pos.customerPhone')}</label>
+                <label htmlFor="pos-phone" className="form-label">{t(orderType === 'Delivery' ? 'pos.deliveryPhone' : 'pos.customerPhone')}</label>
                 <input id="pos-phone" type="tel" inputMode="tel" className="form-control" maxLength={20} autoComplete="off" disabled={!!editing}
-                  value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                  value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} onBlur={fillLastAddress} />
               </div>
+              {orderType === 'Delivery' && (
+                <div className="pos-field-address">
+                  <label htmlFor="pos-address" className="form-label">{t('pos.deliveryAddress')}</label>
+                  <input id="pos-address" className="form-control" maxLength={300} autoComplete="off" disabled={!!editing}
+                    value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} />
+                </div>
+              )}
             </>
           )}
           <div className="pos-field-search">

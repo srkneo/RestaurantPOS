@@ -80,6 +80,10 @@ Order type **Takeaway**, enter the customer name (and phone if your settings ask
 
 **Takeaway / token counter (pay first):** For takeaway counters, juice bars, food trucks and cloud kitchens, **Open the bill right after Place order (pay first)** is switched on by default in **Admin ▾ → Settings**. Tapping **Place order** opens the bill window straight away so the customer pays first and gets a bill with a big **TOKEN** number (when **Tokens** is enabled). Because the kitchen screen stays on, paying the bill leaves the order open for the kitchen until they mark it Ready and Done.
 
+## Delivery
+
+The owner turns on **Delivery orders** in **Admin ▾ → Settings** (off until then). On the POS choose **Delivery** (or press **F4** until it is chosen), type the customer's **Mobile (10 digits)**, name and **Delivery address**, add dishes and place. When the mobile has ordered delivery before, its last address fills in by itself; change it if the customer moved. The KOT and the bill show the address, and the bill shows the mobile. Delivery orders have no table, so Move, Merge and Split are not offered; on the Orders page mark them **Sent out** when they leave.
+
 ## Bakery, sweet shop or dairy counter
 
 When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cream parlour**, **Tea and coffee stall**, **Pan shop** or **Fruit and vegetable shop** outlet type (Simple counter):
