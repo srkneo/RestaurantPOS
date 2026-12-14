@@ -51,6 +51,8 @@ namespace POSSystem.Models
 
         // Deleted items leave the menu but old orders and bills keep them.
         public bool IsDeleted { get; set; }
+        // OPEN1a: the one hidden "Open item" of an outlet (stored as deleted, so menus never show it).
+        public bool IsOpenItem { get; set; }
     }
 
     public class MenuCategory : TenantEntity
