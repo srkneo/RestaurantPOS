@@ -55,7 +55,7 @@ Today's modules: Billing, Inventory, Loyalty, Menu, Orders, Platform, Reservatio
 |---|---|---|
 | M1 | IModule interface: register services, map endpoints, configure its part of the database model, list its capabilities. Program.cs loops over modules. Existing code wrapped, not moved yet. | endpoint list snapshot: every route still mapped with the same roles |
 | M2a-h | One module per task: move its database model setup out of the shared AppDbContext partial files into the module (Billing, Inventory, Loyalty, Menu, Orders, Platform, Reservations, Staff). | model snapshot unchanged (no migration generated) |
-| M3 | Schema plan: which tables go to which schema (core, restaurant, stock, loyalty, platform...). Written down, reviewed by Mahesh. | none (doc) |
+| M3 | Schema plan: which tables go to which schema (core, restaurant, stock, loyalty, platform...). Written down, reviewed by Mahesh. See `docs/schema-plan.md`. | `SchemaPlanTests`: every model table is in the plan once |
 | M4a-e | Move tables into schemas, one group per task (ALTER TABLE SET SCHEMA is quick, no data copied). Update raw SQL (loadtest/check.sql, reports). | upgrade test on a copy of a real shop database; whole suite |
 | M5 | Frontend module registry: each module lists its routes and menu entries; loaded only when its capability is on (lazy loading). See `ClientApp/ClientApp/src/modules/registry.js`. | Vitest `modules/registry.test.jsx`: routes from the registry; bundle split |
 | M6 | Release, staging check, then shop PCs. | Playwright smoke |
