@@ -77,6 +77,9 @@ namespace POSSystem.Models
         // CHG1a: packing and delivery charges on this bill (before tax), copied when the bill is made so a reprint never changes.
         public decimal PackingCharge { get; set; }
         public decimal DeliveryCharge { get; set; }
+        // COMP1a: menu value of the complimentary dishes on this bill (they are billed at 0) and why.
+        public decimal ComplimentaryValue { get; set; }
+        [MaxLength(100)] public string? ComplimentaryReason { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }
@@ -137,6 +140,8 @@ namespace POSSystem.Models
         [MaxLength(500)] public string? Options { get; set; }
         // CHG1a: "Packing" or "Delivery" for a charge line; null for a dish. Item reports leave charge lines out.
         [MaxLength(20)] public string? ChargeKind { get; set; }
+        // COMP1a: a complimentary dish (amount 0, no tax); item reports still count its quantity.
+        public bool Complimentary { get; set; }
     }
 
     // Last invoice number per outlet per financial year. Raised inside the same database transaction as the bill,
