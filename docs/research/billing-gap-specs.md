@@ -78,6 +78,8 @@ Written as full code (queue file v2.5-1V02-DLV1b-delivery-screens.txt).
 
 ## 03 CHG1a: Packing and delivery charges (server)
 
+Built as full code (v2.5-1V03b-CHG1ab-packing-delivery-charges.txt): charges are bill lines with `ChargeKind` (Packing or Delivery) so the tax summary and GST report include them; item sales leave them out; the day report has `PackingCharges` and `DeliveryCharges`. A charge on a regular GST bill takes the highest dish rate on that bill.
+
 - OutletSettings: `PackingCharge` (per order, 0 = off, 0-500) for Takeaway and Delivery; `DeliveryCharge` (per order default, 0 = off, 0-1000) for Delivery. Never on dine-in (charges on dine-in are refused, in line with SVC1: no charge is added without the guest knowing).
 - CreateBillRequest: optional `PackingCharge` and `DeliveryCharge` to change or remove (0) the default on this bill; cashier and above.
 - Bill: `PackingCharge`, `DeliveryCharge`. They are added after the discount (a discount never reduces a charge), taxed at the bill's GST rate as part of the same supply (regular 5%: CGST + SGST halves; composition and none: no tax), then the round-off. To confirm with a CA (note in the user guide like GST1a).
