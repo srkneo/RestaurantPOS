@@ -3,7 +3,7 @@
 // (same checks, same roles). Browser keys (Ctrl+N/T/W/R/L/P, F5, F11, F12, Alt+letters) are never used.
 
 const F_KEYS = new Map([
-  ['F1', 'help'], ['F2', 'code'], ['F3', 'search'], ['F4', 'type'], ['F6', 'table'], ['F8', 'place'], ['F9', 'placeBill'], ['F10', 'bill'],
+  ['F1', 'help'], ['F2', 'code'], ['F3', 'search'], ['F4', 'type'], ['F6', 'table'], ['F7', 'hold'], ['F8', 'place'], ['F9', 'placeBill'], ['F10', 'bill'],
 ]);
 const CTRL_KEYS = new Map([['f', 'search'], ['b', 'bill'], ['arrowup', 'linePrev'], ['arrowdown', 'lineNext']]);
 const PLAIN_KEYS = new Map([
@@ -83,6 +83,7 @@ export function posShortcutList({ hasCodes, canTable, canType, canBill }) {
     ['+ / -', 'keys.qty'],
     ['Delete', 'keys.remove'],
     ['N', 'keys.note'],
+    ['F7', 'keys.hold'],
     ['F8 / Ctrl+Enter', 'keys.place'],
     canBill && ['F9 / Ctrl+Shift+Enter', 'keys.placeBill'],
     canBill && ['Shift+F9', 'keys.billOnly'],
