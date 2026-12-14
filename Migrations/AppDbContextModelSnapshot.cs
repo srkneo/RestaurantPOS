@@ -1216,6 +1216,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<decimal>("DeliveryCharge")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<decimal>("Discount")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -1271,6 +1275,10 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<bool>("OutsideGst")
                         .HasColumnType("boolean");
+
+                    b.Property<decimal>("PackingCharge")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("timestamp with time zone");
@@ -1416,6 +1424,10 @@ namespace RestaurantPOS.Migrations
                     b.Property<decimal>("Cgst")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("ChargeKind")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<decimal>("Discount")
                         .HasPrecision(12, 2)

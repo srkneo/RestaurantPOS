@@ -103,6 +103,11 @@ namespace POSSystem.Models
         public bool TakeawayEnabled { get; set; } = true;
         // DLV1a: the owner turns delivery orders on in Settings; off for every outlet type until then.
         public bool DeliveryEnabled { get; set; }
+        // CHG1a: rupees per order, 0 = off. Packing on takeaway and delivery; delivery charge on delivery only. Never on dine-in.
+        public const decimal MaxPackingCharge = 500m;
+        public const decimal MaxDeliveryCharge = 1000m;
+        public decimal PackingCharge { get; set; }
+        public decimal DeliveryCharge { get; set; }
         public OrderType DefaultOrderType { get; set; } = OrderType.DineIn;
         public bool KitchenScreenEnabled { get; set; } = true;
         // Simple counter (bakery, sweet shop): dine-in needs no table, takeaway needs no name, and the bill opens as soon as the order is placed.

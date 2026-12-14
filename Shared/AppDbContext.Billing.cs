@@ -28,7 +28,7 @@ namespace POSSystem.Data
                 b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
                 b.Property(x => x.Version).IsConcurrencyToken();
                 foreach (var money in new[] { nameof(Bill.ItemsTotal), nameof(Bill.Discount), nameof(Bill.TaxableValue), nameof(Bill.Cgst),
-                             nameof(Bill.Sgst), nameof(Bill.RoundOff), nameof(Bill.Total) })
+                             nameof(Bill.Sgst), nameof(Bill.RoundOff), nameof(Bill.Total), nameof(Bill.PackingCharge), nameof(Bill.DeliveryCharge) })
                     b.Property(money).HasPrecision(12, 2);
 
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.InvoiceNumber }).IsUnique();
