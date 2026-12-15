@@ -166,6 +166,7 @@ namespace POSSystem.Data
             ConfigureLoyalty(modelBuilder);
             ConfigureSecurityEvents(modelBuilder);
             ConfigureIntegrations(modelBuilder);
+            ConfigureMenuCards(modelBuilder);
 
             base.OnModelCreating(modelBuilder);
 

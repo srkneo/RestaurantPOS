@@ -81,6 +81,9 @@ namespace POSSystem.Models
 
         public int MaxItemQuantity { get; set; } = 99;
 
+        // MENU2a: the menu QR guests see (empty = every category). Set from the Menus section, not the settings page.
+        public int? DefaultMenuId { get; set; }
+
         // Size of dish names on the POS: small (long names fit), normal or large (easy to read from a distance).
         public string MenuTextSize { get; set; } = "normal";
 

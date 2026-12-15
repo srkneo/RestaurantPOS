@@ -83,6 +83,9 @@ uses Core -> Loyalty AppDbContext.Loyalty.cs LoyaltyMove
 uses Core -> Menu AppDbContext.Audit.cs MenuCategory
 uses Core -> Menu AppDbContext.Audit.cs MenuItem
 uses Core -> Menu AppDbContext.Combos.cs ComboPart
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCard
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCardCategory
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCategory
 uses Core -> Menu AppDbContext.MenuOptions.cs AddOnChoice
 uses Core -> Menu AppDbContext.MenuOptions.cs AddOnChoiceSizePrice
 uses Core -> Menu AppDbContext.MenuOptions.cs AddOnGroup
