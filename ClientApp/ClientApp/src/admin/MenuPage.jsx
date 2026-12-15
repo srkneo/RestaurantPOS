@@ -123,8 +123,8 @@ export default function MenuPage() {
     });
     setPhotoSearchOpen(false);
     setForm(item
-      ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece', shortCode: item.shortCode ?? '', outsideGst: !!item.outsideGst }
-      : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: newDishTaxRate ?? '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece', shortCode: '', outsideGst: false });
+      ? { name: item.name, categoryId: String(item.categoryId ?? ''), price: String(item.price), taxRate: String(item.taxRate), description: item.description ?? '', isVeg: item.isVeg, isAvailable: item.isAvailable, sortOrder: String(item.sortOrder), stationId: String(item.stationId ?? ''), sellUnit: item.sellUnit ?? 'piece', shortCode: item.shortCode ?? '', outsideGst: !!item.outsideGst, buyOneGetOne: !!item.buyOneGetOne }
+      : { name: '', categoryId: String(categories[0]?.id ?? ''), price: '', taxRate: newDishTaxRate ?? '5', description: '', isVeg: true, isAvailable: true, sortOrder: '0', stationId: '', sellUnit: 'piece', shortCode: '', outsideGst: false, buyOneGetOne: false });
     setDialog('item');
     // GST1a3b: a specified premises outlet (hotel room above Rs 7,500 a day) starts new dishes at 18% GST.
     if (!item && newDishTaxRate === null) {
@@ -316,6 +316,8 @@ export default function MenuPage() {
           shortCode: (form.shortCode ?? '').trim(),
           // GST1a3b: sent when ticked, or when the tick is taken off a dish outside GST (left out = keep).
           ...(form.outsideGst || current?.outsideGst ? { outsideGst: !!form.outsideGst } : {}),
+          // BOGO1b: sent when ticked, or when the tick is taken off a marked dish (left out = keep).
+          ...(form.buyOneGetOne || current?.buyOneGetOne ? { buyOneGetOne: !!form.buyOneGetOne } : {}),
         };
         res = current ? await send(`${API}/items/${current.id}`, 'PUT', body) : await send(`${API}/items`, 'POST', body);
       } else if (dialog === 'station') {
@@ -518,6 +520,7 @@ export default function MenuPage() {
                         <span>{item.name}</span>
                         {item.shortCode && <span className="badge text-bg-light border ms-1">{item.shortCode}</span>}
                         {item.outsideGst && <span className="badge text-bg-warning border ms-1">{t('menu.outsideGst.tag')}</span>}
+                        {item.buyOneGetOne && <span className="badge text-bg-success ms-1"><i className="fa-solid fa-tags me-1" aria-hidden="true" />{t('menu.bogo.tag')}</span>}
                       </td>
                       <td className="pos-menu-cat-cell" data-label={t('menu.category')}>{item.category}</td>
                       <td className="text-end text-nowrap" data-label={t('menu.price')}>{formatMoney(item.price)}</td>
@@ -653,8 +656,14 @@ export default function MenuPage() {
               aria-describedby={form.outsideGst ? 'item-outside-gst-hint' : undefined} />
             <label htmlFor="item-outside-gst" className="mb-0 fw-semibold">{t('menu.outsideGst')}</label>
           </div>
+          <div className="pos-check">
+            <input id="item-bogo" type="checkbox" className="form-check-input" checked={!!form.buyOneGetOne} onChange={set('buyOneGetOne')}
+              aria-describedby={form.buyOneGetOne ? 'item-bogo-hint' : undefined} />
+            <label htmlFor="item-bogo" className="mb-0 fw-semibold">{t('menu.bogo')}</label>
+          </div>
         </div>
         {form.outsideGst && <p id="item-outside-gst-hint" className="pos-hint mb-0">{t('menu.outsideGst.hint')}</p>}
+        {form.buyOneGetOne && <p id="item-bogo-hint" className="pos-hint mb-0">{t('menu.bogo.hint')}</p>}
         <Field id="item-shortcode" label={t('menu.shortCode')} error={errors.shortcode}>
           <input id="item-shortcode" className={`form-control${errors.shortcode ? ' is-invalid' : ''}`} maxLength={10} autoComplete="off" autoCapitalize="characters"
             aria-describedby="item-shortcode-hint" value={form.shortCode ?? ''} onChange={set('shortCode')} />

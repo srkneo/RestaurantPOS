@@ -1,5 +1,12 @@
 {
   "app.name": "AllInOne POS",
+  "bogo.button": "Buy 1 Get 1 ({count} free)",
+  "bogo.line": "Buy 1 Get 1",
+  "print.bogo": "Buy 1 Get 1",
+  "share.billBogo": "Buy 1 Get 1: -{amount}",
+  "menu.bogo": "Buy 1 Get 1",
+  "menu.bogo.tag": "Buy 1 Get 1",
+  "menu.bogo.hint": "On the bill, one tap makes every second piece of this dish (same size) free. Add-ons stay charged.",
   "comp.button": "Complimentary",
   "comp.title": "Complimentary dishes",
   "comp.help": "Free dishes are billed at 0 with no tax. The kitchen, stock and item counts still count them.",
