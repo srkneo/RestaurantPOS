@@ -61,7 +61,7 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
 - **Namespaces**: `POSSystem.Orders`, `POSSystem.Services`, `POSSystem.Models`, `POSSystem.Repositories`, `POSSystem.Dtos`, `POSSystem.Interfaces`, `POSSystem.Hubs` (`Modules/Orders/NOTES.md`).
 - **API paths**: `/api/orders`, `/api/tables`, `/api/qr`, `/api/admin/tables`.
 - **Main files**: `Modules/Orders/OrderService.cs` (MOVE1a `MoveItems`), `OpenItems.cs` (OPEN1a open items), `MergeSplit.cs`, `QrOrdering.cs`, `OrderEndpoints.cs` (`/api/orders/{id}/move-items`), `TableEndpoints.cs`, `TableBoard.cs`, `KitchenOrder.cs`.
-- **Screens**: `POSMenu.jsx` (`/pos`), `OrderHistory.jsx` (`/orders`), `KitchenDisplay.jsx` (`/kitchen`), `TokenDisplay.jsx` (`/tokens`), `WeightDialog.jsx`, `GuestOrderPage.jsx` (`/t/:token`), `TablesPage.jsx` (`/admin/tables`), `QrSheetPage.jsx` (`/admin/tables/qr`).
+- **Screens**: `POSMenu.jsx` (`/pos`), `OrderHistory.jsx` (`/orders`), `KitchenDisplay.jsx` (`/kitchen`), `TokenDisplay.jsx` (`/tokens`), `WeightDialog.jsx`, `GuestOrderPage.jsx` (`/t/:token`), `TablesPage.jsx` (`/admin/tables`), `QrSheetPage.jsx` (`/admin/tables/qr`), `MoveItemsDialog.jsx` (MOVE1b move items).
 - **Tests**: `OrderServiceTests.cs`, `OrderApiIntegrationTests.cs`, `MergeSplitTests.cs`, `MoveItemsTests.cs`, `TableTests.cs`, `TableCapabilityTests.cs`, `QrOrderingTests.cs`, `CounterOrderCompletionTests.cs`; Vitest `POSMenu.test.jsx`, `OrderHistory.test.jsx`, `KitchenDisplay.test.jsx`; Playwright `order-flow.spec.ts`, `orders.spec.ts`, `restaurant-smoke.spec.ts`.
 - **Keywords**: order, orders, kot, kitchen, token, tokens, table, tables, takeaway, dine-in, qr, merge, split, running tab, food delivered, handed over, pos, weight, how much.
 - **Watch out**:

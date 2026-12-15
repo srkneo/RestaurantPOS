@@ -165,6 +165,8 @@ Built as full code (v2.5-1V12b-MOVE1ab-move-items-server.txt): the answer is `{ 
 
 ## 13 MOVE1b: Move items (screens)
 
+Built as full code (v2.5-1V13-MOVE1b-move-items-screens.txt): `MoveItemsDialog.jsx` and `moveItems.js`; the POS button shows under the running-table note, the table view icon on running tables (waiters too). Paid tables that are not freed yet are not offered either.
+
 - POS on a running table: Move items opens a dialog: pick a KOT round or tick items with quantities, then the target table from the table grid (sections from TBL1). Table view: a move icon on running tables opens the same dialog.
 - Vitest: round pick moves all its lines; quantity cannot pass the line; billed tables not offered. E2E: move one round from table 1 to table 2 and both table amounts update. User guide 03.
 
