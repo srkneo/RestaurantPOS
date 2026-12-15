@@ -42,7 +42,7 @@ export default function MoveItemsDialog({ orderId, onClose, onMoved }) {
   }, [orderId]);
 
   useEffect(() => {
-    if (orderId) load();
+    if (orderId) void load();
   }, [orderId, load]);
 
   if (!orderId) return null;
