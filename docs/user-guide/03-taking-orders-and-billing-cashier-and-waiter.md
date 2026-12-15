@@ -145,6 +145,10 @@ AllInOne POS never adds a service charge to a bill, and no setting can switch on
 > 📷 Screenshot: bill dialog with payment methods and UPI QR
 > 
 
+## Split the bill between guests
+
+In the bill window tap **Split bill**. Choose **Equally** and type the number of people (2 to 20), or **By percent** and type percents like 60,40 (they must add up to 100). Tap **Show shares**: each share is in whole rupees and together they make the amount due (if something is already paid, only what is left is split). Tap **Paid in cash** or **Paid by UPI** on each share as the guest pays. The print button gives the guest a small slip for their share; it is not a tax invoice, the bill stays one invoice. When every share is paid the bill is Paid.
+
 ## Guest a few rupees short? (waive small change)
 
 Example: bill ₹398, guest has ₹395 and you have no coins. Record **Cash ₹395**. A button **Waive ₹3.00 small change** appears; tap it and the bill is Paid. The printed bill and GST do not change; the ₹3 shows as "Small change waived" in reports. The owner sets the limit (default ₹5) in Admin ▾ → Billing.
