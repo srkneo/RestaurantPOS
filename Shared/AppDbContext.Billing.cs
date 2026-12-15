@@ -28,7 +28,8 @@ namespace POSSystem.Data
                 b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
                 b.Property(x => x.Version).IsConcurrencyToken();
                 foreach (var money in new[] { nameof(Bill.ItemsTotal), nameof(Bill.Discount), nameof(Bill.TaxableValue), nameof(Bill.Cgst),
-                             nameof(Bill.Sgst), nameof(Bill.RoundOff), nameof(Bill.Total), nameof(Bill.PackingCharge), nameof(Bill.DeliveryCharge), nameof(Bill.ComplimentaryValue) })
+                             nameof(Bill.Sgst), nameof(Bill.RoundOff), nameof(Bill.Total), nameof(Bill.PackingCharge), nameof(Bill.DeliveryCharge), nameof(Bill.ComplimentaryValue),
+                             nameof(Bill.BuyOneGetOneValue) })
                     b.Property(money).HasPrecision(12, 2);
 
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.InvoiceNumber }).IsUnique();
@@ -43,7 +44,7 @@ namespace POSSystem.Data
                 b.Property(x => x.TenantId).HasDefaultValue(1);
                 b.Property(x => x.TaxRate).HasPrecision(5, 2);
                 foreach (var money in new[] { nameof(BillLine.UnitPrice), nameof(BillLine.Amount), nameof(BillLine.Discount),
-                             nameof(BillLine.TaxableValue), nameof(BillLine.Cgst), nameof(BillLine.Sgst) })
+                             nameof(BillLine.TaxableValue), nameof(BillLine.Cgst), nameof(BillLine.Sgst), nameof(BillLine.OfferDiscount) })
                     b.Property(money).HasPrecision(12, 2);
                 b.HasIndex(x => new { x.TenantId, x.BillId });
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);

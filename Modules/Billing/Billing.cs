@@ -80,6 +80,9 @@ namespace POSSystem.Models
         // COMP1a: menu value of the complimentary dishes on this bill (they are billed at 0) and why.
         public decimal ComplimentaryValue { get; set; }
         [MaxLength(100)] public string? ComplimentaryReason { get; set; }
+        // BOGO1a: buy one get one was applied (kept when more items come on the unpaid bill) and the value it took off.
+        public bool BuyOneGetOne { get; set; }
+        public decimal BuyOneGetOneValue { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }
@@ -142,6 +145,8 @@ namespace POSSystem.Models
         [MaxLength(20)] public string? ChargeKind { get; set; }
         // COMP1a: a complimentary dish (amount 0, no tax); item reports still count its quantity.
         public bool Complimentary { get; set; }
+        // BOGO1a: the part of Discount that is the buy one get one offer (the rest is this line's share of the bill discount).
+        public decimal OfferDiscount { get; set; }
     }
 
     // Last invoice number per outlet per financial year. Raised inside the same database transaction as the bill,

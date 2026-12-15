@@ -1177,6 +1177,13 @@ namespace RestaurantPOS.Migrations
                     b.Property<DateOnly>("BusinessDate")
                         .HasColumnType("date");
 
+                    b.Property<bool>("BuyOneGetOne")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("BuyOneGetOneValue")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<string>("BuyerAddress")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
@@ -1448,6 +1455,10 @@ namespace RestaurantPOS.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("OfferDiscount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<string>("Options")
                         .HasMaxLength(500)
@@ -2206,6 +2217,9 @@ namespace RestaurantPOS.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("BuyOneGetOne")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Category")
                         .IsRequired()
