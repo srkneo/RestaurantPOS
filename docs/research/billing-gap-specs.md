@@ -182,6 +182,8 @@ Built as full code (v2.5-1V14d-MENU2ad-several-menus-server.txt): menus are per 
 
 ## 15 MENU2b: Several menus (screens)
 
+Built as full code (v2.5-1V15-MENU2b-several-menus-screens.txt): the category ticks are inside each menu's form (`admin/MenusSection.jsx`), not in the category form. The POS loads every dish as before (so the saved menu works offline) and shows only the chosen menu's categories (`components/posMenus.js`).
+
 - Menu page: Menus section (add, rename, order, on/off) and menu ticks per category. POS: a menu drop-down at the top when the outlet has 2 or more active menus, remembered on the device.
 - Vitest: drop-down hidden with 0 or 1 menu; switching shows only that menu's categories. E2E: two menus, switch and add a dish from each. User guide 02 and 03.
 

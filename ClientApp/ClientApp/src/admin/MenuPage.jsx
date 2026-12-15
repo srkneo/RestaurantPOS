@@ -11,6 +11,7 @@ import ComboDialog from './ComboDialog';
 import AddOnGroupsDialog from './AddOnGroupsDialog';
 import RecipeDialog from './RecipeDialog';
 import StockLinkDialog from './StockLinkDialog';
+import MenusSection from './MenusSection';
 import PhotoSearchDialog from './PhotoSearchDialog';
 import PendingPhotoPreview from './PendingPhotoPreview';
 import { resizePhotoToJpeg, checkPhotoFile, pickPhotoFromTransfer } from './menuPhoto';
@@ -448,6 +449,8 @@ export default function MenuPage() {
               </div>
             )}
           </section>
+
+          <MenusSection categories={categories} />
 
           <section className="pos-card pos-menu-cats" aria-labelledby="menu-stations-title">
             <div className="d-flex justify-content-between align-items-center gap-2">

@@ -35,6 +35,10 @@ On a laptop the F-keys may need the **Fn** key; the Ctrl keys do the same. Butto
 
 Every key for every screen (windows, bill window, Orders page, Alt+P / O / K / R) and a printable cheat sheet: [Keyboard shortcuts](keyboard-shortcuts.md).
 
+## Choosing the menu
+
+If your business has two or more menus (for example Lunch and Bar), pick one in the **Menu** drop-down above the categories. Only that menu's dishes show. This till remembers your choice.
+
 ## Taking a dine-in order
 
 1. Order type: **Dine-in**.
