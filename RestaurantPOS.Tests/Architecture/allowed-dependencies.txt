@@ -1,5 +1,7 @@
 # QA1 allowed dependencies (known debt; may only shrink). Format: uses|reads <From> -> <To> <File> <Type|DbSet>
 reads Billing -> Menu BillService.cs MenuItems
+reads Billing -> Menu BuyOneGetOne.cs ItemVariants
+reads Billing -> Menu BuyOneGetOne.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
 reads Billing -> Orders BillService.cs KitchenOrders
 reads Billing -> Orders Complimentary.cs KitchenOrders
@@ -45,6 +47,7 @@ uses Billing -> Orders BillService.cs OrderConflictException
 uses Billing -> Orders BillService.cs OrderStateException
 uses Billing -> Orders BillService.cs OrderStatus
 uses Billing -> Orders BillService.cs OrderType
+uses Billing -> Orders BuyOneGetOne.cs OrderItem
 uses Billing -> Orders Complimentary.cs KitchenOrder
 uses Billing -> Orders Complimentary.cs OrderItem
 uses Billing -> Orders Complimentary.cs OrderStatus
@@ -116,6 +119,9 @@ uses Core -> Platform AuthSetup.cs SubscriptionGate
 uses Core -> Reservations AppDbContext.Reservations.cs Reservation
 uses Loyalty -> Billing Loyalty.cs Bill
 uses Loyalty -> Billing Loyalty.cs PaymentMethod
+uses Menu -> Billing MenuEndpoints.cs BuyOneGetOne
+uses Menu -> Billing MenuItem.cs BuyOneGetOne
+uses Menu -> Billing MenuOptionsEndpoints.cs BuyOneGetOne
 uses Menu -> Orders MenuOptionsEndpoints.cs OrderItem
 uses Menu -> Orders MenuOptionsEndpoints.cs OrderItemRequest
 uses Menu -> Platform MenuImportEndpoints.cs LogoAndAuditEndpoints

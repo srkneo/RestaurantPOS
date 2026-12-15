@@ -6,13 +6,14 @@ using POSSystem.Models;
 namespace POSSystem.Billing
 {
     public record BillLineInput(string Name, int Quantity, decimal UnitPrice, decimal TaxRate);
+    // BOGO1a: Offer is the part of Discount that is an offer such as buy one get one.
     public record BillLineResult(string Name, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
-        decimal TaxableValue, decimal Cgst, decimal Sgst);
+        decimal TaxableValue, decimal Cgst, decimal Sgst, decimal Offer = 0m);
     public record TaxSummaryRow(decimal TaxRate, decimal TaxableValue, decimal Cgst, decimal Sgst);
     // CHG1a: a packing or delivery charge on the bill (Kind is "Packing" or "Delivery").
     public record ChargeInput(string Kind, string Name, decimal Amount);
     public record BillTotals(IReadOnlyList<BillLineResult> Lines, decimal ItemsTotal, decimal Discount, decimal TaxableValue,
-        decimal Cgst, decimal Sgst, decimal RoundOff, decimal Total);
+        decimal Cgst, decimal Sgst, decimal RoundOff, decimal Total, decimal OfferTotal = 0m);
 
     // All bill money maths in one place. Amounts are rounded to paise (half away from zero), the total to whole rupees.
     public static class BillCalculator
@@ -20,20 +21,27 @@ namespace POSSystem.Billing
         public static decimal Paise(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
         // discount: rupees off the items total (before tax when prices exclude tax; off the price paid when they include it).
-        public static BillTotals Calculate(IReadOnlyList<BillLineInput> lines, TaxMode mode, bool pricesIncludeTax, decimal discount)
+        // BOGO1a: offers (one per line, optional) come off each line first; the discount is then shared over what is left.
+        public static BillTotals Calculate(IReadOnlyList<BillLineInput> lines, TaxMode mode, bool pricesIncludeTax, decimal discount,
+            IReadOnlyList<decimal>? offers = null)
         {
             if (lines.Count == 0) throw new ArgumentException("A bill needs at least one item.");
             var amounts = lines.Select(l => Paise(l.Quantity * l.UnitPrice)).ToList();
             var itemsTotal = amounts.Sum();
+            if (offers != null && offers.Count != lines.Count) throw new ArgumentException("Give one offer amount for each line.");
+            var lineOffers = amounts.Select((_, i) => offers == null ? 0m : Paise(offers[i])).ToList();
+            if (lineOffers.Where((o, i) => o < 0 || o > amounts[i]).Any()) throw new ArgumentException("An offer must be between 0 and its line.");
+            var afterOffers = amounts.Select((a, i) => a - lineOffers[i]).ToList();
+            var offerTotal = lineOffers.Sum();
             discount = Paise(discount);
-            if (discount < 0 || discount > itemsTotal) throw new ArgumentException("The discount must be between 0 and the items total.");
+            if (discount < 0 || discount > itemsTotal - offerTotal) throw new ArgumentException("The discount must be between 0 and the items total.");
 
-            var shares = ShareDiscount(amounts, discount);
+            var shares = ShareDiscount(afterOffers, discount);
             var results = new List<BillLineResult>();
             for (var i = 0; i < lines.Count; i++)
             {
                 var line = lines[i];
-                var net = amounts[i] - shares[i];
+                var net = afterOffers[i] - shares[i];
                 decimal taxable = net, cgst = 0m, sgst = 0m;
                 if (mode == TaxMode.Regular && line.TaxRate > 0)
                 {
@@ -51,7 +59,8 @@ namespace POSSystem.Billing
                         sgst = cgst;
                     }
                 }
-                results.Add(new BillLineResult(line.Name, line.Quantity, line.UnitPrice, line.TaxRate, amounts[i], shares[i], taxable, cgst, sgst));
+                results.Add(new BillLineResult(line.Name, line.Quantity, line.UnitPrice, line.TaxRate, amounts[i], lineOffers[i] + shares[i], taxable, cgst, sgst,
+                    lineOffers[i]));
             }
 
             var taxableTotal = results.Sum(r => r.TaxableValue);
@@ -59,7 +68,7 @@ namespace POSSystem.Billing
             var sgstTotal = results.Sum(r => r.Sgst);
             var beforeRounding = taxableTotal + cgstTotal + sgstTotal;
             var total = Math.Round(beforeRounding, 0, MidpointRounding.AwayFromZero);
-            return new BillTotals(results, itemsTotal, discount, taxableTotal, cgstTotal, sgstTotal, total - beforeRounding, total);
+            return new BillTotals(results, itemsTotal, discount, taxableTotal, cgstTotal, sgstTotal, total - beforeRounding, total, offerTotal);
         }
 
         // CHG1a: charges come after the discount (a discount never reduces them) and are taxed at the bill's GST rate as part
