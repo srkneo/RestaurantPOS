@@ -172,6 +172,8 @@ Built as full code (v2.5-1V13-MOVE1b-move-items-screens.txt): `MoveItemsDialog.j
 
 ## 14 MENU2a: Several menus in one outlet (server)
 
+Built as full code (v2.5-1V14d-MENU2ad-several-menus-server.txt): menus are per outlet, like categories (`MenuCard`, `MenuCardCategory`). `GET /api/menus` for the POS drop-down, `/api/admin/menus` (owner, manager) to add, change, delete and choose the default (`PUT /api/admin/menus/default`). `GET /api/menuitems` without `menuId` still returns every category. Not in the cloud menu sync yet.
+
 - New `Menus` (business level: Name 1-40, SortOrder, IsActive) and a link of categories to menus (a category can be in several menus). No menus = today's behaviour (all categories).
 - OutletSettings: `DefaultMenuId`. GET menu takes `menuId` and returns only that menu's categories and dishes; QR guests see the default menu.
 - Owner and manager create, rename, sort, turn off and delete menus (delete only removes the menu, never dishes or categories).
