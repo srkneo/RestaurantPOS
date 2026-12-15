@@ -7,6 +7,7 @@ import { useToast } from '../ui/ToastContext';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import DialogHeader from '../ui/DialogHeader';
 import BillDialog from './BillDialog';
+import MoveItemsDialog from './MoveItemsDialog';
 import ItemOptionsDialog from './ItemOptionsDialog';
 import StateMessage from '../ui/StateMessage';
 import Icon from '../ui/Icon';
@@ -89,6 +90,7 @@ const POSMenu = () => {
   const [editing, setEditing] = useState(null); // { id, tokenNumber, version }
   const [lastPlaced, setLastPlaced] = useState(null); // { id, tokenNumber } of the order just placed
   const [billOrderId, setBillOrderId] = useState(null);
+  const [moveOrderId, setMoveOrderId] = useState(null);
   // KEY1a: the order line picked with Ctrl+Up / Ctrl+Down, the F1 help window, key hints, the table number typed after F6.
   const [selectedLine, setSelectedLine] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -831,6 +833,11 @@ const POSMenu = () => {
                       : t('pos.tableName', { number: tableInfo.tableNumber })}
               </button>
               {tab && tab.status !== 'Billed' && <div className="pos-hint pos-tab-hint" role="status">{t('pos.tabOpen', { number: tab.tableNumber, token: tab.tokenNumber })}</div>}
+              {tab && tab.status !== 'Billed' && (
+                <button type="button" className="btn btn-outline-secondary btn-sm align-self-start" data-testid="pos-move-items" onClick={() => setMoveOrderId(tab.orderId)}>
+                  <Icon name="right-left" className="me-1" />{t('move.button')}
+                </button>
+              )}
               {tab && tab.status === 'Billed' && (
                 <div className="pos-hint pos-tab-hint text-warning-emphasis" role="status">{t('pos.tabBilledAdd', { number: tab.tableNumber, token: tab.tokenNumber })}</div>
               )}
@@ -1054,6 +1061,7 @@ const POSMenu = () => {
         onAdd={(m) => { addWeighed(weighing, m); setWeighing(null); }}
       />
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} />
+      <MoveItemsDialog orderId={moveOrderId} onClose={() => setMoveOrderId(null)} onMoved={refreshTables} />
       <ShortcutHelpDialog open={helpOpen} keys={shortcutKeys} hints={hints} onHints={toggleHints} onClose={() => setHelpOpen(false)} />
       <HeldOrdersDialog open={heldOpen} list={heldList} tables={tables} onResume={resumeHeld}
         onRemove={(held) => setHeldList(removeHeld(heldStore, held.id))} onClose={() => setHeldOpen(false)} />
