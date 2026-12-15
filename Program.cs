@@ -100,6 +100,7 @@ try
     app.MapStaffEndpoints();
     app.MapKitchenPairing();
     app.MapMenuEndpoints();
+    app.MapMenuCardEndpoints();
     app.MapMenuImportEndpoints();
     app.MapOrderEndpoints();
     app.MapTableEndpoints();

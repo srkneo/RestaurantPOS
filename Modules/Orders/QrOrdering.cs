@@ -76,6 +76,9 @@ namespace POSSystem.Orders
                 var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == table.TenantId);
                 var closed = await MenuHours.ClosedCategoryIds(db);
                 var items = (await menu.GetMenuItems()).Where(i => i.CategoryId == null || !closed.Contains(i.CategoryId.Value)).ToList();
+                // MENU2a: guests see the outlet's default menu (every category when there is none).
+                var onDefault = await MenuCards.DefaultCategoryIds(db);
+                if (onDefault != null) items = items.Where(i => i.CategoryId != null && onDefault.Contains(i.CategoryId.Value)).ToList();
                 var itemIds = items.Select(i => i.Id).ToList();
                 var options = await MenuOptions.ForItems(db, itemIds);
                 var includes = await Combos.IncludesFor(db, itemIds);
