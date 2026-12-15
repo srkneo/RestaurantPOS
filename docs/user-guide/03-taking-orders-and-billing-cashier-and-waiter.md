@@ -164,6 +164,7 @@ After payment the table shows **Paid**. Guests often stay and chat or order agai
 
 - **Edit or cancel** an order before the kitchen starts cooking (cancel needs a reason).
 - **Move table**: guests changed tables.
+- **Move items**: some guests moved, or a dish went to the wrong table. Choose a running table on the POS and tap **Move items**, or tap the arrows icon under the table in **Table view**. Pick one KOT round, or **Some items** with how many of each, then the table. A running table gets them as its next round; a free table gets a new token. The kitchen screen changes by itself and nothing is printed again. Tables whose bill is printed or paid are not offered. If everything moves, the old token closes with "Moved to table …".
 - **Merge**: two tables become one bill. **Split**: some items move to a new token billed separately.
 
 ## Waiters

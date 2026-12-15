@@ -24,6 +24,8 @@ export function groupTables(tables) {
 export const TILE_ACTIONS = [
   { key: 'view', icon: 'eye', label: 'tableView.viewOrder', roles: CAPTAIN_ROLES, when: ['Occupied', 'Billed'] },
   { key: 'print', icon: 'print', label: 'tableView.printBill', roles: POS_ROLES, when: ['Occupied'] },
+  // MOVE1b: a KOT round or some items to another table (not once the bill is printed).
+  { key: 'move', icon: 'right-left', label: 'tableView.moveItems', roles: CAPTAIN_ROLES, when: ['Occupied'] },
   { key: 'pay', icon: 'cash-register', label: 'tableView.takePayment', roles: POS_ROLES, when: ['Billed'] },
   { key: 'left', icon: 'right-from-bracket', label: 'pos.customerLeftAt', roles: CAPTAIN_ROLES, when: ['Paid'] },
 ];

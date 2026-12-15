@@ -2,7 +2,7 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBan, faBookOpen, faBuilding, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleQuestion, faEye, faGear, faHeadset,
-  faKey, faPen, faPrint, faReceipt, faRightFromBracket, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
+  faKey, faPen, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Font Awesome Free icons (icons CC BY 4.0, code MIT), listed on the About page. Only the icons named here are bundled.
@@ -26,6 +26,8 @@ const ICONS = {
   print: faPrint,
   receipt: faReceipt,
   'right-from-bracket': faRightFromBracket,
+  // MOVE1b: move items to another table.
+  'right-left': faRightLeft,
   'rotate-left': faRotateLeft,
   star: faStar,
   'trash-can': faTrashCan,
