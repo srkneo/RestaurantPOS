@@ -362,6 +362,155 @@ namespace POSSystem.Services
             return order;
         }
 
+        // MOVE1a: one KOT round or some items go to another table. They join that table's open order as a new round,
+        // or start a new order (new token) on a free table. The kitchen sees the change live; nothing is printed again.
+        // When nothing is left, the source order is closed with "Moved to table X" and its table is free.
+        public async Task<(KitchenOrder Source, KitchenOrder Target)> MoveItems(int id, POSSystem.Orders.MoveItemsRequest request)
+        {
+            var source = await _context.KitchenOrders.Include(o => o.Items).Include(o => o.Table).FirstOrDefaultAsync(o => o.Id == id)
+                ?? throw new KeyNotFoundException("Order not found.");
+            if (source.Version != request.Version) throw new OrderConflictException("This order was changed on another screen.");
+            if (source.OrderType != OrderType.DineIn || source.TableId == null) throw new ArgumentException("Only dine-in orders on a table can move items.");
+            if (source.Status is OrderStatus.Completed or OrderStatus.Cancelled) throw new OrderStateException("This order is closed.");
+            if (await _context.Bills.AnyAsync(b => b.KitchenOrderId == id && b.Status != BillStatus.Void))
+                throw new POSSystem.Billing.BilledOrderException("Bill printed: void the bill first to move items.");
+            if (source.TableId == request.TargetTableId) throw new ArgumentException("Choose another table.");
+            var table = await _context.RestaurantTables.FirstOrDefaultAsync(t => t.Id == request.TargetTableId && t.IsActive && t.OutletId == _context.CurrentOutletId)
+                ?? throw new ArgumentException("Choose a table that is in use.");
+
+            // What moves: a whole round, or the chosen quantities.
+            var hasLines = request.Lines is { Count: > 0 };
+            if (request.Round.HasValue == hasLines) throw new ArgumentException("Choose a KOT round or the items to move.");
+            var moving = new List<(OrderItem Item, int Quantity)>();
+            if (request.Round is int round)
+            {
+                moving = source.Items.Where(i => i.Round == round).Select(i => (i, i.Quantity)).ToList();
+                if (moving.Count == 0) throw new ArgumentException($"This order has no KOT round {round}.");
+            }
+            else
+            {
+                var lines = request.Lines!;
+                if (lines.Any(l => l.Quantity <= 0)) throw new ArgumentException("Each quantity must be at least 1.");
+                if (lines.Select(l => l.OrderItemId).Distinct().Count() != lines.Count) throw new ArgumentException("Each item can be chosen once.");
+                foreach (var line in lines)
+                {
+                    var item = source.Items.FirstOrDefault(i => i.Id == line.OrderItemId)
+                        ?? throw new ArgumentException("An item is not on this order any more. Open the order again.");
+                    if (line.Quantity > item.Quantity) throw new ArgumentException($"Only {item.Quantity} x {item.ItemName} on this order.");
+                    moving.Add((item, line.Quantity));
+                }
+            }
+
+            // Where it goes: the table's open order today, or a new order.
+            var outlet = await CurrentOutlet();
+            var settings = outlet?.GetSettings() ?? new OutletSettings();
+            var today = TodayFor(outlet);
+            var open = POSSystem.Orders.TableBoard.Open;
+            var target = await _context.KitchenOrders.Include(o => o.Items)
+                .Where(o => o.TableId == table.Id && o.BusinessDate == today && open.Contains(o.Status))
+                .OrderBy(o => o.Id).FirstOrDefaultAsync();
+            if (target == null && await _context.KitchenOrders.AnyAsync(o => o.TableId == table.Id && o.BusinessDate == today
+                && o.Status == OrderStatus.Completed && o.TableFreedAt == null))
+                throw new ArgumentException($"Table {table.TableNumber} is not free yet. Mark the guests as left first.");
+            if (target != null && await _context.Bills.AnyAsync(b => b.KitchenOrderId == target.Id && b.Status != BillStatus.Void))
+                throw new POSSystem.Billing.BilledOrderException($"Bill printed on table {table.TableNumber}: choose another table.");
+
+            var isNew = target == null;
+            int newRound;
+            if (target == null)
+            {
+                target = new KitchenOrder
+                {
+                    OrderType = OrderType.DineIn,
+                    TableId = table.Id,
+                    CustomerName = source.CustomerName,
+                    CustomerPhone = source.CustomerPhone,
+                    TakenBy = source.TakenBy,
+                    Status = source.Status,
+                    PreparingAt = source.PreparingAt,
+                    ReadyAt = source.ReadyAt,
+                    CalledAt = source.CalledAt,
+                    BusinessDate = today,
+                    ClientOrderId = Guid.NewGuid(),
+                    Version = 1,
+                };
+                newRound = 1;
+            }
+            else
+            {
+                newRound = target.Items.Count == 0 ? 1 : target.Items.Max(i => i.Round) + 1;
+                // The kitchen still has to finish what moved over.
+                if (Stage(source.Status) < Stage(target.Status))
+                {
+                    target.Status = source.Status;
+                    if (target.Status != OrderStatus.Ready)
+                    {
+                        target.ReadyAt = null;
+                        target.CalledAt = null;
+                    }
+                }
+                target.Version++;
+            }
+
+            foreach (var (item, quantity) in moving)
+            {
+                target.Items.Add(CopyLine(item, quantity, newRound));
+                if (quantity == item.Quantity)
+                {
+                    _context.OrderItems.Remove(item);
+                    source.Items.Remove(item);
+                }
+                else
+                {
+                    item.Quantity -= quantity;
+                }
+            }
+            if (isNew)
+            {
+                target.TokenNumber = await NextToken(today, settings.FirstToken);
+                _context.KitchenOrders.Add(target);
+            }
+
+            var closed = source.Items.Count == 0;
+            if (closed)
+            {
+                source.Status = OrderStatus.Cancelled;
+                source.CancelledAt = DateTime.UtcNow;
+                source.CancelReason = $"Moved to table {table.TableNumber}";
+            }
+            source.Version++;
+            _context.AuditLogs.Add(new AuditLog
+            {
+                TenantId = source.TenantId,
+                Action = "Move items",
+                EntityType = nameof(KitchenOrder),
+                EntityId = source.Id.ToString(),
+                Details = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    fromToken = source.TokenNumber,
+                    fromTable = source.Table?.TableNumber,
+                    toTable = table.TableNumber,
+                    round = request.Round,
+                    items = moving.Select(m => new { name = m.Item.ItemName, quantity = m.Quantity }).ToList(),
+                }),
+            });
+            await SaveChecked();
+            target.Table = table;
+
+            var group = _hubContext.Clients.Group($"tenant-{source.TenantId}");
+            await group.SendAsync(isNew ? "ReceiveNewOrder" : "OrderUpdated", target.ToDto());
+            if (closed)
+                // mergedInto keeps the kitchen screen from showing "cancelled": the food is still wanted, on the other token.
+                await group.SendAsync("OrderStatusChanged", new
+                {
+                    orderId = source.Id, tokenNumber = source.TokenNumber, status = source.Status.ToString(), version = source.Version,
+                    mergedInto = target.TokenNumber, movedTo = table.TableNumber,
+                });
+            else
+                await group.SendAsync("OrderUpdated", source.ToDto());
+            return (source, target);
+        }
+
         // Open order without a bill, at the version the screen saw.
         private async Task<KitchenOrder> LoadOpen(int id, int version)
         {
@@ -379,7 +528,7 @@ namespace POSSystem.Services
         {
             TenantId = item.TenantId, MenuItemId = item.MenuItemId, ItemName = item.ItemName, UnitPrice = item.UnitPrice,
             Quantity = quantity, Note = item.Note, VariantId = item.VariantId, AddOnIds = item.AddOnIds, Options = item.Options, Measure = item.Measure,
-            ChoiceIds = item.ChoiceIds,
+            ChoiceIds = item.ChoiceIds, IsOpenItem = item.IsOpenItem, Complimentary = item.Complimentary,
             StationId = item.StationId, StationName = item.StationName, Round = round, Includes = item.Includes,
         };
 

@@ -128,7 +128,8 @@ namespace POSSystem.Data
                         var waiterMay = InAny("waiter") && (path.Equals("/api/orders", StringComparison.OrdinalIgnoreCase)
                             || path.EndsWith("/add-items", StringComparison.OrdinalIgnoreCase)
                             || path.EndsWith("/items", StringComparison.OrdinalIgnoreCase)
-                            || path.EndsWith("/move", StringComparison.OrdinalIgnoreCase));
+                            || path.EndsWith("/move", StringComparison.OrdinalIgnoreCase)
+                            || path.EndsWith("/move-items", StringComparison.OrdinalIgnoreCase));
                         if (HttpMethods.IsPost(ctx.Request.Method) && !InAny("cashier", "manager", "admin") && !waiterMay) { ctx.Response.StatusCode = 403; return; }
                         if (HttpMethods.IsPut(ctx.Request.Method) && !InAny("kitchen", "manager", "admin")) { ctx.Response.StatusCode = 403; return; }
                     }

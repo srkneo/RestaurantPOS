@@ -128,6 +128,7 @@ uses Menu -> Platform MenuImportEndpoints.cs LogoAndAuditEndpoints
 uses Orders -> Billing OrderDtos.cs Complimentary
 uses Orders -> Billing OrderItem.cs Complimentary
 uses Orders -> Billing OrderService.cs BillStatus
+uses Orders -> Billing OrderService.cs Complimentary
 uses Orders -> Billing QrOrdering.cs BillStatus
 uses Orders -> Billing TableBoard.cs BillStatus
 uses Orders -> Menu OpenItems.cs MenuItem

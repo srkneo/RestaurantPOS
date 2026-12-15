@@ -59,6 +59,7 @@ namespace POSSystem.Billing
     public class BilledOrderException : OrderStateException
     {
         public BilledOrderException() : base("This order has a bill. Void the bill first to change the order.") { }
+        public BilledOrderException(string message) : base(message) { }
     }
 
     public class BillService

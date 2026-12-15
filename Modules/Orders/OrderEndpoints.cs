@@ -125,6 +125,18 @@ namespace POSSystem.Orders
                 await Change(() => orderService.MoveTable(id, request.TableId, request.Version), order => Results.Ok(order.ToDto())))
                 .WithName("MoveOrderTable").WithSummary("Move an open dine-in order to a free table").RequireCapability(Capabilities.Tables);
 
+            // MOVE1a: one KOT round or some items to another table (its open order, or a new order there).
+            app.MapPost("/api/orders/{id:int}/move-items", async (int id, MoveItemsRequest request, IOrderService orderService) =>
+            {
+                POSSystem.Models.KitchenOrder? source = null;
+                return await Change(async () =>
+                {
+                    var moved = await orderService.MoveItems(id, request);
+                    source = moved.Source;
+                    return moved.Target;
+                }, target => Results.Ok(new { source = source!.ToDto(), target = target.ToDto() }));
+            }).WithName("MoveOrderItems").WithSummary("Move a KOT round or some items of an order to another table").RequireCapability(Capabilities.Tables);
+
             app.MapPost("/api/orders/{id:int}/merge", async (int id, MergeOrderRequest request, IOrderService orderService) =>
                 await Change(() => orderService.MergeInto(id, request.FromOrderId, request.Version, request.FromVersion), order => Results.Ok(order.ToDto())))
                 .WithName("MergeOrders").WithSummary("Merge another open order (another table) into this one for one bill");
