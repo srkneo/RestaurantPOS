@@ -17,6 +17,7 @@ import { billKeyAction } from './dialogKeys';
 import { hintsOn } from './posKeys';
 import './posKeys.css';
 import ComplimentaryPanel, { canComplimentary } from './ComplimentaryPanel';
+import { bogoIds, bogoFreeCount } from './buyOneGetOne';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -66,6 +67,9 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [stage, setStage] = useState('loading'); // loading | create | pay | error
   // COMP1b: the complimentary panel is open (before Make bill, or on an unpaid bill with no payment yet).
   const [comping, setComping] = useState(false);
+  // BOGO1b: free pieces on the order (0 hides the Buy 1 Get 1 button) and whether it is pressed for this bill.
+  const [bogoFree, setBogoFree] = useState(0);
+  const [bogoOn, setBogoOn] = useState(false);
   const [bill, setBill] = useState(null);
   const [upiReady, setUpiReady] = useState(false);
   const [smallChangeLimit, setSmallChangeLimit] = useState(5);
@@ -149,6 +153,18 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
           order = null;
         }
         setOrderType(order?.orderType ?? null);
+        // BOGO1b: the dishes the owner marked come from the POS menu; a failed read only hides the button.
+        let free = 0;
+        if (Array.isArray(order?.items) && order.items.length > 0) {
+          try {
+            const menuRes = await fetch('/api/menuitems');
+            if (menuRes?.ok) free = bogoFreeCount(order.items, bogoIds(await menuRes.json()));
+          } catch {
+            free = 0;
+          }
+        }
+        setBogoFree(free);
+        if (free === 0) setBogoOn(false);
         setStage('create');
       } else if (billRes.ok) {
         showBill(await billRes.json());
@@ -250,6 +266,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
       body = discountMode === 'percent' ? { discountPercent: value } : { discountAmount: value };
     }
     if (discountPin && pin.trim()) body = { ...body, approverPin: pin.trim() };
+    if (bogoOn && bogoFree > 0) body = { ...body, applyBuyOneGetOne: true };
     // CHG1b: an empty field keeps the outlet's usual charge; 0 removes it from this bill.
     const chargeFields = [];
     if (orderType === 'Takeaway' || orderType === 'Delivery') chargeFields.push(['packingCharge', packingCharge, 500]);
@@ -572,6 +589,13 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 <div className="form-text">{t('bill.chargeHint')}</div>
               </div>
             )}
+            {/* BOGO1b: the owner's offer in one tap; the server works out the free pieces again when it makes the bill */}
+            {bogoFree > 0 && (
+              <button type="button" className={`btn ${bogoOn ? 'btn-success' : 'btn-outline-success'} align-self-start`} data-testid="bill-bogo"
+                aria-pressed={bogoOn} onClick={() => setBogoOn((on) => !on)}>
+                <i className="fa-solid fa-tags me-1" aria-hidden="true" />{t('bogo.button', { count: bogoFree })}
+              </button>
+            )}
             {/* COMP1b */}
             {canComplimentary(roles) && !comping && (
               <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
@@ -590,6 +614,9 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
           <>
             <div className="pos-bill-summary">
               <div><span>{t('bill.total')}</span><strong>{formatMoney(bill.total)}</strong></div>
+              {Number(bill.buyOneGetOneValue) > 0 && (
+                <div data-testid="bill-bogo-line"><span>{t('bogo.line')}</span><span>-{formatMoney(bill.buyOneGetOneValue)}</span></div>
+              )}
               {Number(bill.discount) > 0 && <div><span>{t('bill.discountGiven')}</span><span>{formatMoney(bill.discount)}</span></div>}
               {Number(bill.packingCharge) > 0 && <div data-testid="bill-packing-line"><span>{t('print.chargePacking')}</span><span>{formatMoney(bill.packingCharge)}</span></div>}
               {Number(bill.deliveryCharge) > 0 && <div data-testid="bill-delivery-line"><span>{t('print.chargeDelivery')}</span><span>{formatMoney(bill.deliveryCharge)}</span></div>}

@@ -101,6 +101,10 @@ export default function BillReceipt({
       <div className="receipt-line" />
       <div className="receipt-note" data-testid="bill-total-qty">{t('print.totalQty', { count: totalQty(bill.lines) })}</div>
       <div className="receipt-row"><span>{t('print.subtotal')}</span><span>{money(bill.itemsTotal)}</span></div>
+      {/* BOGO1b: the free pieces come off before the bill discount */}
+      {Number(bill.buyOneGetOneValue) > 0 && (
+        <div className="receipt-row" data-testid="bill-bogo-row"><span>{t('print.bogo')}</span><span>-{money(bill.buyOneGetOneValue)}</span></div>
+      )}
       {Number(bill.discount) > 0 && <div className="receipt-row"><span>{t('print.discount')}</span><span>-{money(bill.discount)}</span></div>}
       {/* COMP1b: the menu value given free, not part of the total */}
       {Number(bill.complimentaryValue) > 0 && (

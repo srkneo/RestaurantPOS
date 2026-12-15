@@ -51,6 +51,8 @@ export function billWhatsAppUrl(bill, t, feedbackLink = null, billLink = null) {
     const item = line.chargeKind ? t(`print.charge${line.chargeKind}`) : line.itemName;
     lines.push(t('share.billLine', { qty: line.quantity, item, amount: formatMoney(line.amount) }));
   });
+  // BOGO1b: the free pieces, before the bill discount.
+  if (Number(bill.buyOneGetOneValue) > 0) lines.push(t('share.billBogo', { amount: formatMoney(bill.buyOneGetOneValue) }));
   if (Number(bill.discount) > 0) lines.push(t('share.billDiscount', { amount: formatMoney(bill.discount) }));
   // COMP1b: the value given free, with its reason.
   if (Number(bill.complimentaryValue) > 0) lines.push(t('share.billComplimentary', { amount: formatMoney(bill.complimentaryValue), reason: bill.complimentaryReason ?? '' }));
