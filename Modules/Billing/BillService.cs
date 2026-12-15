@@ -14,7 +14,7 @@ using POSSystem.Platform;
 namespace POSSystem.Billing
 {
     public record BillLineDto(string ItemName, int Quantity, decimal UnitPrice, decimal TaxRate, decimal Amount, decimal Discount,
-        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null, string? ChargeKind = null, bool Complimentary = false);
+        decimal TaxableValue, decimal Cgst, decimal Sgst, string? Options = null, string? ChargeKind = null, bool Complimentary = false, decimal OfferDiscount = 0m);
     public record PaymentDto(int Id, string Method, decimal Amount, decimal? Tendered, decimal? Change, string? Reference, DateTime ReceivedAt);
     public record StoreOnBill(string RestaurantName, string OutletName, string? Address, string? Phone, string? Gstin, string? Fssai, string? Footer,
         string? Header = null);
@@ -27,13 +27,15 @@ namespace POSSystem.Billing
         DateTime? CreditedAt = null, string? VoidApprovedBy = null, string? ShareToken = null,
         string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
         string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null,
-        string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m, decimal ComplimentaryValue = 0m, string? ComplimentaryReason = null);
+        string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m, decimal ComplimentaryValue = 0m, string? ComplimentaryReason = null,
+        decimal BuyOneGetOneValue = 0m);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
     // CHG1a: PackingCharge and DeliveryCharge change (or with 0 remove) the outlet's charge on this one bill.
+    // BOGO1a: ApplyBuyOneGetOne makes half (rounded down) of each marked dish free; a discount then applies to what is left.
     public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null,
-        decimal? PackingCharge = null, decimal? DeliveryCharge = null);
+        decimal? PackingCharge = null, decimal? DeliveryCharge = null, bool ApplyBuyOneGetOne = false);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
         int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null,
@@ -150,9 +152,12 @@ namespace POSSystem.Billing
                     taxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
-            var discount = DiscountOf(request, itemsTotal);
-            if (checkDiscount != null && discount > 0 && itemsTotal > 0) await checkDiscount(discount * 100m / itemsTotal);
-            var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount);
+            // BOGO1a: an owner-set offer, so the cashier limit below only looks at the discount on what is left after it.
+            var offers = request.ApplyBuyOneGetOne ? await BuyOneGetOne.OffersFor(_db, ordered) : new decimal[ordered.Count];
+            var leftAfterOffers = itemsTotal - offers.Sum();
+            var discount = DiscountOf(request, leftAfterOffers);
+            if (checkDiscount != null && discount > 0 && leftAfterOffers > 0) await checkDiscount(discount * 100m / leftAfterOffers);
+            var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount, offers);
             var charges = ChargesFor(order.OrderType, settings, request.PackingCharge, request.DeliveryCharge);
             var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, taxMode, settings.PricesIncludeTax);
 
@@ -177,6 +182,8 @@ namespace POSSystem.Billing
                 Sgst = charged.Sgst,
                 RoundOff = charged.RoundOff,
                 Total = charged.Total,
+                BuyOneGetOne = request.ApplyBuyOneGetOne,
+                BuyOneGetOneValue = totals.OfferTotal,
                 PackingCharge = charges.Where(c => c.Kind == PackingKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 DeliveryCharge = charges.Where(c => c.Kind == DeliveryKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 OrderLabel = order.OrderType switch
@@ -204,6 +211,7 @@ namespace POSSystem.Billing
                     TenantId = _db.CurrentTenantId,
                     Options = ordered[n].Options,
                     Complimentary = ordered[n].Complimentary,
+                    OfferDiscount = l.Offer,
                     ItemName = l.Name,
                     Quantity = l.Quantity,
                     UnitPrice = l.UnitPrice,
@@ -249,7 +257,9 @@ namespace POSSystem.Billing
                     bill.TaxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
-            var totals = BillCalculator.Calculate(inputs, bill.TaxMode, bill.PricesIncludeTax, Math.Min(bill.Discount, itemsTotal));
+            // BOGO1a: a bill made with buy one get one keeps it for the new items too.
+            var offers = bill.BuyOneGetOne ? await BuyOneGetOne.OffersFor(db, ordered) : new decimal[ordered.Count];
+            var totals = BillCalculator.Calculate(inputs, bill.TaxMode, bill.PricesIncludeTax, Math.Min(bill.Discount, itemsTotal - offers.Sum()), offers);
 
             db.BillLines.RemoveRange(bill.Lines);
             bill.Lines = totals.Lines.Select((l, n) => new BillLine
@@ -257,6 +267,7 @@ namespace POSSystem.Billing
                 TenantId = bill.TenantId,
                 Options = ordered[n].Options,
                 Complimentary = ordered[n].Complimentary,
+                OfferDiscount = l.Offer,
                 ItemName = l.Name,
                 Quantity = l.Quantity,
                 UnitPrice = l.UnitPrice,
@@ -273,6 +284,7 @@ namespace POSSystem.Billing
             foreach (var chargeLine in ChargeBillLines(chargeLines, charges, bill.TenantId)) bill.Lines.Add(chargeLine);
             bill.ItemsTotal = totals.ItemsTotal;
             bill.Discount = totals.Discount;
+            bill.BuyOneGetOneValue = totals.OfferTotal;
             bill.TaxableValue = charged.TaxableValue;
             bill.Cgst = charged.Cgst;
             bill.Sgst = charged.Sgst;
@@ -571,13 +583,14 @@ namespace POSSystem.Billing
             b.VoidReason, b.VoidedAt, b.PrintCount, b.Version,
             new StoreOnBill(b.RestaurantName, b.OutletName, b.Address, b.Phone, b.Gstin, b.Fssai, b.Footer, b.Header),
             b.Lines.OrderBy(l => l.Id).Select(l => new BillLineDto(l.ItemName, l.Quantity, l.UnitPrice, l.TaxRate, l.Amount, l.Discount,
-                l.TaxableValue, l.Cgst, l.Sgst, l.Options, l.ChargeKind, l.Complimentary)).ToList(),
+                l.TaxableValue, l.Cgst, l.Sgst, l.Options, l.ChargeKind, l.Complimentary, l.OfferDiscount)).ToList(),
             b.TaxMode == TaxMode.Regular ? BillCalculator.TaxSummary(b.Lines) : Array.Empty<TaxSummaryRow>(),
             PaidOf(b), DueOf(b), b.PaidAt,
             b.Payments.OrderBy(p => p.Id).Select(p => new PaymentDto(p.Id, p.Method.ToString(), p.Amount, p.Tendered, p.Change, p.Reference, p.ReceivedAt)).ToList(),
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
-            b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge, b.ComplimentaryValue, b.ComplimentaryReason);
+            b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge, b.ComplimentaryValue, b.ComplimentaryReason,
+            b.BuyOneGetOneValue);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

@@ -139,6 +139,8 @@ Built as full code (v2.5-1V09-COMP1b-complimentary-screens.txt): the Complimenta
 
 ## 10 BOGO1a: Buy one get one (server)
 
+Built as full code (v2.5-1V10-BOGO1a-buy-one-get-one-server.txt): `MenuItem.BuyOneGetOne` (menu form, POS menu as `buyOneGetOne`), `CreateBillRequest.ApplyBuyOneGetOne`. Lines of the same dish and size count together; the free pieces go to the first lines. The free price is the size price (or the dish price), never more than the price sold at. Weighed, open and complimentary lines never count. The bill keeps `BuyOneGetOne`, `BuyOneGetOneValue` and each line's `OfferDiscount` (the line's `Discount` is the offer plus its share of the bill discount); an unpaid bill that takes more items keeps the offer. The day report has `BuyOneGetOneValue`. Not yet: the cloud menu sync does not carry the mark.
+
 - MenuItem: `BuyOneGetOne` (bool, owner and manager set it on the menu form).
 - CreateBillRequest: `ApplyBuyOneGetOne`. For each eligible dish (same item and same size), half the quantity rounded down is free: shown as a "Buy 1 Get 1" discount on those lines. Add-on prices are not made free.
 - It is an owner-set offer, so the cashier discount limit and PIN do not apply to it. A bill discount, if any, applies to what is left after it. Tax on the value after both.

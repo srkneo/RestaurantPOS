@@ -53,6 +53,8 @@ namespace POSSystem.Models
         public bool IsDeleted { get; set; }
         // OPEN1a: the one hidden "Open item" of an outlet (stored as deleted, so menus never show it).
         public bool IsOpenItem { get; set; }
+        // BOGO1a: buy one get one; the owner or a manager ticks it on the menu form, the cashier applies it on the bill.
+        public bool BuyOneGetOne { get; set; }
     }
 
     public class MenuCategory : TenantEntity

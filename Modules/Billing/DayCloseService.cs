@@ -29,7 +29,8 @@ namespace POSSystem.Billing
         int VoidCount, decimal VoidTotal, IReadOnlyList<VoidedBillDto> VoidedBills, IReadOnlyList<ShiftDto> Shifts,
         IReadOnlyList<CreditNoteSummaryDto> CreditNotes, decimal CreditTaxable, decimal CreditCgst, decimal CreditSgst, decimal CreditTotal,
         decimal NetSales, decimal TipTotal = 0m, decimal ExpenseTotal = 0m, decimal ExpenseFromTill = 0m,
-        int FeedbackCount = 0, decimal? FeedbackAverage = null, decimal PackingCharges = 0m, decimal DeliveryCharges = 0m, decimal ComplimentaryValue = 0m);
+        int FeedbackCount = 0, decimal? FeedbackAverage = null, decimal PackingCharges = 0m, decimal DeliveryCharges = 0m, decimal ComplimentaryValue = 0m,
+        decimal BuyOneGetOneValue = 0m);
 
     // Till shifts (open with float, cash in/out, close with count) and the end-of-day (Z) report.
     public class DayCloseService
@@ -220,7 +221,9 @@ namespace POSSystem.Billing
                 bills.SelectMany(b => b.Lines).Where(l => l.ChargeKind == POSSystem.Billing.BillService.PackingKind).Sum(l => l.Amount),
                 bills.SelectMany(b => b.Lines).Where(l => l.ChargeKind == POSSystem.Billing.BillService.DeliveryKind).Sum(l => l.Amount),
                 // COMP1a: the menu value given free, kept apart from sales and discounts.
-                bills.Sum(b => b.ComplimentaryValue));
+                bills.Sum(b => b.ComplimentaryValue),
+                // BOGO1a: the value of the free pieces, kept apart from the bill discount.
+                bills.Sum(b => b.BuyOneGetOneValue));
         }
     }
 }
