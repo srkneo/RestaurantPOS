@@ -29,6 +29,7 @@ import { getPrinter } from '../print/printerSetting';
 import PrinterSetupBanner from '../print/PrinterSetupBanner';
 import PrinterStatusChip from '../print/PrinterStatusChip';
 import { deliveryMobile, deliveryReady } from './deliveryRules';
+import { itemsOfMenu, pickMenu, readMenuChoice, saveMenuChoice } from './posMenus';
 
 const MAX_QTY = 99;
 
@@ -55,6 +56,9 @@ const POSMenu = () => {
   const editId = searchParams.get('edit');
 
   const [menuItems, setMenuItems] = useState([]);
+  // MENU2b: menus of the outlet (Lunch, Bar) and the one chosen on this device.
+  const [menuCards, setMenuCards] = useState({ menus: [], defaultMenuId: null });
+  const [menuChoice, setMenuChoice] = useState(readMenuChoice);
   const [tables, setTables] = useState([]);
   const [loadState, setLoadState] = useState('loading');
   const [offlineSince, setOfflineSince] = useState(null); // set when the menu comes from this till's saved copy
@@ -594,21 +598,39 @@ const POSMenu = () => {
     navigate('/pos');
   };
 
-  const hasFavorites = useMemo(() => menuItems.some((i) => i.isFavorite), [menuItems]);
+  // MENU2b: the menu drop-down shows with two or more menus turned on; a failed load just means no drop-down.
+  useEffect(() => {
+    let live = true;
+    fetch('/api/menus')
+      .then((r) => (r?.ok ? r.json() : null))
+      .then((d) => { if (live && Array.isArray(d?.menus)) setMenuCards(d); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const chosenMenu = pickMenu(menuCards.menus, menuChoice, menuCards.defaultMenuId);
+  const shownItems = useMemo(() => itemsOfMenu(menuItems, menuCards.menus, chosenMenu), [menuItems, menuCards, chosenMenu]);
+  const chooseMenu = (value) => {
+    const id = Number(value);
+    setMenuChoice(id);
+    saveMenuChoice(id);
+    setCategory(ALL);
+  };
+
+  const hasFavorites = useMemo(() => shownItems.some((i) => i.isFavorite), [shownItems]);
   const hasCodes = useMemo(() => menuItems.some((i) => i.shortCode), [menuItems]);
   const activeCategory = category === FAVOURITES && !hasFavorites ? ALL : category;
   const categories = useMemo(
-    () => [ALL, ...(hasFavorites ? [FAVOURITES] : []), ...new Set(menuItems.map((i) => i.category).filter(Boolean))],
-    [menuItems, hasFavorites],
+    () => [ALL, ...(hasFavorites ? [FAVOURITES] : []), ...new Set(shownItems.map((i) => i.category).filter(Boolean))],
+    [shownItems, hasFavorites],
   );
   const visibleItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = menuItems.filter((i) => (activeCategory === ALL || (activeCategory === FAVOURITES ? i.isFavorite : i.category === activeCategory))
+    const list = shownItems.filter((i) => (activeCategory === ALL || (activeCategory === FAVOURITES ? i.isFavorite : i.category === activeCategory))
       && (!q || i.name.toLowerCase().includes(q) || (i.shortCode ?? '').toLowerCase() === q));
     // SC1: a dish whose short code is exactly the search text comes first, then favourites.
     const exactCode = (i) => (q !== '' && (i.shortCode ?? '').toLowerCase() === q ? 1 : 0);
     return [...list].sort((a, b) => exactCode(b) - exactCode(a) || Number(!!b.isFavorite) - Number(!!a.isFavorite));
-  }, [menuItems, activeCategory, search]);
+  }, [shownItems, activeCategory, search]);
 
   const qtyOf = (id) => cart.filter((l) => l.id === id).reduce((sum, l) => sum + l.quantity, 0);
   const itemCount = cart.reduce((sum, l) => sum + l.quantity, 0);
@@ -891,6 +913,14 @@ const POSMenu = () => {
         {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
         {loadState === 'ready' && (
           <>
+            {chosenMenu != null && (
+              <div className="d-flex align-items-center gap-2 mb-2">
+                <label htmlFor="pos-menu-card" className="form-label mb-0"><Icon name="book-open" className="me-1" />{t('pos.menu')}</label>
+                <select id="pos-menu-card" className="form-select form-select-sm w-auto" value={chosenMenu} onChange={(e) => chooseMenu(e.target.value)}>
+                  {menuCards.menus.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </div>
+            )}
             <div className="pos-chips" role="group" aria-label={t('pos.categories')}>
               {categories.map((c) => (
                 <button key={c} type="button" className="pos-chip" aria-pressed={activeCategory === c} onClick={() => setCategory(c)}>
