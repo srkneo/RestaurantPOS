@@ -30,7 +30,7 @@ export default function ComplimentaryPanel({ orderId, needsPin, onDone, onCancel
 
   useEffect(() => {
     let active = true;
-    (async () => {
+    void (async () => {
       try {
         const res = await fetch(`/api/orders/${orderId}`);
         const order = res.ok ? await res.json() : null;
