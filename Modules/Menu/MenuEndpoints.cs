@@ -29,11 +29,15 @@ namespace POSSystem.Menu
         public static WebApplication MapMenuEndpoints(this WebApplication app)
         {
             // POS: items that can be sold right now.
-            app.MapGet("/api/menuitems", async (IMenuItemService menuItemService, AppDbContext db) =>
+            app.MapGet("/api/menuitems", async (int? menuId, IMenuItemService menuItemService, AppDbContext db) =>
             {
+                // MENU2a: with menuId only that menu's categories; an unknown or turned-off menu is 404.
+                HashSet<int>? inMenu = null;
+                if (menuId is int chosen && (inMenu = await MenuCards.CategoryIdsFor(db, chosen)) == null) return Results.NotFound();
                 // Time-based menu: items of a category outside its serving hours are not offered right now.
                 var closed = await MenuHours.ClosedCategoryIds(db);
-                var items = (await menuItemService.GetMenuItems()).Where(i => i.CategoryId == null || !closed.Contains(i.CategoryId.Value)).ToList();
+                var items = (await menuItemService.GetMenuItems()).Where(i => i.CategoryId == null || !closed.Contains(i.CategoryId.Value))
+                    .Where(i => inMenu == null || (i.CategoryId != null && inMenu.Contains(i.CategoryId.Value))).ToList();
                 var itemIds = items.Select(i => i.Id).ToList();
                 var options = await MenuOptions.ForItems(db, itemIds);
                 var includes = await Combos.IncludesFor(db, itemIds);

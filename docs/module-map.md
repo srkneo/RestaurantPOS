@@ -46,8 +46,8 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
 
 - **Purpose**: Categories, dishes, sell units (piece/kg/litre), favourites, combos, sizes/add-ons, kitchen stations, AI/file menu scan and CSV import.
 - **Namespaces**: `POSSystem.Menu`, `POSSystem.Models`, `POSSystem.Repositories`, `POSSystem.Services`, `POSSystem.Interfaces` (`Modules/Menu/NOTES.md`).
-- **API paths**: `/api/menuitems`, `/api/admin/menu`, `/api/stations`.
-- **Main files**: `Modules/Menu/MenuScan.cs`, `MenuOptionsEndpoints.cs`, `MenuEndpoints.cs`, `MenuImportEndpoints.cs`, `Combos.cs`, `StationEndpoints.cs`.
+- **API paths**: `/api/menuitems` (`?menuId=` MENU2a), `/api/menus`, `/api/admin/menu`, `/api/admin/menus`, `/api/stations`.
+- **Main files**: `Modules/Menu/MenuScan.cs`, `MenuOptionsEndpoints.cs`, `MenuEndpoints.cs`, `MenuImportEndpoints.cs`, `Combos.cs`, `StationEndpoints.cs`, `MenuCards.cs` (MENU2a several menus).
 - **Screens**: `MenuPage.jsx` (`/admin/menu`), `MenuScanPage.jsx` (`/admin/menu/scan`), `MenuOptionsDialog.jsx`, `ComboDialog.jsx`, `ItemOptionsDialog.jsx`.
 - **Tests**: `OrderAndMenuTests.cs`, `MenuOptionsTests.cs`, `ComboTests.cs`, `MenuFavoriteTests.cs`, `MenuImportTests.cs`, `StationTests.cs`; Vitest `MenuPage.test.jsx`, `ComboDialog.test.jsx`, `MenuOptionsDialog.test.jsx`; Playwright `menu-19.spec.ts`, `fav1-favourites.spec.ts`.
 - **Keywords**: menu, dish, dishes, item, items, category, categories, favourite, favorite, combo, combos, size, extra, add-on, price, station, menu scan, sell by weight, portion.

@@ -83,6 +83,10 @@ uses Core -> Loyalty AppDbContext.Loyalty.cs LoyaltyMove
 uses Core -> Menu AppDbContext.Audit.cs MenuCategory
 uses Core -> Menu AppDbContext.Audit.cs MenuItem
 uses Core -> Menu AppDbContext.Combos.cs ComboPart
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCard
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCardCategory
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCards
+uses Core -> Menu AppDbContext.MenuCards.cs MenuCategory
 uses Core -> Menu AppDbContext.MenuOptions.cs AddOnChoice
 uses Core -> Menu AppDbContext.MenuOptions.cs AddOnChoiceSizePrice
 uses Core -> Menu AppDbContext.MenuOptions.cs AddOnGroup
@@ -134,6 +138,7 @@ uses Orders -> Billing TableBoard.cs BillStatus
 uses Orders -> Menu OpenItems.cs MenuItem
 uses Orders -> Menu QrOrdering.cs Combos
 uses Orders -> Menu QrOrdering.cs IMenuItemService
+uses Orders -> Menu QrOrdering.cs MenuCards
 uses Orders -> Menu QrOrdering.cs MenuHours
 uses Orders -> Menu QrOrdering.cs MenuOptions
 uses Orders -> Menu QrOrdering.cs MenuPhotos
