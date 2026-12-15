@@ -148,6 +148,8 @@ Built as full code (v2.5-1V10-BOGO1a-buy-one-get-one-server.txt): `MenuItem.BuyO
 
 ## 11 BOGO1b: Buy one get one (screens)
 
+Built as full code (v2.5-1V11-BOGO1b-buy-one-get-one-screens.txt): the one-tap Buy 1 Get 1 button is in the bill window, where the bill is made (the offer is chosen when the bill is made, like the discount), shown only when the order has a marked dish, with the free count. Menu form tick and list tag; bill window, printed bill and WhatsApp lines.
+
 - Menu form tick "Buy 1 Get 1". POS: a BOGO button, shown only when the order has an eligible dish, with the count of free items; the bill window line "Buy 1 Get 1: -Rs X".
 - Vitest: button hidden with no eligible dish; free count correct. E2E: 2 eligible pizzas billed with one free. User guide 02 and 03.
 

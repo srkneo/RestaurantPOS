@@ -112,6 +112,10 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 2. Discount (optional): amount or %. Above the cashier limit a manager enters their **PIN**.
 3. Tap **Make bill** – you get a numbered GST bill. **Print bill** it (on Android with **Open ESC/POS Print Service** chosen under **Orders ▾ → Printer**, it prints directly to your Bluetooth thermal printer without opening the print window).
 
+## Buy 1 Get 1
+
+When the order has a dish the owner marked **Buy 1 Get 1**, the bill window shows a **Buy 1 Get 1 (N free)** button before **Make bill**. Press it (it turns green) and then **Make bill**. The bill, the print and the WhatsApp bill show "Buy 1 Get 1: -₹X". Half of each marked dish of the same size, rounded down, is free; extras stay charged. A discount you give as well comes off what is left. The offer is the owner's, so it needs no manager PIN. More items added to the same unpaid bill keep the offer. Press the button again before **Make bill** to leave the offer out.
+
 ## Complimentary (free) dishes
 
 To give a dish free, open the bill window (**Bill & pay**) and press **Complimentary**. Tick the dishes, or **Whole order**, type a reason (for example "Birthday guest") and press **Make complimentary**. A cashier also types a manager PIN. Free dishes print at 0 with "(Free)", with no tax, and the bill shows "Complimentary: ₹X (reason)". A whole free order gives a bill of 0 that is already paid. You can do this before the bill is made, or on an unpaid bill before any payment; after a payment it is refused. Mark dishes free last: changing the order's dishes afterwards takes the free mark off, so mark them again. The kitchen, stock and item counts still count free dishes, and the day report shows the complimentary value apart from sales.
