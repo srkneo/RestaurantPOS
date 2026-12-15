@@ -8,4 +8,7 @@ namespace POSSystem.Orders
     public record SplitLine(int OrderItemId, int Quantity);
 
     public record SplitOrderRequest(List<SplitLine>? Lines, int Version);
+
+    // MOVE1a: move one KOT round (Round) or some items (Lines) of a dine-in order to another table.
+    public record MoveItemsRequest(int TargetTableId, int Version, int? Round, List<SplitLine>? Lines);
 }

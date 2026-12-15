@@ -155,6 +155,8 @@ Built as full code (v2.5-1V11-BOGO1b-buy-one-get-one-screens.txt): the one-tap B
 
 ## 12 MOVE1a: Move a KOT round or some items to another table (server)
 
+Built as full code (v2.5-1V12b-MOVE1ab-move-items-server.txt): the answer is `{ source, target }`. A new order on a free table copies the customer, the waiter and the kitchen stage; joining a busy table keeps the slower kitchen stage. Order lines now keep the open item and free dish marks when they move (also for merge and split).
+
 - POST `/api/orders/{id}/move-items` with `TargetTableId`, `Version`, and either `Round` (move that whole KOT round) or `Lines` (order item id and quantity).
 - If the target table has an open order, the items join it as a new round; otherwise a new dine-in order (new token) is made on the target table. The kitchen screen gets the change live; no KOT reprint.
 - Moving every item leaves the source order empty: it is closed with the reason "Moved to table X" and its table becomes free.
