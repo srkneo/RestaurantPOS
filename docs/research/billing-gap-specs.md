@@ -189,6 +189,8 @@ Built as full code (v2.5-1V15-MENU2b-several-menus-screens.txt): the category ti
 
 ## 16 SPLIT2a: Split payment equally or by percent (server)
 
+Built as full code (v2.5-1V16b-SPLIT2ab-bill-shares-server.txt) in `Modules/Billing/BillShares.cs`. Two choices made in the code: when the amount due has paise, the paise go on share 1; and a split that would leave a share under 1 rupee is refused (400). Waiters and the kitchen cannot split (403). No database change.
+
 - The bill stays one GST invoice (item split to a new token stays as today). New: GET `/api/bills/{id}/shares?parts=N` (2-20) or `?percents=60,40` (2-10 parts, whole numbers, adding to 100).
 - Shares are in whole rupees and add up exactly to the amount still due; the remainder goes to the first shares (100 in 3 = 34, 33, 33).
 - Each share is paid as a normal payment (cash or UPI) through the existing payments endpoint. A share slip print (not a tax invoice: "Share 2 of 3 of bill INV-..") is available.
