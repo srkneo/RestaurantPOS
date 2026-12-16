@@ -198,6 +198,8 @@ Built as full code (v2.5-1V16b-SPLIT2ab-bill-shares-server.txt) in `Modules/Bill
 
 ## 17 SPLIT2b: Split payment (screens)
 
+Built as full code (v2.5-1V17b-SPLIT2bb-bill-shares-screens.txt) in `components/SplitSharesPanel.jsx`. The share slip opens in a small print window from the bill window (no new print page).
+
 - Bill window: Split button with Equally (number of people) or By percent; each share shows its amount, a Paid in cash / Paid by UPI button and a print slip button; the bill is Paid when all shares are paid.
 - Vitest: shares shown add up; percent form error when not 100. E2E: 3-way equal split paid in cash, UPI and cash. User guide 03.
 

@@ -18,6 +18,7 @@ import { hintsOn } from './posKeys';
 import './posKeys.css';
 import ComplimentaryPanel, { canComplimentary } from './ComplimentaryPanel';
 import { bogoIds, bogoFreeCount } from './buyOneGetOne';
+import SplitSharesPanel from './SplitSharesPanel';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -690,6 +691,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
             {bill.status === 'Unpaid' && due > 0 && (
               <>
+                <SplitSharesPanel key={bill.id} bill={bill} busy={busy} onConflict={load}
+                  onPaid={(data) => { showBill(data); onChanged?.(); if (data.status === 'Paid') showToast(t('bill.paidToast', { number: data.invoiceNumber })); }} />
                 <div className="pos-bill-choices" role="group" aria-label={t('bill.method')}>
                   {METHODS.map((m) => (
                     <button key={m} type="button" className="pos-chip" aria-pressed={method === m} onClick={() => setMethod(m)}>{t(`bill.method.${m}`)}</button>
