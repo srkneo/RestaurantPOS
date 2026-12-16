@@ -220,6 +220,8 @@ Built as full code (v2.5-1V19-CATD1b-category-discount-screens.txt): the categor
 
 ## 20 CPN1a: Coupon codes and customer group discounts (server)
 
+Built as full code in two parts. v2.5-1V20-CPN1a1-offers-admin-server.txt: `Modules/Billing/Offers.cs` with `Coupon` and `CustomerGroup` (migration AddOffers), `Customer.GroupId`, and `/api/offers` for coupons (add, change, turn off; no delete, so used counts stay), groups (add, change, delete) and putting a guest in a group (`PUT /api/offers/guests/{id}/group`). Managers and owners manage them; `GET /api/offers/guest-group?phone=` is open to the till. The new capability `offers` is in the capability list but not yet in any outlet type preset: which outlet types get it is the owner's decision, so businesses made from a preset have it off until it is switched on.
+
 - Coupons (business level): Code (3-20 letters and digits, unique per business, case does not matter), Percent or Amount, MinBill, MaxDiscount, ValidFrom, ValidTo, MaxUses (empty = no limit), Active. Owner and manager manage them.
 - Customer groups (business level): Name (1-40) and DiscountPercent (0-50); a loyalty guest can be in one group. Only guests who gave consent (loyalty Customer) can be grouped.
 - CreateBillRequest: `CouponCode`. A bill has one discount: manual, coupon, or the guest's group (the group discount is filled in when the guest is on the order and can be removed). Two at once 400. Owner-set offers skip the cashier limit.
