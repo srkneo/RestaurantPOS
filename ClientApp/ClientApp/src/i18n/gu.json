@@ -1,5 +1,11 @@
 {
   "app.name": "AllInOne POS",
+  "catDisc.on": "છૂટ શેના પર",
+  "catDisc.wholeBill": "આખું બિલ",
+  "catDisc.reason": "કારણ (કેટેગરી છૂટ માટે જરૂરી)",
+  "catDisc.reasonNeeded": "કેટેગરી છૂટ માટે 3 થી 100 અક્ષરનું કારણ લખો.",
+  "catDisc.line": "છૂટ ({name})",
+  "catDisc.linePercent": "છૂટ ({name} {percent}%)",
   "split.button": "બિલ વહેંચો",
   "split.close": "વહેંચવાનું બંધ કરો",
   "split.equal": "સરખું",

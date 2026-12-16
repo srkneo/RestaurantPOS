@@ -18,6 +18,7 @@ import { hintsOn } from './posKeys';
 import './posKeys.css';
 import ComplimentaryPanel, { canComplimentary } from './ComplimentaryPanel';
 import { bogoIds, bogoFreeCount } from './buyOneGetOne';
+import { billCategories, discountLabel } from './categoryDiscount';
 import SplitSharesPanel from './SplitSharesPanel';
 
 export const METHODS = ['Cash', 'Upi'];
@@ -79,6 +80,10 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [feedbackLink, setFeedbackLink] = useState(null);
   const [discountMode, setDiscountMode] = useState('none'); // none | percent | amount
   const [discountValue, setDiscountValue] = useState('');
+  // CATD1b: '' = whole bill, or the id of a category on this order; a category discount needs a reason.
+  const [discountCats, setDiscountCats] = useState([]);
+  const [discountOn, setDiscountOn] = useState('');
+  const [discountReason, setDiscountReason] = useState('');
   const [method, setMethod] = useState('Cash');
   const [amount, setAmount] = useState('');
   const [tendered, setTendered] = useState('');
@@ -156,15 +161,21 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
         setOrderType(order?.orderType ?? null);
         // BOGO1b: the dishes the owner marked come from the POS menu; a failed read only hides the button.
         let free = 0;
+        let cats = [];
         if (Array.isArray(order?.items) && order.items.length > 0) {
           try {
             const menuRes = await fetch('/api/menuitems');
-            if (menuRes?.ok) free = bogoFreeCount(order.items, bogoIds(await menuRes.json()));
+            if (menuRes?.ok) {
+              const menu = await menuRes.json();
+              free = bogoFreeCount(order.items, bogoIds(menu));
+              cats = billCategories(order.items, menu);
+            }
           } catch {
             free = 0;
           }
         }
         setBogoFree(free);
+        setDiscountCats(cats);
         if (free === 0) setBogoOn(false);
         setStage('create');
       } else if (billRes.ok) {
@@ -265,6 +276,11 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
       const value = parseAmount(discountValue);
       if (Number.isNaN(value) || value < 0) { setError(t('bill.badDiscount')); return; }
       body = discountMode === 'percent' ? { discountPercent: value } : { discountAmount: value };
+      if (discountOn) {
+        const reason = discountReason.trim();
+        if (reason.length < 3 || reason.length > 100) { setError(t('catDisc.reasonNeeded')); return; }
+        body = { ...body, discountCategoryId: Number(discountOn), discountReason: reason };
+      }
     }
     if (discountPin && pin.trim()) body = { ...body, approverPin: pin.trim() };
     if (bogoOn && bogoFree > 0) body = { ...body, applyBuyOneGetOne: true };
@@ -562,6 +578,21 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               <div>
                 <label htmlFor="bill-discount" className="form-label">{t(`bill.discountValue.${discountMode}`)}</label>
                 <input id="bill-discount" className="form-control" inputMode="decimal" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} />
+                {discountCats.length > 0 && (
+                  <>
+                    <label htmlFor="bill-discount-on" className="form-label mt-2">{t('catDisc.on')}</label>
+                    <select id="bill-discount-on" className="form-select" value={discountOn} onChange={(e) => setDiscountOn(e.target.value)}>
+                      <option value="">{t('catDisc.wholeBill')}</option>
+                      {discountCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </>
+                )}
+                {discountOn && (
+                  <>
+                    <label htmlFor="bill-discount-reason" className="form-label mt-2">{t('catDisc.reason')}</label>
+                    <input id="bill-discount-reason" className="form-control" maxLength={100} autoComplete="off" value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} />
+                  </>
+                )}
               </div>
             )}
             {discountPin && (
@@ -618,7 +649,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               {Number(bill.buyOneGetOneValue) > 0 && (
                 <div data-testid="bill-bogo-line"><span>{t('bogo.line')}</span><span>-{formatMoney(bill.buyOneGetOneValue)}</span></div>
               )}
-              {Number(bill.discount) > 0 && <div><span>{t('bill.discountGiven')}</span><span>{formatMoney(bill.discount)}</span></div>}
+              {Number(bill.discount) > 0 && <div data-testid="bill-discount-line"><span>{discountLabel(bill, t, 'bill.discountGiven')}</span><span>{formatMoney(bill.discount)}</span></div>}
               {Number(bill.packingCharge) > 0 && <div data-testid="bill-packing-line"><span>{t('print.chargePacking')}</span><span>{formatMoney(bill.packingCharge)}</span></div>}
               {Number(bill.deliveryCharge) > 0 && <div data-testid="bill-delivery-line"><span>{t('print.chargeDelivery')}</span><span>{formatMoney(bill.deliveryCharge)}</span></div>}
               {Number(bill.complimentaryValue) > 0 && (

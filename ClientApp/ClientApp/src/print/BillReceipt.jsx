@@ -2,6 +2,7 @@ import React from 'react';
 import { useCapabilities } from '../CapabilityContext';
 import { printT, money, billDateTime, halfRate, lineParts, totalQty, paidLabel } from './printText';
 import './print.css';
+import { discountLabel } from '../components/categoryDiscount';
 
 // The printed bill. Everything comes from the saved bill, so a reprint always matches the original.
 export default function BillReceipt({
@@ -105,7 +106,7 @@ export default function BillReceipt({
       {Number(bill.buyOneGetOneValue) > 0 && (
         <div className="receipt-row" data-testid="bill-bogo-row"><span>{t('print.bogo')}</span><span>-{money(bill.buyOneGetOneValue)}</span></div>
       )}
-      {Number(bill.discount) > 0 && <div className="receipt-row"><span>{t('print.discount')}</span><span>-{money(bill.discount)}</span></div>}
+      {Number(bill.discount) > 0 && <div className="receipt-row" data-testid="receipt-discount"><span>{discountLabel(bill, t, 'print.discount')}</span><span>-{money(bill.discount)}</span></div>}
       {/* COMP1b: the menu value given free, not part of the total */}
       {Number(bill.complimentaryValue) > 0 && (
         <div className="receipt-row" data-testid="bill-comp-row"><span>{t('print.complimentary', { reason: bill.complimentaryReason ?? '' })}</span><span>{money(bill.complimentaryValue)}</span></div>

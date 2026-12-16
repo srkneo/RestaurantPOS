@@ -213,6 +213,8 @@ Built as full code (v2.5-1V18-CATD1a-category-discount-server.txt): `Modules/Bil
 
 ## 19 CATD1b: Category discount (screens)
 
+Built as full code (v2.5-1V19-CATD1b-category-discount-screens.txt): the category list comes from the order's dishes and the POS menu (`components/categoryDiscount.js`); the bill window and the printed bill show Discount (Drinks 10%).
+
 - Bill window discount area: "Whole bill" or a category pick, percent or amount, and a reason. Printed bill: "Discount (Drinks 10%): -Rs X".
 - Vitest: category list from the bill's lines only; reason required. E2E: 10% off drinks only. User guide 03.
 

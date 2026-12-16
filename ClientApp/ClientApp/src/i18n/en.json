@@ -1,5 +1,11 @@
 {
   "app.name": "AllInOne POS",
+  "catDisc.on": "Discount on",
+  "catDisc.wholeBill": "Whole bill",
+  "catDisc.reason": "Reason (needed for a category discount)",
+  "catDisc.reasonNeeded": "Write a reason of 3 to 100 characters for a category discount.",
+  "catDisc.line": "Discount ({name})",
+  "catDisc.linePercent": "Discount ({name} {percent}%)",
   "split.button": "Split bill",
   "split.close": "Close split",
   "split.equal": "Equally",
