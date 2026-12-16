@@ -22,8 +22,9 @@ namespace POSSystem.Billing
 
         // discount: rupees off the items total (before tax when prices exclude tax; off the price paid when they include it).
         // BOGO1a: offers (one per line, optional) come off each line first; the discount is then shared over what is left.
+        // CATD1a: discountOn (one flag per line, optional) limits the discount to the marked lines, such as one category.
         public static BillTotals Calculate(IReadOnlyList<BillLineInput> lines, TaxMode mode, bool pricesIncludeTax, decimal discount,
-            IReadOnlyList<decimal>? offers = null)
+            IReadOnlyList<decimal>? offers = null, IReadOnlyList<bool>? discountOn = null)
         {
             if (lines.Count == 0) throw new ArgumentException("A bill needs at least one item.");
             var amounts = lines.Select(l => Paise(l.Quantity * l.UnitPrice)).ToList();
@@ -34,9 +35,11 @@ namespace POSSystem.Billing
             var afterOffers = amounts.Select((a, i) => a - lineOffers[i]).ToList();
             var offerTotal = lineOffers.Sum();
             discount = Paise(discount);
-            if (discount < 0 || discount > itemsTotal - offerTotal) throw new ArgumentException("The discount must be between 0 and the items total.");
+            if (discountOn != null && discountOn.Count != lines.Count) throw new ArgumentException("Mark each line for the discount.");
+            var discountBase = afterOffers.Select((a, i) => discountOn == null || discountOn[i] ? a : 0m).ToList();
+            if (discount < 0 || discount > discountBase.Sum()) throw new ArgumentException("The discount must be between 0 and the items total.");
 
-            var shares = ShareDiscount(afterOffers, discount);
+            var shares = ShareDiscount(discountBase, discount);
             var results = new List<BillLineResult>();
             for (var i = 0; i < lines.Count; i++)
             {
