@@ -28,14 +28,15 @@ namespace POSSystem.Billing
         string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
         string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null,
         string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m, decimal ComplimentaryValue = 0m, string? ComplimentaryReason = null,
-        decimal BuyOneGetOneValue = 0m);
+        decimal BuyOneGetOneValue = 0m, string? DiscountCategoryName = null, decimal? DiscountCategoryPercent = null, string? DiscountReason = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
     // CHG1a: PackingCharge and DeliveryCharge change (or with 0 remove) the outlet's charge on this one bill.
     // BOGO1a: ApplyBuyOneGetOne makes half (rounded down) of each marked dish free; a discount then applies to what is left.
     public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null,
-        decimal? PackingCharge = null, decimal? DeliveryCharge = null, bool ApplyBuyOneGetOne = false);
+        decimal? PackingCharge = null, decimal? DeliveryCharge = null, bool ApplyBuyOneGetOne = false,
+        int? DiscountCategoryId = null, string? DiscountReason = null);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
         int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null,
@@ -156,9 +157,15 @@ namespace POSSystem.Billing
             // BOGO1a: an owner-set offer, so the cashier limit below only looks at the discount on what is left after it.
             var offers = request.ApplyBuyOneGetOne ? await BuyOneGetOne.OffersFor(_db, ordered) : new decimal[ordered.Count];
             var leftAfterOffers = itemsTotal - offers.Sum();
-            var discount = DiscountOf(request, leftAfterOffers);
-            if (checkDiscount != null && discount > 0 && leftAfterOffers > 0) await checkDiscount(discount * 100m / leftAfterOffers);
-            var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount, offers);
+            // CATD1a: a discount on one category is worked out on that category's value and shared only over its lines.
+            var category = await CategoryDiscount.For(_db, request, ordered);
+            var discountBase = category == null ? leftAfterOffers : CategoryDiscount.ValueOf(inputs, offers, category.Lines);
+            if (category != null && request.DiscountAmount > discountBase)
+                throw new ArgumentException($"The discount is more than the {category.Name} dishes on this bill ({discountBase.ToString("0.00", CultureInfo.InvariantCulture)}).");
+            var discount = DiscountOf(request, discountBase);
+            if (category != null && discount <= 0) throw new ArgumentException("Give the category discount in percent or rupees.");
+            if (checkDiscount != null && discount > 0 && discountBase > 0) await checkDiscount(discount * 100m / discountBase);
+            var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount, offers, category?.Lines);
             var charges = ChargesFor(order.OrderType, settings, request.PackingCharge, request.DeliveryCharge);
             var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, taxMode, settings.PricesIncludeTax);
 
@@ -185,6 +192,10 @@ namespace POSSystem.Billing
                 Total = charged.Total,
                 BuyOneGetOne = request.ApplyBuyOneGetOne,
                 BuyOneGetOneValue = totals.OfferTotal,
+                DiscountCategoryId = category?.Id,
+                DiscountCategoryName = category?.Name,
+                DiscountCategoryPercent = category != null ? request.DiscountPercent : null,
+                DiscountReason = category?.Reason,
                 PackingCharge = charges.Where(c => c.Kind == PackingKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 DeliveryCharge = charges.Where(c => c.Kind == DeliveryKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 OrderLabel = order.OrderType switch
@@ -260,7 +271,10 @@ namespace POSSystem.Billing
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
             // BOGO1a: a bill made with buy one get one keeps it for the new items too.
             var offers = bill.BuyOneGetOne ? await BuyOneGetOne.OffersFor(db, ordered) : new decimal[ordered.Count];
-            var totals = BillCalculator.Calculate(inputs, bill.TaxMode, bill.PricesIncludeTax, Math.Min(bill.Discount, itemsTotal - offers.Sum()), offers);
+            // CATD1a: a category discount stays on its category's lines when more items come.
+            var discountOn = bill.DiscountCategoryId is { } discountCategory ? await CategoryDiscount.LinesOf(db, ordered, discountCategory) : null;
+            var discountRoom = discountOn == null ? itemsTotal - offers.Sum() : CategoryDiscount.ValueOf(inputs, offers, discountOn);
+            var totals = BillCalculator.Calculate(inputs, bill.TaxMode, bill.PricesIncludeTax, Math.Min(bill.Discount, discountRoom), offers, discountOn);
 
             db.BillLines.RemoveRange(bill.Lines);
             bill.Lines = totals.Lines.Select((l, n) => new BillLine
@@ -591,7 +605,7 @@ namespace POSSystem.Billing
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
             b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge, b.ComplimentaryValue, b.ComplimentaryReason,
-            b.BuyOneGetOneValue);
+            b.BuyOneGetOneValue, b.DiscountCategoryName, b.DiscountCategoryPercent, b.DiscountReason);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

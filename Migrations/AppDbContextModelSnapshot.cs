@@ -1239,6 +1239,21 @@ namespace RestaurantPOS.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<int?>("DiscountCategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DiscountCategoryName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("DiscountCategoryPercent")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("DiscountReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<int>("FinancialYear")
                         .HasColumnType("integer");
 

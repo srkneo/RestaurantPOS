@@ -2,6 +2,8 @@
 reads Billing -> Menu BillService.cs MenuItems
 reads Billing -> Menu BuyOneGetOne.cs ItemVariants
 reads Billing -> Menu BuyOneGetOne.cs MenuItems
+reads Billing -> Menu CategoryDiscount.cs MenuCategories
+reads Billing -> Menu CategoryDiscount.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
 reads Billing -> Orders BillService.cs KitchenOrders
 reads Billing -> Orders Complimentary.cs KitchenOrders
@@ -48,6 +50,7 @@ uses Billing -> Orders BillService.cs OrderStateException
 uses Billing -> Orders BillService.cs OrderStatus
 uses Billing -> Orders BillService.cs OrderType
 uses Billing -> Orders BuyOneGetOne.cs OrderItem
+uses Billing -> Orders CategoryDiscount.cs OrderItem
 uses Billing -> Orders Complimentary.cs KitchenOrder
 uses Billing -> Orders Complimentary.cs OrderItem
 uses Billing -> Orders Complimentary.cs OrderStatus

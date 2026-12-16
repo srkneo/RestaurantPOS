@@ -83,6 +83,11 @@ namespace POSSystem.Models
         // BOGO1a: buy one get one was applied (kept when more items come on the unpaid bill) and the value it took off.
         public bool BuyOneGetOne { get; set; }
         public decimal BuyOneGetOneValue { get; set; }
+        // CATD1a: the discount was given on one category only (copied when the bill is made, so a reprint never changes).
+        public int? DiscountCategoryId { get; set; }
+        [MaxLength(100)] public string? DiscountCategoryName { get; set; }
+        public decimal? DiscountCategoryPercent { get; set; }
+        [MaxLength(100)] public string? DiscountReason { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }
