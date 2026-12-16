@@ -205,6 +205,8 @@ Built as full code (v2.5-1V17b-SPLIT2bb-bill-shares-screens.txt) in `components/
 
 ## 18 CATD1a: Discount on one category only (server)
 
+Built as full code (v2.5-1V18-CATD1a-category-discount-server.txt): `Modules/Billing/CategoryDiscount.cs`, an optional per-line flag in `BillCalculator.Calculate`, and the bill keeps the category name, percent and reason (migration AddCategoryDiscount). When more items come on an unpaid bill, the rupee discount stays on that category's lines.
+
 - CreateBillRequest: `DiscountCategoryId` and `DiscountReason`. The discount (percent or amount) is shared only over that category's lines; the reason (3-100) is required for a category discount.
 - Same limits as the bill discount (cashier maximum percent, manager PIN above it), counted against that category's value.
 - Tests: only that category's lines get a discount share; tax after it; amount above the category's value 400; category not on the bill 400; another business's category 400; no reason 400; cashier over limit without PIN 403.
