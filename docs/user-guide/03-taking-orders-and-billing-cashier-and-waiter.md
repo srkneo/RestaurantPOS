@@ -116,6 +116,10 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 2. Discount (optional): amount or %. Above the cashier limit a manager enters their **PIN**.
 3. Tap **Make bill** – you get a numbered GST bill. **Print bill** it (on Android with **Open ESC/POS Print Service** chosen under **Orders ▾ → Printer**, it prints directly to your Bluetooth thermal printer without opening the print window).
 
+## Discount on one category (for example 10% off drinks)
+
+In the bill window choose **Percent off** or **Rupees off** and type the discount. Under **Discount on** pick a category of the dishes on this order instead of **Whole bill**, and write a reason (3 to 100 characters, for example Happy hour). Only that category's dishes get the discount, before GST. The printed bill shows **Discount (Drinks 10%)**. Your cashier discount limit counts on that category's value, so a manager PIN may be needed.
+
 ## Buy 1 Get 1
 
 When the order has a dish the owner marked **Buy 1 Get 1**, the bill window shows a **Buy 1 Get 1 (N free)** button before **Make bill**. Press it (it turns green) and then **Make bill**. The bill, the print and the WhatsApp bill show "Buy 1 Get 1: -₹X". Half of each marked dish of the same size, rounded down, is free; extras stay charged. A discount you give as well comes off what is left. The offer is the owner's, so it needs no manager PIN. More items added to the same unpaid bill keep the offer. Press the button again before **Make bill** to leave the offer out.
