@@ -106,6 +106,10 @@ namespace POSSystem.Services
                 throw new ArgumentException("Enter the customer's name for a takeaway order.");
             }
 
+            // GUEST1a: number of guests (dine-in only); the owner may make it required. QR orders from a guest's phone are not refused for it.
+            var guests = POSSystem.Orders.GuestRules.Check(orderType, orderRequest.Guests, settings,
+                fromQr: orderRequest.TakenBy == POSSystem.Orders.QrOrdering.TakenBy);
+
             var orderItems = await BuildItems(orderRequest.Items, settings);
             var businessDate = TodayFor(outlet);
 
@@ -116,6 +120,7 @@ namespace POSSystem.Services
                 CustomerName = customerName,
                 CustomerPhone = customerPhone,
                 DeliveryAddress = deliveryAddress,
+                Guests = guests,
                 Status = OrderStatus.Received,
                 Items = orderItems,
                 BusinessDate = businessDate,

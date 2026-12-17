@@ -10,6 +10,7 @@ reads Billing -> Menu CategoryDiscount.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
 reads Billing -> Orders BillService.cs KitchenOrders
 reads Billing -> Orders Complimentary.cs KitchenOrders
+reads Billing -> Orders GuestReport.cs KitchenOrders
 reads Billing -> Orders OfferDiscounts.cs KitchenOrders
 reads Billing -> Orders SalesReports.cs KitchenOrders
 reads Billing -> Orders Tips.cs KitchenOrders
@@ -67,6 +68,7 @@ uses Billing -> Orders Dues.cs IOrderService
 uses Billing -> Orders Dues.cs OrderConflictException
 uses Billing -> Orders Dues.cs OrderStatus
 uses Billing -> Orders GuestFeedback.cs OrderHub
+uses Billing -> Orders GuestReport.cs OrderType
 uses Billing -> Orders OfferDiscounts.cs KitchenOrder
 uses Core -> Billing AppDbContext.Audit.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs Bill

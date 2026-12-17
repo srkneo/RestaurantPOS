@@ -18,7 +18,8 @@ namespace POSSystem.Platform
         bool TakeawayNeedsName, int MaxItemQuantity, int FirstToken, bool KitchenScreenEnabled, string? MenuTextSize = null, bool? SimpleCounter = null,
         bool? AllowSupportAccess = null, bool? PayFirst = null, string? TokenSound = null, string? TokenVoiceLanguage = null,
         bool? ShowPosPhotos = null, int? ReadyTokenMinutes = null, string? TouchSize = null, int? LateAfterMinutes = null,
-        bool? DeliveryEnabled = null, decimal? PackingCharge = null, decimal? DeliveryCharge = null, decimal? OpenItemMaxPrice = null)
+        bool? DeliveryEnabled = null, decimal? PackingCharge = null, decimal? DeliveryCharge = null, decimal? OpenItemMaxPrice = null,
+        string? AskGuests = null)
     {
         private JsonElement? _quickAmountsKg;
         private JsonElement? _quickAmountsLitre;
@@ -121,6 +122,8 @@ namespace POSSystem.Platform
             if (dto.DeliveryCharge is < 0m or > OutletSettings.MaxDeliveryCharge) errors["deliverycharge"] = new[] { POSSystem.Billing.BillService.DeliveryRangeMessage };
             if (dto.OpenItemMaxPrice is < 1m or > OpenItems.HighestMaxPrice) errors["openitemmaxprice"] = new[] { "The open item limit must be from 1 to 100000." };
             if (dto.FirstToken is < 1 or > 9999) errors["firsttoken"] = new[] { "The first token must be from 1 to 9999." };
+            if (dto.AskGuests != null && !POSSystem.Orders.GuestRules.IsKnown(dto.AskGuests))
+                errors["askguests"] = new[] { POSSystem.Orders.GuestRules.BadSetting };
             if (dto.MenuTextSize != null && dto.MenuTextSize is not ("small" or "normal" or "large"))
                 errors["menutextsize"] = new[] { "Choose small, normal or large." };
             if (dto.TokenSound != null && dto.TokenSound is not ("off" or "chime" or "voice"))
@@ -193,7 +196,8 @@ namespace POSSystem.Platform
                 s.ReadyTokenMinutes is >= 1 and <= 240 ? s.ReadyTokenMinutes : 15,
                 s.TouchSize == "large" ? "large" : "normal",
                 s.LateAfterMinutes is >= 1 and <= 120 ? s.LateAfterMinutes : 15,
-                s.DeliveryEnabled, s.PackingCharge, s.DeliveryCharge, s.OpenItemMaxPrice)
+                s.DeliveryEnabled, s.PackingCharge, s.DeliveryCharge, s.OpenItemMaxPrice,
+                POSSystem.Orders.GuestRules.Mode(s))
             {
                 QuickAmountsKg = ToQuickElement(s.QuickAmountsKg),
                 QuickAmountsLitre = ToQuickElement(s.QuickAmountsLitre)
@@ -225,6 +229,7 @@ namespace POSSystem.Platform
             if (dto.PackingCharge is decimal packing) s.PackingCharge = POSSystem.Billing.BillCalculator.Paise(packing);
             if (dto.DeliveryCharge is decimal deliveryCharge) s.DeliveryCharge = POSSystem.Billing.BillCalculator.Paise(deliveryCharge);
             if (dto.OpenItemMaxPrice is decimal openMax) s.OpenItemMaxPrice = POSSystem.Billing.BillCalculator.Paise(openMax);
+            if (dto.AskGuests != null) s.AskGuests = dto.AskGuests;
             if (dto.HasQuickAmountsKg)
                 s.QuickAmountsKg = ParseQuickAmounts(dto.QuickAmountsKg).Values;
             if (dto.HasQuickAmountsLitre)

@@ -26,7 +26,8 @@ namespace POSSystem.Dtos
         string? TakenBy = null,
         DateTime? ReadyAt = null,
         DateTime? CalledAt = null,
-        string? DeliveryAddress = null);
+        string? DeliveryAddress = null,
+        int? Guests = null);
 
     public static class OrderMapping
     {
@@ -49,6 +50,7 @@ namespace POSSystem.Dtos
             o.TakenBy,
             o.ReadyAt,
             o.CalledAt,
-            o.DeliveryAddress);
+            o.DeliveryAddress,
+            o.Guests);
     }
 }
