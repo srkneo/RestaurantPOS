@@ -93,6 +93,9 @@ namespace POSSystem.Models
         // Loyalty points (v2.2), off until the owner turns it on: a guest earns 1 point for every this many rupees of a paid bill,
         // and a point is worth this many rupees when spent.
         public bool LoyaltyEnabled { get; set; }
+        // DUE1a: pay later (due) for regular guests; off until the owner turns it on. The most one guest can owe before a manager PIN is needed.
+        public bool DueEnabled { get; set; }
+        public decimal MaxDuePerGuest { get; set; } = 5000m;
         public decimal LoyaltyRupeesPerPoint { get; set; } = 100m;
         public decimal LoyaltyPointValue { get; set; } = 1m;
 

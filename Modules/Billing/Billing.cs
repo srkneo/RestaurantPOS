@@ -95,6 +95,13 @@ namespace POSSystem.Models
         public bool CouponUseCounted { get; set; }
         [MaxLength(40)] public string? CustomerGroupName { get; set; }
         public decimal? CustomerGroupPercent { get; set; }
+        // DUE1a: the bill is on due (pay later) for this loyalty guest. It stays Unpaid until the guest pays on a later day.
+        // DueAmount is what was left to pay when it went on due; DueBy is who put it on due, DueApprovedBy the manager above the limit.
+        public int? DueCustomerId { get; set; }
+        public DateTime? DueAt { get; set; }
+        public decimal? DueAmount { get; set; }
+        [MaxLength(256)] public string? DueBy { get; set; }
+        [MaxLength(256)] public string? DueApprovedBy { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }
