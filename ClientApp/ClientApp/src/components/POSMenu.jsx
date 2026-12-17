@@ -33,6 +33,8 @@ import { itemsOfMenu, pickMenu, readMenuChoice, saveMenuChoice } from './posMenu
 import GuestsField, { guestsProblem } from './GuestsField';
 import CustomerCard from './CustomerCard';
 import { mergeReorder } from './reorderCart';
+import AdvanceOrderButton from './AdvanceOrderButton';
+import AdvanceTodayChip from './AdvanceTodayChip';
 
 const MAX_QTY = 99;
 
@@ -843,6 +845,7 @@ const POSMenu = () => {
       <main className="pos-menu">
         <PrinterSetupBanner roles={userRoles} />
         <PrinterStatusChip />
+        <AdvanceTodayChip />
         {editing && (
           <div className="pos-editing" role="status">
             <span>{t('pos.editing', { token: editing.tokenNumber })}</span>
@@ -1064,6 +1067,11 @@ const POSMenu = () => {
             {directPrinter ? t('pos.printBillOnly') : t('pos.billOnly')}
             {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+F9</kbd>}
           </button>
+        )}
+        {/* ADV1b: book this cart for a later date and time */}
+        {!isWaiter && !editing && !tab && (
+          <AdvanceOrderButton orderType={orderType} customerName={customerName} customerPhone={customerPhone} deliveryAddress={deliveryAddress}
+            lines={lines} orderValue={total} hasOpen={hasOpenLines(cart)} disabled={placing || cart.length === 0} onBooked={resetOrder} />
         )}
         <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
           {t('pos.clearOrder')}

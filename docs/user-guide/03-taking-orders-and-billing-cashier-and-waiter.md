@@ -93,6 +93,16 @@ Order type **Takeaway**, enter the customer name (and phone if your settings ask
 
 The owner turns on **Delivery orders** in **Admin ▾ → Settings** (off until then). On the POS choose **Delivery** (or press **F4** until it is chosen), type the customer's **Mobile (10 digits)**, name and **Delivery address**, add dishes and place. When the mobile has ordered delivery before, its last address fills in by itself; change it if the customer moved. The KOT and the bill show the address, and the bill shows the mobile. Delivery orders have no table, so Move, Merge and Split are not offered; on the Orders page mark them **Sent out** when they leave.
 
+## Advance order (for a later date and time)
+
+When the owner has turned on **Advance orders** (Billing settings), the POS shows **Advance order** next to Clear for takeaway and delivery.
+
+1. Add the items, type the customer's name and 10-digit mobile (and the address for delivery).
+2. Tap **Advance order**, choose the date and time (at least 30 minutes ahead, up to 60 days), type the advance if the customer pays now and choose **Cash** or **UPI**.
+3. Tap **Book advance order**. Nothing goes to the kitchen yet; the order goes there by itself a little before the time.
+
+Open items can't be booked ahead. To change a booked order, cancel it on the Orders page and book again. When the bill is made, the advance is already on it as a payment.
+
 ## Hold an order
 
 A customer is still choosing and the next one is waiting? Press **Hold** (or **F7**). The order is put aside on this till and the POS is cleared. **Held (N)** lists the held orders with the time, type, table or name, item count and amount; **Resume** puts one back (an order already on the POS is held first), **Remove** deletes it. Up to 20 orders can be held on one till; they stay on that device only (they are not sent anywhere), and they work without internet. On resume the prices come from today's menu; a dish that is gone or not available is left out and named in a message. Orders already sent to the kitchen, and new rounds on a running table, cannot be held.

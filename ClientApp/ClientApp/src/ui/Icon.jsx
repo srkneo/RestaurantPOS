@@ -1,7 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBan, faBookOpen, faBuilding, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faHeadset,
+  faBan, faBookOpen, faBuilding, faCalendarDays, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faHeadset,
   faKey, faPen, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -10,6 +10,7 @@ const ICONS = {
   ban: faBan,
   'book-open': faBookOpen,
   building: faBuilding,
+  'calendar-days': faCalendarDays,
   'cash-register': faCashRegister,
   'circle-check': faCircleCheck,
   chair: faChair,
