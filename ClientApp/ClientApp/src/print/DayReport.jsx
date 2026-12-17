@@ -94,6 +94,15 @@ export default function DayReport({ report, lang = 'en', width = 80 }) {
         </>
       )}
 
+      {/* DUE1b: bills given on due today and dues collected today */}
+      {(Number(r.dueGiven ?? 0) > 0 || Number(r.dueCollected ?? 0) > 0) && (
+        <>
+          <div className="receipt-line" />
+          {Number(r.dueGiven ?? 0) > 0 && <Row label={t('print.dueGiven')} value={money(r.dueGiven)} />}
+          {Number(r.dueCollected ?? 0) > 0 && <Row label={t('print.dueCollected')} value={money(r.dueCollected)} />}
+        </>
+      )}
+
       {r.items.length > 0 && (
         <>
           <div className="receipt-line" />

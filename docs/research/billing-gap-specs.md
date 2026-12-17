@@ -252,6 +252,8 @@ Built as full code: v2.5-1V22-DUE1a-pay-later-server.txt. `Modules/Billing/Dues.
 - Bill window: Due button (needs a guest: search by phone or add with consent). Dues page (cashier and above): guests with dues, total, oldest; open a guest to see bills and collect (full or part).
 - Vitest: Due needs a guest; limit message shown. E2E: put a bill on due, collect it the next step, dues total back to 0. User guide 03 and 05.
 
+Built as full code: v2.5-1V23-DUE1b-pay-later-screens.txt. Bill window: `DueSection.jsx` shows the Due button only when the `due` capability is on and the owner turned pay later on; `DuePanel.jsx` finds the guest by mobile number or adds them with a consent tick, and asks for a manager PIN when the server says the limit is passed. Dues page `/dues` (cashier and above, menu Orders ▾ → Dues): guests, bills, total and oldest; Open shows the guest's bills, each with an amount (full due by default) and Cash or UPI. Owner settings card in Billing settings. Day report and its WhatsApp summary show Given on due and Due collected when not 0. The E2E checks the guest leaves the list, not a total of 0, because other tests share the database.
+
 ## 24 SETTLE1: Quick settle from the table view (screens only)
 
 - Table view: a Settle icon on tables whose bill is printed opens one dialog: amount due, Cash or UPI (Due when DUE1 is on), cash given with change, tip (when tips are on), and Settle. It records the payment(s) and tip with the existing endpoints; the table turns Paid.

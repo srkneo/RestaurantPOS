@@ -79,6 +79,14 @@ export const MODULES = [
       { path: '/admin/offers', roles: MENU_ROLES, label: 'nav.offers', load: () => import('../admin/OffersPage') },
     ],
   },
+  {
+    // DUE1b: guests who pay later, and collecting their dues.
+    id: 'dues',
+    capability: 'due',
+    routes: [
+      { path: '/dues', roles: POS_ROLES, label: 'nav.dues', load: () => import('../components/DuesPage') },
+    ],
+  },
 ];
 
 // Every module route with its module and capability.

@@ -21,6 +21,7 @@ import { bogoIds, bogoFreeCount } from './buyOneGetOne';
 import { billCategories, discountLabel } from './categoryDiscount';
 import BillOffers from './BillOffers';
 import SplitSharesPanel from './SplitSharesPanel';
+import DueSection from './DueSection';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -717,6 +718,12 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               <button type="button" className="btn btn-outline-secondary align-self-start" disabled={busy} onClick={waive}>
                 {t('bill.waive', { amount: formatMoney(due) })}
               </button>
+            )}
+
+            {/* DUE1b: pay later for a regular guest */}
+            {bill.status !== 'Void' && (
+              <DueSection bill={bill} due={due} isApprover={isApprover}
+                onDone={(data) => { showBill(data); onChanged?.(); showToast(t('due.done')); }} />
             )}
 
             {bill.status !== 'Void' && bill.customerPhone && (
