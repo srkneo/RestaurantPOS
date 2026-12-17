@@ -57,9 +57,11 @@ namespace RestaurantPOS.Tests
         {
             var ci = Repo(".github", "workflows", "ci.yml");
             var pull = ci.IndexOf("docker pull postgres:17-alpine", StringComparison.Ordinal);
-            var test = ci.IndexOf("dotnet test RestaurantPOS.Tests", StringComparison.Ordinal);
+            // CI4: the server tests run in rounds through scripts/test-rounds.sh.
+            var test = ci.IndexOf("bash scripts/test-rounds.sh", StringComparison.Ordinal);
             Assert.True(pull >= 0, "ci.yml must download postgres:17-alpine");
-            Assert.True(pull < test, "the image must be downloaded before dotnet test");
+            Assert.True(test >= 0, "ci.yml must run the server tests with scripts/test-rounds.sh");
+            Assert.True(pull < test, "the image must be downloaded before the tests");
             Assert.Contains("for i in 1 2 3", ci);
         }
 
