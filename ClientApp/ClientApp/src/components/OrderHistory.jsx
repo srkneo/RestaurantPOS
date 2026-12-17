@@ -4,6 +4,7 @@ import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import FormDialog from '../ui/FormDialog';
 import BillDialog from './BillDialog';
+import SettleDialog from './SettleDialog';
 import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import RowMenu from '../ui/RowMenu';
@@ -47,6 +48,7 @@ const OrderHistory = () => {
   const [cancelError, setCancelError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [billOrderId, setBillOrderId] = useState(null);
+  const [settleOrderId, setSettleOrderId] = useState(null);
   const [moving, setMoving] = useState(null);
   const [moveTables, setMoveTables] = useState([]);
   const [moveTo, setMoveTo] = useState('');
@@ -356,6 +358,10 @@ const OrderHistory = () => {
                         {order.status !== 'Cancelled' && (
                           <>
                             <button type="button" className="btn btn-primary btn-sm px-3" onClick={() => setBillOrderId(order.id)}>{t('bill.bill')}</button>
+                            {/* SETTLE1: the rider is back with the money; the window says if there is no bill yet or it is paid. */}
+                            {order.orderType === 'Delivery' && (
+                              <button type="button" className="btn btn-outline-success btn-sm px-3" onClick={() => setSettleOrderId(order.id)}>{t('settle.settle')}</button>
+                            )}
                             {showKitchenOrTokens && (
                               <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => printDocument({ kind: 'kot', id: order.id, showToast, t })}>{t('bill.kot')}</button>
                             )}
@@ -418,6 +424,7 @@ const OrderHistory = () => {
         )}
       </FormDialog>
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} onChanged={load} />
+      <SettleDialog orderId={settleOrderId} onClose={() => setSettleOrderId(null)} onSettled={load} />
       <FormDialog open={!!moving} title={t('orders.moveTitle', { token: moving?.tokenNumber ?? '' })} submitLabel={t('orders.moveConfirm')}
         busy={busy} error={moveError} onCancel={() => setMoving(null)} onSubmit={confirmMove}>
         <div>

@@ -1,5 +1,13 @@
 {
   "app.name": "AllInOne POS",
+  "settle.title": "બિલ ચૂકવો",
+  "settle.due": "બાકી {amount}",
+  "settle.method": "ચુકવણીની રીત",
+  "settle.settle": "ચૂકવો",
+  "settle.noBill": "પહેલા બિલ છાપો, પછી અહીં ચૂકવો.",
+  "settle.alreadyPaid": "આ બિલ પહેલેથી ચૂકવાઈ ગયું છે.",
+  "settle.tipFailed": "બિલ ચૂકવાયું, પણ ટિપ સચવાઈ નથી. બિલ વિન્ડોમાં ઉમેરો.",
+  "tableView.settle": "ટેબલ {number} નું બિલ ચૂકવો",
   "nav.dues": "ઉધાર",
   "due.button": "પછી ચૂકવશે (ઉધાર)",
   "due.title": "પછી ચૂકવશે: {amount} ઉધાર",

@@ -27,6 +27,8 @@ export const TILE_ACTIONS = [
   // MOVE1b: a KOT round or some items to another table (not once the bill is printed).
   { key: 'move', icon: 'right-left', label: 'tableView.moveItems', roles: CAPTAIN_ROLES, when: ['Occupied'] },
   { key: 'pay', icon: 'cash-register', label: 'tableView.takePayment', roles: POS_ROLES, when: ['Billed'] },
+  // SETTLE1: settle the printed bill in one small window (cash with change, UPI, tip, pay later).
+  { key: 'settle', icon: 'circle-check', label: 'tableView.settle', roles: POS_ROLES, when: ['Billed'] },
   { key: 'left', icon: 'right-from-bracket', label: 'pos.customerLeftAt', roles: CAPTAIN_ROLES, when: ['Paid'] },
 ];
 
