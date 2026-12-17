@@ -57,6 +57,7 @@ export default function BillReceipt({
       {/* BILL1a2: who made the bill and, for dine-in, who took the order (saved on the bill, so a reprint matches). */}
       {bill.cashierName && <div className="receipt-row"><span>{t('print.cashier')}</span><span>{bill.cashierName}</span></div>}
       {bill.waiterName && <div className="receipt-row"><span>{t('print.waiter')}</span><span>{bill.waiterName}</span></div>}
+      {Number(bill.guests) > 0 && <div className="receipt-row" data-testid="receipt-guests"><span>{t('print.guests')}</span><span>{bill.guests}</span></div>}
       {/* GST1a2: a bill with the customer's GSTIN or address names who it is billed to (SAC 996331 with a GSTIN). */}
       {(bill.buyerGstin || bill.buyerAddress) && (
         <div className="receipt-buyer">

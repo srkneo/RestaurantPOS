@@ -30,6 +30,7 @@ import PrinterSetupBanner from '../print/PrinterSetupBanner';
 import PrinterStatusChip from '../print/PrinterStatusChip';
 import { deliveryMobile, deliveryReady } from './deliveryRules';
 import { itemsOfMenu, pickMenu, readMenuChoice, saveMenuChoice } from './posMenus';
+import GuestsField, { guestsProblem } from './GuestsField';
 
 const MAX_QTY = 99;
 
@@ -80,6 +81,7 @@ const POSMenu = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState(''); // DLV1b
+  const [guests, setGuests] = useState(''); // GUEST1b: number of guests of a new dine-in order
   // HOLD1: orders put aside on this till (device storage per business and outlet).
   const [heldOpen, setHeldOpen] = useState(false);
   // OPEN1b: null, 'add' or 'pin'. Keep null (not false) so === 'pin' is valid across all types.
@@ -212,6 +214,7 @@ const POSMenu = () => {
     setCustomerName('');
     setCustomerPhone('');
     setDeliveryAddress('');
+    setGuests('');
     setNoteOpen(null);
     clientOrderId.current = newClientId();
   }, []);
@@ -499,6 +502,13 @@ const POSMenu = () => {
       showToast(t('pos.needName'), 'error');
       return;
     }
+    // GUEST1b: the owner's Settings → Ask number of guests (off, optional or required), only for a new dine-in order.
+    const askGuests = !editing && !tab && orderType === 'DineIn' && !simple ? (orderSettings?.askGuests ?? 'off') : 'off';
+    const guestsError = askGuests === 'off' ? null : guestsProblem(askGuests, guests);
+    if (guestsError) {
+      showToast(t(guestsError), 'error');
+      return;
+    }
     if (cart.length === 0) {
       showToast(t('pos.needItems'), 'error');
       return;
@@ -514,6 +524,7 @@ const POSMenu = () => {
       customerName: customerName.trim() || null,
       customerPhone: customerPhone.trim() || null,
       ...(orderType === 'Delivery' ? { deliveryAddress: deliveryAddress.trim() } : {}),
+      ...(askGuests !== 'off' && guests.trim() ? { guests: Number(guests) } : {}),
       items: lines(),
       clientOrderId: clientOrderId.current,
     };
@@ -854,6 +865,9 @@ const POSMenu = () => {
                     : tableInfo.status === 'Billed' ? t('pos.tableBilled', { number: tableInfo.tableNumber })
                       : t('pos.tableName', { number: tableInfo.tableNumber })}
               </button>
+              {!editing && !tab && (orderSettings?.askGuests === 'optional' || orderSettings?.askGuests === 'required') && (
+                <GuestsField value={guests} onChange={setGuests} required={orderSettings.askGuests === 'required'} />
+              )}
               {tab && tab.status !== 'Billed' && <div className="pos-hint pos-tab-hint" role="status">{t('pos.tabOpen', { number: tab.tableNumber, token: tab.tokenNumber })}</div>}
               {tab && tab.status !== 'Billed' && (
                 <button type="button" className="btn btn-outline-secondary btn-sm align-self-start" data-testid="pos-move-items" onClick={() => setMoveOrderId(tab.orderId)}>

@@ -5,7 +5,7 @@
 What it is for: how the business is doing.
 
 1. Choose **From / To** or tap **Today**, **Last 7 days**, **This month**. Today follows the business day (starts 4 AM).
-2. You see: bills, sales, discounts, GST, net sales, sales by day, item, category, payment method, hour and staff, expenses, and guest rating.
+2. You see: bills, sales, discounts, GST, net sales, sales by day, item, category, payment method, hour and staff, expenses, and guest rating. At the end, **Guests** (when the number of guests is asked on the POS): guests, dine-in bills, **Average per guest** and guests by day. Bills without a number of guests are not in the average; the page says how many.
 3. Downloads for your accountant:
     - **Download GST bills (CSV)** – every bill with GST split, for returns.
     - **Download sales (CSV)** – sales lines for Excel.

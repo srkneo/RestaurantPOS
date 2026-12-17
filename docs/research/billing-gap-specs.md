@@ -276,6 +276,8 @@ Built as full code: v2.5-1V25-GUEST1a-guests-server.txt. `Guests` on KitchenOrde
 - POS dine-in: Guests box (quick buttons 1-8 and a number field); bill shows "Guests: 4"; Reports page Guests section; setting on the Settings page.
 - Vitest: required blocks Place order; optional does not. E2E: dine-in with 4 guests shows on the bill and in the report. User guide 02, 03 and 08.
 
+Built as full code: v2.5-1V26-GUEST1b-guests-screens.txt. `GuestsField.jsx` (buttons 1 to 8 and a box up to 99) sits under the table picker for a new dine-in order only (not when adding to a running table, not on a simple counter); the POS checks the number before Place order and sends `guests` only when the setting is on. Settings page: Ask number of guests (shown when dine-in is on). Bill: a Guests row under the waiter. Reports page: Guests section after the GST section (`GuestReportSection.jsx`).
+
 ## 27 CUST1a: Customer history and reorder (server)
 
 - Loyalty guest gets optional Email, Birthday and Anniversary (day and month only), NoMessages (opt-out), Favourite. Only for guests who gave consent; Forget erases all of it.
