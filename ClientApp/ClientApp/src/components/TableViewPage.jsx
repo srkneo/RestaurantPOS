@@ -9,6 +9,7 @@ import DialogHeader from '../ui/DialogHeader';
 import Icon from '../ui/Icon';
 import BillDialog from './BillDialog';
 import MoveItemsDialog from './MoveItemsDialog';
+import SettleDialog from './SettleDialog';
 import { formatMoney, minutesSince } from '../ui/format';
 import { MENU_ROLES } from '../modules/roles';
 import { groupTables, tileActions } from './tableSections';
@@ -36,6 +37,7 @@ export default function TableViewPage() {
   const [blocked, setBlocked] = useState('');
   const [billOrderId, setBillOrderId] = useState(null);
   const [moveOrderId, setMoveOrderId] = useState(null);
+  const [settleOrderId, setSettleOrderId] = useState(null);
   const [peek, setPeek] = useState(null); // { table, state: loading | ready | error, order }
   const [, setTick] = useState(0);
 
@@ -117,6 +119,7 @@ export default function TableViewPage() {
     else if (key === 'print' || key === 'pay') setBillOrderId(table.orderId);
     else if (key === 'left') clearTable(table);
     else if (key === 'move') setMoveOrderId(table.orderId);
+    else if (key === 'settle') setSettleOrderId(table.orderId);
   };
 
   const groups = groupTables(tables);
@@ -189,6 +192,7 @@ export default function TableViewPage() {
 
       <BillDialog orderId={billOrderId} onClose={() => { setBillOrderId(null); load(true); }} onChanged={() => load(true)} />
       <MoveItemsDialog orderId={moveOrderId} onClose={() => setMoveOrderId(null)} onMoved={() => load(true)} />
+      <SettleDialog orderId={settleOrderId} onClose={() => setSettleOrderId(null)} onSettled={() => load(true)} />
 
       {peek && (
         <div className="pos-overlay" role="presentation" onClick={() => setPeek(null)}>

@@ -1,5 +1,13 @@
 {
   "app.name": "AllInOne POS",
+  "settle.title": "बिल चुकाएं",
+  "settle.due": "बकाया {amount}",
+  "settle.method": "भुगतान का तरीका",
+  "settle.settle": "चुकाएं",
+  "settle.noBill": "पहले बिल प्रिंट करें, फिर यहां चुकाएं।",
+  "settle.alreadyPaid": "यह बिल पहले ही चुका दिया गया है।",
+  "settle.tipFailed": "बिल चुका दिया गया, पर टिप सहेजी नहीं गई। बिल विंडो में जोड़ें।",
+  "tableView.settle": "टेबल {number} का बिल चुकाएं",
   "nav.dues": "उधार",
   "due.button": "बाद में भुगतान (उधार)",
   "due.title": "बाद में भुगतान: {amount} उधार",

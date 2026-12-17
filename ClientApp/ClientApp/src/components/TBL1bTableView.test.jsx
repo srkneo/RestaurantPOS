@@ -84,7 +84,7 @@ describe('groupTables', () => {
 describe('tileActions', () => {
   it('a cashier sees the order and prints the bill of a running table, and takes payment once it is printed', () => {
     expect(tileActions('Occupied', ['cashier']).map((a) => a.key)).toEqual(['view', 'print', 'move']);
-    expect(tileActions('Billed', ['cashier']).map((a) => a.key)).toEqual(['view', 'pay']);
+    expect(tileActions('Billed', ['cashier']).map((a) => a.key)).toEqual(['view', 'pay', 'settle']);
     expect(tileActions('Paid', ['cashier']).map((a) => a.key)).toEqual(['left']);
     expect(tileActions('Free', ['admin'])).toEqual([]);
   });

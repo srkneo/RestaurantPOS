@@ -260,6 +260,8 @@ Built as full code: v2.5-1V23-DUE1b-pay-later-screens.txt. Bill window: `DueSect
 - The same dialog opens from the Delivery list for unpaid delivery bills (paid when the rider returns).
 - Vitest: change shown; Settle disabled while cash given is less than due; tip only with the tips capability. E2E: settle a printed table bill in cash with change. User guide 03.
 
+Built as full code: v2.5-1V24-SETTLE1-quick-settle.txt. `SettleDialog.jsx` uses the existing endpoints (GET the order's bill, POST payments for the full amount due, POST tips). Table view: a tick icon on Billed tables next to the cash register (the full bill window stays for split, discounts and void). Orders page: Settle on every delivery order that is not cancelled, because a delivery that was sent out is already Completed while its bill can still be unpaid; the window says when there is no bill or it is paid. The tip uses the same method as the payment and is shared (no waiter name). If the payment works and the tip fails, the bill stays paid and a message says to add the tip in the bill window.
+
 ## 25 GUEST1a: Number of guests (server)
 
 - KitchenOrder and Bill: `Guests` (1-99, dine-in only). OutletSettings: `AskGuests` = off / optional / required (default off).

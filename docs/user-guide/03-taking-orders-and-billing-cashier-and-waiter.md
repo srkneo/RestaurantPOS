@@ -70,6 +70,8 @@ If your business has two or more menus (for example Lunch and Bar), pick one in 
 - Colours: **Free**, **Running** (order open), **Bill printed** and **Paid**. A running table shows how many minutes it has been open and its amount so far (before tax; once the bill is printed, the bill total).
 - Tap a table to open the POS with that table chosen, then add dishes as usual. On a running table the new items join its order.
 - The small icons under a table: **eye** sees the order, **print** makes and prints the bill, **cash register** takes the payment once the bill is printed, and on a paid table **Customer left** frees it. Waiters get only the eye.
+- **Settle** (tick icon, once the bill is printed) opens a small window: the amount due, **Cash** or **UPI**, **Cash received** with the change to give back, a tip when your business has tips, and **Pay later (due)** when the owner turned it on. **Settle** stays off while the cash received is less than the amount due. The table turns **Paid**.
+- Delivery: on the **Orders** page a delivery order has **Settle** next to **Bill**. Use it when the rider is back with the money. If the bill is not printed yet, the window says so.
 - **Refresh** loads the tables again (they also change by themselves when an order changes). **Pick up** opens the POS for a takeaway order. The owner and manager also get **Add table**.
 
 ## More items for the same table (running tab)

@@ -1,5 +1,13 @@
 {
   "app.name": "AllInOne POS",
+  "settle.title": "Settle bill",
+  "settle.due": "Due {amount}",
+  "settle.method": "Paid by",
+  "settle.settle": "Settle",
+  "settle.noBill": "Print the bill first, then settle it here.",
+  "settle.alreadyPaid": "This bill is already paid.",
+  "settle.tipFailed": "The bill is paid, but the tip was not saved. Add it in the bill window.",
+  "tableView.settle": "Settle table {number}",
   "nav.dues": "Dues",
   "due.button": "Pay later (due)",
   "due.title": "Pay later: {amount} on due",
