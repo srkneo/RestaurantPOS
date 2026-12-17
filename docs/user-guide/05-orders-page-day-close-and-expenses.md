@@ -28,6 +28,16 @@ When pay later (due) is on, it also shows **Given on due** (today's bills that r
 > The business day starts at 4 AM, so a late night after midnight still counts as the evening's day.
 > 
 
+## Advance orders – Orders ▾ → Orders → Advance orders
+
+Tap **Advance orders** at the top of the Orders page (or the "Advance orders today" chip on the POS). Orders are grouped by Today, Tomorrow and Later.
+
+1. **Take more advance**: type the amount, choose Cash or UPI and tap **Save**.
+2. **Send to kitchen now**: the order goes to the kitchen at once. If an automatic send failed (for example an item is sold out), the reason shows in red; fix it and send it now.
+3. **Cancel order**: type the reason. If the customer paid an advance, the row says how much to return; return it with a cash out from the till.
+
+Advances taken today show as **Advance received** on today's day report. They count as sales only when the bill is made.
+
 ## Dues – Orders ▾ → Dues
 
 Guests who will pay later (bills put on due from the bill window), the oldest first, with how many bills and how much each owes.

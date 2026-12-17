@@ -103,6 +103,14 @@ export default function DayReport({ report, lang = 'en', width = 80 }) {
         </>
       )}
 
+      {/* ADV1b: advances taken today for orders on a later date (not sales yet) */}
+      {Number(r.advanceReceived ?? 0) > 0 && (
+        <>
+          <div className="receipt-line" />
+          <Row label={t('print.advanceReceived')} value={money(r.advanceReceived)} />
+        </>
+      )}
+
       {r.items.length > 0 && (
         <>
           <div className="receipt-line" />

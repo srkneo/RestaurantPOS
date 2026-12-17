@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import DiscountLimitCard from './DiscountLimitCard';
 import ApprovalRulesCard from './ApprovalRulesCard';
 import DueSettingsCard from './DueSettingsCard';
+import AdvanceSettingsCard from './AdvanceSettingsCard';
 import PrinterSettingsCard from '../print/PrinterSettingsCard';
 import { readErrors, send, Field } from '../ui/forms';
 import ConfirmDialog from '../ui/ConfirmDialog';
@@ -309,6 +310,7 @@ export default function BillingSettingsPage() {
             {loadState === 'ready' && <DiscountLimitCard />}
             {loadState === 'ready' && <ApprovalRulesCard />}
             {loadState === 'ready' && <DueSettingsCard />}
+            {loadState === 'ready' && <AdvanceSettingsCard />}
             <PrinterSettingsCard />
             <ConfirmDialog open={askTax} title={t('confirm.taxTitle')} message={t('confirm.taxText')} confirmLabel={t('confirm.taxYes')}
                 onCancel={() => setAskTax(false)} onConfirm={doSave} />

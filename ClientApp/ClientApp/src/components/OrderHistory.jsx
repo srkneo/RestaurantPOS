@@ -15,6 +15,8 @@ import { orderWhere } from './orderWhere';
 import './OrderHistory.css';
 import './posKeys.css';
 import { orderKeyAction } from './dialogKeys';
+import AdvanceOrdersTab, { OrdersViewSwitch } from './AdvanceOrdersTab';
+import { useAdvanceOn } from './advanceOrders';
 
 const REASONS = ['reasonCustomerLeft', 'reasonWrongOrder', 'reasonOutOfStock', 'reasonOther'];
 const OPEN = ['Received', 'Preparing', 'Ready', 'Served'];
@@ -40,6 +42,13 @@ const OrderHistory = () => {
   const [orders, setOrders] = useState([]);
   const [callingId, setCallingId] = useState(null);
   const [loadState, setLoadState] = useState('loading');
+  // ADV1b: /orders?view=advance opens the Advance orders tab.
+  const advanceOn = useAdvanceOn();
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'advance' ? 'advance' : 'orders'));
+  const showView = (next) => {
+    setView(next);
+    window.history.replaceState(null, '', next === 'advance' ? '/orders?view=advance' : '/orders');
+  };
   const [date, setDate] = useState('');
   const [search, setSearch] = useState('');
   const [cancelling, setCancelling] = useState(null);
@@ -298,11 +307,14 @@ const OrderHistory = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  if (view === 'advance') return <AdvanceOrdersTab onShowOrders={() => showView('orders')} />;
+
   return (
     <main className="pos-page">
       <div className="pos-page-head">
         <h1>{t('orders.title')}</h1>
         <div className="d-flex flex-wrap align-items-end gap-2">
+          {advanceOn && <OrdersViewSwitch view="orders" onChange={showView} />}
           <div>
             <label htmlFor="orders-search" className="form-label">{t('orders.search')}</label>
             <input id="orders-search" type="search" className="form-control" placeholder={t('orders.searchHint')}

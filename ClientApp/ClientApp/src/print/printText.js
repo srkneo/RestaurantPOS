@@ -41,6 +41,7 @@ export const totalQty = (lines) => (lines ?? []).reduce((sum, line) => sum + Mat
 // never prints the word card.
 export function paidLabel(t, method) {
   if (method === 'Waived') return t('print.waived');
+  if (method === 'Advance') return t('print.paidAdvance');
   if (method === 'Cash' || method === 'Upi' || method === 'Points') return t('print.paidBy', { method: t(`print.method.${method}`) });
   return t('print.paidOther');
 }
