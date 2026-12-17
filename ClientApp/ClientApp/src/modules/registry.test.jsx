@@ -89,6 +89,7 @@ describe('Module registry (M5)', () => {
       '/admin/tables/qr': MENU_ROLES,
       '/admin/feedback': MENU_ROLES,
       '/admin/offers': MENU_ROLES,
+      '/dues': POS_ROLES,
     });
   });
 

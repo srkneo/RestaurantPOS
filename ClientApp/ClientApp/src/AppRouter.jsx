@@ -104,6 +104,7 @@ function AppHeader() {
           navItem('/customers', can, t),
           can(POS_ROLES) && { to: '/day-close', label: t('nav.dayClose') },
           navItem('/expenses', can, t),
+          navItem('/dues', can, t),
           can(POS_ROLES) && { to: '/printer', label: t('printer.nav') },
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.kitchen')} icon="utensils" items={[

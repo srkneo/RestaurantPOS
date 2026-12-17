@@ -116,6 +116,16 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 2. Discount (optional): amount or %. Above the cashier limit a manager enters their **PIN**.
 3. Tap **Make bill** – you get a numbered GST bill. **Print bill** it (on Android with **Open ESC/POS Print Service** chosen under **Orders ▾ → Printer**, it prints directly to your Bluetooth thermal printer without opening the print window).
 
+## Pay later (due) for a regular guest
+
+When the owner has turned on **Pay later (due)** (Billing settings), the bill window shows **Pay later (due)** under an unpaid bill.
+
+1. Type the guest's mobile number and tap **Find**. Pick the guest, or add a new guest: name, and tick that the guest agrees to be saved in the guest list.
+2. Tap **Put on due**. The bill shows **On due** and stays unpaid; the order is done and the guest can leave.
+3. If the guest would owe more than the owner's limit, the screen says so and asks for a **Manager PIN** (managers and the owner need none).
+
+The guest pays later on the **Dues** page (Orders ▾ → Dues).
+
 ## Coupon code or customer group discount
 
 If the owner has turned on **Offers**, the bill window has a **Coupon code** box. Type the guest's code and press **Apply**: the window shows the discount, or the reason the code cannot be used (for example it ended or has no uses left). Press **×** on the coupon to remove it.

@@ -28,6 +28,14 @@ When pay later (due) is on, it also shows **Given on due** (today's bills that r
 > The business day starts at 4 AM, so a late night after midnight still counts as the evening's day.
 > 
 
+## Dues – Orders ▾ → Dues
+
+Guests who will pay later (bills put on due from the bill window), the oldest first, with how many bills and how much each owes.
+
+1. Tap **Open** next to the guest to see their bills.
+2. Type the amount (the full due is filled in), choose **Cash** or **UPI** and tap **Collect**. A part payment leaves the rest due.
+3. The money counts in today's cash or UPI and in **Due collected** on today's day report.
+
 ## Expenses – Orders ▾ → Expenses
 
 What it is for: money spent (milk, vegetables, gas, salary, rent…).

@@ -60,6 +60,9 @@ export default function DayReportPage() {
       paymentsLine,
     ];
     if (Number(r.unpaidCount) > 0) lines.push(t('share.unpaid', { count: r.unpaidCount, amount: formatMoney(r.amountDue) }));
+    if (Number(r.dueGiven ?? 0) > 0 || Number(r.dueCollected ?? 0) > 0) {
+      lines.push(t('share.due', { given: formatMoney(r.dueGiven ?? 0), collected: formatMoney(r.dueCollected ?? 0) }));
+    }
     if (Number(r.expenseTotal ?? 0) > 0 || Number(r.tipTotal ?? 0) > 0) {
       lines.push(t('share.extra', { expenses: formatMoney(r.expenseTotal ?? 0), tips: formatMoney(r.tipTotal ?? 0) }));
     }
