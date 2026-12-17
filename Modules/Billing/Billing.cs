@@ -88,6 +88,13 @@ namespace POSSystem.Models
         [MaxLength(100)] public string? DiscountCategoryName { get; set; }
         public decimal? DiscountCategoryPercent { get; set; }
         [MaxLength(100)] public string? DiscountReason { get; set; }
+        // CPN1a2: the coupon or customer group discount on this bill (copied when the bill is made, so a reprint never changes).
+        // CouponUseCounted is true while the coupon's use is counted: the bill was paid and is not void.
+        public int? CouponId { get; set; }
+        [MaxLength(20)] public string? CouponCode { get; set; }
+        public bool CouponUseCounted { get; set; }
+        [MaxLength(40)] public string? CustomerGroupName { get; set; }
+        public decimal? CustomerGroupPercent { get; set; }
         // BILL1a1: who made the bill and, for dine-in, who took the order; text copied when the bill is made, so a reprint
         // keeps the original names after a staff member is renamed. Empty means the line is not printed.
         [MaxLength(100)] public string? CashierName { get; set; }

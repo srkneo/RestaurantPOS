@@ -246,6 +246,12 @@ namespace POSSystem.Billing
                 .RequireAuthorization(p => p.RequireRole(Till))
                 .WithName("GetGuestGroup").WithSummary("The customer group of the loyalty guest with this mobile number");
 
+            // CPN1a2: the Apply button in the bill window checks a code before the bill is made.
+            offers.MapGet("/coupon-check", (string? code, int? orderId, AppDbContext db) => Run(async () =>
+                Results.Ok(await OfferDiscounts.Check(db, code, orderId))))
+                .RequireAuthorization(p => p.RequireRole(Till))
+                .WithName("CheckCoupon").WithSummary("Check a coupon code against an order and give its discount in rupees");
+
             return app;
         }
     }
