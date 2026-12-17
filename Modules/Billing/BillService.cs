@@ -30,7 +30,7 @@ namespace POSSystem.Billing
         string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m, decimal ComplimentaryValue = 0m, string? ComplimentaryReason = null,
         decimal BuyOneGetOneValue = 0m, string? DiscountCategoryName = null, decimal? DiscountCategoryPercent = null, string? DiscountReason = null,
         string? CouponCode = null, string? CustomerGroupName = null, decimal? CustomerGroupPercent = null,
-        int? DueCustomerId = null, DateTime? DueAt = null);
+        int? DueCustomerId = null, DateTime? DueAt = null, int? Guests = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
@@ -217,6 +217,7 @@ namespace POSSystem.Billing
                 CustomerName = order.CustomerName,
                 CustomerPhone = order.CustomerPhone,
                 DeliveryAddress = order.DeliveryAddress,
+                Guests = order.OrderType == OrderType.DineIn ? order.Guests : null,
                 CashierName = StaffNameOnBill(cashierName),
                 WaiterName = order.OrderType == OrderType.DineIn && order.TakenBy != QrGuestTakenBy ? StaffNameOnBill(order.TakenBy) : null,
                 RestaurantName = tenant.Name,
@@ -624,7 +625,7 @@ namespace POSSystem.Billing
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
             b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge, b.ComplimentaryValue, b.ComplimentaryReason,
             b.BuyOneGetOneValue, b.DiscountCategoryName, b.DiscountCategoryPercent, b.DiscountReason,
-            b.CouponCode, b.CustomerGroupName, b.CustomerGroupPercent, b.DueCustomerId, b.DueAt);
+            b.CouponCode, b.CustomerGroupName, b.CustomerGroupPercent, b.DueCustomerId, b.DueAt, b.Guests);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

@@ -269,6 +269,8 @@ Built as full code: v2.5-1V24-SETTLE1-quick-settle.txt. `SettleDialog.jsx` uses 
 - Report "Guests" for a date range: guests, dine-in bills, average spend per guest, by day.
 - Migration. Tests: each rule above; report maths; another business's orders not counted.
 
+Built as full code: v2.5-1V25-GUEST1a-guests-server.txt. `Guests` on KitchenOrder and Bill (copied when the bill is made, dine-in only); OutletSettings `AskGuests` ("off" default, "optional", "required"; unknown values read as off) through the normal settings DTO (owner only). Rules in `Modules/Orders/Guests.cs`: 1 to 99, dine-in only, required means a dine-in order without guests is refused, except QR orders from the guest's phone and simple counters, which are never refused for it. Adding a round to a running table does not ask again. `GET /api/reports/guests?from&to` (manager, owner): guests, dine-in bills, bills with guests, their total and average per guest, by day; void bills never count and bills without a number of guests stay out of the average.
+
 ## 26 GUEST1b: Guests (screens)
 
 - POS dine-in: Guests box (quick buttons 1-8 and a number field); bill shows "Guests: 4"; Reports page Guests section; setting on the Settings page.

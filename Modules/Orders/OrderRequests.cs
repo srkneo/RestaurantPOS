@@ -12,6 +12,8 @@ public class OrderRequest
     public string? CustomerPhone { get; set; }
     // DLV1a: only read for a delivery order.
     public string? DeliveryAddress { get; set; }
+    // GUEST1a: number of guests, dine-in only (1 to 99). See POSSystem.Orders.GuestRules.
+    public int? Guests { get; set; }
     public List<OrderItemRequest> Items { get; set; } = new();
     public Guid? ClientOrderId { get; set; }
     // OPEN1a: manager PIN typed by a cashier who adds an open item.
