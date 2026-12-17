@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -27,6 +28,16 @@ namespace POSSystem.Loyalty
         public DateTime? LastVisitAt { get; set; }
         // CPN1a1: the customer group this guest is in (its discount is offered on their bills), or none.
         public int? GroupId { get; set; }
+        // CUST1a: optional details the guest agreed to give. Birthday and anniversary are a day and month only (no year).
+        // NoMessages: the guest asked not to get offers or greetings. Favourite: a regular the staff should know at once.
+        // Forget deletes the whole row, so these go with it.
+        [MaxLength(120)] public string? Email { get; set; }
+        public int? BirthdayDay { get; set; }
+        public int? BirthdayMonth { get; set; }
+        public int? AnniversaryDay { get; set; }
+        public int? AnniversaryMonth { get; set; }
+        public bool NoMessages { get; set; }
+        public bool Favourite { get; set; }
     }
 
     public enum LoyaltyKind { Earn, Redeem, Reverse, Adjust }
@@ -45,8 +56,13 @@ namespace POSSystem.Loyalty
         [MaxLength(100)] public string? Note { get; set; }
     }
 
-    public record CustomerRequest(string? Name, string? Phone, bool? Consent);
-    public record CustomerDto(int Id, string Name, string Phone, int Points, int Visits, decimal Spent, DateTime? LastVisitAt, DateTime ConsentAt, int? GroupId = null);
+    // CUST1a: Details is optional. Left out, the guest's details stay as they are; sent, they replace them (empty email clears it).
+    public record CustomerRequest(string? Name, string? Phone, bool? Consent, CustomerDetails? Details = null);
+    public record CustomerDetails(string? Email, int? BirthdayDay, int? BirthdayMonth, int? AnniversaryDay, int? AnniversaryMonth,
+        bool NoMessages = false, bool Favourite = false);
+    public record CustomerDto(int Id, string Name, string Phone, int Points, int Visits, decimal Spent, DateTime? LastVisitAt, DateTime ConsentAt, int? GroupId = null,
+        string? Email = null, int? BirthdayDay = null, int? BirthdayMonth = null, int? AnniversaryDay = null, int? AnniversaryMonth = null,
+        bool NoMessages = false, bool Favourite = false);
     public record LoyaltyMoveDto(long Id, string Kind, int Points, int BalanceAfter, DateTime At, string? Note);
     public record LoyaltySettingsDto(bool Enabled, decimal RupeesPerPoint, decimal PointValue);
 
@@ -158,7 +174,43 @@ namespace POSSystem.Loyalty
         private readonly AppDbContext _db;
         public CustomerService(AppDbContext db) => _db = db;
 
-        private static CustomerDto ToDto(Customer c) => new(c.Id, c.Name, c.Phone, c.Points, c.Visits, c.Spent, c.LastVisitAt, c.ConsentAt, c.GroupId);
+        private static CustomerDto ToDto(Customer c) => new(c.Id, c.Name, c.Phone, c.Points, c.Visits, c.Spent, c.LastVisitAt, c.ConsentAt, c.GroupId,
+            c.Email, c.BirthdayDay, c.BirthdayMonth, c.AnniversaryDay, c.AnniversaryMonth, c.NoMessages, c.Favourite);
+
+        public const int MaxEmail = 120;
+        private static readonly Regex EmailPattern = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.None, TimeSpan.FromMilliseconds(100));
+
+        // CUST1a: checks the optional details; returns them tidied (email trimmed and in small letters) or null when not sent.
+        public static CustomerDetails? CheckDetails(CustomerDetails? d)
+        {
+            if (d == null) return null;
+            var email = string.IsNullOrWhiteSpace(d.Email) ? null : d.Email.Trim().ToLowerInvariant();
+            if (email != null && (email.Length > MaxEmail || !EmailPattern.IsMatch(email)))
+                throw new LoyaltyException("email", "Enter an email address like name@example.com, or leave it empty.");
+            CheckDay("birthday", d.BirthdayDay, d.BirthdayMonth);
+            CheckDay("anniversary", d.AnniversaryDay, d.AnniversaryMonth);
+            return d with { Email = email };
+        }
+
+        // A day and month that exist in some year (29 February is allowed), or both empty.
+        private static void CheckDay(string field, int? day, int? month)
+        {
+            if (day == null && month == null) return;
+            if (day == null || month is null or < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(2024, month.Value))
+                throw new LoyaltyException(field, $"Choose a real day and month for the {field}, or leave both empty.");
+        }
+
+        private static void ApplyDetails(Customer c, CustomerDetails? d)
+        {
+            if (d == null) return;
+            c.Email = d.Email;
+            c.BirthdayDay = d.BirthdayDay;
+            c.BirthdayMonth = d.BirthdayMonth;
+            c.AnniversaryDay = d.AnniversaryDay;
+            c.AnniversaryMonth = d.AnniversaryMonth;
+            c.NoMessages = d.NoMessages;
+            c.Favourite = d.Favourite;
+        }
 
         public async Task<List<CustomerDto>> List(string? search)
         {
@@ -198,7 +250,9 @@ namespace POSSystem.Loyalty
         {
             if (r.Consent != true) throw new LoyaltyException("consent", "Ask the guest first: they must agree to be remembered for loyalty points.");
             var (name, phone) = await Check(r, null);
+            var details = CheckDetails(r.Details);
             var customer = new Customer { Name = name, Phone = phone, ConsentAt = DateTime.UtcNow, ConsentBy = _db.CurrentUserId };
+            ApplyDetails(customer, details);
             _db.Customers.Add(customer);
             await _db.SaveChangesAsync();
             return ToDto(customer);
@@ -209,8 +263,10 @@ namespace POSSystem.Loyalty
             var customer = await _db.Customers.FirstOrDefaultAsync(x => x.Id == id);
             if (customer == null) return null;
             var (name, phone) = await Check(r, id);
+            var details = CheckDetails(r.Details);
             customer.Name = name;
             customer.Phone = phone;
+            ApplyDetails(customer, details);
             await _db.SaveChangesAsync();
             return ToDto(customer);
         }

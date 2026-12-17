@@ -807,6 +807,18 @@ namespace RestaurantPOS.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AnniversaryDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("AnniversaryMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("BirthdayDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("BirthdayMonth")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("ConsentAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -820,6 +832,13 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<bool>("Favourite")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("GroupId")
                         .HasColumnType("integer");
 
@@ -830,6 +849,9 @@ namespace RestaurantPOS.Migrations
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
+
+                    b.Property<bool>("NoMessages")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("OutletId")
                         .HasColumnType("integer");

@@ -285,6 +285,8 @@ Built as full code: v2.5-1V26-GUEST1b-guests-screens.txt. `GuestsField.jsx` (but
 - GET `/api/customers/{id}/reorder?orderId=`: that order's lines with today's prices and availability (unavailable lines flagged), for the POS to add.
 - Migration. Tests: history numbers; reorder uses today's price, flags an unavailable dish; another business's guest 404; Forget removes the new fields; bad email or date 400; waiter 403 on edit.
 
+Built as full code: v2.5-1V27-CUST1a-customer-history-server.txt. Details are sent as `details` on POST and PUT `/api/customers` (left out = kept). History and reorder live in `Modules/Billing/CustomerHistory.cs` (Billing already reads Loyalty); only paid bills not cancelled by a credit note count, matched by the guest's mobile number however it was typed. Reorder flags `sold-out`, `removed` (not on this outlet's menu) or `open-item` lines with price 0.
+
 ## 28 CUST1b: Customer history (screens)
 
 - POS customer panel: phone lookup shows the guest's name, group and Favourite star; History opens a side panel with the numbers and recent orders, each with Reorder. Loyalty guest form: the new fields.

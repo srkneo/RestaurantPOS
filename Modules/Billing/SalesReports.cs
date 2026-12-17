@@ -79,6 +79,7 @@ namespace POSSystem.Billing
             app.MapAnalysisEndpoints();
             app.MapGstReportEndpoints();
             app.MapGuestReport();
+            app.MapCustomerHistory();
 
             return app;
         }
