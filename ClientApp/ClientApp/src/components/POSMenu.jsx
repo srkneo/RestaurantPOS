@@ -31,6 +31,8 @@ import PrinterStatusChip from '../print/PrinterStatusChip';
 import { deliveryMobile, deliveryReady } from './deliveryRules';
 import { itemsOfMenu, pickMenu, readMenuChoice, saveMenuChoice } from './posMenus';
 import GuestsField, { guestsProblem } from './GuestsField';
+import CustomerCard from './CustomerCard';
+import { mergeReorder } from './reorderCart';
 
 const MAX_QTY = 99;
 
@@ -291,6 +293,9 @@ const POSMenu = () => {
       return prev.map((l) => (l.key === key ? { ...l, quantity: l.quantity + 1 } : l));
     });
   };
+
+  // CUST1b: a loyalty guest's earlier order goes into the cart at today's prices (CustomerCard leaves out what cannot be sold now).
+  const addReorder = (reorderLines) => setCart((prev) => mergeReorder(prev, reorderLines, lineKey));
 
   const addWeighed = (item, measure) => {
     const line = { id: item.id, name: `${item.name} (${measureText(measure, item.sellUnit)})`, price: Math.round(Number(item.price) * measure * 100) / 100, measure, variantId: null, addOnIds: [], options: null, key: `${item.id}-w-${Date.now()}-${Math.random()}`, quantity: 1, note: '' };
@@ -890,6 +895,7 @@ const POSMenu = () => {
                 <input id="pos-phone" type="tel" inputMode="tel" className="form-control" maxLength={20} autoComplete="off" disabled={!!editing}
                   value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} onBlur={fillLastAddress} />
               </div>
+              {!editing && <CustomerCard phone={customerPhone} onReorder={addReorder} />}
               {orderType === 'Delivery' && (
                 <div className="pos-field-address">
                   <label htmlFor="pos-address" className="form-label">{t('pos.deliveryAddress')}</label>

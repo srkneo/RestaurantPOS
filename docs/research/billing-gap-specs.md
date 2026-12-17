@@ -292,6 +292,8 @@ Built as full code: v2.5-1V27-CUST1a-customer-history-server.txt. Details are se
 - POS customer panel: phone lookup shows the guest's name, group and Favourite star; History opens a side panel with the numbers and recent orders, each with Reorder. Loyalty guest form: the new fields.
 - Vitest: Reorder adds lines and skips flagged ones with a note. E2E: reorder a guest's last order. User guide 03.
 
+Built as full code: v2.5-1V28-CUST1b-customer-history-screens.txt. `CustomerCard.jsx` sits under the phone field of a new takeaway or delivery order (dine-in has no phone field) and looks the guest up once 10 digits are typed; waiters and outlets without loyalty never look up. `reorderCart.js` merges the lines into the cart (more of a dish already there, never above 99; weighed dishes as their own line). The guest form sends `details` on save. User guide 03 and 13.
+
 ## 29 ADV1a: Advance orders (server)
 
 - KitchenOrder: `ScheduledFor` (UTC; from 30 minutes to 60 days ahead), for Takeaway or Delivery. It does not reach the kitchen or take a token until `AdvanceLeadMinutes` before (setting, default 60): a background job releases it then.

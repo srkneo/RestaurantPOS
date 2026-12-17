@@ -48,10 +48,10 @@ describe('Loyalty guests page', () => {
     expect(await screen.findByText('Ask the guest first and tick the box.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /agreed that we keep/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
-    expect(calls.find((c) => c.method === 'POST').body).toEqual({ name: 'Ravi', phone: '9000000000', consent: true });
+    expect(calls.find((c) => c.method === 'POST').body).toEqual(expect.objectContaining({ name: 'Ravi', phone: '9000000000', consent: true }));
   });
 
   it('uses shared phone card table markers with nowrap values (UX5)', async () => {

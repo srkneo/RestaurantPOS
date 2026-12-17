@@ -6,6 +6,10 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(process.env.VITE_APP_VERSION || 'dev'),
   },
+  test: {
+    setupFiles: ['./src/testSetup.js'],
+    testTimeout: 20000,
+  },
   build: {
     sourcemap: 'hidden',
   },

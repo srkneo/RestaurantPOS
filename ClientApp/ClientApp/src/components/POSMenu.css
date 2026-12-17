@@ -123,6 +123,7 @@
 .pos-chip:disabled { opacity: 0.6; }
 .pos-field-customer { flex: 1 1 200px; }
 .pos-field-phone { width: 180px; }
+.pos-field-guest { flex: 1 1 100%; margin: 0; }
 .pos-line-wrap { border-bottom: 1px solid #E4EAE7; padding-bottom: 8px; }
 .pos-line-wrap .pos-line { border-bottom: 0; padding-bottom: 6px; }
 .pos-note { margin-top: 2px; }
