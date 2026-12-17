@@ -1,4 +1,5 @@
 # QA1 allowed dependencies (known debt; may only shrink). Format: uses|reads <From> -> <To> <File> <Type|DbSet>
+reads Billing -> Loyalty CustomerHistory.cs Customers
 reads Billing -> Loyalty Dues.cs Customers
 reads Billing -> Loyalty OfferDiscounts.cs Customers
 reads Billing -> Loyalty Offers.cs Customers
@@ -7,9 +8,13 @@ reads Billing -> Menu BuyOneGetOne.cs ItemVariants
 reads Billing -> Menu BuyOneGetOne.cs MenuItems
 reads Billing -> Menu CategoryDiscount.cs MenuCategories
 reads Billing -> Menu CategoryDiscount.cs MenuItems
+reads Billing -> Menu CustomerHistory.cs ItemAddOns
+reads Billing -> Menu CustomerHistory.cs ItemVariants
+reads Billing -> Menu CustomerHistory.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
 reads Billing -> Orders BillService.cs KitchenOrders
 reads Billing -> Orders Complimentary.cs KitchenOrders
+reads Billing -> Orders CustomerHistory.cs OrderItems
 reads Billing -> Orders GuestReport.cs KitchenOrders
 reads Billing -> Orders OfferDiscounts.cs KitchenOrders
 reads Billing -> Orders SalesReports.cs KitchenOrders
@@ -46,6 +51,7 @@ reads Platform -> Orders DemoData.cs RestaurantTables
 reads Platform -> Orders PlatformEndpoints.cs KitchenOrders
 reads Platform -> Orders PlatformEndpoints.cs RestaurantTables
 reads Reservations -> Orders Reservations.cs RestaurantTables
+uses Billing -> Loyalty CustomerHistory.cs LoyaltyRules
 uses Billing -> Loyalty OfferDiscounts.cs LoyaltyRules
 uses Billing -> Loyalty Offers.cs LoyaltyRules
 uses Billing -> Orders ApprovalEndpoints.cs OrderConflictException

@@ -6,6 +6,7 @@
   - `/api/customers` requires `Capabilities.Loyalty` (off -> 403 C6 message).
   - Forgetting a customer or changing loyalty settings is restricted to `admin` and `manager` (cashier gets 403).
   - Queries must stay isolated to `CurrentTenantId` and `CurrentOutletId`.
+  - CUST1a: `CustomerRequest.Details` null keeps the guest's email, birthday, anniversary, no messages and favourite; history and reorder are in `Modules/Billing/CustomerHistory.cs`.
 - **Test skeleton**:
 ```csharp
 public class MyLoyaltyTests : IClassFixture<WebApplicationFactory<Program>> {
