@@ -5,6 +5,7 @@ import { formatMoney } from '../ui/format';
 import '../components/OrderHistory.css';
 import ReportTable from './ReportTable';
 import GstReportSection from './GstReportSection';
+import GuestReportSection from './GuestReportSection';
 
 // yyyy-MM-dd of a local date.
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -126,6 +127,7 @@ export default function ReportsPage() {
           <ReportTable title={t('reports.byExpense')} head={[t('reports.category'), t('reports.count'), t('reports.amount')]} empty={t('reports.noExpenses')}
             rows={(report.expenses ?? []).map((e) => ({ key: e.category, cells: [t(`expenses.cat.${e.category}`), e.count, n(e.amount)] }))} />
           {report.from && report.to && <GstReportSection from={report.from} to={report.to} />}
+          {report.from && report.to && <GuestReportSection from={report.from} to={report.to} />}
         </div>
       )}
     </main>

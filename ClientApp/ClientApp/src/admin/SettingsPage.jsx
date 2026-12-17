@@ -200,6 +200,15 @@ export default function SettingsPage() {
                             </select>
                         </Field>
                         {checkbox('takeawayNeedsName', 'set-needname', 'settings.takeawayNeedsName')}
+                        {form.dineInEnabled && (
+                            <Field id="set-guests" label={t('settings.askGuests')} hint={t('settings.askGuestsHint')} error={errors.askguests}>
+                                <select id="set-guests" className="form-select" value={form.askGuests ?? 'off'} onChange={text('askGuests')}>
+                                    <option value="off">{t('settings.askGuestsOff')}</option>
+                                    <option value="optional">{t('settings.askGuestsOptional')}</option>
+                                    <option value="required">{t('settings.askGuestsRequired')}</option>
+                                </select>
+                            </Field>
+                        )}
                         {!form.simpleCounter && (
                             <div>
                                 {checkbox('payFirst', 'set-payfirst', 'settings.payFirst')}
