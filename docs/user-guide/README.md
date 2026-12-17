@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 2.5.18 (13 Dec 2026).
+> Version covered: 2.5.19.
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -24,6 +24,8 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 | Platform owner (Mahesh) | All businesses, features, subscriptions, support login, support details, shop licences | Businesses, Licences, Support details, Diagnostics |
 
 ## What is new
+
+- **v2.5.19 (18 Dec 2026)**: delivery orders, coupons and customer groups, pay later, split payment, hold order, advance orders, table view and customer history.
 
 - **v2.5.18 (13 Dec 2026)**: **Bill only (no KOT)** button and **Shift+F9** print just the bill; in the bill window **Paid in cash** / **Paid by UPI** and **Shift+C** / **Shift+U** record the exact amount in one step ([Keyboard shortcuts](keyboard-shortcuts.md)); the Android app opens Open ESC/POS Print Service cleanly.
 - **v2.5.17 (13 Dec 2026)**: **KOT & print bill** prints the KOT and the bill together in the browser print window (USB printer in Windows); 58 mm bills keep a gap between Qty, Rate and Amount and no number is cut at the edges.
