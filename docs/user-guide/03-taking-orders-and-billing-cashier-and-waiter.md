@@ -116,6 +116,14 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 2. Discount (optional): amount or %. Above the cashier limit a manager enters their **PIN**.
 3. Tap **Make bill** – you get a numbered GST bill. **Print bill** it (on Android with **Open ESC/POS Print Service** chosen under **Orders ▾ → Printer**, it prints directly to your Bluetooth thermal printer without opening the print window).
 
+## Coupon code or customer group discount
+
+If the owner has turned on **Offers**, the bill window has a **Coupon code** box. Type the guest's code and press **Apply**: the window shows the discount, or the reason the code cannot be used (for example it ended or has no uses left). Press **×** on the coupon to remove it.
+
+If the order has the mobile number of a loyalty guest who is in a customer group, the group discount (for example Staff group: 15% off) is already on. Press **×** to remove it for this bill.
+
+A bill has one discount, so while a coupon or group discount is on, your own discount is hidden. The printed bill shows **Discount (coupon SAVE10)** or **Discount (Staff 15%)**. A coupon's use is counted when the bill is paid and given back if the bill is voided.
+
 ## Discount on one category (for example 10% off drinks)
 
 In the bill window choose **Percent off** or **Rupees off** and type the discount. Under **Discount on** pick a category of the dishes on this order instead of **Whole bill**, and write a reason (3 to 100 characters, for example Happy hour). Only that category's dishes get the discount, before GST. The printed bill shows **Discount (Drinks 10%)**. Your cashier discount limit counts on that category's value, so a manager PIN may be needed.

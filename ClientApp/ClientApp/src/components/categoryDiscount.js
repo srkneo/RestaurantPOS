@@ -13,6 +13,9 @@ export function billCategories(orderItems, menuItems) {
 
 // "Discount (Drinks 10%)" when the bill's discount was on one category; the plain label otherwise.
 export function discountLabel(bill, t, plainKey) {
+  // CPN1b2: a coupon or customer group discount is named on the line too.
+  if (bill?.couponCode) return t('coupon.line', { code: bill.couponCode });
+  if (bill?.customerGroupName) return t('offerGroup.line', { name: bill.customerGroupName, percent: Number(bill.customerGroupPercent ?? 0) });
   if (!bill?.discountCategoryName) return t(plainKey);
   return bill.discountCategoryPercent != null
     ? t('catDisc.linePercent', { name: bill.discountCategoryName, percent: Number(bill.discountCategoryPercent) })

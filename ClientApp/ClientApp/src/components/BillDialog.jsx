@@ -19,6 +19,7 @@ import './posKeys.css';
 import ComplimentaryPanel, { canComplimentary } from './ComplimentaryPanel';
 import { bogoIds, bogoFreeCount } from './buyOneGetOne';
 import { billCategories, discountLabel } from './categoryDiscount';
+import BillOffers from './BillOffers';
 import SplitSharesPanel from './SplitSharesPanel';
 
 export const METHODS = ['Cash', 'Upi'];
@@ -79,6 +80,13 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [reprintNeedsPin, setReprintNeedsPin] = useState(true);
   const [feedbackLink, setFeedbackLink] = useState(null);
   const [discountMode, setDiscountMode] = useState('none'); // none | percent | amount
+  // CPN1b2: a coupon or the guest's customer group discount replaces the cashier's own discount on this bill.
+  const [coupon, setCoupon] = useState(null);
+  const [guestGroup, setGuestGroup] = useState(null);
+  const [groupOn, setGroupOn] = useState(false);
+  const couponsOn = has('offers');
+  const groupsOn = couponsOn && has('loyalty');
+  const offerOn = !!coupon || (!!guestGroup && groupOn);
   const [discountValue, setDiscountValue] = useState('');
   // CATD1b: '' = whole bill, or the id of a category on this order; a category discount needs a reason.
   const [discountCats, setDiscountCats] = useState([]);
@@ -159,6 +167,19 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
           order = null;
         }
         setOrderType(order?.orderType ?? null);
+        // CPN1b2: the guest's customer group, when the order has their mobile number; it is on until the cashier removes it.
+        let foundGroup = null;
+        if (groupsOn && order?.customerPhone) {
+          try {
+            const groupRes = await fetch(`/api/offers/guest-group?phone=${encodeURIComponent(order.customerPhone)}`);
+            if (groupRes?.ok) foundGroup = await groupRes.json();
+          } catch {
+            foundGroup = null;
+          }
+        }
+        const usableGroup = foundGroup && Number(foundGroup.discountPercent) > 0 ? foundGroup : null;
+        setGuestGroup(usableGroup);
+        setGroupOn(!!usableGroup);
         // BOGO1b: the dishes the owner marked come from the POS menu; a failed read only hides the button.
         let free = 0;
         let cats = [];
@@ -186,7 +207,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     } catch {
       setStage('error');
     }
-  }, [orderId, showBill]);
+  }, [orderId, showBill, groupsOn]);
 
   // The bill's feedback page, fetched ahead so the WhatsApp button opens at once (pop-up blockers stop a late window.open).
   const billId = bill?.id;
@@ -208,6 +229,9 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   useEffect(() => {
     if (orderId == null) return;
     setDiscountMode('none');
+    setCoupon(null);
+    setGuestGroup(null);
+    setGroupOn(false);
     setDiscountValue('');
     setMethod('Cash');
     load();
@@ -272,7 +296,11 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
   const createBill = () => {
     let body = {};
-    if (discountMode !== 'none') {
+    if (coupon) {
+      body = { couponCode: coupon.code };
+    } else if (guestGroup && groupOn) {
+      body = { useGroupDiscount: true };
+    } else if (discountMode !== 'none') {
       const value = parseAmount(discountValue);
       if (Number.isNaN(value) || value < 0) { setError(t('bill.badDiscount')); return; }
       body = discountMode === 'percent' ? { discountPercent: value } : { discountAmount: value };
@@ -524,7 +552,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     print: () => { if (stage !== 'pay' || !bill) return false; printBill(); return true; },
     whatsapp: () => { if (stage !== 'pay' || !bill || bill.status === 'Void') return false; handleWhatsAppClick(); return true; },
     discount: () => {
-      if (stage !== 'create') return false;
+      if (stage !== 'create' || offerOn) return false;
       if (discountMode === 'none') setDiscountMode('amount');
       setFocusField('bill-discount');
       return true;
@@ -563,10 +591,13 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
         {stage === 'create' && (
           <>
+            <BillOffers orderId={orderId} showCoupon={couponsOn} coupon={coupon} group={guestGroup} groupOn={groupOn}
+              onCoupon={(c) => { setCoupon(c); if (c) { setGroupOn(false); setDiscountMode('none'); } }}
+              onGroupOn={(on) => { setGroupOn(on); if (on) setDiscountMode('none'); }} />
             <fieldset>
               <legend className="form-label">{t('bill.discount')}</legend>
               <div className="pos-bill-choices">
-                {['none', 'percent', 'amount'].map((mode) => (
+                {(offerOn ? ['none'] : ['none', 'percent', 'amount']).map((mode) => (
                   <label key={mode} className="pos-bill-choice">
                     <input type="radio" name="bill-discount-mode" checked={discountMode === mode} onChange={() => setDiscountMode(mode)} />
                     {t(`bill.discount.${mode}`)}
@@ -574,7 +605,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 ))}
               </div>
             </fieldset>
-            {discountMode !== 'none' && (
+            {discountMode !== 'none' && !offerOn && (
               <div>
                 <label htmlFor="bill-discount" className="form-label">{t(`bill.discountValue.${discountMode}`)}</label>
                 <input id="bill-discount" className="form-control" inputMode="decimal" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} />
