@@ -8,6 +8,7 @@ import Pager, { usePaged } from '../ui/Pager';
 import Icon from '../ui/Icon';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
+import { useCapabilities } from '../CapabilityContext';
 
 const blank = { name: '', phone: '', consent: false };
 const shortDate = (value) => parseServerDate(value)?.toLocaleDateString() ?? '';
@@ -85,6 +86,20 @@ export default function CustomersPage() {
   const [history, setHistory] = useState(null);
   const [forgetting, setForgetting] = useState(null);
   const paged = usePaged(list, 20, 'customers');
+  // CPN1b1: managers put a guest in a customer group (Offers page); hidden when offers are off or the groups cannot be read.
+  const { has } = useCapabilities();
+  const groupsAllowed = isManager && has('offers');
+  const [groups, setGroups] = useState(null);
+
+  useEffect(() => {
+    if (!groupsAllowed) { setGroups(null); return undefined; }
+    let alive = true;
+    fetch('/api/offers/groups')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (alive) setGroups(Array.isArray(data) ? data : null); })
+      .catch(() => { if (alive) setGroups(null); });
+    return () => { alive = false; };
+  }, [groupsAllowed]);
 
   const load = useCallback(async (q) => {
     try {
@@ -112,7 +127,7 @@ export default function CustomersPage() {
   const open = (c) => {
     setErrors({});
     setEditing(c ?? {});
-    setForm(c ? { name: c.name, phone: c.phone, consent: true } : blank);
+    setForm(c ? { name: c.name, phone: c.phone, consent: true, groupId: c.groupId != null ? String(c.groupId) : '' } : { ...blank, groupId: '' });
   };
 
   const save = async () => {
@@ -123,6 +138,11 @@ export default function CustomersPage() {
       const res = await send(editing.id ? `/api/customers/${editing.id}` : '/api/customers', editing.id ? 'PUT' : 'POST', body);
       if (!res.ok) { setErrors(await readErrors(res)); return; }
       const saved = await res.json();
+      const before = editing.groupId != null ? String(editing.groupId) : '';
+      if (groups && form.groupId !== before) {
+        const groupRes = await send(`/api/offers/guests/${saved.id}/group`, 'PUT', { groupId: form.groupId ? Number(form.groupId) : null }).catch(() => null);
+        if (!groupRes?.ok) showToast(t('offers.groupNotSaved'), 'error');
+      }
       setEditing(null);
       showToast(t('cust.saved', { name: saved.name }));
       load(query.trim());
@@ -233,6 +253,14 @@ export default function CustomersPage() {
         <Field id="cust-phone" label={t('cust.phone')} error={errors.phone}>
           <input id="cust-phone" className="form-control" inputMode="tel" maxLength={20} autoComplete="off" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </Field>
+        {groups && groups.length > 0 && (
+          <Field id="cust-group" label={t('offers.customerGroup')}>
+            <select id="cust-group" className="form-select" value={form.groupId ?? ''} onChange={(e) => setForm({ ...form, groupId: e.target.value })}>
+              <option value="">{t('offers.noGroup')}</option>
+              {groups.map((g) => <option key={g.id} value={g.id}>{`${g.name} (${Number(g.discountPercent)}%)`}</option>)}
+            </select>
+          </Field>
+        )}
         {!editing?.id && (
           <div>
             <div className="form-check">

@@ -230,6 +230,8 @@ Built as full code in two parts. v2.5-1V20-CPN1a1-offers-admin-server.txt: `Modu
 
 ## 21 CPN1b: Coupons and groups (screens)
 
+Built as full code in two parts. v2.5-1V21-CPN1b1-offers-admin-screens.txt: the Offers page (`/admin/offers`, managers, behind the `offers` capability, menu entry under Menu & stock) and the Customer group pick on the Loyalty guests page for managers.
+
 - Admin Offers page: coupons list (active, used count) with add, edit, turn off; groups list. Loyalty guest form: group pick.
 - Bill window: coupon box with Apply and Clear; group discount shown as a chip that can be removed.
 - Vitest: Apply shows the server message on a bad code; chip appears for a grouped guest. E2E: create a coupon and use it on a bill. User guide 02 and 03.

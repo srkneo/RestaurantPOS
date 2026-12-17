@@ -124,6 +124,14 @@ New cloud businesses start with a **30-day free trial**; after that your plan co
 4. Tap **I have paid** and confirm. Your paid-until date moves forward right away while support checks your payment.
 5. After the paid-up date, your business stays **overdue** for your grace days (10 by default) with a **Pay now** banner before new orders stop; existing data and **Admin ▾ → Subscription** stay open.
 
+## Coupons and customer groups – Menu & stock ▾ → Offers
+
+Turned on per business (ask your provider if you do not see **Offers**).
+
+- **Coupons:** press **Add coupon**. Give a code of 3 to 20 letters and digits (for example DIWALI10), choose **Percent off** or **Rupees off** and type the discount. You can also set the smallest bill, the largest discount (percent coupons), the first and last day, and how many times it can be used. **Turn off** stops a coupon without losing its count of uses.
+- **Customer groups:** press **Add group**, for example Staff 15% or Students 10%. On **Loyalty guests**, a manager edits a guest and picks their **Customer group**.
+- A bill has one discount: the cashier's own discount, a coupon or the group discount. Coupons and group discounts are yours, so the cashier discount limit does not apply to them.
+
 ## 6. Staff – Admin ▾ → Staff
 
 What it is for: a login for every person, so bills and changes show who did them.

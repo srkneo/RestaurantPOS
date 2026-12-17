@@ -71,6 +71,14 @@ export const MODULES = [
       { path: '/admin/feedback', roles: MENU_ROLES, label: 'nav.feedback', load: () => import('../admin/FeedbackListPage') },
     ],
   },
+  {
+    // CPN1b1: coupon codes and customer group discounts.
+    id: 'offers',
+    capability: 'offers',
+    routes: [
+      { path: '/admin/offers', roles: MENU_ROLES, label: 'nav.offers', load: () => import('../admin/OffersPage') },
+    ],
+  },
 ];
 
 // Every module route with its module and capability.
