@@ -245,6 +245,8 @@ Built as full code in two parts. v2.5-1V21-CPN1b1-offers-admin-screens.txt: the 
 - Day report: "Given on due" and "Due collected". Built so phase 7 khata can reuse it.
 - Migration. Tests: happy path; every refusal above; part payment leaves the rest due; void removes it from dues; another business never sees the dues; day report lines.
 
+Built as full code: v2.5-1V22-DUE1a-pay-later-server.txt. `Modules/Billing/Dues.cs` (`DueService`, `/api/dues`), bill fields `DueCustomerId`, `DueAt`, `DueAmount`, `DueBy`, `DueApprovedBy` (migration AddBillDue). Settings are `GET /api/dues/settings` (till) and `PUT /api/dues/settings` (owner only; the most one guest can owe is above 0 and at most 10,00,000). The new capability `due` needs `loyalty` and is not in any outlet type preset (the owner's decision). Any guest in the guest list can be chosen: the guest list already needs a phone and consent. Over the limit a cashier needs a manager PIN; managers and owners pass. The order completes like a paid bill, so a dine-in table shows Paid until staff tap Customer left. A bill with a credit note is refused like a void one. "Due collected" counts Cash and UPI received that business day on due bills after they went on due.
+
 ## 23 DUE1b: Pay later (screens)
 
 - Bill window: Due button (needs a guest: search by phone or add with consent). Dues page (cashier and above): guests with dues, total, oldest; open a guest to see bills and collect (full or part).

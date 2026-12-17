@@ -30,7 +30,7 @@ namespace POSSystem.Billing
         IReadOnlyList<CreditNoteSummaryDto> CreditNotes, decimal CreditTaxable, decimal CreditCgst, decimal CreditSgst, decimal CreditTotal,
         decimal NetSales, decimal TipTotal = 0m, decimal ExpenseTotal = 0m, decimal ExpenseFromTill = 0m,
         int FeedbackCount = 0, decimal? FeedbackAverage = null, decimal PackingCharges = 0m, decimal DeliveryCharges = 0m, decimal ComplimentaryValue = 0m,
-        decimal BuyOneGetOneValue = 0m);
+        decimal BuyOneGetOneValue = 0m, decimal DueGiven = 0m, decimal DueCollected = 0m);
 
     // Till shifts (open with float, cash in/out, close with count) and the end-of-day (Z) report.
     public class DayCloseService
@@ -204,6 +204,21 @@ namespace POSSystem.Billing
             var ratings = await _db.GuestFeedbacks.Where(f => dayBillIds.Contains(f.BillId)).Select(f => f.Rating).ToListAsync();
             decimal? feedbackAverage = ratings.Count == 0 ? null : Math.Round((decimal)ratings.Average(), 1);
 
+            // DUE1a: the day's bills put on due (still part of sales and of unpaid bills), and the Cash and UPI collected
+            // this business day on due bills of any day (only money paid after the bill went on due).
+            var dueGiven = bills.Where(b => b.DueCustomerId != null).Sum(b => b.DueAmount ?? 0m);
+            var windowStart = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue).AddDays(-1), DateTimeKind.Utc);
+            var windowEnd = windowStart.AddDays(3);
+            var outletId = _db.CurrentOutletId;
+            var duePayments = await (from p in _db.BillPayments
+                                     join b in _db.Bills on p.BillId equals b.Id
+                                     where b.OutletId == outletId && b.Status != BillStatus.Void && b.DueCustomerId != null && b.DueAt != null
+                                         && p.ReceivedAt > b.DueAt && p.ReceivedAt >= windowStart && p.ReceivedAt < windowEnd
+                                         && (p.Method == PaymentMethod.Cash || p.Method == PaymentMethod.Upi)
+                                     select new { p.ReceivedAt, p.Amount }).ToListAsync();
+            var dueCollected = duePayments
+                .Where(p => BusinessClock.BusinessDate(p.ReceivedAt, outlet.TimeZone, outlet.BusinessDayStartHour) == date).Sum(p => p.Amount);
+
             var shifts = new List<ShiftDto>();
             foreach (var shift in await GetShifts(date)) shifts.Add(await Describe(shift));
 
@@ -223,7 +238,7 @@ namespace POSSystem.Billing
                 // COMP1a: the menu value given free, kept apart from sales and discounts.
                 bills.Sum(b => b.ComplimentaryValue),
                 // BOGO1a: the value of the free pieces, kept apart from the bill discount.
-                bills.Sum(b => b.BuyOneGetOneValue));
+                bills.Sum(b => b.BuyOneGetOneValue), dueGiven, dueCollected);
         }
     }
 }
