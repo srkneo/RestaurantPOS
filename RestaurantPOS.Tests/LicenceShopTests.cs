@@ -82,6 +82,10 @@ namespace RestaurantPOS.Tests
                         services.RemoveAll(typeof(TimeProvider));
                         services.AddSingleton<TimeProvider>(clock);
                     }
+                    // The renewal worker wakes after 1 minute; on a slow test run it renews the lease mid-test
+                    // and turns "ClockBack" into "Active". These tests call refresh themselves, so take it out.
+                    var renewalWorker = services.FirstOrDefault(d => d.ImplementationType == typeof(LicenceRenewalWorker));
+                    if (renewalWorker is not null) services.Remove(renewalWorker);
                     services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
                     services.PostConfigure<AuthenticationOptions>(o => { o.DefaultScheme = "Test"; o.DefaultAuthenticateScheme = "Test"; o.DefaultChallengeScheme = "Test"; });
                 });
