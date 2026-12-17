@@ -13,7 +13,7 @@ permissions:
 jobs:
   sonar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -57,12 +57,14 @@ jobs:
           /d:sonar.javascript.lcov.reportPaths="ClientApp/ClientApp/coverage/lcov.info"
           /d:sonar.exclusions="**/Migrations/**,**/wwwroot/**,**/node_modules/**,**/bin/**,**/obj/**,e2e/**,docs/**,ClientApp/ClientApp/coverage/**"
           /d:sonar.coverage.exclusions="**/*.test.*,RestaurantPOS.Tests/**,mobile/**,scripts/**,deploy/**,infra/**,loadtest/**,.github/**,**/*.ps1"
+      # CI4: the server tests in the same 8 rounds as build-test. Each round writes its own
+      # coverage.opencover.xml, and the scanner joins them all through the **/coverage.opencover.xml path.
       - name: Build and test with coverage (server)
         if: env.SONAR_TOKEN != ''
-        timeout-minutes: 25
-        run: >-
-          dotnet test RestaurantPOS.Tests --collect "XPlat Code Coverage"
-          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+        timeout-minutes: 30
+        run: |
+          dotnet build RestaurantPOS.Tests
+          bash scripts/test-rounds.sh --collect "XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
       - name: Screens tests with coverage
         if: env.SONAR_TOKEN != ''
         timeout-minutes: 10
