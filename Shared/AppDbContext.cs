@@ -165,6 +165,7 @@ namespace POSSystem.Data
             ConfigureReservations(modelBuilder);
             ConfigureLoyalty(modelBuilder);
             ConfigureOffers(modelBuilder);
+            ConfigureAdvance(modelBuilder);
             ConfigureSecurityEvents(modelBuilder);
             ConfigureIntegrations(modelBuilder);
             ConfigureMenuCards(modelBuilder);

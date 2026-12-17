@@ -13,7 +13,7 @@ namespace RestaurantPOS.Tests
         private static readonly string[] FirstKeys =
         {
             "tables", "kitchen-screen", "tokens", "reservations", "qr-ordering", "feedback", "loyalty", "stock",
-            "recipes", "combos", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "tips", "expenses", "offers", "due"
+            "recipes", "combos", "sell-by-weight", "simple-counter", "shifts", "credit-notes", "tips", "expenses", "offers", "due", "advance-orders"
         };
 
         [Fact]

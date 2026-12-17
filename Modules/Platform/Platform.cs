@@ -96,6 +96,10 @@ namespace POSSystem.Models
         // DUE1a: pay later (due) for regular guests; off until the owner turns it on. The most one guest can owe before a manager PIN is needed.
         public bool DueEnabled { get; set; }
         public decimal MaxDuePerGuest { get; set; } = 5000m;
+        // ADV1a: advance orders (booked for a later time); off until the owner turns them on. They reach the kitchen
+        // this many minutes before they are due (15 to 1440).
+        public bool AdvanceOrdersEnabled { get; set; }
+        public int AdvanceLeadMinutes { get; set; } = 60;
         public decimal LoyaltyRupeesPerPoint { get; set; } = 100m;
         public decimal LoyaltyPointValue { get; set; } = 1m;
 
