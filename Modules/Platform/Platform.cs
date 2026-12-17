@@ -105,6 +105,9 @@ namespace POSSystem.Models
         // Takeaway orders must carry the customer's name.
         public bool TakeawayNeedsName { get; set; } = true;
 
+        // GUEST1a: does the POS ask how many guests sit at a dine-in order: off (default), optional or required.
+        public string AskGuests { get; set; } = "off";
+
         public bool DineInEnabled { get; set; } = true;
         public bool TakeawayEnabled { get; set; } = true;
         // DLV1a: the owner turns delivery orders on in Settings; off for every outlet type until then.

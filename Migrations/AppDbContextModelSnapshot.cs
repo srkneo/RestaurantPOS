@@ -1421,6 +1421,9 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("character varying(15)");
 
+                    b.Property<int?>("Guests")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Header")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -2138,6 +2141,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("DeliveryAddress")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("Guests")
+                        .HasColumnType("integer");
 
                     b.Property<string>("OrderType")
                         .IsRequired()

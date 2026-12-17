@@ -36,6 +36,9 @@ namespace POSSystem.Models
         [MaxLength(300)]
         public string? DeliveryAddress { get; set; }
 
+        // GUEST1a: how many guests sit at a dine-in order (1 to 99); empty when not asked or not dine-in.
+        public int? Guests { get; set; }
+
         // COMP1a: why dishes of this order are complimentary (3 to 100 characters).
         [MaxLength(100)]
         public string? ComplimentaryReason { get; set; }

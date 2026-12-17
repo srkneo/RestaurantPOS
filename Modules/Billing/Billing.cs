@@ -74,6 +74,8 @@ namespace POSSystem.Models
         [MaxLength(300)] public string? BuyerAddress { get; set; }
         // DLV1a: copied from a delivery order when the bill is made, printed under the customer.
         [MaxLength(300)] public string? DeliveryAddress { get; set; }
+        // GUEST1a: number of guests of a dine-in order, copied when the bill is made (printed on the bill, used by the Guests report).
+        public int? Guests { get; set; }
         // CHG1a: packing and delivery charges on this bill (before tax), copied when the bill is made so a reprint never changes.
         public decimal PackingCharge { get; set; }
         public decimal DeliveryCharge { get; set; }
