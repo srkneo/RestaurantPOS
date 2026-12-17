@@ -27,6 +27,16 @@ namespace POSSystem.Loyalty
         public DateTime? LastVisitAt { get; set; }
         // CPN1a1: the customer group this guest is in (its discount is offered on their bills), or none.
         public int? GroupId { get; set; }
+        // CUST1a: optional details the guest agreed to give. Birthday and anniversary are a day and month only (no year).
+        // NoMessages: the guest asked not to get offers or greetings. Favourite: a regular the staff should know at once.
+        // Forget deletes the whole row, so these go with it.
+        [MaxLength(120)] public string? Email { get; set; }
+        public int? BirthdayDay { get; set; }
+        public int? BirthdayMonth { get; set; }
+        public int? AnniversaryDay { get; set; }
+        public int? AnniversaryMonth { get; set; }
+        public bool NoMessages { get; set; }
+        public bool Favourite { get; set; }
     }
 
     public enum LoyaltyKind { Earn, Redeem, Reverse, Adjust }
