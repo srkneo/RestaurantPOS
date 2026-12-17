@@ -28,7 +28,8 @@ namespace POSSystem.Billing
         string? BuyerGstin = null, string? BuyerAddress = null, string? Sac = null, bool NeedsBuyerDetails = false,
         string? CashierName = null, string? WaiterName = null, int? PointsEarned = null, int? PointsBalance = null,
         string? DeliveryAddress = null, decimal PackingCharge = 0m, decimal DeliveryCharge = 0m, decimal ComplimentaryValue = 0m, string? ComplimentaryReason = null,
-        decimal BuyOneGetOneValue = 0m, string? DiscountCategoryName = null, decimal? DiscountCategoryPercent = null, string? DiscountReason = null);
+        decimal BuyOneGetOneValue = 0m, string? DiscountCategoryName = null, decimal? DiscountCategoryPercent = null, string? DiscountReason = null,
+        string? CouponCode = null, string? CustomerGroupName = null, decimal? CustomerGroupPercent = null);
     public record BillSummaryDto(int Id, int OrderId, string InvoiceNumber, DateTime IssuedAt, string OrderLabel, int TokenNumber,
         decimal Total, string Status, int Version);
 
@@ -36,7 +37,7 @@ namespace POSSystem.Billing
     // BOGO1a: ApplyBuyOneGetOne makes half (rounded down) of each marked dish free; a discount then applies to what is left.
     public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null,
         decimal? PackingCharge = null, decimal? DeliveryCharge = null, bool ApplyBuyOneGetOne = false,
-        int? DiscountCategoryId = null, string? DiscountReason = null);
+        int? DiscountCategoryId = null, string? DiscountReason = null, string? CouponCode = null, bool UseGroupDiscount = false);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
         int PaperWidth = 80, string PrintLanguage = "en", decimal? SmallChangeLimit = null, bool? SpecifiedPremises = null,
@@ -162,9 +163,12 @@ namespace POSSystem.Billing
             var discountBase = category == null ? leftAfterOffers : CategoryDiscount.ValueOf(inputs, offers, category.Lines);
             if (category != null && request.DiscountAmount > discountBase)
                 throw new ArgumentException($"The discount is more than the {category.Name} dishes on this bill ({discountBase.ToString("0.00", CultureInfo.InvariantCulture)}).");
-            var discount = DiscountOf(request, discountBase);
+            // CPN1a2: one discount per bill; a coupon or the guest's group discount is set by the owner, so no cashier limit.
+            var offer = await OfferDiscounts.For(_db, request, order, discountBase,
+                BusinessClock.BusinessDate(DateTime.UtcNow, outlet.TimeZone, outlet.BusinessDayStartHour), HasCapability);
+            var discount = offer?.Amount ?? DiscountOf(request, discountBase);
             if (category != null && discount <= 0) throw new ArgumentException("Give the category discount in percent or rupees.");
-            if (checkDiscount != null && discount > 0 && discountBase > 0) await checkDiscount(discount * 100m / discountBase);
+            if (offer == null && checkDiscount != null && discount > 0 && discountBase > 0) await checkDiscount(discount * 100m / discountBase);
             var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount, offers, category?.Lines);
             var charges = ChargesFor(order.OrderType, settings, request.PackingCharge, request.DeliveryCharge);
             var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, taxMode, settings.PricesIncludeTax);
@@ -196,6 +200,10 @@ namespace POSSystem.Billing
                 DiscountCategoryName = category?.Name,
                 DiscountCategoryPercent = category != null ? request.DiscountPercent : null,
                 DiscountReason = category?.Reason,
+                CouponId = offer?.CouponId,
+                CouponCode = offer?.CouponCode,
+                CustomerGroupName = offer?.GroupName,
+                CustomerGroupPercent = offer?.GroupPercent,
                 PackingCharge = charges.Where(c => c.Kind == PackingKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 DeliveryCharge = charges.Where(c => c.Kind == DeliveryKind).Sum(c => BillCalculator.Paise(c.Amount)),
                 OrderLabel = order.OrderType switch
@@ -324,8 +332,12 @@ namespace POSSystem.Billing
             bill.VoidApprovedBy = approvedBy;
             bill.VoidedAt = DateTime.UtcNow;
             await global::POSSystem.Loyalty.LoyaltyRules.ReverseAsync(_db, bill);
+            // CPN1a2: a counted coupon use is given back; the count and the void are saved together.
+            await using var tx = bill.CouponUseCounted && _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
+            await OfferDiscounts.GiveBackUse(_db, bill);
             bill.Version++;
             await _db.SaveChangesAsync();
+            if (tx != null) await tx.CommitAsync();
             return bill;
         }
 
@@ -390,15 +402,20 @@ namespace POSSystem.Billing
                 ReceivedAt = DateTime.UtcNow,
                 ReceivedBy = _db.CurrentUserId
             });
-            if (PaidOf(bill) >= bill.Total)
+            // CPN1a2: a coupon's use is counted when its bill is paid; the count and the payment are saved together.
+            var paidNow = PaidOf(bill) >= bill.Total;
+            await using var tx = paidNow && bill.CouponId != null && _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
+            if (paidNow)
             {
                 bill.Status = BillStatus.Paid;
                 bill.PaidAt = DateTime.UtcNow;
                 // C7b2: no points and no visit when the business does not have loyalty.
+                await OfferDiscounts.TakeUse(_db, bill);
                 if (await LoyaltyAllowed()) await global::POSSystem.Loyalty.LoyaltyRules.EarnAsync(_db, bill);
             }
             bill.Version++;
             await _db.SaveChangesAsync();
+            if (tx != null) await tx.CommitAsync();
             return bill;
         }
 
@@ -605,7 +622,8 @@ namespace POSSystem.Billing
             b.CreditedAt, b.VoidApprovedBy, null, b.BuyerGstin, b.BuyerAddress,
             string.IsNullOrEmpty(b.BuyerGstin) ? null : RestaurantSac, NeedsBuyerDetails(b), b.CashierName, b.WaiterName,
             b.PointsEarned, b.PointsBalance, b.DeliveryAddress, b.PackingCharge, b.DeliveryCharge, b.ComplimentaryValue, b.ComplimentaryReason,
-            b.BuyOneGetOneValue, b.DiscountCategoryName, b.DiscountCategoryPercent, b.DiscountReason);
+            b.BuyOneGetOneValue, b.DiscountCategoryName, b.DiscountCategoryPercent, b.DiscountReason,
+            b.CouponCode, b.CustomerGroupName, b.CustomerGroupPercent);
 
         public static BillSummaryDto ToSummary(Bill b) =>
             new(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.IssuedAt, b.OrderLabel, b.TokenNumber, b.Total, b.Status.ToString(), b.Version);

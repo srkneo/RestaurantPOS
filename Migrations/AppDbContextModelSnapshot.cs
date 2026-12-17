@@ -1324,6 +1324,16 @@ namespace RestaurantPOS.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int?>("CouponId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("CouponUseCounted")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -1334,6 +1344,14 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<DateTime?>("CreditedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerGroupName")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<decimal?>("CustomerGroupPercent")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<string>("CustomerName")
                         .HasMaxLength(100)
