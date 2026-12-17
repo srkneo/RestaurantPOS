@@ -56,6 +56,12 @@ namespace POSSystem.Services
 
         public async Task<KitchenOrder?> GetOrder(int id) => await _orderRepository.GetOrder(id);
 
+        public async Task<List<OrderItem>> PriceItems(List<OrderItemRequest>? items)
+        {
+            var outlet = await CurrentOutlet();
+            return await BuildItems(items, outlet?.GetSettings() ?? new OutletSettings(), later: true);
+        }
+
         public async Task<KitchenOrder> CreateOrder(OrderRequest orderRequest)
         {
             if (orderRequest.ClientOrderId.HasValue)
@@ -151,7 +157,7 @@ namespace POSSystem.Services
         }
 
         // Checks the lines against the live menu and copies name and price, so later menu changes never alter this order.
-        private async Task<List<OrderItem>> BuildItems(List<OrderItemRequest>? requested, OutletSettings settings)
+        private async Task<List<OrderItem>> BuildItems(List<OrderItemRequest>? requested, OutletSettings settings, bool later = false)
         {
             if (requested == null || requested.Count == 0) throw new ArgumentException("Order must contain at least one item.");
             foreach (var line in requested)
@@ -168,14 +174,14 @@ namespace POSSystem.Services
             foreach (var id in ids)
             {
                 if (!menu.TryGetValue(id, out var item)) throw new ArgumentException("An item in the order is not on the menu.");
-                if (!item.IsAvailable) throw new ArgumentException($"{item.Name} is sold out.");
+                if (!item.IsAvailable && !later) throw new ArgumentException($"{item.Name} is sold out.");
             }
 
             // Time-based menu: a category served only at certain hours cannot be ordered outside them.
             var categoryIds = menu.Values.Where(m => m.CategoryId != null).Select(m => m.CategoryId!.Value).Distinct().ToList();
             var timed = await _context.MenuCategories
                 .Where(c => categoryIds.Contains(c.Id) && c.AvailableFrom != null && c.AvailableTo != null).ToListAsync();
-            if (timed.Count > 0)
+            if (timed.Count > 0 && !later)
             {
                 var now = POSSystem.Menu.MenuHours.LocalNow((await CurrentOutlet())?.TimeZone);
                 foreach (var item in menu.Values)

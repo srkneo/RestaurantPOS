@@ -12,6 +12,7 @@ reads Billing -> Menu CustomerHistory.cs ItemAddOns
 reads Billing -> Menu CustomerHistory.cs ItemVariants
 reads Billing -> Menu CustomerHistory.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
+reads Billing -> Orders AdvanceOrders.cs KitchenOrders
 reads Billing -> Orders BillService.cs KitchenOrders
 reads Billing -> Orders Complimentary.cs KitchenOrders
 reads Billing -> Orders CustomerHistory.cs OrderItems
@@ -55,6 +56,14 @@ uses Billing -> Loyalty CustomerHistory.cs LoyaltyRules
 uses Billing -> Loyalty OfferDiscounts.cs LoyaltyRules
 uses Billing -> Loyalty Offers.cs LoyaltyRules
 uses Billing -> Orders AdvanceOrder.cs OrderType
+uses Billing -> Orders AdvanceOrders.cs DeliveryRules
+uses Billing -> Orders AdvanceOrders.cs IOrderService
+uses Billing -> Orders AdvanceOrders.cs OpenItems
+uses Billing -> Orders AdvanceOrders.cs OrderConflictException
+uses Billing -> Orders AdvanceOrders.cs OrderItemRequest
+uses Billing -> Orders AdvanceOrders.cs OrderRequest
+uses Billing -> Orders AdvanceOrders.cs OrderStatus
+uses Billing -> Orders AdvanceOrders.cs OrderType
 uses Billing -> Orders ApprovalEndpoints.cs OrderConflictException
 uses Billing -> Orders BillEndpoints.cs IOrderService
 uses Billing -> Orders BillEndpoints.cs OrderConflictException

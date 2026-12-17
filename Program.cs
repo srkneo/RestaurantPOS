@@ -81,6 +81,8 @@ try
     builder.Services.AddScoped<CustomerService>();
     builder.Services.AddScoped<OfferService>();
     builder.Services.AddScoped<DueService>();
+    builder.Services.AddScoped<AdvanceService>();
+    builder.Services.AddHostedService<AdvanceReleaseWorker>();
     builder.Services.AddSingleton<KitchenPairing>();
     builder.Services.AddMemoryCache();
     builder.Services.AddScoped<ApprovalService>();
@@ -126,6 +128,7 @@ try
     app.MapLoyaltyEndpoints();
     app.MapOfferEndpoints();
     app.MapDueEndpoints();
+    app.MapAdvanceOrderEndpoints();
     app.MapQrOrderingEndpoints();
     app.MapDemoDataEndpoints();
     app.MapReviewLinkEndpoints();

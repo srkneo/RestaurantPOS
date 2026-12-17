@@ -30,7 +30,7 @@ namespace POSSystem.Billing
         IReadOnlyList<CreditNoteSummaryDto> CreditNotes, decimal CreditTaxable, decimal CreditCgst, decimal CreditSgst, decimal CreditTotal,
         decimal NetSales, decimal TipTotal = 0m, decimal ExpenseTotal = 0m, decimal ExpenseFromTill = 0m,
         int FeedbackCount = 0, decimal? FeedbackAverage = null, decimal PackingCharges = 0m, decimal DeliveryCharges = 0m, decimal ComplimentaryValue = 0m,
-        decimal BuyOneGetOneValue = 0m, decimal DueGiven = 0m, decimal DueCollected = 0m);
+        decimal BuyOneGetOneValue = 0m, decimal DueGiven = 0m, decimal DueCollected = 0m, decimal AdvanceReceived = 0m);
 
     // Till shifts (open with float, cash in/out, close with count) and the end-of-day (Z) report.
     public class DayCloseService
@@ -219,6 +219,9 @@ namespace POSSystem.Billing
             var dueCollected = duePayments
                 .Where(p => BusinessClock.BusinessDate(p.ReceivedAt, outlet.TimeZone, outlet.BusinessDayStartHour) == date).Sum(p => p.Amount);
 
+            // ADV1a: Cash and UPI advances taken this business day on advance orders (cash ones are also cash in on the shift).
+            var advanceReceived = await AdvanceService.ReceivedOn(_db, date, outlet);
+
             var shifts = new List<ShiftDto>();
             foreach (var shift in await GetShifts(date)) shifts.Add(await Describe(shift));
 
@@ -238,7 +241,7 @@ namespace POSSystem.Billing
                 // COMP1a: the menu value given free, kept apart from sales and discounts.
                 bills.Sum(b => b.ComplimentaryValue),
                 // BOGO1a: the value of the free pieces, kept apart from the bill discount.
-                bills.Sum(b => b.BuyOneGetOneValue), dueGiven, dueCollected);
+                bills.Sum(b => b.BuyOneGetOneValue), dueGiven, dueCollected, advanceReceived);
         }
     }
 }

@@ -25,6 +25,7 @@ namespace POSSystem.Billing
         public const string SgstLedger = "Output SGST";
         public const string RoundOffLedger = "Round Off";
         public const string LoyaltyLedger = "Loyalty Points Redeemed";
+        public const string AdvanceLedger = "Customer Advances";
 
         public static async Task<string> Xml(AppDbContext db, DateOnly from, DateOnly to)
         {
@@ -68,7 +69,9 @@ namespace POSSystem.Billing
             var waived = PaidBy(PaymentMethod.Waived);
             // Points spent by guests are booked like a discount (a debit), never as unpaid.
             var points = PaidBy(PaymentMethod.Points);
-            var unpaid = total - cash - upi - card - waived - points;
+            // ADV1a: an advance taken earlier settles part of the bill (the advance ledger is debited).
+            var advance = PaidBy(PaymentMethod.Advance);
+            var unpaid = total - cash - upi - card - waived - points - advance;
             var sales = total - cgst - sgst - roundOff;
 
             var first = bills.Min(b => b.InvoiceNumber);
@@ -99,6 +102,7 @@ namespace POSSystem.Billing
             Entry(RoundOffLedger, roundOff);
             Entry(RoundOffLedger, -waived);
             Entry(LoyaltyLedger, -points);
+            Entry(AdvanceLedger, -advance);
             return voucher;
         }
 

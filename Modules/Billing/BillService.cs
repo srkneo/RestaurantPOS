@@ -257,7 +257,8 @@ namespace POSSystem.Billing
             _db.Bills.Add(bill);
             await _db.SaveChangesAsync();
             if (tx != null) await tx.CommitAsync();
-            return bill;
+            // ADV1a: an advance order's advance becomes "Advance" payments on its bill.
+            return await AdvanceService.UseOnBill(_db, this, bill);
         }
 
         // New items on an order whose bill is printed but not paid: the same bill (same invoice number) is worked out
@@ -354,15 +355,17 @@ namespace POSSystem.Billing
         public static decimal DueOf(Bill b) => b.Status == BillStatus.Void ? 0m : Math.Max(b.Total - PaidOf(b), 0m);
 
         // Records money received. Cash may be more than due (change is given back); UPI must be at most what is due.
-        public async Task<Bill> AddPayment(int billId, AddPaymentRequest request)
+        // ADV1a: fromAdvance is set only by AdvanceService.UseOnBill; nobody can pick "Advance" through the API.
+        public async Task<Bill> AddPayment(int billId, AddPaymentRequest request, bool fromAdvance = false)
         {
             var bill = await Load(billId) ?? throw new KeyNotFoundException("Bill not found.");
             if (bill.Version != request.Version) throw new OrderConflictException("This bill was changed on another screen.");
             if (bill.Status == BillStatus.Void) throw new ArgumentException("This bill is void.");
             if (bill.CreditedAt != null) throw new ArgumentException("This bill has a credit note.");
             if (bill.Status == BillStatus.Paid) throw new ArgumentException("This bill is already paid.");
-            if (NeedsBuyerDetails(bill)) throw new ArgumentException(LargeBillMessage);
-            if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _) || method == PaymentMethod.Card)
+            if (NeedsBuyerDetails(bill) && !fromAdvance) throw new ArgumentException(LargeBillMessage);
+            if (!Enum.TryParse<PaymentMethod>(request.Method, true, out var method) || int.TryParse(request.Method, out _) || method == PaymentMethod.Card
+                || (method == PaymentMethod.Advance && !fromAdvance))
                 throw new ArgumentException("Choose Cash or UPI.");
             // C7b2: paying with points needs the loyalty capability; checked before every other points rule.
             if (method == PaymentMethod.Points && !await LoyaltyAllowed())
