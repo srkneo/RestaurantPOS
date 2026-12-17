@@ -17,7 +17,11 @@ jobs:
       # FIX16: download the test database image first, with 3 tries (a failed download failed 3 Postgres tests on a PR, 10 Dec 2026).
       - name: Download test database image
         run: for i in 1 2 3; do docker pull postgres:17-alpine && exit 0; sleep 15; done; exit 1
-      - run: dotnet test RestaurantPOS.Tests
+      # CI4: build once, then the server tests in 8 rounds by the first letter of the test class, each its
+      # own dotnet test run, so memory is freed between rounds. The script fails if any test was left out.
+      - run: dotnet build RestaurantPOS.Tests
+      - name: Server tests in rounds
+        run: bash scripts/test-rounds.sh
       # SEC3: a package with a known high or critical security hole fails the build.
       - name: Vulnerable NuGet packages
         run: |
