@@ -230,7 +230,7 @@ Built as full code in two parts. v2.5-1V20-CPN1a1-offers-admin-server.txt: `Modu
 
 ## 21 CPN1b: Coupons and groups (screens)
 
-Built as full code in two parts. v2.5-1V21-CPN1b1-offers-admin-screens.txt: the Offers page (`/admin/offers`, managers, behind the `offers` capability, menu entry under Menu & stock) and the Customer group pick on the Loyalty guests page for managers.
+Built as full code in two parts. v2.5-1V21-CPN1b1-offers-admin-screens.txt: the Offers page (`/admin/offers`, managers, behind the `offers` capability, menu entry under Menu & stock) and the Customer group pick on the Loyalty guests page for managers. v2.5-1V21-CPN1b2-offers-on-bill-screens.txt: the bill window's Coupon code box (Apply asks `GET /api/offers/coupon-check` and shows the server's reason) and the group chip, on by default for a grouped guest when the order has their mobile number; the printed bill names the coupon or group.
 
 - Admin Offers page: coupons list (active, used count) with add, edit, turn off; groups list. Loyalty guest form: group pick.
 - Bill window: coupon box with Apply and Clear; group discount shown as a chip that can be removed.
