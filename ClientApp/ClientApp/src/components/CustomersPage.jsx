@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useT } from '../i18n/I18nContext';
+import { useI18n, useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import { useAuth } from '../AuthContext';
 import StateMessage from '../ui/StateMessage';
@@ -10,7 +10,32 @@ import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import { useCapabilities } from '../CapabilityContext';
 
-const blank = { name: '', phone: '', consent: false };
+const blank = { name: '', phone: '', consent: false, email: '', bDay: '', bMonth: '', aDay: '', aMonth: '', noMessages: false, favourite: false };
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+const numberOrNull = (text) => (text === '' || text == null ? null : Number(text));
+const textOf = (n) => (n == null ? '' : String(n));
+
+// CUST1b: a day and a month (no year) for a birthday or anniversary; month names in the screen language.
+function DayMonthField({ id, label, dayLabel, monthLabel, day, month, onDay, onMonth, error }) {
+  const t = useT();
+  const { lang } = useI18n();
+  const monthName = (m) => new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { month: 'long' }).format(new Date(2024, m - 1, 1));
+  return (
+    <Field id={`${id}-day`} label={label} error={error} hint={t('cust.dayMonthHint')}>
+      <div className="d-flex gap-2">
+        <select id={`${id}-day`} className="form-select" aria-label={dayLabel} value={day} onChange={(e) => onDay(e.target.value)}>
+          <option value="">{t('cust.noDay')}</option>
+          {DAYS.map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+        <select id={`${id}-month`} className="form-select" aria-label={monthLabel} value={month} onChange={(e) => onMonth(e.target.value)}>
+          <option value="">{t('cust.noMonth')}</option>
+          {MONTHS.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}
+        </select>
+      </div>
+    </Field>
+  );
+}
 const shortDate = (value) => parseServerDate(value)?.toLocaleDateString() ?? '';
 
 // Owner and managers: turn loyalty on and set how many points a bill gives.
@@ -127,14 +152,22 @@ export default function CustomersPage() {
   const open = (c) => {
     setErrors({});
     setEditing(c ?? {});
-    setForm(c ? { name: c.name, phone: c.phone, consent: true, groupId: c.groupId != null ? String(c.groupId) : '' } : { ...blank, groupId: '' });
+    setForm(c ? {
+      name: c.name, phone: c.phone, consent: true, groupId: c.groupId != null ? String(c.groupId) : '',
+      email: c.email ?? '', bDay: textOf(c.birthdayDay), bMonth: textOf(c.birthdayMonth), aDay: textOf(c.anniversaryDay), aMonth: textOf(c.anniversaryMonth),
+      noMessages: !!c.noMessages, favourite: !!c.favourite,
+    } : { ...blank, groupId: '' });
   };
 
   const save = async () => {
     if (!editing.id && !form.consent) { setErrors({ consent: t('cust.consentNeeded') }); return; }
     setBusy(true);
     try {
-      const body = { name: form.name.trim(), phone: form.phone.trim(), consent: form.consent };
+      const details = {
+        email: form.email.trim() || null, birthdayDay: numberOrNull(form.bDay), birthdayMonth: numberOrNull(form.bMonth),
+        anniversaryDay: numberOrNull(form.aDay), anniversaryMonth: numberOrNull(form.aMonth), noMessages: form.noMessages, favourite: form.favourite,
+      };
+      const body = { name: form.name.trim(), phone: form.phone.trim(), consent: form.consent, details };
       const res = await send(editing.id ? `/api/customers/${editing.id}` : '/api/customers', editing.id ? 'PUT' : 'POST', body);
       if (!res.ok) { setErrors(await readErrors(res)); return; }
       const saved = await res.json();
@@ -222,7 +255,7 @@ export default function CustomersPage() {
               <tbody>
                 {paged.pageItems.map((c) => (
                   <tr key={c.id}>
-                    <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{c.name}</td>
+                    <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{c.favourite && <span className="text-warning me-1" title={t('guestCard.favourite')} aria-label={t('guestCard.favourite')}><Icon name="star" /></span>}{c.name}</td>
                     <td className="text-nowrap" data-label={t('cust.phone')}><a href={`tel:${c.phone}`}>{c.phone}</a></td>
                     <td className="text-end fw-semibold text-nowrap" data-label={t('cust.points')}>{c.points}</td>
                     <td className="text-end text-nowrap" data-label={t('cust.visits')}>{c.visits}</td>
@@ -253,6 +286,21 @@ export default function CustomersPage() {
         <Field id="cust-phone" label={t('cust.phone')} error={errors.phone}>
           <input id="cust-phone" className="form-control" inputMode="tel" maxLength={20} autoComplete="off" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </Field>
+        <Field id="cust-email" label={t('cust.email')} error={errors.email}>
+          <input id="cust-email" type="email" className="form-control" maxLength={120} autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </Field>
+        <DayMonthField id="cust-bday" label={t('cust.birthday')} dayLabel={t('cust.birthdayDay')} monthLabel={t('cust.birthdayMonth')} error={errors.birthday}
+          day={form.bDay} month={form.bMonth} onDay={(v) => setForm({ ...form, bDay: v })} onMonth={(v) => setForm({ ...form, bMonth: v })} />
+        <DayMonthField id="cust-ann" label={t('cust.anniversary')} dayLabel={t('cust.anniversaryDay')} monthLabel={t('cust.anniversaryMonth')} error={errors.anniversary}
+          day={form.aDay} month={form.aMonth} onDay={(v) => setForm({ ...form, aDay: v })} onMonth={(v) => setForm({ ...form, aMonth: v })} />
+        <div className="form-check">
+          <input id="cust-nomsg" type="checkbox" className="form-check-input" checked={form.noMessages} onChange={(e) => setForm({ ...form, noMessages: e.target.checked })} />
+          <label htmlFor="cust-nomsg" className="form-check-label">{t('cust.noMessages')}</label>
+        </div>
+        <div className="form-check">
+          <input id="cust-fav" type="checkbox" className="form-check-input" checked={form.favourite} onChange={(e) => setForm({ ...form, favourite: e.target.checked })} />
+          <label htmlFor="cust-fav" className="form-check-label">{t('cust.favourite')}</label>
+        </div>
         {groups && groups.length > 0 && (
           <Field id="cust-group" label={t('offers.customerGroup')}>
             <select id="cust-group" className="form-select" value={form.groupId ?? ''} onChange={(e) => setForm({ ...form, groupId: e.target.value })}>

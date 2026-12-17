@@ -35,7 +35,7 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
 - **Namespaces**: `POSSystem.Loyalty` (`Modules/Loyalty/NOTES.md`).
 - **API paths**: `/api/customers` (CUST1a: `GET /api/customers/{id}/history` and `/reorder?orderId=` are served from `Modules/Billing/CustomerHistory.cs`).
 - **Main files**: `Modules/Loyalty/Loyalty.cs` (CUST1a guest details: email, birthday and anniversary day and month, no messages, favourite).
-- **Screens**: `CustomersPage.jsx` (`/customers`), `LoyaltyPanel.jsx`.
+- **Screens**: `CustomersPage.jsx` (`/customers`, CUST1b email, birthday, anniversary, no messages, favourite), `LoyaltyPanel.jsx`, `CustomerCard.jsx` and `reorderCart.js` (CUST1b guest name, star, group, History and Reorder on the POS).
 - **Tests**: `LoyaltyTests.cs`, `LoyaltyCapabilityTests.cs`, `LoyaltyOnBillsCapabilityTests.cs`, `LoyaltyRedeemTests.cs`, `LoyaltyNegativeTests.cs`; Vitest `CustomersPage.test.jsx`, `LoyaltyPanel.test.jsx`; Playwright `loyalty-26.spec.ts`, `loyalty-capability.spec.ts`.
 - **Keywords**: loyalty, points, reward, rewards, redeem, customer, guest, guests.
 - **Watch out**:

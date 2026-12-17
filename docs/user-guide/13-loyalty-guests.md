@@ -14,6 +14,7 @@ Cashiers, managers and the owner can use it; waiters and the kitchen cannot.
 ### Add a guest
 
 - On the page: **Add guest**, enter name and mobile number, tick the consent box, **Save**.
+- Optional, only if the guest agrees: **Email**, **Birthday** and **Anniversary** (day and month only, no year), **No offers or greetings** (the guest does not want messages) and **Favourite guest** (a star next to the name here and on the POS). **Edit** changes them; leave a day and month empty if the guest prefers not to say. **Forget** removes these too.
 - On the bill: when the order has a mobile number that is not a loyalty guest yet, tap **Add to loyalty**, tick the consent box and save.
 
 ### Points on the bill

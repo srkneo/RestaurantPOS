@@ -75,11 +75,11 @@ describe('Loyalty guests page by role', () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Asha' }));
     expect(screen.getByLabelText('Name')).toHaveValue('Asha');
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /agreed that we keep/ })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Asha Patel' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((c) => c.key === 'PUT /api/customers/1')).toBe(true));
-    expect(calls.find((c) => c.key === 'PUT /api/customers/1').body).toEqual({ name: 'Asha Patel', phone: '9825012345', consent: true });
+    expect(calls.find((c) => c.key === 'PUT /api/customers/1').body).toEqual(expect.objectContaining({ name: 'Asha Patel', phone: '9825012345', consent: true }));
   });
 
   it('shows the server error under the mobile field', async () => {
@@ -91,7 +91,7 @@ describe('Loyalty guests page by role', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add guest' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ravi' } });
     fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '9825012345' } });
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /agreed that we keep/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('A guest with this mobile number is already in the list.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();

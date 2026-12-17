@@ -85,6 +85,8 @@ If the bill was already printed but not paid, the new items still join the **sam
 
 Order type **Takeaway**, enter the customer name (and phone if your settings ask), add dishes, place. Tell the customer the token number; it appears on the token screen when ready.
 
+**Regular guest: history and reorder (cashier, manager, owner; needs Loyalty).** Type the mobile number of a loyalty guest on a takeaway or delivery order: their name shows under it, with a star for a favourite guest and their customer group. Tap **History** to see their visits, average bill, guest-since date, most ordered dishes and their orders of the last 30 days. Tap **Reorder** on an order: its dishes go into the cart at **today's prices**. Dishes that are sold out or no longer on the menu are left out and the POS says how many. Change the cart as usual before **Place order**.
+
 **Takeaway / token counter (pay first):** For takeaway counters, juice bars, food trucks and cloud kitchens, **Open the bill right after Place order (pay first)** is switched on by default in **Admin ▾ → Settings**. Tapping **Place order** opens the bill window straight away so the customer pays first and gets a bill with a big **TOKEN** number (when **Tokens** is enabled). Because the kitchen screen stays on, paying the bill leaves the order open for the kitchen until they mark it Ready and Done.
 
 ## Delivery
