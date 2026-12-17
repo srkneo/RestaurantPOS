@@ -2,6 +2,17 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.5.19 (18 Dec 2026): Delivery, coupons, pay later, split payment and more ways to bill
+
+- **Table view**: tables by floor or section with the time, the running amount and icons. Tap a table to order, and settle a printed bill straight from the tile.
+- **Delivery orders** with the customer's mobile and address, and **packing and delivery charges** on the bill.
+- **Hold order**, **open item** (type a name and price), **complimentary** dishes or orders, and **Buy 1 Get 1** in one tap.
+- **Move items** or one KOT round to another table, and **several menus** in one outlet.
+- **Coupons, customer groups and category discounts**: the owner sets them up, the cashier picks them in the bill window.
+- **Split payment** equally or by percent, and **Pay later** for guests you know.
+- **Number of guests** on dine-in orders with a guests report, **customer history** with one-tap reorder, and **advance orders** for a later date and time.
+- **Quantity**: tap the number on an order line to type it.
+
 ## v2.5.18 (13 Dec 2026): Bill only with no KOT, and paid exactly in cash or UPI in one key
 
 - **Bill only (no KOT)**: a new POS button next to **KOT & bill**, or **Shift+F9**, places the order and prints just the bill. No KOT prints, even when auto-print KOT is on; the kitchen screen still shows the order. Waiters do not get it.
