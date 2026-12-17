@@ -20,6 +20,8 @@ What it is for: counting the till at the start and end of a shift so cash never 
 
 The day report shows: bills and sales, payments by Cash and UPI (and small change waived), unpaid bills, GST summary, items sold, voids, expenses, tips per waiter, guest rating and **low stock** items.
 
+When pay later (due) is on, it also shows **Given on due** (today's bills that regular guests will pay later; they are still in sales and unpaid bills) and **Due collected** (Cash and UPI received today for due bills, also counted in today's cash and UPI).
+
 > 📷 Screenshot: day close and day report
 > 
 

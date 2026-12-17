@@ -25,6 +25,7 @@ namespace POSSystem.Platform
         public const string Tips = "tips";
         public const string Expenses = "expenses";
         public const string Offers = "offers";
+        public const string Due = "due";
 
         public static IReadOnlyList<Capability> All { get; } = new List<Capability>
         {
@@ -44,7 +45,8 @@ namespace POSSystem.Platform
             new Capability(CreditNotes, "Credit notes", "Credit notes for returned or cancelled bills.", Array.Empty<string>()),
             new Capability(Tips, "Tips", "Tips on bills.", Array.Empty<string>()),
             new Capability(Expenses, "Expenses", "Daily expenses paid from the cash drawer.", Array.Empty<string>()),
-            new Capability(Offers, "Offers", "Coupon codes and customer group discounts on bills.", Array.Empty<string>())
+            new Capability(Offers, "Offers", "Coupon codes and customer group discounts on bills.", Array.Empty<string>()),
+            new Capability(Due, "Pay later (due)", "Regular loyalty guests pay their bill on a later day.", new[] { Loyalty })
         };
 
         public static IReadOnlyList<string> Keys { get; } = All.Select(c => c.Key).ToList();
