@@ -25,6 +25,8 @@ namespace POSSystem.Loyalty
         public int Visits { get; set; }
         public decimal Spent { get; set; }
         public DateTime? LastVisitAt { get; set; }
+        // CPN1a1: the customer group this guest is in (its discount is offered on their bills), or none.
+        public int? GroupId { get; set; }
     }
 
     public enum LoyaltyKind { Earn, Redeem, Reverse, Adjust }
@@ -44,7 +46,7 @@ namespace POSSystem.Loyalty
     }
 
     public record CustomerRequest(string? Name, string? Phone, bool? Consent);
-    public record CustomerDto(int Id, string Name, string Phone, int Points, int Visits, decimal Spent, DateTime? LastVisitAt, DateTime ConsentAt);
+    public record CustomerDto(int Id, string Name, string Phone, int Points, int Visits, decimal Spent, DateTime? LastVisitAt, DateTime ConsentAt, int? GroupId = null);
     public record LoyaltyMoveDto(long Id, string Kind, int Points, int BalanceAfter, DateTime At, string? Note);
     public record LoyaltySettingsDto(bool Enabled, decimal RupeesPerPoint, decimal PointValue);
 
@@ -156,7 +158,7 @@ namespace POSSystem.Loyalty
         private readonly AppDbContext _db;
         public CustomerService(AppDbContext db) => _db = db;
 
-        private static CustomerDto ToDto(Customer c) => new(c.Id, c.Name, c.Phone, c.Points, c.Visits, c.Spent, c.LastVisitAt, c.ConsentAt);
+        private static CustomerDto ToDto(Customer c) => new(c.Id, c.Name, c.Phone, c.Points, c.Visits, c.Spent, c.LastVisitAt, c.ConsentAt, c.GroupId);
 
         public async Task<List<CustomerDto>> List(string? search)
         {
