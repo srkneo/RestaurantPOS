@@ -22,7 +22,7 @@ Today every table is in the `public` schema of the one PostgreSQL database. M4 m
 | platform | Platform (Mahesh's side) | ShopLicences, LicenceRecords, SupportSettings, TenantPayments |
 | menu | Menu | MenuCategories, MenuItems, ItemVariants, ItemAddOns, AddOnGroups, AddOnChoices, AddOnChoiceSizePrices, MenuItemAddOnGroups, MenuItemPhotos, ComboParts, KitchenStations, MenuCards, MenuCardCategories |
 | restaurant | Orders and Reservations | KitchenOrders, OrderItems, OrderCounters, RestaurantTables, Reservations |
-| billing | Billing | Bills, BillLines, BillPayments, BillCounters, CreditNotes, CreditNoteCounters, Expenses, CashShifts, CashMovements, Tips, GuestFeedbacks, Coupons, CustomerGroups |
+| billing | Billing | Bills, BillLines, BillPayments, BillCounters, CreditNotes, CreditNoteCounters, Expenses, CashShifts, CashMovements, Tips, GuestFeedbacks, Coupons, CustomerGroups, AdvanceOrders, AdvancePayments |
 | stock | Inventory | StockItems, StockMoves, StockLinks, RecipeLines |
 | loyalty | Loyalty | Customers, LoyaltyMoves |
 

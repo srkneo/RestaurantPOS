@@ -10,6 +10,9 @@ namespace POSSystem.Interfaces
         Task<List<KitchenOrder>> GetOrders(DateOnly? businessDate = null);
         Task<KitchenOrder?> GetOrder(int id);
         Task<KitchenOrder> CreateOrder(OrderRequest orderRequest);
+        // ADV1a: checks and prices lines like a new order, without saving; sold out and serving hours are not checked
+        // (an advance order is for later; they are checked when it is released).
+        Task<List<OrderItem>> PriceItems(List<OrderItemRequest>? items);
         Task CompleteOrder(int id);
         Task UpdateOrderStatus(int id, OrderStatus status);
         Task UpdateOrderStatus(int id, OrderStatus status, int? version);

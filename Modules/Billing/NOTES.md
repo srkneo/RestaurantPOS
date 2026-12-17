@@ -49,3 +49,4 @@ public class MyBillingTests : IClassFixture<WebApplicationFactory<Program>> {
   - Forgetting `TestBusinessDay.SafeStartHour` makes "today" tests fail at 04:00 IST.
   - `StockReturnTests` / `LoyaltyOnBillsCapabilityTests` expect loyalty/stock reversals inside the credit note save.
   - Adding data for another tenant without setting `db.CurrentTenantId = otherTenantId` saves it under tenant 1.
+  - ADV1a: `BillService.CreateBill` ends with `AdvanceService.UseOnBill`, and `AddPayment(..., fromAdvance: true)` is the only way an `Advance` payment is made. An advance order makes its kitchen order only when released (the `ClientOrderId` stops a second one); tests call `AdvanceService.ReleaseDue(scopes, now)` with a chosen time instead of waiting for the worker.

@@ -12,6 +12,7 @@ reads Billing -> Menu CustomerHistory.cs ItemAddOns
 reads Billing -> Menu CustomerHistory.cs ItemVariants
 reads Billing -> Menu CustomerHistory.cs MenuItems
 reads Billing -> Menu SalesReports.cs MenuItems
+reads Billing -> Orders AdvanceOrders.cs KitchenOrders
 reads Billing -> Orders BillService.cs KitchenOrders
 reads Billing -> Orders Complimentary.cs KitchenOrders
 reads Billing -> Orders CustomerHistory.cs OrderItems
@@ -54,6 +55,15 @@ reads Reservations -> Orders Reservations.cs RestaurantTables
 uses Billing -> Loyalty CustomerHistory.cs LoyaltyRules
 uses Billing -> Loyalty OfferDiscounts.cs LoyaltyRules
 uses Billing -> Loyalty Offers.cs LoyaltyRules
+uses Billing -> Orders AdvanceOrder.cs OrderType
+uses Billing -> Orders AdvanceOrders.cs DeliveryRules
+uses Billing -> Orders AdvanceOrders.cs IOrderService
+uses Billing -> Orders AdvanceOrders.cs OpenItems
+uses Billing -> Orders AdvanceOrders.cs OrderConflictException
+uses Billing -> Orders AdvanceOrders.cs OrderItemRequest
+uses Billing -> Orders AdvanceOrders.cs OrderRequest
+uses Billing -> Orders AdvanceOrders.cs OrderStatus
+uses Billing -> Orders AdvanceOrders.cs OrderType
 uses Billing -> Orders ApprovalEndpoints.cs OrderConflictException
 uses Billing -> Orders BillEndpoints.cs IOrderService
 uses Billing -> Orders BillEndpoints.cs OrderConflictException
@@ -76,6 +86,8 @@ uses Billing -> Orders Dues.cs OrderStatus
 uses Billing -> Orders GuestFeedback.cs OrderHub
 uses Billing -> Orders GuestReport.cs OrderType
 uses Billing -> Orders OfferDiscounts.cs KitchenOrder
+uses Core -> Billing AppDbContext.Advance.cs AdvanceOrder
+uses Core -> Billing AppDbContext.Advance.cs AdvancePayment
 uses Core -> Billing AppDbContext.Audit.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs BillCounter

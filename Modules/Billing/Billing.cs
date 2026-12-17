@@ -27,7 +27,10 @@ namespace POSSystem.Models
         // Small change the restaurant let go (guest a few rupees short, no coins): closes the bill, the invoice stays as it is.
         Waived,
         // Loyalty points the guest spent on this bill (v2.2); the reference says how many points.
-        Points
+        Points,
+        // ADV1a: money taken earlier on an advance order, added by the server when the order's bill is made.
+        // Staff can never choose it on a bill, a refund or a tip.
+        Advance
     }
 
     // A bill (invoice) for one order. Never deleted: a void bill keeps its number and shows as void.
