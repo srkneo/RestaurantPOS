@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.6.0 (18 Dec 2026): Stock expiry dates with alerts
+
+- **Expiry dates on stock**: add an optional batch and expiry date when stock comes in. The Stock page lists what is expired and what expires in the next 7 days, and the oldest expiry is used first.
+- **Behind the scenes**: menu items now know their kind, which prepares the app for shops that sell packed products.
+
 ## v2.5.19 (18 Dec 2026): Delivery, coupons, pay later, split payment and more ways to bill
 
 - **Table view**: tables by floor or section with the time, the running amount and icons. Tap a table to order, and settle a printed bill straight from the tile.
