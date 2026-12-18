@@ -2,7 +2,7 @@
 .tv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .tv-legend { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; padding: 0; margin: 0 0 12px; font-size: 0.9rem; }
 .tv-legend li { display: flex; align-items: center; gap: 6px; }
-.tv-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; }
+.tv-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 2px solid transparent; box-sizing: border-box; }
 .tv-section { margin-bottom: 18px; }
 .tv-section h2 { font-size: 1.05rem; margin: 0 0 8px; }
 .tv-tile { width: 100%; justify-content: center; }
