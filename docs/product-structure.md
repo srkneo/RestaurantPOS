@@ -23,6 +23,19 @@ Every row of the items table (`MenuItems`) has a `Kind`: `menu` (a dish, every r
 ## Why one app (modular monolith), not microservices
 Shop PC edition runs offline as one app; a bill, stock, loyalty and accounts change in one database transaction; one developer with Aider; one small server is enough. Phase 3 gives every module its own code and schema with architecture tests, so a part can be moved out later if it ever needs separate scaling (online ordering, aggregator webhooks, notifications).
 
+## Restaurant-only fields (G4c, phase 4 option A)
+
+These belong to restaurants only. A retail or service business never fills them, and a future retail module (`Modules/Retail`) may not use them; `RetailGuardTests` (QA1 scan) fails if it does.
+
+| Where | Restaurant-only part |
+|---|---|
+| Tables | `RestaurantTables` (tables and their QR), `KitchenStations` (kitchen printers and screens), `Reservations`, `OrderCounters` (day-wise token numbers) |
+| `KitchenOrders` | `OrderType` dine in, `TableId`, `TokenNumber`, `PreparingAt`, `ReadyAt`, `CalledAt`, `TableFreedAt` |
+| `OrderItems` | `StationId`, `StationName`, `Round` (KOT round of a running table) |
+| `MenuItems` | `StationId`, `IsVeg` (the veg mark), add-on groups and combos (dishes only) |
+
+Everything else in these tables (name, price, tax, quantity, unit, customer, payments) is shared by every kind of business. In option A they stay where they are; nothing is moved or renamed.
+
 ## Market research
 - F1 Software Solutions (Ahmedabad): desktop billing + stock + accounting for many business types (quarry, transport, pharma, super mall, garments, restaurant, electronics, spare parts). Feature notes: [research/f1-software-features.md](research/f1-software-features.md). Learn what users need; never copy screens, wording or design.
 
