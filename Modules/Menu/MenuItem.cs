@@ -43,6 +43,11 @@ namespace POSSystem.Models
         // GST1a3a: outside GST (alcohol and other items under state VAT): billed on their own bill, never with GST dishes.
         public bool OutsideGst { get; set; }
 
+        // G4a (phase 4 option A): what this row is: a menu dish (every restaurant item), a retail product or a service.
+        // Only the column for now; screens and the /api/items aliases come with G4b.
+        [MaxLength(10)]
+        public string Kind { get; set; } = ItemKinds.Menu;
+
         // What the price is for: one piece (default), one kg or one litre. Weighed items are sold in any amount (250 g, 1.5 L).
         [MaxLength(10)]
         public string SellUnit { get; set; } = "piece";

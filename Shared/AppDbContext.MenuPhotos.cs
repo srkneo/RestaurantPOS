@@ -10,6 +10,13 @@ namespace POSSystem.Data
 
         private void ConfigureMenuPhotos(ModelBuilder modelBuilder)
         {
+            // G4a: MenuItems.Kind is 'menu', 'product' or 'service'; rows from before the column are 'menu'.
+            // Kept in this file because it already sets up MenuItems (no new core-to-Menu dependency for QA1).
+            modelBuilder.Entity<MenuItem>(b =>
+            {
+                b.Property(x => x.Kind).HasMaxLength(10).HasDefaultValue("menu");
+                b.ToTable(t => t.HasCheckConstraint("CK_MenuItems_Kind", "\"Kind\" IN ('menu', 'product', 'service')"));
+            });
             modelBuilder.Entity<MenuItemPhoto>(b =>
             {
                 b.HasKey(p => p.MenuItemId);
