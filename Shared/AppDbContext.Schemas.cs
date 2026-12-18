@@ -11,6 +11,7 @@ namespace POSSystem.Data
         public static readonly IReadOnlyList<(string Schema, string[] Tables)> TableSchemas = new List<(string Schema, string[] Tables)>
         {
             ("loyalty", new[] { "Customers", "LoyaltyMoves" }),
+            ("stock", new[] { "StockItems", "StockMoves", "StockLinks", "RecipeLines" }),
         };
 
         // Runs after every Configure... method, so no later ToTable call can reset a schema.

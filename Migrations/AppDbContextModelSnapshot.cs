@@ -720,7 +720,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "MenuItemId");
 
-                    b.ToTable("RecipeLines");
+                    b.ToTable("RecipeLines", "stock");
                 });
 
             modelBuilder.Entity("POSSystem.Inventory.StockItem", b =>
@@ -778,7 +778,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "Name");
 
-                    b.ToTable("StockItems");
+                    b.ToTable("StockItems", "stock");
                 });
 
             modelBuilder.Entity("POSSystem.Inventory.StockLink", b =>
@@ -820,7 +820,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "MenuItemId")
                         .IsUnique();
 
-                    b.ToTable("StockLinks");
+                    b.ToTable("StockLinks", "stock");
                 });
 
             modelBuilder.Entity("POSSystem.Inventory.StockMove", b =>
@@ -907,7 +907,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "StockItemId", "ExpiresOn");
 
-                    b.ToTable("StockMoves");
+                    b.ToTable("StockMoves", "stock");
                 });
 
             modelBuilder.Entity("POSSystem.Logging.SecurityEvent", b =>
