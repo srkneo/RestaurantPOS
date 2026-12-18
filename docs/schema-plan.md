@@ -1,6 +1,6 @@
 # Schema plan (M3)
 
-Status: written for review. M4a to M4e move nothing until Mahesh has read this plan and said go.
+Status: approved by Mahesh on 15 Dec 2026. Moved so far: none (M4a to M4e move the groups in the order below).
 
 Today every table is in the `public` schema of the one PostgreSQL database. M4 moves the tables of each module into a schema of its own, so a module's data is easy to see, back up and later split out. Moving a table is `ALTER TABLE ... SET SCHEMA` (EF Core `RenameTable(..., newSchema:)` in a migration): no data is copied, it takes a moment even on a big shop database, and the owned id sequences move with their tables.
 
@@ -8,7 +8,7 @@ Today every table is in the `public` schema of the one PostgreSQL database. M4 m
 
 - One schema per module, named in lower case. The table names stay as they are (`"Bills"` stays `"Bills"`, only its schema changes).
 - `public` keeps what the framework owns: the ASP.NET Identity tables and `__EFMigrationsHistory`. Moving them gains nothing and every tool expects them there.
-- Each entity's schema is set in its module's own model setup (after M2, `ToTable("Bills", "billing")`), never in a shared file.
+- The schema of each moved table is set in one list, `AppDbContext.TableSchemas` in `Shared/AppDbContext.Schemas.cs`, applied at the end of the model setup. When M2 moves the model setup into the modules, each module takes its own line of that list.
 - Foreign keys across schemas are fine in PostgreSQL and stay as they are.
 - `TenantId` and the tenant query filters do not change.
 - Every M4 task has a down migration that moves its tables back to `public`.
@@ -26,7 +26,9 @@ Today every table is in the `public` schema of the one PostgreSQL database. M4 m
 | stock | Inventory | StockItems, StockMoves, StockLinks, RecipeLines |
 | loyalty | Loyalty | Customers, LoyaltyMoves |
 
-A new table must be added to this list in the same change (the test `SchemaPlanTests` fails otherwise).
+The billing gap tasks added MenuCards and MenuCardCategories (MENU2a, several menus), Coupons and CustomerGroups (CPN1a1, offers) and AdvanceOrders and AdvancePayments (ADV1a, advance orders). Their code is in Modules/Menu and Modules/Billing, so they go with those modules.
+
+A new table goes into this list in the same change, and when its schema has already been moved, also into `AppDbContext.TableSchemas` (`SchemaPlanTests` fails otherwise).
 
 ## Order of the moves (M4a to M4e)
 
@@ -36,25 +38,31 @@ Smallest and least used first, so a problem shows up on a small group:
 2. **M4b stock:** StockItems, StockMoves, StockLinks, RecipeLines.
 3. **M4c platform and core:** the platform and core rows above.
 4. **M4d menu and restaurant:** the menu and restaurant rows above.
-5. **M4e billing:** the billing row above, last because bills matter most and have the most raw SQL.
+5. **M4e billing:** the billing row above, last because bills matter most.
 
 ## Raw SQL that names tables
 
-These name tables in quotes and must get the schema in the same M4 task that moves the table (for example `"Bills"` becomes `billing."Bills"`):
+Code that names a moved table in quotes gets the schema in the same M4 task that moves the table (for example `"BillCounters"` becomes `billing."BillCounters"`):
 
-- `Shared/AppDbContext.cs`, `Shared/AppDbContext.Billing.cs`, `Shared/AppDbContext.Shifts.cs`, `Shared/SeedData.cs`
-- `Modules/Billing/GuestFeedback.cs`, `Modules/Billing/SalesReports.cs`
-- `loadtest/check.sql`, `deploy/bill-check.sh`
-- `deploy/restore-test.sh` reads `"AspNetUsers"`, which stays in `public`, so it does not change.
+- M4c: `Shared/SeedData.cs` (`core."Outlets"`), `RestaurantPOS.Tests/SubscriptionTierPostgresTests.cs` (`core."Tenants"`, `platform."SupportSettings"`, `platform."TenantPayments"`).
+- M4d: `Shared/SeedData.cs` (`restaurant."KitchenOrders"`), `Modules/Orders/OrderService.cs` (`restaurant."OrderCounters"`), `RestaurantPOS.Tests/MenuFavoritePostgresTests.cs`, `RestaurantPOS.Tests/OrderFlowPostgresTests.cs`, `RestaurantPOS.Tests/ItemKindPostgresTests.cs`.
+- M4e: `Modules/Billing/BillService.cs` (`billing."BillCounters"`), `Modules/Billing/CreditNoteService.cs` (`billing."CreditNoteCounters"`).
 
-Before each M4 task the runner searches the whole repo for every table name of that group in quotes, so a new query is not missed.
+Scripts set the PostgreSQL `search_path` once instead, so they work on databases from before and after the move (an old backup still has every table in `public`):
+
+- `deploy/restore-test.sh` (M4c): `core, public`.
+- `deploy/bill-check.sh` and `loadtest/check.sql` (M4d): `menu, restaurant, billing, public`.
+
+`RestaurantPOS.Tests/MigrationUpgradeTests.cs` writes rows at an old migration, when every table is still in `public`, so it keeps the plain names. Migrations are never edited.
+
+The test `SchemaPlanTests.RawSql_GivesEveryMovedTableItsSchema` scans the C#, `.sql` and `.sh` files for `FROM`, `JOIN`, `INTO` or `UPDATE` followed by a moved table without its schema, so a query added later is not missed.
 
 ## Checks for each M4 task
 
-- The migration only moves tables (EnsureSchema plus RenameTable with a new schema), with a down migration that moves them back.
-- Upgrade test on a copy of a real shop database: row counts per table are the same before and after, and the app starts and bills.
-- The whole test suite passes, including the Postgres tests.
-- The shop PC backup and restore scripts still work (restore-test).
+- The migration only moves tables (EnsureSchema plus RenameTable with a new schema), made by `dotnet ef migrations add`, with a down migration that moves them back.
+- `SchemaMovePostgresTests` on real PostgreSQL: with rows in every group (a guest, a stock item, an order and its bill), the row counts per table are the same after moving the group back to `public` and after moving it in again, each table is in exactly one schema, and the app still takes an order and makes a bill.
+- `SchemaPlanTests`: every model table is in its planned schema once moved and in `public` before, the list in `Shared/AppDbContext.Schemas.cs` matches this plan, and no raw SQL names a moved table without its schema.
+- The whole test suite passes, including the Postgres tests, and the backup and restore check in GitHub (`deploy-check.yml`) still passes.
 
 ## Not in this plan
 
