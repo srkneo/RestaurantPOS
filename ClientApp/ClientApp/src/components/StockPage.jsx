@@ -8,12 +8,14 @@ import Icon from '../ui/Icon';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
+import StockExpiryPanel, { dayLabel } from './StockExpiryPanel';
 import './OrderHistory.css';
 
 export const STOCK_UNITS = ['kg', 'g', 'l', 'ml', 'pcs', 'pack', 'box', 'dozen'];
 export const STOCK_KINDS = ['Purchase', 'Used', 'Waste', 'Count'];
 const BLANK_ITEM = { name: '', unit: 'kg', lowLevel: '', quantity: '' };
-const BLANK_MOVE = { kind: 'Purchase', quantity: '', cost: '', note: '', supplier: '' };
+// EXP1b: expiresOn (yyyy-mm-dd from the date box) and batch only for a purchase.
+const BLANK_MOVE = { kind: 'Purchase', quantity: '', cost: '', note: '', supplier: '', expiresOn: '', batch: '' };
 const qty = (n) => Number(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 3 });
 const num = (v) => {
   const s = String(v ?? '').replace(/,/g, '').trim();
@@ -40,6 +42,7 @@ export default function StockPage() {
   const [removing, setRemoving] = useState(null);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const [expiryKey, setExpiryKey] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -86,6 +89,7 @@ export default function StockPage() {
   const saved = (item) => {
     showToast(t('stock.saved', { name: item.name, quantity: qty(item.quantity), unit: item.unit }));
     load();
+    setExpiryKey((k) => k + 1);
   };
 
   const saveItem = async () => {
@@ -117,6 +121,8 @@ export default function StockPage() {
       const res = await send(`/api/stock/${moving.id}/moves`, 'POST', {
         kind: moveForm.kind, quantity, cost: Number.isNaN(cost) ? null : cost, note: moveForm.note.trim() || null,
         supplier: moveForm.kind === 'Purchase' ? (moveForm.supplier.trim() || null) : null,
+        expiresOn: moveForm.kind === 'Purchase' ? (moveForm.expiresOn || null) : null,
+        batch: moveForm.kind === 'Purchase' ? (moveForm.batch.trim() || null) : null,
       });
       if (!res.ok) { setErrors(await readErrors(res)); return; }
       setMoving(null);
@@ -162,6 +168,7 @@ export default function StockPage() {
         )}
       </div>
       {lowCount > 0 && <p className="alert alert-warning" role="status">{t('stock.lowCount', { count: lowCount })}</p>}
+      {loadState === 'ready' && <StockExpiryPanel reloadKey={expiryKey} onChanged={load} />}
       <div className="d-flex flex-wrap gap-3 align-items-center mb-3">
         <input type="search" className="form-control w-auto" placeholder={t('stock.search')} aria-label={t('stock.search')}
           value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -249,6 +256,16 @@ export default function StockPage() {
             <input id="stock-move-supplier" className="form-control" maxLength={60} autoComplete="off" value={moveForm.supplier} onChange={setMove('supplier')} />
           </Field>
         )}
+        {moveForm.kind === 'Purchase' && (
+          <Field id="stock-move-expiry" label={t('stock.expiresOn')} error={errors.expireson}>
+            <input id="stock-move-expiry" type="date" className="form-control" value={moveForm.expiresOn} onChange={setMove('expiresOn')} />
+          </Field>
+        )}
+        {moveForm.kind === 'Purchase' && (
+          <Field id="stock-move-batch" label={t('stock.batch')} error={errors.batch}>
+            <input id="stock-move-batch" className="form-control" maxLength={30} autoComplete="off" value={moveForm.batch} onChange={setMove('batch')} />
+          </Field>
+        )}
         <Field id="stock-move-note" label={t('stock.note')} error={errors.note}>
           <input id="stock-move-note" className="form-control" maxLength={100} autoComplete="off" value={moveForm.note} onChange={setMove('note')} />
         </Field>
@@ -277,7 +294,14 @@ export default function StockPage() {
                     <td>{t(`stock.kind.${m.kind}`)}</td>
                     <td className="text-end text-nowrap">{m.change > 0 ? '+' : ''}{qty(m.change)}</td>
                     <td className="text-end text-nowrap">{qty(m.quantityAfter)} {history.item.unit}</td>
-                    <td>{m.note ?? ''}</td>
+                    <td>
+                      {m.note ?? ''}
+                      {m.expiresOn && (
+                        <span className="text-muted ms-1">
+                          {m.batch ? t('stock.batchLine', { batch: m.batch, date: dayLabel(m.expiresOn) }) : t('stock.expiresLine', { date: dayLabel(m.expiresOn) })}
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
