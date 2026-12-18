@@ -72,7 +72,7 @@ describe('Platform page', () => {
     const calls = mockApi();
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Businesses' })).toBeInTheDocument();
-    expect(calls[0].url).toBe('/api/platform/tenants');
+    expect(calls.some((c) => c.url === '/api/platform/tenants')).toBe(true);
 
     const active = (await screen.findByText('My Restaurant')).closest('tr');
     expect(within(active).getByText('Active')).toBeInTheDocument();

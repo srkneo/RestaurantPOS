@@ -14,6 +14,13 @@ const formatServerDate = (value) => {
   return date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 };
 
+// LCH1b: the launch offer runs until the end of its last day (India time is the browser's time for the owner).
+const launchRunning = (iso) => {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return today <= iso;
+};
+
 const STATE_BADGE = {
   trial: 'bg-info-subtle text-info-emphasis',
   active: 'bg-success-subtle text-success-emphasis',
@@ -134,6 +141,13 @@ export default function SubscriptionPage() {
                 </div>
                 {sub.stopsOn && (
                   <p className="text-body-secondary mb-0 mt-1">{t('subPage.stopsOn', { date: formatDate(sub.stopsOn) })}</p>
+                )}
+                {sub.launchOfferUntil && (
+                  <p className="pos-launch-offer mb-0 mt-1 border-start border-3 border-success ps-2" data-testid="launch-offer">
+                    {launchRunning(sub.launchOfferUntil)
+                      ? t('subPage.launchOffer', { date: formatDate(sub.launchOfferUntil), monthly: rupees(sub.regularMonthly ?? sub.monthly), yearly: rupees(sub.regularYearly ?? sub.yearly) })
+                      : t('subPage.launchOfferEnded', { date: formatDate(sub.launchOfferUntil) })}
+                  </p>
                 )}
               </section>
 
