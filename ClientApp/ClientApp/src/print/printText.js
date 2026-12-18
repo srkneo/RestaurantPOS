@@ -35,7 +35,9 @@ export function lineParts(line) {
 }
 
 // BILL1a2: pieces on the bill; a dish sold by weight is one line with quantity 1, so it counts as one.
-export const totalQty = (lines) => (lines ?? []).reduce((sum, line) => sum + Math.max(0, Number(line.quantity) || 0), 0);
+// CHG1c: packing and delivery charges are not pieces.
+export const totalQty = (lines) => (lines ?? []).filter((line) => !line.chargeKind)
+  .reduce((sum, line) => sum + Math.max(0, Number(line.quantity) || 0), 0);
 
 // BILL1a2: one line per payment ("Paid by UPI"); small change let go keeps its own words. CARD1: an old card payment
 // never prints the word card.

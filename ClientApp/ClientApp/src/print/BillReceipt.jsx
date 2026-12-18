@@ -24,7 +24,9 @@ export default function BillReceipt({
   const regular = bill.taxMode === 'Regular';
   const payments = bill.payments ?? [];
   // BILL1a2: each bill line with its dish name and options split (options print under the dish).
-  const rows = (bill.lines ?? []).map((line, n) => ({ ...lineParts(line), line, key: `line-${n}` }));
+  // CHG1c (Mahesh, 18 Dec 2026): packing and delivery charges print under the Sub total, not among the dishes.
+  const rows = (bill.lines ?? []).filter((line) => !line.chargeKind).map((line, n) => ({ ...lineParts(line), line, key: `line-${n}` }));
+  const chargeRows = (bill.lines ?? []).filter((line) => line.chargeKind);
 
   return (
     <div className={`receipt receipt-${width}`} data-testid="bill-receipt">
@@ -112,6 +114,11 @@ export default function BillReceipt({
       {Number(bill.complimentaryValue) > 0 && (
         <div className="receipt-row" data-testid="bill-comp-row"><span>{t('print.complimentary', { reason: bill.complimentaryReason ?? '' })}</span><span>{money(bill.complimentaryValue)}</span></div>
       )}
+      {chargeRows.map((line) => (
+        <div className="receipt-row" data-testid="bill-charge-row" key={`charge-${line.chargeKind}`}>
+          <span>{t(`print.charge${line.chargeKind}`)}</span><span>{money(line.amount)}</span>
+        </div>
+      ))}
       {regular && <div className="receipt-row"><span>{t('print.taxable')}</span><span>{money(bill.taxableValue)}</span></div>}
       {regular && (bill.taxSummary ?? []).filter((row) => Number(row.taxRate) > 0).map((row) => (
         <React.Fragment key={row.taxRate}>
