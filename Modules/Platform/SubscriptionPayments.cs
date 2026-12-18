@@ -112,7 +112,7 @@ namespace POSSystem.Platform
 
         private static PayLinkDto LinkFor(SupportSetting settings, Tenant tenant, string plan, IConfiguration config)
         {
-            var amount = SubscriptionPricing.Price(config, SubscriptionPricing.TierOf(tenant), plan);
+            var amount = LaunchOffer.PriceOf(config, tenant, plan);
             var note = Note(tenant.Id, plan);
             var payee = !string.IsNullOrWhiteSpace(settings.UpiName) ? settings.UpiName!
                 : !string.IsNullOrWhiteSpace(settings.CompanyName) ? settings.CompanyName : SupportService.Default.CompanyName;
@@ -160,7 +160,7 @@ namespace POSSystem.Platform
                     return Results.Json(new { message = "Your last payment is still being checked.", code = "claim-pending" }, statusCode: StatusCodes.Status409Conflict);
 
                 var tier = SubscriptionPricing.TierOf(tenant);
-                var amount = SubscriptionPricing.Price(config, tier, plan);
+                var amount = LaunchOffer.PriceOf(config, tenant, plan);
                 Extend(db, tenant, plan, amount, Claimed, Note(tenant.Id, plan), user.FindFirst(ClaimTypes.Email)?.Value ?? user.Identity?.Name);
                 await db.SaveChangesAsync();
                 gate.Forget(tenant.Id);

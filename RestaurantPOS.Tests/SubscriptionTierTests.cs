@@ -40,6 +40,7 @@ namespace RestaurantPOS.Tests
             {
                 builder.UseSetting("Platform:Email", PlatformEmail);
                 builder.UseSetting("Platform:Password", PlatformPassword);
+                builder.UseSetting("LaunchOffer:Places", "0"); // LCH1a: these tests check normal prices; LaunchOfferTests checks the offer
                 builder.ConfigureServices(services =>
                 {
                     services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
