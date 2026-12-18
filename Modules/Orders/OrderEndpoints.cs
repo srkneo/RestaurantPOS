@@ -40,6 +40,17 @@ namespace POSSystem.Orders
             })
                 .WithName("ClearTable").WithSummary("Customer left: the paid table is free again").RequireCapability(Capabilities.Tables);
 
+            // DONE1 (Mahesh, 18 Dec 2026): from the bill window after payment, with or without printing the bill.
+            app.MapPost("/api/orders/{id:int}/done", async (int id, AppDbContext db, IOrderService orders) =>
+                await TableBoard.Done(db, orders, id) switch
+                {
+                    null => Results.Ok(new { done = true }),
+                    "not-found" => Results.NotFound(),
+                    var message => Results.Conflict(new { message })
+                })
+                .RequireAuthorization(p => p.RequireRole("cashier", "manager", "admin"))
+                .WithName("OrderDone").WithSummary("A paid order is done: Customer left frees its table, or the order was handed over");
+
             app.MapGet("/api/orders", async (string? date, IOrderService orderService) =>
             {
                 DateOnly? day = null;

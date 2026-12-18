@@ -22,6 +22,7 @@ import { billCategories, discountLabel } from './categoryDiscount';
 import BillOffers from './BillOffers';
 import SplitSharesPanel from './SplitSharesPanel';
 import DueSection from './DueSection';
+import OrderDoneButton from './OrderDoneButton';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -700,6 +701,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             )}
 
             {bill.status === 'Paid' && <p className="pos-bill-paid" role="status">{t('bill.paid')}</p>}
+            {/* DONE1: finish a paid order here, printed or not */}
+            {bill.status === 'Paid' && <OrderDoneButton orderId={orderId} onDone={() => { onChanged?.(); onClose?.(); }} />}
             {/* COMP1b: only while nothing is paid yet */}
             {bill.status === 'Unpaid' && (bill.payments ?? []).length === 0 && (
               <>
