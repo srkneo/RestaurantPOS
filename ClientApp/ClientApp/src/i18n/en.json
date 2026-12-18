@@ -139,6 +139,8 @@
   "settle.noBill": "Print the bill first, then settle it here.",
   "settle.alreadyPaid": "This bill is already paid.",
   "settle.tipFailed": "The bill is paid, but the tip was not saved. Add it in the bill window.",
+  "settle.bigTipHint": "The tip ({tip}) is more than half of the bill. Leave the bill money out of Tip: type only the extra the guest gave.",
+  "settle.bigTip": "Save a tip of {tip} on a bill of {due}?",
   "tableView.settle": "Settle table {number}",
   "nav.dues": "Dues",
   "due.button": "Pay later (due)",

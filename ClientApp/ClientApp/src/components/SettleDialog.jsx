@@ -88,6 +88,9 @@ export default function SettleDialog({ orderId, onClose, onSettled }) {
   const change = method === 'Cash' && cashGiven && !givenTooLow ? Math.round((givenValue - due) * 100) / 100 : 0;
   const tipValue = amountOf(tip);
   const tipBad = tipsOn && tip.trim() !== '' && (Number.isNaN(tipValue) || tipValue <= 0);
+  // SETTLE2: a tip of more than half the bill is most likely the bill money typed in Tip: warn and ask first.
+  const bigTip = tipsOn && tip.trim() !== '' && !tipBad && tipValue > due / 2;
+  const tipOk = () => !bigTip || window.confirm(t('settle.bigTip', { tip: formatMoney(tipValue), due: formatMoney(due) }));
   const paid = bill && bill.status !== 'Unpaid';
   const canSettle = state === 'ready' && !paid && due > 0 && !givenTooLow && !tipBad && !busy;
 
@@ -97,9 +100,34 @@ export default function SettleDialog({ orderId, onClose, onSettled }) {
     onClose?.();
   };
 
+  // SETTLE2 (Mahesh, 18 Dec 2026): the guest paid exactly: one tap, like Paid in cash / Paid by UPI in the bill window.
+  const canExact = state === 'ready' && !paid && due > 0 && !tipBad && !busy;
+  const payExact = async (m) => {
+    if (!canExact || !tipOk()) return;
+    setBusy(true);
+    setError('');
+    try {
+      const { res, data } = await postJson(`/api/bills/${bill.id}/payments`, {
+        method: m, amount: due, tendered: m === 'Cash' ? due : null, reference: null, version: bill.version,
+      });
+      if (res.status === 409) { setError(t('pos.conflict')); await load(); return; }
+      if (!res.ok) { setError(data.message || t('common.error')); return; }
+      if (tipsOn && tip.trim() !== '') {
+        const tipRes = await postJson(`/api/bills/${bill.id}/tips`, { method: m, amount: tipValue, waiterName: null });
+        if (!tipRes.res.ok) showToast(tipRes.data.message || t('settle.tipFailed'), 'error');
+      }
+      finish(data);
+    } catch {
+      setError(t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const settle = async (e) => {
     e?.preventDefault();
     if (!canSettle) return;
+    if (!tipOk()) return;
     setBusy(true);
     setError('');
     try {
@@ -140,6 +168,14 @@ export default function SettleDialog({ orderId, onClose, onSettled }) {
         {state === 'ready' && !paid && !dueOpen && (
           <>
             <p className="fs-4 fw-bold mb-0" data-testid="settle-due">{t('settle.due', { amount: formatMoney(due) })}</p>
+            <div className="d-flex gap-2 flex-wrap">
+              <button type="button" className="btn btn-outline-success" disabled={!canExact} onClick={() => payExact('Cash')}>
+                {t('bill.exactCash', { amount: formatMoney(due) })}
+              </button>
+              <button type="button" className="btn btn-outline-success" disabled={!canExact} onClick={() => payExact('Upi')}>
+                {t('bill.exactUpi', { amount: formatMoney(due) })}
+              </button>
+            </div>
             <div className="btn-group" role="group" aria-label={t('settle.method')}>
               {['Cash', 'Upi'].map((m) => (
                 <button key={m} type="button" className={`btn ${method === m ? 'btn-primary' : 'btn-outline-primary'}`} aria-pressed={method === m}
@@ -160,6 +196,7 @@ export default function SettleDialog({ orderId, onClose, onSettled }) {
                 <label htmlFor="settle-tip" className="form-label">{t('tips.amount')}</label>
                 <input id="settle-tip" className="form-control" inputMode="decimal" autoComplete="off" value={tip} onChange={(e) => setTip(e.target.value)} />
                 {tipBad && <p className="text-danger small mb-0" role="alert">{t('tips.badAmount')}</p>}
+                {bigTip && <p className="text-warning-emphasis small mb-0" data-testid="settle-bigtip">{t('settle.bigTipHint', { tip: formatMoney(tipValue) })}</p>}
               </div>
             )}
             {error && <div className="alert alert-danger mb-0" role="alert">{error}</div>}
