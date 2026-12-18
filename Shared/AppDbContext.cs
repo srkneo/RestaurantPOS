@@ -170,6 +170,8 @@ namespace POSSystem.Data
             ConfigureIntegrations(modelBuilder);
             ConfigureMenuCards(modelBuilder);
 
+            ConfigureSchemas(modelBuilder);
+
             base.OnModelCreating(modelBuilder);
 
             // New users are active; sentinel true lets EF send an explicit false when needed.

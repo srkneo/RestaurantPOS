@@ -1058,7 +1058,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "Phone")
                         .IsUnique();
 
-                    b.ToTable("Customers");
+                    b.ToTable("Customers", "loyalty");
                 });
 
             modelBuilder.Entity("POSSystem.Loyalty.LoyaltyMove", b =>
@@ -1119,7 +1119,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "CustomerId", "At");
 
-                    b.ToTable("LoyaltyMoves");
+                    b.ToTable("LoyaltyMoves", "loyalty");
                 });
 
             modelBuilder.Entity("POSSystem.Menu.ComboPart", b =>
