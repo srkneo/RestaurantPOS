@@ -103,6 +103,7 @@ uses Core -> Billing AppDbContext.Offers.cs CustomerGroup
 uses Core -> Billing AppDbContext.Shifts.cs CashMovement
 uses Core -> Billing AppDbContext.Shifts.cs CashShift
 uses Core -> Billing AppDbContext.Tips.cs Tip
+uses Core -> Inventory AppDbContext.Recipes.cs ExpiryRules
 uses Core -> Inventory AppDbContext.Recipes.cs RecipeLine
 uses Core -> Inventory AppDbContext.Recipes.cs StockItem
 uses Core -> Inventory AppDbContext.Recipes.cs StockLink

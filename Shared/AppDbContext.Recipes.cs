@@ -99,7 +99,8 @@ namespace POSSystem.Data
             if (recipes.Count == 0 && links.Count == 0) return;
             var stockIds = recipes.Select(r => r.StockItemId).Concat(links.Select(k => k.StockItemId)).Distinct().ToList();
             var stock = StockItems.IgnoreQueryFilters().Where(s => stockIds.Contains(s.Id) && !s.IsDeleted).ToList();
-            ApplyStockUse(orders, recipeOrderIds, lines, recipes, links, stock);
+            var batches = StockMoves.IgnoreQueryFilters().Where(m => stockIds.Contains(m.StockItemId) && m.ExpiresOn != null && m.Remaining > 0).ToList();
+            ApplyStockUse(orders, recipeOrderIds, lines, recipes, links, stock, batches);
         }
 
         private async Task UseStockForCompletedOrdersAsync(CancellationToken ct)
@@ -119,11 +120,12 @@ namespace POSSystem.Data
             if (recipes.Count == 0 && links.Count == 0) return;
             var stockIds = recipes.Select(r => r.StockItemId).Concat(links.Select(k => k.StockItemId)).Distinct().ToList();
             var stock = await StockItems.IgnoreQueryFilters().Where(s => stockIds.Contains(s.Id) && !s.IsDeleted).ToListAsync(ct);
-            ApplyStockUse(orders, recipeOrderIds, lines, recipes, links, stock);
+            var batches = await StockMoves.IgnoreQueryFilters().Where(m => stockIds.Contains(m.StockItemId) && m.ExpiresOn != null && m.Remaining > 0).ToListAsync(ct);
+            ApplyStockUse(orders, recipeOrderIds, lines, recipes, links, stock, batches);
         }
 
         private void ApplyStockUse(List<KitchenOrder> orders, HashSet<int> recipeOrderIds, List<OrderLineUse> lines, List<RecipeLine> recipes,
-            List<StockLink> links, List<StockItem> stock)
+            List<StockLink> links, List<StockItem> stock, List<StockMove> batches)
         {
             var now = DateTime.UtcNow;
             foreach (var order in orders)
@@ -147,6 +149,8 @@ namespace POSSystem.Data
                     var change = -Math.Round(amount, 3, MidpointRounding.AwayFromZero);
                     item.Quantity += change;
                     item.UpdatedAt = now;
+                    // EXP1a: a sale takes from the batch of this outlet that expires first.
+                    ExpiryRules.Take(batches.Where(b => b.StockItemId == item.Id && b.TenantId == item.TenantId && b.OutletId == item.OutletId), -change);
                     StockMoves.Add(new StockMove
                     {
                         TenantId = order.TenantId, OutletId = order.OutletId, StockItemId = item.Id, Kind = StockMoveKind.Used,
