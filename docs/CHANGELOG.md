@@ -2,6 +2,11 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.6.1 (19 Dec 2026): A tidier database and many more automatic tests
+
+- **Nothing changes on your screens.** The data of each part of the app now has its own place in the database.
+- **More automatic tests** open the real screens for sign-in, menu, tables, orders, kitchen, bills, payments, reports and offline work before every release.
+
 ## v2.6.0 (18 Dec 2026): Stock expiry dates with alerts
 
 - **Expiry dates on stock**: add an optional batch and expiry date when stock comes in. The Stock page lists what is expired and what expires in the next 7 days, and the oldest expiry is used first.
