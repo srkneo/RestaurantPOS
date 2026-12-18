@@ -149,7 +149,8 @@
 .pos-menu > * { flex-shrink: 0; }
 @media (min-width: 992px) {
   .pos-screen .pos-menu { overflow: hidden; }
-  .pos-menu > .pos-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding: 2px 2px 16px; }
+  /* GRID2: 6px around the grid, so the ring of a tile in focus (3px, 2px away) is not cut off at the edges. */
+  .pos-menu > .pos-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding: 6px 6px 16px; }
   /* At most two rows of categories, the rest scroll: a business with many categories must not squeeze out the item grid. */
   .pos-chips { flex-wrap: wrap; overflow-x: visible; overflow-y: auto; max-height: 112px; align-content: flex-start; }
 }
