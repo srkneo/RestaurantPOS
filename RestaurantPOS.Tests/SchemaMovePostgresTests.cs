@@ -172,6 +172,9 @@ namespace RestaurantPOS.Tests
         public Task MenuAndRestaurant_MoveBothWays_KeepingEveryRow() => MoveKeepsRows("M4dMenuRestaurantSchema", "menu", "restaurant");
 
         [Fact]
+        public Task Billing_MovesBothWays_KeepingEveryRow() => MoveKeepsRows("M4eBillingSchema", "billing");
+
+        [Fact]
         public async Task UnknownMigration_IsReported()
         {
             if (DockerMissing()) return;

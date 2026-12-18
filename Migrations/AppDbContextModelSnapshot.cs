@@ -263,7 +263,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "ScheduledFor");
 
-                    b.ToTable("AdvanceOrders");
+                    b.ToTable("AdvanceOrders", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.AdvancePayment", b =>
@@ -311,7 +311,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("AdvanceOrderId");
 
-                    b.ToTable("AdvancePayments");
+                    b.ToTable("AdvancePayments", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.Coupon", b =>
@@ -382,7 +382,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "Code")
                         .IsUnique();
 
-                    b.ToTable("Coupons");
+                    b.ToTable("Coupons", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.CustomerGroup", b =>
@@ -424,7 +424,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("CustomerGroups");
+                    b.ToTable("CustomerGroups", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.Expense", b =>
@@ -488,7 +488,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "BusinessDate");
 
-                    b.ToTable("Expenses");
+                    b.ToTable("Expenses", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.GuestFeedback", b =>
@@ -538,7 +538,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "Id");
 
-                    b.ToTable("GuestFeedbacks");
+                    b.ToTable("GuestFeedbacks", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.Tip", b =>
@@ -602,7 +602,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "BusinessDate");
 
-                    b.ToTable("Tips");
+                    b.ToTable("Tips", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Integrations.IntegrationMessage", b =>
@@ -1764,7 +1764,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "OutletId", "InvoiceNumber")
                         .IsUnique();
 
-                    b.ToTable("Bills");
+                    b.ToTable("Bills", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.BillCounter", b =>
@@ -1783,7 +1783,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("TenantId", "OutletId", "FinancialYear");
 
-                    b.ToTable("BillCounters", (string)null);
+                    b.ToTable("BillCounters", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.BillLine", b =>
@@ -1859,7 +1859,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "BillId");
 
-                    b.ToTable("BillLines");
+                    b.ToTable("BillLines", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.BillPayment", b =>
@@ -1911,7 +1911,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "BillId");
 
-                    b.ToTable("BillPayments");
+                    b.ToTable("BillPayments", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.CashMovement", b =>
@@ -1956,7 +1956,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "CashShiftId");
 
-                    b.ToTable("CashMovements");
+                    b.ToTable("CashMovements", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.CashShift", b =>
@@ -2040,7 +2040,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "BusinessDate");
 
-                    b.ToTable("CashShifts");
+                    b.ToTable("CashShifts", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.CreditNote", b =>
@@ -2146,7 +2146,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "OutletId", "Number")
                         .IsUnique();
 
-                    b.ToTable("CreditNotes");
+                    b.ToTable("CreditNotes", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.CreditNoteCounter", b =>
@@ -2165,7 +2165,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("TenantId", "OutletId", "FinancialYear");
 
-                    b.ToTable("CreditNoteCounters", (string)null);
+                    b.ToTable("CreditNoteCounters", "billing");
                 });
 
             modelBuilder.Entity("POSSystem.Models.ItemAddOn", b =>
