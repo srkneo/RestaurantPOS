@@ -166,6 +166,9 @@ namespace RestaurantPOS.Tests
         public Task Stock_MovesBothWays_KeepingEveryRow() => MoveKeepsRows("M4bStockSchema", "stock");
 
         [Fact]
+        public Task PlatformAndCore_MoveBothWays_KeepingEveryRow() => MoveKeepsRows("M4cPlatformCoreSchema", "platform", "core");
+
+        [Fact]
         public async Task UnknownMigration_IsReported()
         {
             if (DockerMissing()) return;

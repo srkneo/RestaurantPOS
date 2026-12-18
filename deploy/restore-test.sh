@@ -35,7 +35,8 @@ done
 
 docker exec -i "$container" pg_restore -U postgres -d restore --no-owner --no-privileges --exit-on-error < "$file"
 
-query() { docker exec "$container" psql -U postgres -d restore -tAc "$1"; }
+# search_path: Tenants is in core since M4c; public keeps backups from before M4 working.
+query() { docker exec -e PGOPTIONS='-c search_path=core,public' "$container" psql -U postgres -d restore -tAc "$1"; }
 tenants="$(query 'SELECT count(*) FROM "Tenants"')"
 users="$(query 'SELECT count(*) FROM "AspNetUsers"')"
 migration="$(query 'SELECT "MigrationId" FROM "__EFMigrationsHistory" ORDER BY "MigrationId" DESC LIMIT 1')"

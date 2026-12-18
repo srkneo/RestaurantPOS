@@ -73,7 +73,7 @@ namespace POSSystem.Data
             return db.Database.ExecuteSqlRaw(@"
                 UPDATE ""KitchenOrders"" AS k
                 SET ""BusinessDate"" = ((k.""CreatedAt"" AT TIME ZONE o.""TimeZone"") - make_interval(hours => o.""BusinessDayStartHour""))::date
-                FROM ""Outlets"" AS o
+                FROM core.""Outlets"" AS o
                 WHERE o.""Id"" = k.""OutletId"" AND k.""BusinessDate"" = DATE '0001-01-01';");
         }
     }
