@@ -26,8 +26,18 @@ namespace POSSystem.Orders
             app.MapGet("/api/tables", async (AppDbContext db) => Results.Ok(await TableBoard.Load(db)))
                 .WithName("GetTables").WithSummary("List restaurant tables with free, occupied, billed or paid").RequireCapability(Capabilities.Tables);
 
-            app.MapPost("/api/tables/{id:int}/clear", async (int id, AppDbContext db) =>
-                await TableBoard.Clear(db, id) is { } message ? Results.Conflict(new { message }) : Results.Ok())
+            app.MapPost("/api/tables/{id:int}/clear", async (int id, AppDbContext db, IOrderService orders) =>
+            {
+                // TBL1d: paid, then the guests left before the kitchen marked the food served: the order is done
+                // (completing it takes the stock once, as a payment after serving does).
+                foreach (var orderId in await TableBoard.PaidOpenOrders(db, id))
+                {
+                    try { await orders.UpdateOrderStatus(orderId, OrderStatus.Completed); }
+                    catch (InvalidOperationException) { }
+                    catch (OrderConflictException) { }
+                }
+                return await TableBoard.Clear(db, id) is { } message ? Results.Conflict(new { message }) : Results.Ok();
+            })
                 .WithName("ClearTable").WithSummary("Customer left: the paid table is free again").RequireCapability(Capabilities.Tables);
 
             app.MapGet("/api/orders", async (string? date, IOrderService orderService) =>
