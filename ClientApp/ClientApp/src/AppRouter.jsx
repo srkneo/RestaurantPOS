@@ -47,6 +47,7 @@ import PlatformDiagnosticsPage from './admin/PlatformDiagnosticsPage';
 import AboutPage from './about/AboutPage';
 import SecurityPage from './admin/SecurityPage';
 import HelpPage from './about/HelpPage';
+import GuideRedirect from './about/GuideRedirect';
 import AppFooter from './about/AppFooter';
 import ServerWatch from './about/ServerWatch';
 import ResetPasswordPage from './components/ResetPasswordPage';
@@ -202,6 +203,7 @@ function Layout() {
         <Route path="/platform/tenants/:id/activity" element={<RequireRole roles={PLATFORM_ROLES}><PlatformActivityLogPage /></RequireRole>} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/guide" element={<GuideRedirect />} />
         <Route path="/printer" element={<RequireRole roles={POS_ROLES}><PrinterSettingsPage /></RequireRole>} />
         <Route path="/print/bill/:id" element={<RequireRole roles={POS_ROLES}><PrintBillPage /></RequireRole>} />
         <Route path="/print/kot/:id" element={<RequireRole roles={[...CAPTAIN_ROLES, 'kitchen']}><PrintKotPage /></RequireRole>} />
