@@ -6,7 +6,7 @@ This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
-The front page (/) shows visitors what AllInOne POS does; Login is at the top right.
+The front page (/) shows visitors what AllInOne POS does; Login is at the top right. The user guide is public at /guide (no sign-in needed): pick your kind of business to see only the pages you use, or search it. The footer of every screen links to it.
 
 ## Your features come from your provider
 
