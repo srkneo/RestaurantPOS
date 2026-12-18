@@ -42,6 +42,11 @@ namespace POSSystem.Inventory
         [MaxLength(60)] public string? Supplier { get; set; }
         // ST5b: the order whose sale wrote this Used move (and its Returned move); empty for moves by hand and for sales before ST5b.
         public int? KitchenOrderId { get; set; }
+        // EXP1a: a purchase with an expiry date is a batch. Remaining is what is left of it; every decrease of the item takes
+        // from the batch that expires first (ExpiryRules.Take). Empty on every other move and on purchases with no date.
+        public DateOnly? ExpiresOn { get; set; }
+        [MaxLength(30)] public string? Batch { get; set; }
+        public decimal? Remaining { get; set; }
         public DateTime At { get; set; } = DateTime.UtcNow;
         public string? By { get; set; }
     }
