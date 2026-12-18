@@ -1,0 +1,28 @@
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
+
+namespace POSSystem.Data
+{
+    // M4 (docs/schema-plan.md): each module's tables live in a PostgreSQL schema of their own.
+    // Only the schema changes; table names stay. A table not listed here stays in public.
+    public partial class AppDbContext
+    {
+        public static readonly IReadOnlyList<(string Schema, string[] Tables)> TableSchemas = new List<(string Schema, string[] Tables)>
+        {
+            ("loyalty", new[] { "Customers", "LoyaltyMoves" }),
+        };
+
+        // Runs after every Configure... method, so no later ToTable call can reset a schema.
+        private static void ConfigureSchemas(ModelBuilder modelBuilder)
+        {
+            var schemaOf = TableSchemas.SelectMany(s => s.Tables.Select(t => (Table: t, s.Schema))).ToDictionary(x => x.Table, x => x.Schema);
+            foreach (var entity in modelBuilder.Model.GetEntityTypes())
+            {
+                var table = entity.GetTableName();
+                if (table != null && schemaOf.TryGetValue(table, out var schema))
+                    entity.SetSchema(schema);
+            }
+        }
+    }
+}
