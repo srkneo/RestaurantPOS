@@ -2704,6 +2704,13 @@ namespace RestaurantPOS.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("menu");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -2765,7 +2772,10 @@ namespace RestaurantPOS.Migrations
                         .IsUnique()
                         .HasFilter("\"ShortCode\" IS NOT NULL");
 
-                    b.ToTable("MenuItems");
+                    b.ToTable("MenuItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuItems_Kind", "\"Kind\" IN ('menu', 'product', 'service')");
+                        });
                 });
 
             modelBuilder.Entity("POSSystem.Models.MenuItemAddOnGroup", b =>
