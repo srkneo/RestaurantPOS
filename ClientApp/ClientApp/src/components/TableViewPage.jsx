@@ -12,7 +12,7 @@ import MoveItemsDialog from './MoveItemsDialog';
 import SettleDialog from './SettleDialog';
 import { formatMoney, minutesSince } from '../ui/format';
 import { MENU_ROLES } from '../modules/roles';
-import { groupTables, tileActions } from './tableSections';
+import { groupTables, tileActions, NETWORK_RETRIES } from './tableSections';
 import './POSMenu.css';
 import './TableViewPage.css';
 
@@ -42,22 +42,32 @@ export default function TableViewPage() {
   const [, setTick] = useState(0);
 
   // silent: a refresh after a change keeps the tiles on screen and keeps the last list if it fails.
+  // TABLE2: a short network drop showed "Something went wrong" at once; the load now tries twice more (after 3 and 6
+  // seconds) when the server could not be reached at all. An answer from the server (403, 500) is shown at once.
   const load = useCallback(async (silent) => {
     if (silent !== true) setLoadState('loading');
-    try {
-      const res = await fetch('/api/tables');
-      if (res.ok) {
-        setTables(await res.json());
-        setLoadState('ready');
-      } else if (res.status === 403) {
-        const body = await res.json().catch(() => null);
-        setBlocked(body?.message || '');
-        setLoadState('blocked');
-      } else if (silent !== true) {
-        setLoadState('error');
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const res = await fetch('/api/tables');
+        if (res.ok) {
+          setTables(await res.json());
+          setLoadState('ready');
+        } else if (res.status === 403) {
+          const body = await res.json().catch(() => null);
+          setBlocked(body?.message || '');
+          setLoadState('blocked');
+        } else if (silent !== true) {
+          setLoadState('error');
+        }
+        return;
+      } catch {
+        if (silent === true) return;
+        if (attempt >= NETWORK_RETRIES.length) {
+          setLoadState('error');
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, NETWORK_RETRIES[attempt]));
       }
-    } catch {
-      if (silent !== true) setLoadState('error');
     }
   }, []);
 
@@ -72,8 +82,20 @@ export default function TableViewPage() {
     connection.on('OrderStatusChanged', refresh);
     connection.on('ReceiveNewOrder', refresh);
     connection.on('OrderUpdated', refresh);
-    const started = connection.start().catch((err) => console.error(err));
+    // TABLE2: start again after a network drop at page start (automatic reconnect only helps once connected), and load
+    // the tiles again after any reconnect, so nothing is missed while the connection was down.
+    let stopped = false;
+    connection.onreconnected(refresh);
+    const startLive = (attempt) => connection.start()
+      .then(() => { if (attempt > 0) refresh(); })
+      .catch((err) => {
+        console.error(err);
+        if (stopped || attempt >= 5) return undefined;
+        return new Promise((resolve) => setTimeout(resolve, 5000)).then(() => (stopped ? undefined : startLive(attempt + 1)));
+      });
+    const started = startLive(0);
     return () => {
+      stopped = true;
       started.then(() => connection.stop());
     };
   }, [load]);

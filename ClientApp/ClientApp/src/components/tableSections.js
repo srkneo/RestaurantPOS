@@ -32,6 +32,9 @@ export const TILE_ACTIONS = [
   { key: 'left', icon: 'right-from-bracket', label: 'pos.customerLeftAt', roles: CAPTAIN_ROLES, when: ['Paid'] },
 ];
 
+// TABLE2 (Mahesh, 18 Dec 2026): waits before Table view loads again when the server could not be reached at all.
+export const NETWORK_RETRIES = [3000, 6000];
+
 export function tileActions(status, roles) {
   const mine = roles ?? [];
   return TILE_ACTIONS.filter((a) => a.when.includes(status) && a.roles.some((r) => mine.includes(r)));
