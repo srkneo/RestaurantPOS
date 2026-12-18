@@ -131,6 +131,7 @@ try
     app.MapAdvanceOrderEndpoints();
     app.MapQrOrderingEndpoints();
     app.MapDemoDataEndpoints();
+    app.MapUserGuideEndpoints();
     app.MapReviewLinkEndpoints();
     app.MapGuestFeedbackEndpoints();
     app.MapDiscountLimitEndpoints();

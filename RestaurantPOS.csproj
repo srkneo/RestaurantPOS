@@ -25,6 +25,7 @@
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
     <PackageReference Include="Sentry.AspNetCore" Version="7.1.0" />
@@ -35,6 +36,13 @@
     <Content Remove="RestaurantPOS.Tests\**" />
     <EmbeddedResource Remove="RestaurantPOS.Tests\**" />
     <None Remove="RestaurantPOS.Tests\**" />
+  </ItemGroup>
+
+  <!-- GUIDE1: the public user guide pages go out with the app (read by Modules/Platform/UserGuide.cs). -->
+  <ItemGroup>
+    <None Update="docs/user-guide/*.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Never on the server: the platform owner guide, the README and notes. -->
+    <None Update="docs/user-guide/11-*.md;docs/user-guide/README.md;docs/user-guide/process-note.md" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>
