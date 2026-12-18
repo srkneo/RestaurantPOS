@@ -24,6 +24,10 @@ namespace POSSystem.Models
         public bool AutoSuspend { get; set; } = true;
         [MaxLength(10)] public string? PriceTier { get; set; }
 
+        // LCH1a (Mahesh, 15 Dec 2026): the last day of the launch offer price for this business (the first 10 self-signups get it
+        // for one year after their free trial). Null = no launch offer.
+        public DateOnly? LaunchOfferUntil { get; set; }
+
         // C3: capability keys this restaurant may use, as a JSON list (see TenantCapabilities). Null = every capability (restaurants added before C3).
         [MaxLength(1000)] public string? Capabilities { get; set; }
 
