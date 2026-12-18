@@ -38,10 +38,10 @@ namespace POSSystem.Platform
     }
 
     public record SubscriptionDto(string? Plan, DateOnly? PaidUntil, string State, int? DaysLeft, int GraceDays, decimal Monthly, decimal Yearly, string Tier, DateOnly? StopsOn,
-        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim);
+        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null);
     public record PlanTierDto(string Key, decimal Monthly, decimal Yearly);
     // Monthly and Yearly are the full tier, kept for screens that still show one price (platform payment dialog until SUB1c).
-    public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly);
+    public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly, LaunchOfferDto? Launch = null);
     public record SignupRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPhone, string? OwnerPassword, string? Website);
     public record RecordPaymentRequest(string? Plan, decimal? Amount, string? Reference);
     public record SetSubscriptionRequest(string? Plan, DateOnly? PaidUntil, int? GraceDays, bool? AutoSuspend, string? PriceTier);
@@ -155,10 +155,15 @@ namespace POSSystem.Platform
 
         public static WebApplication MapSubscriptionEndpoints(this WebApplication app)
         {
-            app.MapGet("/api/signup/plans", (IConfiguration config) => Results.Ok(new PlansDto(Subscription.TrialDays, SignupOpen(config),
-                    SubscriptionPricing.All(config), SubscriptionPricing.Price(config, SubscriptionPricing.Full, "monthly"),
-                    SubscriptionPricing.Price(config, SubscriptionPricing.Full, "yearly"))))
-                .AllowAnonymous().WithTags("Subscriptions").WithName("GetPlans").WithSummary("Trial length and prices shown on the signup page");
+            // LCH1a: also the launch offer (places left); null when it is closed or every place is taken.
+            app.MapGet("/api/signup/plans", async (IConfiguration config, AppDbContext db) =>
+                {
+                    var launch = await LaunchOffer.SummaryAsync(db, config);
+                    return Results.Ok(new PlansDto(Subscription.TrialDays, SignupOpen(config),
+                        SubscriptionPricing.All(config), SubscriptionPricing.Price(config, SubscriptionPricing.Full, "monthly"),
+                        SubscriptionPricing.Price(config, SubscriptionPricing.Full, "yearly"), launch.Left > 0 ? launch : null));
+                })
+                .AllowAnonymous().WithTags("Subscriptions").WithName("GetPlans").WithSummary("Trial length, prices and the launch offer shown on the signup page");
 
             // Self-signup: a new restaurant with its owner, 10 tables and a 30-day trial. Then the owner signs in.
             app.MapPost("/api/signup", async (SignupRequest req, IConfiguration config, AppDbContext db, UserManager<AppUser> users, IOtpSender telegram) =>
@@ -178,10 +183,12 @@ namespace POSSystem.Platform
                 tenant.PaidUntil = Subscription.Today().AddDays(Subscription.TrialDays);
                 tenant.OwnerPhone = phone;
                 await db.SaveChangesAsync();
+                var offer = await LaunchOffer.GrantAsync(db, config, tenant);
 
-                var text = $"New signup: {tenant.Name} – {req.OwnerName?.Trim()}, {req.OwnerEmail?.Trim()}, {phone}. Trial until {tenant.PaidUntil:dd MMM yyyy}.";
+                var text = $"New signup: {tenant.Name} – {req.OwnerName?.Trim()}, {req.OwnerEmail?.Trim()}, {phone}. Trial until {tenant.PaidUntil:dd MMM yyyy}."
+                    + (offer ? $" Launch offer until {tenant.LaunchOfferUntil:dd MMM yyyy}." : string.Empty);
                 _ = Task.Run(() => telegram.SendAsync(text));
-                return Results.Ok(new { trialUntil = tenant.PaidUntil });
+                return Results.Ok(new { trialUntil = tenant.PaidUntil, launchOfferUntil = tenant.LaunchOfferUntil });
             }).AllowAnonymous().RequireRateLimiting(RateLimits.Login).WithTags("Subscriptions").WithName("Signup")
               .WithSummary("Start a free trial: creates the restaurant and its owner");
 
@@ -195,8 +202,9 @@ namespace POSSystem.Platform
                 var settings = await db.SupportSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1);
                 var pending = await SubscriptionPayments.PendingAsync(db, tenant.Id);
                 return Results.Ok(new SubscriptionDto(tenant.Plan, tenant.PaidUntil, Subscription.StateOf(tenant, grace), daysLeft,
-                    Subscription.GraceOf(tenant, grace), SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly"),
-                    tier, Subscription.StopsOn(tenant, grace), !string.IsNullOrWhiteSpace(settings?.UpiId), settings?.UpiName, pending));
+                    Subscription.GraceOf(tenant, grace), LaunchOffer.PriceOf(config, tenant, "monthly"), LaunchOffer.PriceOf(config, tenant, "yearly"),
+                    tier, Subscription.StopsOn(tenant, grace), !string.IsNullOrWhiteSpace(settings?.UpiId), settings?.UpiName, pending,
+                    tenant.LaunchOfferUntil, SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly")));
             }).RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Subscriptions")
               .WithName("GetSubscription").WithSummary("This restaurant's plan, paid-up date and state");
 
@@ -220,7 +228,7 @@ namespace POSSystem.Platform
                 var to = (plan == "yearly" ? from.AddYears(1) : from.AddMonths(1)).AddDays(-1);
                 db.TenantPayments.Add(new TenantPayment
                 {
-                    TenantId = id, Plan = plan, Amount = req.Amount ?? SubscriptionPricing.Price(config, SubscriptionPricing.TierOf(tenant), plan),
+                    TenantId = id, Plan = plan, Amount = req.Amount ?? LaunchOffer.PriceOf(config, tenant, plan),
                     Reference = string.IsNullOrEmpty(reference) ? null : reference, PeriodFrom = from, PeriodTo = to,
                     RecordedBy = user.FindFirst(ClaimTypes.Email)?.Value ?? user.Identity?.Name
                 });
@@ -266,6 +274,11 @@ namespace POSSystem.Platform
                     tier = SubscriptionPricing.TierOf(tenant), stopsOn = Subscription.StopsOn(tenant, grace)
                 });
             }).WithName("SetTenantSubscription").WithSummary("Set the plan, paid-up date, grace days, automatic stop and price tier by hand (empty date = free use)");
+
+            // LCH1a: places taken and the businesses that have the launch offer, for the line on /platform.
+            app.MapGet("/api/platform/launch-offer", async (AppDbContext db, IConfiguration config) => Results.Ok(await LaunchOffer.StatusAsync(db, config)))
+                .RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole)).WithTags("Platform")
+                .WithName("GetLaunchOffer").WithSummary("Launch offer places taken and the businesses that have it");
 
             app.MapSubscriptionPaymentEndpoints();
             return app;

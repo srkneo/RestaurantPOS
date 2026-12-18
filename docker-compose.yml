@@ -28,6 +28,10 @@ services:
       # Test setup only: every E2E test uses the owner login, two at a time, so 600 requests a minute per user is too few.
       RateLimits__RequestsPerMinute: "${REQUESTS_LIMIT_PER_MINUTE:-100000}"
       RateLimits__QrPerMinute: "${QR_LIMIT_PER_MINUTE:-10000}"
+      # Test setup only (LCH1a): every E2E signup gets the launch offer, at the normal full price, so the price tests keep
+      # seeing Rs 500 and the offer tests always find a free place. Production (deploy/docker-compose.prod.yml) keeps 10 places at Rs 300.
+      LaunchOffer__Places: "${LAUNCH_OFFER_PLACES:-1000}"
+      Pricing__Launch__Monthly: "${LAUNCH_OFFER_MONTHLY:-500}"
       Pixabay__ApiKey: "${PIXABAY_API_KEY:-}"
     depends_on:
       db:

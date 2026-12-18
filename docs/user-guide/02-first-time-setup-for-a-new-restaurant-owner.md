@@ -119,6 +119,8 @@ All of them except the juice bar and the food truck come with **Simple counter**
 
 New cloud businesses start with a **30-day free trial**; after that your plan continues monthly or yearly (**Full restaurant** ₹500/month or ₹5,000/year; **Shops and counters** ₹300/month or ₹3,000/year). A price change never moves your paid-until date; the new price applies from your next payment.
 
+**Launch offer:** the first 10 businesses that sign up by themselves pay **₹300 a month** for every feature for one year after the free trial (₹3,600 for a year paid at once, when the whole year is inside the offer). After that year the normal price of your plan applies. Your **Subscription** page shows the offer price and its last day.
+
 1. Open **Admin ▾ → Subscription** (owner and manager only; hidden on Shop PC installs).
 2. Choose **Monthly** or **Yearly** to see the UPI QR code with your exact tier amount.
 3. Scan the QR code with any UPI app (or tap **Pay with UPI app** on a phone) and pay.
