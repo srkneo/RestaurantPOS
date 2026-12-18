@@ -205,6 +205,8 @@ Example: bill ₹398, guest has ₹395 and you have no coins. Record **Cash ₹3
 
 After payment the table shows **Paid**, also when the kitchen has not marked the food served yet. Guests often stay and chat or order again. When they leave, open the table grid and tap **Customer left** – the table is free again and its paid order is closed.
 
+You can also do it from the bill window, without printing the bill: once the bill is **Paid in full**, tap **Customer left (free the table)** for a dine-in table, or **Order handed over** for a takeaway, delivery or counter order. The order is closed (it leaves the kitchen and token screens) and a table is free again. Waiters and the kitchen do not get these buttons.
+
 ## Other actions (Orders page or order menu)
 
 - **Edit or cancel** an order before the kitchen starts cooking (cancel needs a reason).
