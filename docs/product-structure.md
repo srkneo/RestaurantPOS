@@ -16,6 +16,10 @@ Decided with Mahesh on 30 Nov 2026. AllInOne POS combines shop billing (POS), st
 - Rules: debits always equal credits; vouchers are never edited silently, only reversed; every change is audited; a CA reviews posting rules and reports before release.
 - Needs phase 7 (purchases, supplier bills, khata) first. Roadmap order (30 Nov): phase 5, phase 7, phase 7b, then phase 6.
 
+## Item kinds (G4a, phase 4 option A)
+
+Every row of the items table (`MenuItems`) has a `Kind`: `menu` (a dish, every restaurant item and every row from before G4a), `product` (a retail product) or `service`. The column is `varchar(10)`, default `menu`, and the database refuses any other value (check constraint `CK_MenuItems_Kind`). The values are in `Modules/Menu/ItemKinds.cs`. Only the column exists so far: the screens, the menu sync and the `/api/items` aliases come with G4b and G4c.
+
 ## Why one app (modular monolith), not microservices
 Shop PC edition runs offline as one app; a bill, stock, loyalty and accounts change in one database transaction; one developer with Aider; one small server is enough. Phase 3 gives every module its own code and schema with architecture tests, so a part can be moved out later if it ever needs separate scaling (online ordering, aggregator webhooks, notifications).
 
