@@ -44,6 +44,9 @@ namespace POSSystem.Orders
             var unpaid = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Unpaid)
                 .Select(b => new { b.KitchenOrderId, b.Total }).ToListAsync();
             var billed = unpaid.Select(b => b.KitchenOrderId).ToList();
+            // TBL1d: paid while the kitchen has not marked the food served yet: the guests paid, so the tile shows Paid.
+            var paidOpen = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Paid)
+                .Select(b => new { b.KitchenOrderId, b.PaidAt }).ToListAsync();
             // TBL1: the running amount of each open order comes from its lines (prices are fixed when the order is placed),
             // rounded per line to paise like the bill does.
             var lines = await db.OrderItems.Where(i => orderIds.Contains(i.KitchenOrderId))
@@ -59,6 +62,9 @@ namespace POSSystem.Orders
             {
                 // A table normally has one open order; if an older screen made two, the newest one is the running tab.
                 var order = open.Where(o => o.TableId == t.Id).OrderByDescending(o => o.Id).FirstOrDefault();
+                var paidNow = order == null ? null : paidOpen.FirstOrDefault(p => p.KitchenOrderId == order.Id);
+                if (order != null && paidNow != null)
+                    return new TableStatusDto(t.Id, t.TableNumber, "Paid", order.Id, order.TokenNumber, order.Version, paidNow.PaidAt ?? order.CreatedAt, t.Section);
                 if (order != null)
                     return new TableStatusDto(t.Id, t.TableNumber, billed.Contains(order.Id) ? "Billed" : "Occupied", order.Id, order.TokenNumber, order.Version, order.CreatedAt,
                         t.Section, AmountOf(order.Id));
@@ -68,6 +74,18 @@ namespace POSSystem.Orders
                     ? new TableStatusDto(t.Id, t.TableNumber, "Free", null, null, null, null, t.Section)
                     : new TableStatusDto(t.Id, t.TableNumber, "Paid", null, paid.TokenNumber, null, paid.CompletedAt ?? paid.CreatedAt, t.Section);
             }).ToList();
+        }
+
+        // TBL1d: today's open orders on the table whose bill is paid (the kitchen had not marked the food served).
+        public static async Task<List<int>> PaidOpenOrders(AppDbContext db, int tableId)
+        {
+            var outlet = await db.Outlets.AsNoTracking().FirstOrDefaultAsync(o => o.Id == db.CurrentOutletId);
+            var today = Today(outlet);
+            var ids = await db.KitchenOrders
+                .Where(o => o.TableId == tableId && o.BusinessDate == today && o.TableFreedAt == null && Open.Contains(o.Status))
+                .Select(o => o.Id).ToListAsync();
+            return await db.Bills.Where(b => ids.Contains(b.KitchenOrderId) && b.Status == BillStatus.Paid)
+                .Select(b => b.KitchenOrderId).ToListAsync();
         }
 
         // Customer left: the table is free again. Refused while an order on it is still open (not paid or not done).
