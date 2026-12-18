@@ -14,7 +14,7 @@ namespace RestaurantPOS.Tests
     public class SchemaPlanTests
     {
         // Schemas already moved; each M4 task adds its own (M4a loyalty ... M4e billing).
-        private static readonly string[] Moved = { "loyalty", "stock", "platform", "core", "menu", "restaurant" };
+        private static readonly string[] Moved = { "loyalty", "stock", "platform", "core", "menu", "restaurant", "billing" };
 
         private static string RepoRoot()
         {
@@ -117,6 +117,14 @@ namespace RestaurantPOS.Tests
                 var row = PlanRows().Single(r => SchemaIn(r) == schema);
                 Assert.Equal(TablesIn(row).OrderBy(t => t, StringComparer.Ordinal), tables.OrderBy(t => t, StringComparer.Ordinal));
             }
+        }
+
+        // M4 is finished: every planned schema is in use, so only the framework tables are left in public.
+        [Fact]
+        public void EveryPlannedSchema_IsMoved()
+        {
+            var planned = PlanRows().Select(SchemaIn).Where(s => s != "public").OrderBy(s => s, StringComparer.Ordinal);
+            Assert.Equal(planned, Moved.OrderBy(s => s, StringComparer.Ordinal));
         }
 
         [Fact]

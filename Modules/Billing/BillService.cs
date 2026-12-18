@@ -601,7 +601,7 @@ namespace POSSystem.Billing
             if (_db.Database.IsRelational())
             {
                 var numbers = await _db.Database.SqlQuery<int>($@"
-                    INSERT INTO ""BillCounters"" (""TenantId"", ""OutletId"", ""FinancialYear"", ""LastNumber"")
+                    INSERT INTO billing.""BillCounters"" (""TenantId"", ""OutletId"", ""FinancialYear"", ""LastNumber"")
                     VALUES ({tenantId}, {outletId}, {financialYear}, 1)
                     ON CONFLICT (""TenantId"", ""OutletId"", ""FinancialYear"")
                     DO UPDATE SET ""LastNumber"" = ""BillCounters"".""LastNumber"" + 1
