@@ -13,14 +13,15 @@
 .pos-field-table { width: 180px; }
 .pos-table-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .pos-table-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 88px; border-radius: 12px; border: 2px solid transparent; padding: 10px 6px; font-weight: 600; }
-.pos-table-tile[aria-pressed="true"] { border-color: #0F7B5A; }
+.pos-table-tile[aria-pressed="true"] { border-color: #0B3D2C; box-shadow: 0 0 0 3px rgba(15, 123, 90, 0.45); }
 .pos-tile-number { font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1; }
 .pos-tile-status { font-size: 13px; }
 .pos-tile-reserved { font-size: 12px; font-weight: 600; color: var(--bs-warning-text-emphasis, #997404); }
-.pos-tile-free { background: #E3F5EC; color: #0B5C43; }
-.pos-tile-occupied { background: #FFF1D6; color: #7A4B00; }
-.pos-tile-billed { background: #FDE8E4; color: #8A2A1A; }
-.pos-tile-paid { background: #E4EEFB; color: #1F4E8C; }
+/* TBL1c (Mahesh, 18 Dec 2026): strong colours so a busy table is seen at once; text contrast at least 4.5:1. */
+.pos-tile-free { background: #E6F6EE; color: #0B5C43; border-color: #3BA776; }
+.pos-tile-occupied { background: #F7B32B; color: #2E1A00; }
+.pos-tile-billed { background: #C8372D; color: #FFFFFF; }
+.pos-tile-paid { background: #2563C9; color: #FFFFFF; }
 .pos-table-cell { display: flex; flex-direction: column; }
 .pos-field-search { flex: 1 1 220px; }
 /* SC1: Short code box next to the search, and the code in the corner of a tile. */
