@@ -34,6 +34,8 @@ export default function AppFooter() {
       <Link to="/about">{t('about.link')}</Link>
       <span className="mx-2" aria-hidden="true">·</span>
       <Link to="/help">{t('help.link')}</Link>
+      <span className="mx-2" aria-hidden="true">·</span>
+      <a href="/api/public/guide">{t('guide.link')}</a>
     </footer>
   );
 }
