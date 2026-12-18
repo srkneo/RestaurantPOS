@@ -26,7 +26,7 @@ Stock never goes below zero by hand entry.
 
 When you record **Bought** for food that goes off you can add the **expiry date** and a **batch** (optional, up to 30 characters; a batch needs a date). The date must be today or later, up to 10 years ahead. Stock bought with an expiry date is kept as a batch. Every use, sale, waste or lower count takes from the batch that expires first (then the oldest delivery); stock bought without a date is used after all dated batches. Stock with no expiry date never shows on the expiry list.
 
-The server keeps a list of batches that expired (before today) or expire in the next 7 days, with what is left of each, and can record what is left of one batch as waste in one step (the note says **Expired** with the batch and date). The screens for this come with EXP1b.
+On the Stock page tap **Record**, choose **Bought** and fill **Expiry date (optional)** and **Batch (optional)**. When a batch has expired or expires in the next 7 days, a box at the top of the Stock page lists it under **Expired** or **Expires in the next 7 days**, with the batch, the date, the days left and what is left of it. Tap **Waste** on a line and confirm to record what is left of that batch as waste (the note in **History** says **Expired** with the batch and date). **History** shows the batch and expiry date of each purchase.
 
 ### See low stock and history
 
