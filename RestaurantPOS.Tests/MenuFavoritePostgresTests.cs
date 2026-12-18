@@ -75,7 +75,7 @@ namespace RestaurantPOS.Tests
                 db.MenuCategories.Add(cat);
                 await db.SaveChangesAsync();
                 db.Database.ExecuteSqlInterpolated(
-                    $"INSERT INTO \"MenuItems\" (\"Name\", \"Price\", \"Category\", \"CategoryId\", \"IsVeg\", \"IsAvailable\", \"TaxRate\", \"SellUnit\", \"SortOrder\", \"IsDeleted\", \"TenantId\", \"OutletId\", \"CreatedAt\") VALUES ('DefaultRow', 20, 'Snacks', {cat.Id}, true, true, 5, 'piece', 1, false, 1, 1, now())");
+                    $"INSERT INTO menu.\"MenuItems\" (\"Name\", \"Price\", \"Category\", \"CategoryId\", \"IsVeg\", \"IsAvailable\", \"TaxRate\", \"SellUnit\", \"SortOrder\", \"IsDeleted\", \"TenantId\", \"OutletId\", \"CreatedAt\") VALUES ('DefaultRow', 20, 'Snacks', {cat.Id}, true, true, 5, 'piece', 1, false, 1, 1, now())");
             }
 
             using var client = await SignIn(factory);

@@ -1,5 +1,6 @@
 -- Run on the TEST server after a load test (never needed on production; the nightly check covers that).
 -- Every query lists problems; an empty result means all good.
+SET search_path TO menu, restaurant, billing, public;   -- tables live in module schemas since M4 (docs/schema-plan.md)
 \echo '1. Bills whose items total is not the sum of their order lines'
 SELECT b."Id", b."InvoiceNumber", b."ItemsTotal", SUM(oi."Quantity" * oi."UnitPrice") AS order_total
 FROM "Bills" b JOIN "OrderItems" oi ON oi."KitchenOrderId" = b."KitchenOrderId"

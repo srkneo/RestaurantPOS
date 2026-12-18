@@ -87,9 +87,9 @@ namespace RestaurantPOS.Tests
             using var scope = factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             await db.Database.ExecuteSqlRawAsync(@"
-                INSERT INTO ""KitchenOrders"" (""TableId"", ""Status"", ""TokenNumber"", ""CreatedAt"", ""BusinessDate"")
-                VALUES ((SELECT MIN(""Id"") FROM ""RestaurantTables""), 'Completed', 7, TIMESTAMPTZ '2026-11-14 22:00:00+00', DATE '0001-01-01');
-                INSERT INTO ""MenuItems"" (""Name"", ""Price"", ""Category"") VALUES ('Old Samosa', 15, 'Old Snacks');");
+                INSERT INTO restaurant.""KitchenOrders"" (""TableId"", ""Status"", ""TokenNumber"", ""CreatedAt"", ""BusinessDate"")
+                VALUES ((SELECT MIN(""Id"") FROM restaurant.""RestaurantTables""), 'Completed', 7, TIMESTAMPTZ '2026-11-14 22:00:00+00', DATE '0001-01-01');
+                INSERT INTO menu.""MenuItems"" (""Name"", ""Price"", ""Category"") VALUES ('Old Samosa', 15, 'Old Snacks');");
 
             Assert.Equal(1, SeedData.FixBusinessDates(db));
             SeedData.LinkCategories(db);

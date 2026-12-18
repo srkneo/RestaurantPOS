@@ -1165,7 +1165,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "ComboItemId");
 
-                    b.ToTable("ComboParts");
+                    b.ToTable("ComboParts", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.AddOnChoice", b =>
@@ -1223,7 +1223,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "AddOnGroupId");
 
-                    b.ToTable("AddOnChoices");
+                    b.ToTable("AddOnChoices", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.AddOnChoiceSizePrice", b =>
@@ -1272,7 +1272,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "AddOnChoiceId");
 
-                    b.ToTable("AddOnChoiceSizePrices");
+                    b.ToTable("AddOnChoiceSizePrices", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.AddOnGroup", b =>
@@ -1329,7 +1329,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AddOnGroups");
+                    b.ToTable("AddOnGroups", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.AppUser", b =>
@@ -2223,7 +2223,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "MenuItemId");
 
-                    b.ToTable("ItemAddOns");
+                    b.ToTable("ItemAddOns", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.ItemVariant", b =>
@@ -2281,7 +2281,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "MenuItemId");
 
-                    b.ToTable("ItemVariants");
+                    b.ToTable("ItemVariants", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.KitchenOrder", b =>
@@ -2405,7 +2405,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "BusinessDate", "TokenNumber");
 
-                    b.ToTable("KitchenOrders");
+                    b.ToTable("KitchenOrders", "restaurant");
                 });
 
             modelBuilder.Entity("POSSystem.Models.KitchenStation", b =>
@@ -2456,7 +2456,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "SortOrder");
 
-                    b.ToTable("KitchenStations");
+                    b.ToTable("KitchenStations", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.LicenceRecord", b =>
@@ -2562,7 +2562,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "SortOrder");
 
-                    b.ToTable("MenuCards");
+                    b.ToTable("MenuCards", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.MenuCardCategory", b =>
@@ -2599,7 +2599,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("MenuCardCategories");
+                    b.ToTable("MenuCardCategories", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.MenuCategory", b =>
@@ -2660,7 +2660,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "SortOrder");
 
-                    b.ToTable("MenuCategories");
+                    b.ToTable("MenuCategories", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.MenuItem", b =>
@@ -2785,7 +2785,7 @@ namespace RestaurantPOS.Migrations
                         .IsUnique()
                         .HasFilter("\"ShortCode\" IS NOT NULL");
 
-                    b.ToTable("MenuItems", t =>
+                    b.ToTable("MenuItems", "menu", t =>
                         {
                             t.HasCheckConstraint("CK_MenuItems_Kind", "\"Kind\" IN ('menu', 'product', 'service')");
                         });
@@ -2836,7 +2836,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "MenuItemId");
 
-                    b.ToTable("MenuItemAddOnGroups");
+                    b.ToTable("MenuItemAddOnGroups", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.MenuItemPhoto", b =>
@@ -2874,7 +2874,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId");
 
-                    b.ToTable("MenuItemPhotos");
+                    b.ToTable("MenuItemPhotos", "menu");
                 });
 
             modelBuilder.Entity("POSSystem.Models.OrderCounter", b =>
@@ -2893,7 +2893,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("TenantId", "OutletId", "BusinessDate");
 
-                    b.ToTable("OrderCounters", (string)null);
+                    b.ToTable("OrderCounters", "restaurant");
                 });
 
             modelBuilder.Entity("POSSystem.Models.OrderItem", b =>
@@ -2977,7 +2977,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "KitchenOrderId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", "restaurant");
                 });
 
             modelBuilder.Entity("POSSystem.Models.Outlet", b =>
@@ -3147,7 +3147,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "OutletId", "TableNumber")
                         .IsUnique();
 
-                    b.ToTable("RestaurantTables");
+                    b.ToTable("RestaurantTables", "restaurant");
                 });
 
             modelBuilder.Entity("POSSystem.Models.ShopLicence", b =>
@@ -3465,7 +3465,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "OutletId", "Status", "AtUtc");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("Reservations", "restaurant");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
