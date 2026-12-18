@@ -1,6 +1,6 @@
 # Schema plan (M3)
 
-Status: approved by Mahesh on 15 Dec 2026. Moved so far: loyalty (M4a), stock (M4b), platform and core (M4c), menu and restaurant (M4d).
+Status: approved by Mahesh on 15 Dec 2026. Done: every group is in its schema (M4a to M4e); only the framework tables stay in public.
 
 Today every table is in the `public` schema of the one PostgreSQL database. M4 moves the tables of each module into a schema of its own, so a module's data is easy to see, back up and later split out. Moving a table is `ALTER TABLE ... SET SCHEMA` (EF Core `RenameTable(..., newSchema:)` in a migration): no data is copied, it takes a moment even on a big shop database, and the owned id sequences move with their tables.
 
