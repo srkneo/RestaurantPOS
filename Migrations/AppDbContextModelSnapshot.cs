@@ -834,6 +834,10 @@ namespace RestaurantPOS.Migrations
                     b.Property<DateTime>("At")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Batch")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("By")
                         .HasColumnType("text");
 
@@ -851,6 +855,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
+                    b.Property<DateOnly?>("ExpiresOn")
+                        .HasColumnType("date");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -867,6 +874,10 @@ namespace RestaurantPOS.Migrations
                         .HasColumnType("integer");
 
                     b.Property<decimal>("QuantityAfter")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<decimal?>("Remaining")
                         .HasPrecision(12, 3)
                         .HasColumnType("numeric(12,3)");
 
@@ -893,6 +904,8 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "KitchenOrderId");
 
                     b.HasIndex("TenantId", "OutletId", "StockItemId", "At");
+
+                    b.HasIndex("TenantId", "OutletId", "StockItemId", "ExpiresOn");
 
                     b.ToTable("StockMoves");
                 });

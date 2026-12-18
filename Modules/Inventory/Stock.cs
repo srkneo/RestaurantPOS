@@ -42,14 +42,21 @@ namespace POSSystem.Inventory
         [MaxLength(60)] public string? Supplier { get; set; }
         // ST5b: the order whose sale wrote this Used move (and its Returned move); empty for moves by hand and for sales before ST5b.
         public int? KitchenOrderId { get; set; }
+        // EXP1a: a purchase with an expiry date is a batch. Remaining is what is left of it; every decrease of the item takes
+        // from the batch that expires first (ExpiryRules.Take). Empty on every other move and on purchases with no date.
+        public DateOnly? ExpiresOn { get; set; }
+        [MaxLength(30)] public string? Batch { get; set; }
+        public decimal? Remaining { get; set; }
         public DateTime At { get; set; } = DateTime.UtcNow;
         public string? By { get; set; }
     }
 
     public record StockItemRequest(string? Name, string? Unit, decimal? LowLevel, decimal? Quantity);
-    public record StockMoveRequest(string? Kind, decimal? Quantity, decimal? Cost, string? Note, string? Supplier = null);
+    // EXP1a: ExpiresOn (yyyy-MM-dd) and Batch only on a purchase; a batch code needs a date.
+    public record StockMoveRequest(string? Kind, decimal? Quantity, decimal? Cost, string? Note, string? Supplier = null, string? ExpiresOn = null, string? Batch = null);
     public record StockItemDto(int Id, string Name, string Unit, decimal Quantity, decimal LowLevel, decimal? CostPerUnit, bool IsLow);
-    public record StockMoveDto(int Id, string Kind, decimal Change, decimal QuantityAfter, decimal? Cost, string? Note, DateTime At, string? By, string? Supplier = null);
+    public record StockMoveDto(int Id, string Kind, decimal Change, decimal QuantityAfter, decimal? Cost, string? Note, DateTime At, string? By, string? Supplier = null,
+        DateOnly? ExpiresOn = null, string? Batch = null, decimal? Remaining = null);
     public record StockReportLine(int Id, string Name, string Unit, decimal Bought, decimal BoughtCost, decimal Used, decimal Wasted,
         decimal Quantity, decimal? CostPerUnit, decimal? Value);
     public record SupplierTotalDto(string Supplier, int Purchases, decimal Cost);
@@ -79,7 +86,8 @@ namespace POSSystem.Inventory
         public static StockItemDto ToDto(StockItem s) =>
             new(s.Id, s.Name, s.Unit, s.Quantity, s.LowLevel, s.CostPerUnit, s.LowLevel > 0 && s.Quantity <= s.LowLevel);
 
-        public static StockMoveDto ToDto(StockMove m) => new(m.Id, m.Kind.ToString(), m.Change, m.QuantityAfter, m.Cost, m.Note, m.At, m.By, m.Supplier);
+        public static StockMoveDto ToDto(StockMove m) => new(m.Id, m.Kind.ToString(), m.Change, m.QuantityAfter, m.Cost, m.Note, m.At, m.By, m.Supplier,
+            m.ExpiresOn, m.Batch, m.Remaining);
 
         public const int MaxReportDays = 92;
 
@@ -194,6 +202,7 @@ namespace POSSystem.Inventory
             if (note is { Length: > 100 }) throw new StockException("note", "The note can be at most 100 characters.");
             var supplier = kind == StockMoveKind.Purchase ? r.Supplier?.Trim() : null;
             if (supplier is { Length: > 60 }) throw new StockException("supplier", "The supplier name can be at most 60 characters.");
+            (DateOnly? expires, string? batchCode) = kind == StockMoveKind.Purchase ? await CheckExpiry(r) : (null, null);
 
             var gate = Locks.GetOrAdd(_db.CurrentOutletId, _ => new SemaphoreSlim(1, 1));
             await gate.WaitAsync();
@@ -210,14 +219,92 @@ namespace POSSystem.Inventory
                 var after = item.Quantity + change;
                 if (after < 0) throw new StockException("quantity", $"Only {item.Quantity:0.###} {item.Unit} in stock.");
                 item.Quantity = after;
+                // EXP1a: a use, waste or lower count takes from the batch that expires first.
+                if (change < 0) ExpiryRules.Take(await OpenBatches(item.Id), -change);
                 if (kind == StockMoveKind.Purchase && cost is > 0) item.CostPerUnit = Math.Round(cost.Value / qty, 2, MidpointRounding.AwayFromZero);
                 item.UpdatedAt = DateTime.UtcNow;
                 _db.StockMoves.Add(new StockMove
                 {
                     StockItemId = item.Id, Kind = kind, Change = change, QuantityAfter = after, Cost = cost,
                     Note = string.IsNullOrEmpty(note) ? null : note, At = DateTime.UtcNow, By = _db.CurrentUserId,
-                    Supplier = string.IsNullOrEmpty(supplier) ? null : supplier
+                    Supplier = string.IsNullOrEmpty(supplier) ? null : supplier,
+                    ExpiresOn = expires, Batch = expires == null || string.IsNullOrEmpty(batchCode) ? null : batchCode,
+                    Remaining = expires == null ? null : qty
                 });
+                await _db.SaveChangesAsync();
+                return ToDto(item);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        // EXP1a: the expiry date must be a real date from today (outlet time zone) up to 10 years ahead; a batch code needs a date.
+        private async Task<(DateOnly? Expires, string? Batch)> CheckExpiry(StockMoveRequest r)
+        {
+            var batch = r.Batch?.Trim();
+            if (batch is { Length: > ExpiryRules.MaxBatchLength }) throw new StockException("batch", "The batch can be at most 30 characters.");
+            if (string.IsNullOrWhiteSpace(r.ExpiresOn))
+            {
+                if (!string.IsNullOrEmpty(batch)) throw new StockException("expiresOn", "Enter the expiry date of this batch.");
+                return (null, null);
+            }
+            if (!DateOnly.TryParseExact(r.ExpiresOn.Trim(), "yyyy-MM-dd", out var expires))
+                throw new StockException("expiresOn", "Enter the expiry date like 2026-12-31.");
+            var today = await LocalToday();
+            if (expires < today) throw new StockException("expiresOn", "This date is already past. Record expired stock as waste.");
+            if (expires > today.AddYears(ExpiryRules.MaxYearsAhead)) throw new StockException("expiresOn", "Enter an expiry date within 10 years.");
+            return (expires, string.IsNullOrEmpty(batch) ? null : batch);
+        }
+
+        private Task<List<StockMove>> OpenBatches(int stockItemId) =>
+            _db.StockMoves.Where(m => m.StockItemId == stockItemId && m.OutletId == _db.CurrentOutletId && m.ExpiresOn != null && m.Remaining > 0).ToListAsync();
+
+        // EXP1a: dated stock with something left that expired (before today) or expires within the next days (today counts).
+        public async Task<ExpiryListDto> Expiry(int days)
+        {
+            days = Math.Clamp(days, 0, ExpiryRules.MaxListDays);
+            var today = await LocalToday();
+            var last = today.AddDays(days);
+            var rows = await (from m in _db.StockMoves
+                              join s in Items on m.StockItemId equals s.Id
+                              where m.OutletId == _db.CurrentOutletId && m.ExpiresOn != null && m.Remaining > 0 && m.ExpiresOn <= last
+                              select new { Move = m, s.Name, s.Unit }).ToListAsync();
+            var lines = rows.OrderBy(x => x.Move.ExpiresOn).ThenBy(x => x.Name).ThenBy(x => x.Move.Id)
+                .Select(x => new ExpiryLineDto(x.Move.Id, x.Move.StockItemId, x.Name, x.Unit, x.Move.Batch, x.Move.ExpiresOn!.Value,
+                    x.Move.ExpiresOn!.Value.DayNumber - today.DayNumber, x.Move.Remaining!.Value))
+                .ToList();
+            return new ExpiryListDto(today, days, lines.Where(l => l.DaysLeft < 0).ToList(), lines.Where(l => l.DaysLeft >= 0).ToList());
+        }
+
+        // EXP1a: throws away what is left of one batch: one Waste move ("Expired ..."), the batch is then empty.
+        // Takes at most what the item has, so stock never goes below zero by hand.
+        public async Task<StockItemDto?> WasteBatch(int batchId)
+        {
+            var gate = Locks.GetOrAdd(_db.CurrentOutletId, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync();
+            try
+            {
+                var batch = await _db.StockMoves.FirstOrDefaultAsync(m => m.Id == batchId && m.OutletId == _db.CurrentOutletId && m.ExpiresOn != null);
+                if (batch == null) return null;
+                var item = await Items.FirstOrDefaultAsync(s => s.Id == batch.StockItemId);
+                if (item == null) return null;
+                if (batch.Remaining is not > 0) throw new StockException("batch", "Nothing is left of this batch.");
+                var amount = Math.Min(batch.Remaining.Value, Math.Max(item.Quantity, 0m));
+                batch.Remaining = 0;
+                if (amount > 0)
+                {
+                    var after = item.Quantity - amount;
+                    item.Quantity = after;
+                    item.UpdatedAt = DateTime.UtcNow;
+                    var label = batch.Batch == null ? $"{batch.ExpiresOn:yyyy-MM-dd}" : $"{batch.Batch} {batch.ExpiresOn:yyyy-MM-dd}";
+                    _db.StockMoves.Add(new StockMove
+                    {
+                        StockItemId = item.Id, Kind = StockMoveKind.Waste, Change = -amount, QuantityAfter = after,
+                        Note = $"Expired {label}", At = DateTime.UtcNow, By = _db.CurrentUserId
+                    });
+                }
                 await _db.SaveChangesAsync();
                 return ToDto(item);
             }
@@ -316,6 +403,23 @@ namespace POSSystem.Inventory
             })
                 .RequireAuthorization(p => p.RequireRole(Staff))
                 .WithName("GetStockMoves").WithSummary("Latest changes of one stock item");
+
+            // EXP1a: expired and soon-expiring batches (?days=7 by default, 0-90), outlet calendar days.
+            group.MapGet("/expiry", async (int? days, StockService stock) => Results.Ok(await stock.Expiry(days ?? ExpiryRules.SoonDays)))
+                .RequireAuthorization(p => p.RequireRole(Staff))
+                .WithName("GetStockExpiry").WithSummary("Batches that expired or expire within the next days, with what is left of each");
+
+            group.MapPost("/batches/{id:int}/waste", async (int id, StockService stock) =>
+            {
+                try
+                {
+                    var item = await stock.WasteBatch(id);
+                    return item == null ? Results.NotFound() : Results.Ok(item);
+                }
+                catch (StockException e) { return Invalid(e); }
+            })
+                .RequireAuthorization(p => p.RequireRole(Staff))
+                .WithName("WasteStockBatch").WithSummary("Record what is left of one batch as waste (expired stock)");
 
             return app;
         }

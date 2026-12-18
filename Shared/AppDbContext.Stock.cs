@@ -28,6 +28,9 @@ namespace POSSystem.Data
                 b.HasOne<StockItem>().WithMany().HasForeignKey(x => x.StockItemId).OnDelete(DeleteBehavior.Restrict);
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.StockItemId, x.At });
                 b.HasIndex(x => new { x.TenantId, x.KitchenOrderId });
+                // EXP1a: batches with an expiry date; the expiry list reads the ones with something left.
+                b.Property(x => x.Remaining).HasPrecision(12, 3);
+                b.HasIndex(x => new { x.TenantId, x.OutletId, x.StockItemId, x.ExpiresOn });
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
             });
         }

@@ -22,6 +22,12 @@ Tap **Record** on an item and choose:
 - **Counted (sets the stock)** – after a physical count, type what you actually have; the difference is recorded.
 Stock never goes below zero by hand entry.
 
+### Expiry dates (first expiry, first out)
+
+When you record **Bought** for food that goes off you can add the **expiry date** and a **batch** (optional, up to 30 characters; a batch needs a date). The date must be today or later, up to 10 years ahead. Stock bought with an expiry date is kept as a batch. Every use, sale, waste or lower count takes from the batch that expires first (then the oldest delivery); stock bought without a date is used after all dated batches. Stock with no expiry date never shows on the expiry list.
+
+The server keeps a list of batches that expired (before today) or expire in the next 7 days, with what is left of each, and can record what is left of one batch as waste in one step (the note says **Expired** with the batch and date). The screens for this come with EXP1b.
+
 ### See low stock and history
 
 - Items at or under their low level show a yellow **Low** mark and a message at the top. **Only low stock** filters the list.
