@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Billing;
 using POSSystem.Data;
+using POSSystem.Interfaces;
 using POSSystem.Models;
 
 namespace POSSystem.Orders
@@ -77,6 +78,29 @@ namespace POSSystem.Orders
         }
 
         // TBL1d: today's open orders on the table whose bill is paid (the kitchen had not marked the food served).
+        // DONE1 (Mahesh, 18 Dec 2026): paid, and the guest took the food or left: the order is done and a dine-in table is free
+        // again, printed or not. Returns null when done, "not-found", or the reason it was refused.
+        public static async Task<string?> Done(AppDbContext db, IOrderService orders, int orderId)
+        {
+            var order = await db.KitchenOrders.FirstOrDefaultAsync(o => o.Id == orderId);
+            if (order == null) return "not-found";
+            if (order.Status == OrderStatus.Cancelled) return "This order is cancelled.";
+            if (!await db.Bills.AnyAsync(b => b.KitchenOrderId == orderId && b.Status == BillStatus.Paid)) return "Take the payment first.";
+            if (order.Status != OrderStatus.Completed)
+            {
+                try { await orders.UpdateOrderStatus(orderId, OrderStatus.Completed); }
+                catch (InvalidOperationException ex) { return ex.Message; }
+                catch (OrderConflictException) { return "The order changed. Try again."; }
+            }
+            var done = await db.KitchenOrders.FirstAsync(o => o.Id == orderId);
+            if (done.TableId != null && done.TableFreedAt == null)
+            {
+                done.TableFreedAt = DateTime.UtcNow;
+                await db.SaveChangesAsync();
+            }
+            return null;
+        }
+
         public static async Task<List<int>> PaidOpenOrders(AppDbContext db, int tableId)
         {
             var outlet = await db.Outlets.AsNoTracking().FirstOrDefaultAsync(o => o.Id == db.CurrentOutletId);
