@@ -14,6 +14,8 @@ namespace POSSystem.Data
             ("stock", new[] { "StockItems", "StockMoves", "StockLinks", "RecipeLines" }),
             ("platform", new[] { "ShopLicences", "LicenceRecords", "SupportSettings", "TenantPayments" }),
             ("core", new[] { "Tenants", "Outlets", "OutletLogos", "AuditLogs", "SecurityEvents", "IntegrationMessages" }),
+            ("menu", new[] { "MenuCategories", "MenuItems", "ItemVariants", "ItemAddOns", "AddOnGroups", "AddOnChoices", "AddOnChoiceSizePrices", "MenuItemAddOnGroups", "MenuItemPhotos", "ComboParts", "KitchenStations", "MenuCards", "MenuCardCategories" }),
+            ("restaurant", new[] { "KitchenOrders", "OrderItems", "OrderCounters", "RestaurantTables", "Reservations" }),
         };
 
         // Runs after every Configure... method, so no later ToTable call can reset a schema.

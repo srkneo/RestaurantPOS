@@ -85,22 +85,22 @@ namespace RestaurantPOS.Tests
             var item = new MenuItem { Name = "G4a Tea", Price = 20m, Category = "Drinks" };
             db.MenuItems.Add(item);
             await db.SaveChangesAsync();
-            Assert.Equal("menu", await Scalar(conn, $"SELECT \"Kind\" FROM \"MenuItems\" WHERE \"Id\" = {item.Id}"));
+            Assert.Equal("menu", await Scalar(conn, $"SELECT \"Kind\" FROM menu.\"MenuItems\" WHERE \"Id\" = {item.Id}"));
 
-            await using (var ok = new NpgsqlCommand($"UPDATE \"MenuItems\" SET \"Kind\" = 'product' WHERE \"Id\" = {item.Id}", conn))
+            await using (var ok = new NpgsqlCommand($"UPDATE menu.\"MenuItems\" SET \"Kind\" = 'product' WHERE \"Id\" = {item.Id}", conn))
                 Assert.Equal(1, await ok.ExecuteNonQueryAsync());
-            await using (var ok = new NpgsqlCommand($"UPDATE \"MenuItems\" SET \"Kind\" = 'service' WHERE \"Id\" = {item.Id}", conn))
+            await using (var ok = new NpgsqlCommand($"UPDATE menu.\"MenuItems\" SET \"Kind\" = 'service' WHERE \"Id\" = {item.Id}", conn))
                 Assert.Equal(1, await ok.ExecuteNonQueryAsync());
 
-            await using var bad = new NpgsqlCommand($"UPDATE \"MenuItems\" SET \"Kind\" = 'retail' WHERE \"Id\" = {item.Id}", conn);
+            await using var bad = new NpgsqlCommand($"UPDATE menu.\"MenuItems\" SET \"Kind\" = 'retail' WHERE \"Id\" = {item.Id}", conn);
             var ex = await Assert.ThrowsAsync<PostgresException>(() => bad.ExecuteNonQueryAsync());
             Assert.Equal(PostgresErrorCodes.CheckViolation, ex.SqlState);
             Assert.Equal("CK_MenuItems_Kind", ex.ConstraintName);
 
-            await using var tooLong = new NpgsqlCommand($"UPDATE \"MenuItems\" SET \"Kind\" = 'menu-dish-long' WHERE \"Id\" = {item.Id}", conn);
+            await using var tooLong = new NpgsqlCommand($"UPDATE menu.\"MenuItems\" SET \"Kind\" = 'menu-dish-long' WHERE \"Id\" = {item.Id}", conn);
             await Assert.ThrowsAsync<PostgresException>(() => tooLong.ExecuteNonQueryAsync());
 
-            Assert.Equal("service", await Scalar(conn, $"SELECT \"Kind\" FROM \"MenuItems\" WHERE \"Id\" = {item.Id}"));
+            Assert.Equal("service", await Scalar(conn, $"SELECT \"Kind\" FROM menu.\"MenuItems\" WHERE \"Id\" = {item.Id}"));
         }
 
         [Fact]

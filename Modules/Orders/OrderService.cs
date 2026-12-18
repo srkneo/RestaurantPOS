@@ -227,7 +227,7 @@ namespace POSSystem.Services
             if (_context.Database.IsRelational())
             {
                 var tokens = await _context.Database.SqlQuery<int>($@"
-                    INSERT INTO ""OrderCounters"" (""TenantId"", ""OutletId"", ""BusinessDate"", ""LastToken"")
+                    INSERT INTO restaurant.""OrderCounters"" (""TenantId"", ""OutletId"", ""BusinessDate"", ""LastToken"")
                     VALUES ({tenantId}, {outletId}, {businessDate}, {firstToken})
                     ON CONFLICT (""TenantId"", ""OutletId"", ""BusinessDate"")
                     DO UPDATE SET ""LastToken"" = ""OrderCounters"".""LastToken"" + 1

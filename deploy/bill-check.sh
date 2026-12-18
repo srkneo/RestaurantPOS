@@ -60,7 +60,8 @@ UNION ALL
 SELECT 'bills checked', COUNT(*) FROM recent;
 SQL
 
-result="$(docker exec -i "$DB_CONTAINER" psql -U pos -d restaurant_pos -tA -F '|' -v ON_ERROR_STOP=1 -c "$SQL")"
+# search_path: menu and order tables have their own schemas since M4d (bills from M4e); public keeps older databases working.
+result="$(docker exec -i -e PGOPTIONS='-c search_path=menu,restaurant,billing,public' "$DB_CONTAINER" psql -U pos -d restaurant_pos -tA -F '|' -v ON_ERROR_STOP=1 -c "$SQL")"
 problems="$(echo "$result" | grep -v '^bills checked|' | awk -F'|' '$2 > 0 { print "• " $1 ": " $2 }')"
 checked="$(echo "$result" | grep '^bills checked|' | cut -d'|' -f2)"
 echo "$(date -u +%FT%TZ) checked ${checked} bills from the last ${DAYS} days"
