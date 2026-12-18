@@ -67,9 +67,9 @@ namespace RestaurantPOS.Tests
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 Assert.False(db.Database.HasPendingModelChanges());
                 await db.Database.MigrateAsync();
-                db.Database.ExecuteSqlRaw("INSERT INTO \"Tenants\" (\"Name\", \"IsActive\", \"CreatedAt\") VALUES ('Sub1RawTenant', true, now())");
-                db.Database.ExecuteSqlRaw("INSERT INTO \"SupportSettings\" (\"Id\", \"CompanyName\", \"ProductName\", \"UpdatedAt\") VALUES (77, 'Raw', 'Raw', now())");
-                db.Database.ExecuteSqlRaw("INSERT INTO \"TenantPayments\" (\"TenantId\", \"Plan\", \"Amount\", \"Reference\", \"PeriodFrom\", \"PeriodTo\", \"RecordedAt\") VALUES (1, 'monthly', 500, 'Sub1Raw', DATE '2026-01-01', DATE '2026-01-31', now())");
+                db.Database.ExecuteSqlRaw("INSERT INTO core.\"Tenants\" (\"Name\", \"IsActive\", \"CreatedAt\") VALUES ('Sub1RawTenant', true, now())");
+                db.Database.ExecuteSqlRaw("INSERT INTO platform.\"SupportSettings\" (\"Id\", \"CompanyName\", \"ProductName\", \"UpdatedAt\") VALUES (77, 'Raw', 'Raw', now())");
+                db.Database.ExecuteSqlRaw("INSERT INTO platform.\"TenantPayments\" (\"TenantId\", \"Plan\", \"Amount\", \"Reference\", \"PeriodFrom\", \"PeriodTo\", \"RecordedAt\") VALUES (1, 'monthly', 500, 'Sub1Raw', DATE '2026-01-01', DATE '2026-01-31', now())");
                 var noStop = new Tenant { Name = "Sub1NoStop", AutoSuspend = false, GraceDays = 0, PriceTier = "shop" };
                 db.Tenants.Add(noStop);
                 db.SupportSettings.Add(new SupportSetting { Id = 78, CompanyName = "Zero", ProductName = "Zero", UpdatedAt = DateTime.UtcNow, DefaultGraceDays = 0 });

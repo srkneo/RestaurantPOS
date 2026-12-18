@@ -675,7 +675,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "IdempotencyKey")
                         .IsUnique();
 
-                    b.ToTable("IntegrationMessages");
+                    b.ToTable("IntegrationMessages", "core");
                 });
 
             modelBuilder.Entity("POSSystem.Inventory.RecipeLine", b =>
@@ -969,7 +969,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("UserId", "AtUtc");
 
-                    b.ToTable("SecurityEvents");
+                    b.ToTable("SecurityEvents", "core");
                 });
 
             modelBuilder.Entity("POSSystem.Loyalty.Customer", b =>
@@ -1470,7 +1470,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId", "Id");
 
-                    b.ToTable("AuditLogs");
+                    b.ToTable("AuditLogs", "core");
                 });
 
             modelBuilder.Entity("POSSystem.Models.Bill", b =>
@@ -2514,7 +2514,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LicenceRecords");
+                    b.ToTable("LicenceRecords", "platform");
                 });
 
             modelBuilder.Entity("POSSystem.Models.MenuCard", b =>
@@ -3040,7 +3040,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("Outlets");
+                    b.ToTable("Outlets", "core");
 
                     b.HasData(
                         new
@@ -3077,7 +3077,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("OutletId");
 
-                    b.ToTable("OutletLogos");
+                    b.ToTable("OutletLogos", "core");
                 });
 
             modelBuilder.Entity("POSSystem.Models.RestaurantTable", b =>
@@ -3217,7 +3217,7 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("Key")
                         .IsUnique();
 
-                    b.ToTable("ShopLicences");
+                    b.ToTable("ShopLicences", "platform");
                 });
 
             modelBuilder.Entity("POSSystem.Models.SupportSetting", b =>
@@ -3273,7 +3273,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SupportSettings");
+                    b.ToTable("SupportSettings", "platform");
                 });
 
             modelBuilder.Entity("POSSystem.Models.Tenant", b =>
@@ -3329,7 +3329,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tenants");
+                    b.ToTable("Tenants", "core");
 
                     b.HasData(
                         new
@@ -3397,7 +3397,7 @@ namespace RestaurantPOS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TenantPayments");
+                    b.ToTable("TenantPayments", "platform");
                 });
 
             modelBuilder.Entity("POSSystem.Reservations.Reservation", b =>
