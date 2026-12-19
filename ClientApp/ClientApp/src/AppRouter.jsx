@@ -5,7 +5,7 @@ import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
 import { ToastProvider } from './ui/ToastContext';
 import RequireRole from './components/RequireRole';
 import RequireCapability from './components/RequireCapability';
-import { CapabilityProvider } from './CapabilityContext';
+import { CapabilityProvider, useCapabilities } from './CapabilityContext';
 import { isTvApp } from './ui/tvApp';
 import POSMenu from './components/POSMenu';
 import OrderHistory from './components/OrderHistory';
@@ -69,10 +69,15 @@ const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitche
 export function HomeRedirect() {
   const { user, loading } = useAuth();
   const licenceRequired = useLicenceRequired();
+  const capabilities = useCapabilities();
   if (loading) return null;
   if (user) {
     if (user.roles.includes('platform')) return <Navigate to="/platform" replace />;
     const kitchenOnly = user.roles.length === 1 && user.roles[0] === 'kitchen';
+    // RTL06 (Mahesh, 15 Dec 2026): a grocery store (grocery billing on, no tables) opens the grocery counter.
+    if (capabilities.loading) return null;
+    const grocery = capabilities.keys !== null && capabilities.has('retail') && !capabilities.has('tables');
+    if (grocery && user.roles.some((r) => POS_ROLES.includes(r))) return <Navigate to="/retail/billing" replace />;
     return <Navigate to={kitchenOnly ? '/kitchen' : '/pos'} replace />;
   }
   // KDS3: the AllInOne POS app on an Android TV opens the kitchen screen pairing code when nobody is signed in.

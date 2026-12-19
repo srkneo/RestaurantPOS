@@ -24,6 +24,8 @@ test('RTL06 grocery outlet type: grocery billing on, restaurant parts off, full 
   }
 
   await signIn(page, ownerEmail, OWNER_PASSWORD);
+  // A grocery store opens the grocery counter after sign-in, not the restaurant POS.
+  await expect(page).toHaveURL(/\/retail\/billing$/, { timeout: 5000 });
 
   const caps = new Set<string>((await ok(await page.request.get('/api/me/capabilities'))).capabilities);
   expect(caps.has('retail')).toBe(true);
