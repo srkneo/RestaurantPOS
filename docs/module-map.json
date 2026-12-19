@@ -317,18 +317,24 @@
       "POSSystem.Retail"
     ],
     "apiPrefixes": [
-      "/api/retail/products"
+      "/api/retail/products",
+      "/api/retail/sales",
+      "/api/retail/discounts"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
       "Modules/Retail/RetailRules.cs",
       "Modules/Retail/RetailProducts.cs",
-      "Modules/Retail/RetailEndpoints.cs"
+      "Modules/Retail/RetailEndpoints.cs",
+      "Modules/Retail/RetailSales.cs",
+      "Modules/Retail/RetailPricing.cs"
     ],
     "tests": [
       "RestaurantPOS.Tests/RetailProductTests.cs",
       "RestaurantPOS.Tests/RetailPostgresTests.cs",
-      "RestaurantPOS.Tests/RetailGuardTests.cs"
+      "RestaurantPOS.Tests/RetailGuardTests.cs",
+      "RestaurantPOS.Tests/RetailSaleTests.cs",
+      "RestaurantPOS.Tests/RetailSalePostgresTests.cs"
     ],
     "frontend": [
       "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx"

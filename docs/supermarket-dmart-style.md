@@ -4,6 +4,8 @@ Written 27 Nov 2026. DMart does not publish how its POS works; this list comes f
 
 Built so far (full code queue files): RTL01 product master in `Modules/Retail` (several barcodes per product incl. EAN-13 check, short code, HSN, GST rate, MRP, selling price never above MRP, cost price, unit piece/kg/litre/pack, local Gujarati name for search), behind the `retail` capability, tables in the `retail` schema.
 
+RTL03 grocery bills (server): GST included in prices, owner discount list shared over the lines, HSN-wise CGST/SGST summary, round off to the rupee, "you saved" against MRP, cash and/or UPI only, hold up to 20 bills and resume them at today's prices.
+
 ## 1. Fast checkout (phase 6)
 
 - Scan-first billing screen, works with the keyboard only; a scanner reads 40+ items a minute, so the screen must never slow it down.
