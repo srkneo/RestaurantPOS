@@ -9,6 +9,7 @@ namespace POSSystem.Retail
         {
             app.MapRetailProductEndpoints();
             app.MapRetailSaleEndpoints();
+            app.MapRetailStoreEndpoints();
             return app;
         }
     }
