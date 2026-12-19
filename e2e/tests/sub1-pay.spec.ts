@@ -19,7 +19,7 @@ test('SUB1 owner taps I have paid, platform rejects claim, and cashier is blocke
         restaurantName: bizName,
         ownerName: 'Kiran Patel',
         ownerEmail,
-        ownerPhone: '9825012345',
+        ownerPhone: `9${String(Date.now()).slice(-9)}`,
         ownerPassword: OWNER_PASSWORD,
       },
     }));

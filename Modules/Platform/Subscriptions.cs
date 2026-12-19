@@ -152,6 +152,15 @@ namespace POSSystem.Platform
     public static class SubscriptionEndpoints
     {
         private static readonly Regex Mobile = new(@"^(\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$", RegexOptions.Compiled);
+        // SIGN1a (Mahesh, 19 Dec 2026): one free trial per mobile number, so a business cannot open trial after trial with
+        // made-up emails. Numbers are compared by their last 10 digits, so spaces and +91 do not matter.
+        public const string MobileTakenMessage = "This mobile number already has a business. Sign in, or call support to add another business.";
+
+        public static string MobileDigits(string? phone)
+        {
+            var digits = new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());
+            return digits.Length > 10 ? digits[^10..] : digits;
+        }
 
         public static WebApplication MapSubscriptionEndpoints(this WebApplication app)
         {
@@ -175,6 +184,12 @@ namespace POSSystem.Platform
                 var errors = await PlatformEndpoints.ValidateAsync(create, users);
                 var phone = req.OwnerPhone?.Trim() ?? string.Empty;
                 if (!Mobile.IsMatch(phone)) errors["ownerphone"] = new[] { "Enter a 10-digit mobile number." };
+                else
+                {
+                    var digits = MobileDigits(phone);
+                    var phones = await db.Tenants.AsNoTracking().Where(t => t.OwnerPhone != null).Select(t => t.OwnerPhone!).ToListAsync();
+                    if (phones.Any(p => MobileDigits(p) == digits)) errors["ownerphone"] = new[] { MobileTakenMessage };
+                }
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
 
                 var (tenant, createErrors) = await PlatformEndpoints.CreateTenantAsync(create, db, users);
