@@ -319,7 +319,8 @@
     "apiPrefixes": [
       "/api/retail/products",
       "/api/retail/sales",
-      "/api/retail/discounts"
+      "/api/retail/discounts",
+      "/api/retail/store"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
@@ -334,7 +335,8 @@
       "RestaurantPOS.Tests/RetailPostgresTests.cs",
       "RestaurantPOS.Tests/RetailGuardTests.cs",
       "RestaurantPOS.Tests/RetailSaleTests.cs",
-      "RestaurantPOS.Tests/RetailSalePostgresTests.cs"
+      "RestaurantPOS.Tests/RetailSalePostgresTests.cs",
+      "RestaurantPOS.Tests/RetailStoreTests.cs"
     ],
     "frontend": [
       "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx"
