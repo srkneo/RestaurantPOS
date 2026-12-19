@@ -86,3 +86,16 @@ supplier bill brings them in. The top shows what your stock is worth at cost pri
 - **Moves**: every sale, supplier bill, count and damage behind the stock, newest first.
 
 Kg and litre take up to 3 decimals; pieces and packs are whole numbers. Stock below 0 shows in red: count that product.
+
+## Supplier bills
+
+When goods arrive, open **Menu & stock > Supplier bills** (owner or manager) and press **Enter supplier bill**.
+
+1. Type the supplier's name, their bill number and the bill date.
+2. Scan each product, or type its short code or name, and press **Add**. The last cost price and the MRP are filled in.
+3. Change the quantity, cost price and MRP to match the paper bill. The bill total shows at the bottom.
+4. Press **Save bill**.
+
+The stock comes in, and each product takes the new cost price and MRP. If the new MRP is lower than the selling price,
+the selling price comes down to the MRP. The same bill number from the same supplier can't be saved twice; press
+**Open** in the list to see a bill you saved.
