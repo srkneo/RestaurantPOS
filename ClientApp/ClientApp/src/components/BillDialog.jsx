@@ -725,7 +725,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                   </>
                 )}
                 {bill.status === 'Unpaid' && due > 0 && (
-                  <SplitSharesPanel key={bill.id} bill={bill} busy={busy} onConflict={load}
+                  <SplitSharesPanel key={`split-${bill.id}`} bill={bill} busy={busy} onConflict={load}
                     onPaid={(data) => { showBill(data); onChanged?.(); if (data.status === 'Paid') showToast(t('bill.paidToast', { number: data.invoiceNumber })); }} />
                 )}
                 {has('tips') && (tipOpen ? (
@@ -752,7 +752,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 ) : (
                   <button type="button" className="btn btn-outline-secondary" onClick={() => setTipOpen(true)}>{t('tips.add')}</button>
                 ))}
-                <BuyerGstForm key={bill.id} bill={bill} busy={busy} onSaved={buyerSaved} />
+                <BuyerGstForm key={`gst-${bill.id}`} bill={bill} busy={busy} onSaved={buyerSaved} />
                 {/* DUE1b: pay later for a regular guest */}
                 <DueSection bill={bill} due={due} isApprover={isApprover}
                   onDone={(data) => { showBill(data); onChanged?.(); showToast(t('due.done')); }} />
