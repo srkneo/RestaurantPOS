@@ -340,7 +340,8 @@
     ],
     "frontend": [
       "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx",
-      "ClientApp/ClientApp/src/retail/RetailBillingPage.jsx"
+      "ClientApp/ClientApp/src/retail/RetailBillingPage.jsx",
+      "ClientApp/ClientApp/src/retail/RetailDiscountsPage.jsx"
     ],
     "keywords": [
       "grocery", "kirana", "supermarket", "d-mart", "retail", "barcode", "scan", "ean", "mrp", "hsn", "product", "short code"

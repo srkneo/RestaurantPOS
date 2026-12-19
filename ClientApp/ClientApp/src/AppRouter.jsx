@@ -120,6 +120,7 @@ function AppHeader() {
           navItem('/admin/tables', can, t),
           navItem('/admin/offers', can, t),
           navItem('/retail/products', can, t),
+          navItem('/retail/discounts', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.reports')} icon="chart-line" items={[
           can(MENU_ROLES) && { to: '/reports/day', label: t('nav.dayReport') },

@@ -94,6 +94,7 @@ export const MODULES = [
     routes: [
       { path: '/retail/products', roles: MENU_ROLES, label: 'nav.retailProducts', load: () => import('../retail/RetailProductsPage') },
       { path: '/retail/billing', roles: POS_ROLES, label: 'nav.retailBilling', load: () => import('../retail/RetailBillingPage') },
+      { path: '/retail/discounts', roles: MENU_ROLES, label: 'nav.retailDiscounts', load: () => import('../retail/RetailDiscountsPage') },
     ],
   },
 ];

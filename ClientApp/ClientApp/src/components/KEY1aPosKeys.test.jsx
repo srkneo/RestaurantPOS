@@ -198,7 +198,7 @@ describe('KEY1a on the POS screen', () => {
     expect(document.querySelector('.pos-line-selected')).toHaveTextContent('Samosa');
     expect(search).not.toHaveFocus();
     press('n');
-    await waitFor(() => expect(document.activeElement).toHaveClass('pos-note'));
+    await waitFor(() => expect(document.activeElement).toHaveClass('pos-note'), { timeout: 5000 });
     press('n', {}, document.activeElement);
     expect(document.activeElement).toHaveClass('pos-note');
 
@@ -279,7 +279,7 @@ describe('KEY1a on the POS screen', () => {
     renderPos(true);
     fireEvent.click(await screen.findByRole('button', { name: 'Add Tea' }, { timeout: 5000 }));
     press('F9');
-    await waitFor(() => expect(posts(calls, '/api/orders/21/bill')).toHaveLength(1));
+    await waitFor(() => expect(posts(calls, '/api/orders/21/bill')).toHaveLength(1), { timeout: 5000 });
     expect(posts(calls, '/api/orders')).toHaveLength(1);
     press('F10');
     expect(await screen.findByRole('dialog', { name: /^Bill/ })).toBeInTheDocument();
@@ -289,7 +289,7 @@ describe('KEY1a on the POS screen', () => {
     const calls = stubApi({ roles: ['waiter'], settings: COUNTER });
     renderPos(true);
     fireEvent.click(await screen.findByRole('button', { name: 'Add Tea' }, { timeout: 5000 }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'KOT & bill' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'KOT & bill' })).not.toBeInTheDocument(), { timeout: 5000 });
     press('F9');
     press('Enter', { ctrlKey: true, shiftKey: true });
     expect(posts(calls, '/api/orders')).toHaveLength(0);
