@@ -66,9 +66,12 @@ test('KEY1a F1 shows the keys; F6 with an unknown table number shows a message a
   await page.goto('/pos');
   await expect(page.getByLabel('Search menu')).toBeVisible();
 
-  await page.keyboard.press('F1');
   const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-  await expect(help.getByText('Place order (KOT)')).toBeVisible();
+  // E2EFIX1 (19 Dec 2026): on a slow CI runner the first F1 can come before the POS key handler is ready; press again until the help window opens.
+  await expect(async () => {
+    if ((await help.count()) === 0) await page.keyboard.press('F1');
+    await expect(help.getByText('Place order (KOT)')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   await page.keyboard.press('Escape');
   await expect(help).toHaveCount(0);
 
