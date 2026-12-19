@@ -80,6 +80,7 @@
   "print.method.Advance": "एडवांस",
   "print.paidAdvance": "पहले से भुगतान",
   "print.advanceReceived": "एडवांस मिला (बाद के ऑर्डर)",
+  "print.dayComplimentary": "मुफ़्त दिया (कॉम्प्लिमेंट्री, बिक्री में नहीं)",
   "share.advance": "एडवांस मिला {amount}",
   "guestCard.favourite": "पसंदीदा मेहमान",
   "guestCard.group": "समूह: {name}",

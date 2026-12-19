@@ -80,6 +80,7 @@
   "print.method.Advance": "Advance",
   "print.paidAdvance": "Paid in advance",
   "print.advanceReceived": "Advance received (orders for later)",
+  "print.dayComplimentary": "Given free (complimentary, not in sales)",
   "share.advance": "Advance received {amount}",
   "guestCard.favourite": "Favourite guest",
   "guestCard.group": "Group: {name}",

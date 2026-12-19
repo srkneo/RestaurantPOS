@@ -80,6 +80,7 @@
   "print.method.Advance": "એડવાન્સ",
   "print.paidAdvance": "અગાઉથી ચૂકવ્યું",
   "print.advanceReceived": "એડવાન્સ મળ્યો (પછીના ઓર્ડર)",
+  "print.dayComplimentary": "મફત આપેલ (કોમ્પ્લિમેન્ટરી, વેચાણમાં નથી)",
   "share.advance": "એડવાન્સ મળ્યો {amount}",
   "guestCard.favourite": "પ્રિય મહેમાન",
   "guestCard.group": "જૂથ: {name}",
