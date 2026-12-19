@@ -90,6 +90,7 @@ describe('Module registry (M5)', () => {
       '/admin/feedback': MENU_ROLES,
       '/admin/offers': MENU_ROLES,
       '/dues': POS_ROLES,
+      '/retail/products': MENU_ROLES,
     });
   });
 

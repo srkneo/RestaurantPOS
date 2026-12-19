@@ -87,6 +87,14 @@ export const MODULES = [
       { path: '/dues', roles: POS_ROLES, label: 'nav.dues', load: () => import('../components/DuesPage') },
     ],
   },
+  {
+    // RTL02: grocery billing (kirana and supermarket), its own products with barcodes, MRP and HSN.
+    id: 'retail',
+    capability: 'retail',
+    routes: [
+      { path: '/retail/products', roles: MENU_ROLES, label: 'nav.retailProducts', load: () => import('../retail/RetailProductsPage') },
+    ],
+  },
 ];
 
 // Every module route with its module and capability.
