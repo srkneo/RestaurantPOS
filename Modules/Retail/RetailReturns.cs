@@ -26,7 +26,7 @@ namespace POSSystem.Retail
         decimal Price, decimal Net);
 
     public record RetailReturnBillDto(int SaleId, int Number, DateTime? PaidAt, decimal Total, decimal Cash, decimal Upi, decimal UpiLeft,
-        List<RetailReturnableLineDto> Lines, List<RetailReturnDto> Returns);
+        List<RetailReturnableLineDto> Lines, List<RetailReturnDto> Returns, decimal Khata = 0m, decimal KhataLeft = 0m);
 
     // RTL08a: returns from a paid grocery bill, found by the bill number on the receipt. Each line can come back up to the
     // quantity sold. The money for a line is what the customer paid for it after the bill discount, in proportion.
@@ -65,7 +65,9 @@ namespace POSSystem.Retail
                 var returned = given.GetValueOrDefault(l.Position);
                 return new RetailReturnableLineDto(l.Position, l.RetailProductId, l.Name, l.Unit, l.Quantity, returned, l.Quantity - returned, l.Price, Net(l));
             }).ToList();
-            return new RetailReturnBillDto(sale.Id, sale.Number ?? 0, sale.PaidAt, sale.Total, sale.Cash, sale.Upi, upiLeft, lines, returns.Select(ToDto).ToList());
+            var khataLeft = Math.Max(0m, sale.Khata - returns.Where(r => r.Refund == RetailReturn.Khata).Sum(r => r.Amount));
+            return new RetailReturnBillDto(sale.Id, sale.Number ?? 0, sale.PaidAt, sale.Total, sale.Cash, sale.Upi, upiLeft, lines, returns.Select(ToDto).ToList(),
+                sale.Khata, khataLeft);
         }
 
         public static IEndpointRouteBuilder MapRetailReturnEndpoints(this IEndpointRouteBuilder app)
@@ -98,7 +100,8 @@ namespace POSSystem.Retail
                 if (string.IsNullOrEmpty(reason)) return Problem("Say why the goods came back, for example damaged or wrong item.");
                 if (reason.Length > 80) return Problem("Keep the reason to 80 letters.");
                 var refund = req.Refund?.Trim().ToLowerInvariant();
-                if (refund != RetailReturn.Cash && refund != RetailReturn.Upi) return Problem("Choose how the money goes back: cash or UPI.");
+                if (refund == RetailReturn.Khata && sale.Khata <= 0) return Problem("This bill was not on khata, so give the money back in cash.");
+                if (refund != RetailReturn.Cash && refund != RetailReturn.Upi && refund != RetailReturn.Khata) return Problem("Choose how the money goes back: cash or UPI.");
                 if (refund == RetailReturn.Upi && sale.Upi <= 0) return Problem("This bill was not paid by UPI, so give the money back in cash.");
                 var lines = req.Lines ?? new List<RetailReturnLineRequest>();
                 if (lines.Count == 0) return Problem("Pick at least one product to return.");
@@ -137,7 +140,20 @@ namespace POSSystem.Retail
                         return Problem($"Only ₹{Math.Max(0m, upiLeft):0.00} of this bill was paid by UPI and not yet given back. Give the rest in cash.");
                 }
 
+                if (refund == RetailReturn.Khata)
+                {
+                    var khataLeft = sale.Khata - earlier.Where(r => r.Refund == RetailReturn.Khata).Sum(r => r.Amount);
+                    if (back.Amount > khataLeft)
+                        return Problem($"Only ₹{Math.Max(0m, khataLeft):0.00} of this bill is on khata and not yet taken off. Give the rest in cash.");
+                    var customerId = sale.RetailCustomerId ?? 0;
+                    var owes = (await RetailKhataBook.BalancesAsync(db, new[] { customerId })).GetValueOrDefault(customerId);
+                    if (back.Amount > owes)
+                        return Problem($"The customer owes only ₹{Math.Max(0m, owes):0.00} on khata now. Give the rest in cash.");
+                }
+
                 db.RetailReturns.Add(back);
+                // RTL08b: for a khata bill the money can come off the khata instead of going back in hand.
+                if (refund == RetailReturn.Khata) RetailKhataBook.AddReturn(db, sale, back);
                 var note = $"Bill {sale.Number}: {reason}";
                 foreach (var l in back.Lines)
                 {
