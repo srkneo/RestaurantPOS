@@ -2,6 +2,10 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v2.6.2 (19 Dec 2026): Launch offer for new businesses
+
+- **Launch offer**: the first 10 businesses that sign up by themselves pay ₹300 a month for their first year. The offer shows on the pricing, signup and subscription pages.
+
 ## v2.6.1 (19 Dec 2026): A tidier database and many more automatic tests
 
 - **Nothing changes on your screens.** The data of each part of the app now has its own place in the database.
