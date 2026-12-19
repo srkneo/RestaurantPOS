@@ -121,7 +121,7 @@ New cloud businesses start with a **30-day free trial**; after that your plan co
 
 **Launch offer:** the first 10 businesses that sign up by themselves pay **₹300 a month** for every feature for one year after the free trial (₹3,600 for a year paid at once, when the whole year is inside the offer). After that year the normal price of your plan applies. Your **Subscription** page shows the offer price and its last day.
 
-1. Open **Admin ▾ → Subscription** (owner and manager only; hidden on Shop PC installs).
+1. Open **Admin ▾ → Subscription** (owner and manager only; hidden on Shop PC installs). If you have the launch offer, a green line shows the offer price's last day and the normal price after it.
 2. Choose **Monthly** or **Yearly** to see the UPI QR code with your exact tier amount.
 3. Scan the QR code with any UPI app (or tap **Pay with UPI app** on a phone) and pay.
 4. Tap **I have paid** and confirm. Your paid-until date moves forward right away while support checks your payment.

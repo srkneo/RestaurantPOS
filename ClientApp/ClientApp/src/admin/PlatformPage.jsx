@@ -9,6 +9,7 @@ import RowMenu from '../ui/RowMenu';
 import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
 import { outletTypeName } from './outletTypeName';
+import LaunchOfferLine from './LaunchOfferLine';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 import './PlatformPage.css';
@@ -424,6 +425,7 @@ export default function PlatformPage() {
                     {t('platform.add')}
                 </button>
             </div>
+            <LaunchOfferLine />
             {loadState === 'loading' && <StateMessage kind="loading" />}
             {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
             {loadState === 'ready' && tenants.length === 0 && <StateMessage kind="empty" message={t('platform.empty')} />}

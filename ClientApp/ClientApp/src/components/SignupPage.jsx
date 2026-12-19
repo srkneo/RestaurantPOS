@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney } from '../ui/format';
+import LaunchOfferNote from './LaunchOfferNote';
 
 const EMPTY = { restaurantName: '', ownerName: '', ownerEmail: '', ownerPhone: '', ownerPassword: '', website: '' };
 
@@ -62,6 +63,7 @@ export default function SignupPage() {
             {t('signup.plans', { days: plans.trialDays, monthly: formatMoney((plans.tiers?.find((x) => x.key === 'shop') ?? plans).monthly), yearly: formatMoney((plans.tiers?.find((x) => x.key === 'shop') ?? plans).yearly) })}
           </p>
         )}
+        {!closed && <LaunchOfferNote launch={plans?.launch} className="mb-0 small" />}
         {closed ? (
           <p className="mb-0" role="alert">{t('signup.closed')}</p>
         ) : (

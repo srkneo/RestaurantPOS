@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
+import LaunchOfferNote from './LaunchOfferNote';
 
 const FEATURES = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9'];
 // SUB1: two price tiers; the prices come from the server (Pricing:Full:* and Pricing:Shop:*).
@@ -37,6 +38,7 @@ export default function PricingPage() {
         </div>
         <h1>{t('pricing.title')}</h1>
         {plans && <p className="lead">{t('pricing.trial', { days: plans.trialDays })}</p>}
+        <LaunchOfferNote launch={plans?.launch} />
         {plans?.tiers?.length > 0 && (
           <div className="row g-3 mb-3">
             {TIERS.map(({ key, title, who }) => {
