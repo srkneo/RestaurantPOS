@@ -97,6 +97,11 @@ uses Core -> Retail AppDbContext.Catalog.cs RetailCatalogItem
 uses Core -> Retail AppDbContext.Catalog.cs RetailCatalogSuggestion
 uses Core -> Retail AppDbContext.RetailStock.cs RetailProduct
 uses Core -> Retail AppDbContext.RetailStock.cs RetailStockMove
+uses Core -> Retail AppDbContext.RetailPurchases.cs RetailProduct
+uses Core -> Retail AppDbContext.RetailPurchases.cs RetailPurchase
+uses Core -> Retail AppDbContext.RetailPurchases.cs RetailPurchaseLine
+uses Core -> Retail AppDbContext.RetailPurchases.cs RetailPurchases
+uses Core -> Retail AppDbContext.RetailPurchases.cs RetailStockMove
 uses Core -> Billing AppDbContext.Audit.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs BillCounter
