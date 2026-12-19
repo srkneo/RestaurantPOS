@@ -10,13 +10,15 @@ namespace POSSystem.Retail
     {
         public const string Cash = "cash";
         public const string Upi = "upi";
+        // RTL08b: taken off the customer's khata instead of paid back.
+        public const string Khata = "khata";
 
         public int Id { get; set; }
         public int RetailSaleId { get; set; }
         // The bill number printed on the receipt, kept here so the list of returns needs no join.
         public int SaleNumber { get; set; }
         public decimal Amount { get; set; }
-        [MaxLength(4)] public string Refund { get; set; } = Cash;
+        [MaxLength(5)] public string Refund { get; set; } = Cash;
         [MaxLength(80)] public string Reason { get; set; } = string.Empty;
         public List<RetailReturnLine> Lines { get; set; } = new();
     }

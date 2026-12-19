@@ -14,7 +14,7 @@ namespace POSSystem.Retail
     public record RetailLineRequest(int ProductId, decimal Quantity);
 
     // Cash and UPI only. Hold true parks the bill; HeldSaleId pays (or holds again) a parked bill.
-    public record RetailSaleRequest(List<RetailLineRequest>? Lines, int? DiscountId, decimal? Cash, decimal? Upi, bool? Hold, string? HoldName, int? HeldSaleId);
+    public record RetailSaleRequest(List<RetailLineRequest>? Lines, int? DiscountId, decimal? Cash, decimal? Upi, bool? Hold, string? HoldName, int? HeldSaleId, int? CustomerId = null, decimal? Khata = null);
 
     public record RetailHeldDto(int Id, string? HoldName, int Lines, decimal Total, DateTime CreatedAt);
 
@@ -110,16 +110,28 @@ namespace POSSystem.Retail
 
                 var cash = req.Cash ?? 0m;
                 var upi = req.Upi ?? 0m;
-                if (cash < 0 || upi < 0) return Problem("Amounts cannot be below 0.");
+                var khata = req.Khata ?? 0m;
+                if (cash < 0 || upi < 0 || khata < 0) return Problem("Amounts cannot be below 0.");
                 if (upi > sale.Total) return Problem("The UPI amount cannot be more than the bill.");
-                if (cash + upi < sale.Total) return Problem($"₹{sale.Total - cash - upi:0.00} more is needed to pay this bill.");
+                // RTL08b: part of the bill can go on the khata of a customer the owner added, within their credit limit.
+                RetailCustomer? customer = null;
+                if (khata > 0)
+                {
+                    var (found, khataProblem) = await RetailKhataBook.CheckBillAsync(db, req.CustomerId, khata, sale.Total - upi);
+                    if (khataProblem != null) return Problem(khataProblem);
+                    customer = found;
+                }
+                if (cash + upi + khata < sale.Total) return Problem($"₹{sale.Total - cash - upi - khata:0.00} more is needed to pay this bill.");
                 sale.Cash = RetailPricing.Money(cash);
                 sale.Upi = RetailPricing.Money(upi);
-                sale.Change = sale.Cash + sale.Upi - sale.Total;
+                sale.Khata = customer == null ? 0m : khata;
+                sale.RetailCustomerId = customer?.Id;
+                sale.Change = sale.Cash + sale.Upi + sale.Khata - sale.Total;
                 sale.Status = RetailSale.Paid;
                 sale.PaidAt = DateTime.UtcNow;
                 // RTL07a: the paid lines leave this outlet's stock, saved with the bill.
                 RetailStock.AddSaleMoves(db, sale);
+                if (customer != null) RetailKhataBook.AddBill(db, customer, sale);
                 for (var attempt = 0; ; attempt++)
                 {
                     sale.Number = (await db.RetailSales.Where(s => s.Number != null).MaxAsync(s => (int?)s.Number) ?? 0) + 1;

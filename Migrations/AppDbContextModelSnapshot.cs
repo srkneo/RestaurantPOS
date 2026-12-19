@@ -3644,6 +3644,63 @@ namespace RestaurantPOS.Migrations
                     b.ToTable("CatalogSuggestions", "catalog");
                 });
 
+            modelBuilder.Entity("POSSystem.Retail.RetailCustomer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("CreditLimit")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Name");
+
+                    b.HasIndex("TenantId", "Phone")
+                        .IsUnique()
+                        .HasFilter("\"Phone\" IS NOT NULL");
+
+                    b.ToTable("RetailCustomers", "retail");
+                });
+
             modelBuilder.Entity("POSSystem.Retail.RetailDiscount", b =>
                 {
                     b.Property<int>("Id")
@@ -3689,6 +3746,64 @@ namespace RestaurantPOS.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("RetailDiscounts", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailKhataEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Mode")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RetailCustomerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetailSaleId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RetailCustomerId");
+
+                    b.HasIndex("RetailSaleId");
+
+                    b.ToTable("RetailKhataEntries", "retail");
                 });
 
             modelBuilder.Entity("POSSystem.Retail.RetailProduct", b =>
@@ -3920,8 +4035,8 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<string>("Refund")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
 
                     b.Property<int>("RetailSaleId")
                         .HasColumnType("integer");
@@ -4047,6 +4162,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<decimal>("Khata")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<decimal>("MrpTotal")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -4059,6 +4178,9 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("RetailCustomerId")
+                        .HasColumnType("integer");
 
                     b.Property<decimal>("RoundOff")
                         .HasPrecision(12, 2)
@@ -4091,6 +4213,8 @@ namespace RestaurantPOS.Migrations
                         .HasColumnType("numeric(12,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RetailCustomerId");
 
                     b.HasIndex("TenantId", "Number")
                         .IsUnique()
@@ -4553,6 +4677,22 @@ namespace RestaurantPOS.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("POSSystem.Retail.RetailKhataEntry", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("RetailCustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POSSystem.Retail.RetailSale", "Sale")
+                        .WithMany()
+                        .HasForeignKey("RetailSaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Sale");
+                });
+
             modelBuilder.Entity("POSSystem.Retail.RetailPurchaseLine", b =>
                 {
                     b.HasOne("POSSystem.Retail.RetailProduct", null)
@@ -4590,6 +4730,14 @@ namespace RestaurantPOS.Migrations
                         .HasForeignKey("RetailReturnId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailSale", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("RetailCustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("POSSystem.Retail.RetailSaleLine", b =>
