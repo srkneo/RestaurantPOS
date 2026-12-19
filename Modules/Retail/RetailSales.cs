@@ -118,6 +118,8 @@ namespace POSSystem.Retail
                 sale.Change = sale.Cash + sale.Upi - sale.Total;
                 sale.Status = RetailSale.Paid;
                 sale.PaidAt = DateTime.UtcNow;
+                // RTL07a: the paid lines leave this outlet's stock, saved with the bill.
+                RetailStock.AddSaleMoves(db, sale);
                 for (var attempt = 0; ; attempt++)
                 {
                     sale.Number = (await db.RetailSales.Where(s => s.Number != null).MaxAsync(s => (int?)s.Number) ?? 0) + 1;
