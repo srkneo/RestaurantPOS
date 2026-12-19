@@ -100,7 +100,7 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
 - **Namespaces**: `POSSystem.Retail` (`Modules/Retail/NOTES.md`).
 - **API paths**: `/api/retail/products`.
 - **Main files**: `Modules/Retail/RetailProduct.cs`, `Modules/Retail/RetailRules.cs`, `Modules/Retail/RetailProducts.cs`, `Modules/Retail/RetailEndpoints.cs`.
-- **Screens**: none yet.
+- **Screens**: `/retail/products` (`ClientApp/ClientApp/src/retail/RetailProductsPage.jsx`, Menu & stock > Grocery products, owner and manager).
 - **Tests**: `RetailProductTests.cs`, `RetailPostgresTests.cs`, `RetailGuardTests.cs`.
 - **Keywords**: grocery, kirana, supermarket, d-mart, retail, barcode, scan, ean, mrp, hsn, product, short code.
 - **Watch out**:

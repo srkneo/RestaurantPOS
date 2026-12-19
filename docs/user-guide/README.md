@@ -92,3 +92,5 @@ Full list: [CHANGELOG](../CHANGELOG.md).
 [12. Common questions and fixes](12-common-questions-and-fixes.md)
 
 [13. Loyalty guests](13-loyalty-guests.md)
+
+[14. Grocery billing (kirana and supermarket)](14-grocery-billing.md)
