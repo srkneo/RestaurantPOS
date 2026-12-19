@@ -27,6 +27,9 @@ namespace POSSystem.Retail
         // Cash and UPI only: the shop takes no card payments.
         public decimal Cash { get; set; }
         public decimal Upi { get; set; }
+        // RTL08b: the part of the bill put on a customer's khata, and whose khata it is.
+        public decimal Khata { get; set; }
+        public int? RetailCustomerId { get; set; }
         public decimal Change { get; set; }
         public DateTime? PaidAt { get; set; }
         public List<RetailSaleLine> Lines { get; set; } = new();
