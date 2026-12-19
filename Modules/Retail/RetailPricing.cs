@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace POSSystem.Retail
+{
+    public record RetailPricedItem(RetailProduct Product, decimal Quantity);
+
+    public record RetailBillLineDto(int ProductId, string Name, string? LocalName, string? Hsn, decimal GstRate, string Unit, decimal Quantity,
+        decimal Mrp, decimal Price, decimal Total, decimal Saving);
+
+    public record RetailHsnRowDto(string Hsn, decimal GstRate, decimal Taxable, decimal Cgst, decimal Sgst);
+
+    public record RetailBillDto(int? Id, int? Number, string Status, string? HoldName, IReadOnlyList<RetailBillLineDto> Lines,
+        decimal MrpTotal, decimal Gross, string? DiscountName, decimal Discount, decimal RoundOff, decimal Total, decimal Saving,
+        IReadOnlyList<RetailHsnRowDto> Hsn, decimal Cash, decimal Upi, decimal Change, DateTime? PaidAt);
+
+    // RTL03: grocery bill maths. Prices include GST. A bill discount is shared over the lines by their value, the last line
+    // taking what rounding leaves. GST is worked out per line from what is left, and summed per HSN code and rate (CGST and
+    // SGST half each). The bill is rounded to the rupee. "You saved" is the MRP total less what the customer pays.
+    public static class RetailPricing
+    {
+        public static decimal Money(decimal value) => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
+
+        public static decimal DiscountOf(decimal gross, RetailDiscount? discount)
+        {
+            if (discount == null || gross <= 0) return 0m;
+            var amount = Money(gross * discount.Percent / 100m);
+            return discount.MaxAmount is { } cap && amount > cap ? cap : amount;
+        }
+
+        // Prices the items and fills the sale's totals and lines (a held sale's old lines are replaced).
+        public static void Fill(RetailSale sale, IReadOnlyList<RetailPricedItem> items, RetailDiscount? discount)
+        {
+            var totals = items.Select(i => Money(i.Product.SellingPrice * i.Quantity)).ToList();
+            var gross = totals.Sum();
+            var discountAmount = DiscountOf(gross, discount);
+            var left = discountAmount;
+            sale.Lines.Clear();
+            for (var i = 0; i < items.Count; i++)
+            {
+                var product = items[i].Product;
+                var share = gross <= 0 ? 0m : i == items.Count - 1 ? left : Money(discountAmount * totals[i] / gross);
+                left -= share;
+                var net = totals[i] - share;
+                var taxable = Money(net * 100m / (100m + product.GstRate));
+                sale.Lines.Add(new RetailSaleLine
+                {
+                    RetailProductId = product.Id,
+                    Position = i + 1,
+                    Name = product.Name,
+                    LocalName = product.LocalName,
+                    Hsn = product.Hsn,
+                    GstRate = product.GstRate,
+                    Unit = product.Unit,
+                    Quantity = items[i].Quantity,
+                    Mrp = product.Mrp,
+                    Price = product.SellingPrice,
+                    Total = totals[i],
+                    Taxable = taxable,
+                    Tax = net - taxable,
+                });
+            }
+            var payable = gross - discountAmount;
+            var rounded = decimal.Round(payable, 0, MidpointRounding.AwayFromZero);
+            sale.MrpTotal = sale.Lines.Sum(l => Money(l.Mrp * l.Quantity));
+            sale.Gross = gross;
+            sale.DiscountName = discountAmount > 0 ? discount!.Name : null;
+            sale.Discount = discountAmount;
+            sale.RoundOff = rounded - payable;
+            sale.Total = rounded;
+            sale.Saving = Math.Max(0m, sale.MrpTotal - rounded);
+        }
+
+        public static IReadOnlyList<RetailHsnRowDto> HsnRows(IEnumerable<RetailSaleLine> lines) =>
+            lines.GroupBy(l => new { Hsn = l.Hsn ?? string.Empty, l.GstRate })
+                .OrderBy(g => g.Key.GstRate).ThenBy(g => g.Key.Hsn, StringComparer.Ordinal)
+                .Select(g =>
+                {
+                    var tax = g.Sum(l => l.Tax);
+                    var cgst = Money(tax / 2m);
+                    return new RetailHsnRowDto(g.Key.Hsn, g.Key.GstRate, g.Sum(l => l.Taxable), cgst, tax - cgst);
+                }).ToList();
+
+        public static RetailBillDto ToDto(RetailSale sale) => new(
+            sale.Id == 0 ? null : sale.Id, sale.Number, sale.Status, sale.HoldName,
+            sale.Lines.OrderBy(l => l.Position).Select(l => new RetailBillLineDto(l.RetailProductId, l.Name, l.LocalName, l.Hsn, l.GstRate, l.Unit,
+                l.Quantity, l.Mrp, l.Price, l.Total, Math.Max(0m, Money(l.Mrp * l.Quantity) - l.Total))).ToList(),
+            sale.MrpTotal, sale.Gross, sale.DiscountName, sale.Discount, sale.RoundOff, sale.Total, sale.Saving,
+            HsnRows(sale.Lines), sale.Cash, sale.Upi, sale.Change, sale.PaidAt);
+    }
+}
