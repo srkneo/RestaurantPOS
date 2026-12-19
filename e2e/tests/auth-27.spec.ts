@@ -100,7 +100,7 @@ test('A7 after signing out the pages and API are closed again', async ({ page })
 
 test('A8 signup refuses bad details and a taken email', async () => {
   const anon = await anonymous();
-  const good = { restaurantName: `QA Cafe ${uid()}`, ownerName: 'Kiran', ownerEmail: `qa-${uid()}@test.local`, ownerPhone: '9825012345', ownerPassword: 'Owner#2026xy' };
+  const good = { restaurantName: `QA Cafe ${uid()}`, ownerName: 'Kiran', ownerEmail: `qa-${uid()}@test.local`, ownerPhone: `9${String(Date.now()).slice(-9)}`, ownerPassword: 'Owner#2026xy' };
   for (const bad of [
     { ...good, ownerPhone: '12345' },
     { ...good, ownerPhone: '5825012345' },

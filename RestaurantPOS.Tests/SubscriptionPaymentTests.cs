@@ -93,7 +93,7 @@ namespace RestaurantPOS.Tests
             var name = "Sub1b Cafe " + key;
             var email = $"owner-{key}@sub1b.local";
             var anon = f.CreateClient();
-            var signup = await anon.PostAsync("/api/signup", Json(new { restaurantName = name, ownerName = "Kiran Patel", ownerEmail = email, ownerPhone = "98250 12345", ownerPassword = OwnerPassword }));
+            var signup = await anon.PostAsync("/api/signup", Json(new { restaurantName = name, ownerName = "Kiran Patel", ownerEmail = email, ownerPhone = "9" + Random.Shared.Next(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture), ownerPassword = OwnerPassword }));
             Assert.Equal(HttpStatusCode.OK, signup.StatusCode);
             var owner = await SignedIn(f, email, OwnerPassword);
             var id = (await Read(await platform.GetAsync("/api/platform/tenants"))).EnumerateArray()

@@ -85,7 +85,7 @@ namespace RestaurantPOS.Tests
             var key = Guid.NewGuid().ToString("N")[..8];
             var name = "Lch Cafe " + key;
             var email = $"owner-{key}@lch1a.local";
-            var signup = await f.CreateClient().PostAsync("/api/signup", Json(new { restaurantName = name, ownerName = "Kiran Patel", ownerEmail = email, ownerPhone = "98250 12345", ownerPassword = OwnerPassword }));
+            var signup = await f.CreateClient().PostAsync("/api/signup", Json(new { restaurantName = name, ownerName = "Kiran Patel", ownerEmail = email, ownerPhone = "9" + Random.Shared.Next(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture), ownerPassword = OwnerPassword }));
             Assert.Equal(HttpStatusCode.OK, signup.StatusCode);
             return (await Read(signup), await SignedIn(f, email, OwnerPassword), name);
         }

@@ -12,7 +12,7 @@ test('S1 a new restaurant signs up for a 30-day trial and lands on the setup che
   await page.getByLabel('Business name').fill(`Trial Cafe ${id}`);
   await page.getByLabel('Your name').fill('Kiran Patel');
   await page.getByLabel('Email (you sign in with it)').fill(`trial-${id}@test.local`);
-  await page.getByLabel('Mobile number').fill('9825012345');
+  await page.getByLabel('Mobile number').fill(`9${String(Date.now()).slice(-9)}`);
   await page.getByLabel('Password', { exact: true }).fill('Owner#2026xy');
   await page.getByRole('button', { name: 'Start free trial' }).click();
   await page.waitForURL('**/admin/setup');

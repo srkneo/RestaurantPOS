@@ -20,7 +20,7 @@ test('LCH1b a self-signup gets the launch offer and the platform owner sees it',
   let until = '';
   try {
     const res = await ok(await anon.post('/api/signup', {
-      data: { restaurantName: bizName, ownerName: 'Kiran Patel', ownerEmail, ownerPhone: '9825012345', ownerPassword: OWNER_PASSWORD },
+      data: { restaurantName: bizName, ownerName: 'Kiran Patel', ownerEmail, ownerPhone: `9${String(Date.now()).slice(-9)}`, ownerPassword: OWNER_PASSWORD },
     }));
     expect(res.launchOfferUntil).toBeTruthy();
     until = res.launchOfferUntil;
