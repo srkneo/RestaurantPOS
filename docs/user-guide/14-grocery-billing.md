@@ -46,6 +46,14 @@ The screen shows the change to give back. UPI cannot be more than the bill. Card
 The printed bill (**Print bill**) has your shop name, address and GSTIN (from **Admin > Store**), MRP and rate for each
 item, "You saved" on MRP and the GST for each HSN code (CGST and SGST).
 
+## Fill a product from the shared list
+
+In **Add product**, scan the maker's barcode into **Scan the maker's barcode** (or type it and press **Fill**).
+
+- If the product is in the shared product list, the name, Gujarati name, HSN, GST, unit and last known MRP fill in. Check the MRP on the pack, then type your selling price and save.
+- If it is not there yet, the barcode is added to the form. Type the details and save; the product then goes for review, and after approval every shop can fill it the same way.
+- Prices you sell at are never shared with other shops.
+
 ## Shop discounts
 
 Open **Menu & stock > Grocery discounts** (owner or manager) and press **Add discount**.
