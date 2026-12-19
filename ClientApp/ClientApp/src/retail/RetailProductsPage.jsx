@@ -61,6 +61,27 @@ const formOf = (p) => ({
   unit: p.unit, barcodes: (p.barcodes ?? []).join('\n'), isActive: p.isActive,
 });
 
+// RTL05c: a maker's barcode found in the shared catalog fills what the shop has not typed yet; GST and unit come from the
+// catalog, and the code joins the barcode list. The selling price is never filled: the owner types it.
+export function fillFromCatalog(form, item) {
+  const keep = (value, fallback) => (String(value ?? '').trim() !== '' ? value : (fallback ?? ''));
+  return {
+    ...form,
+    name: keep(form.name, item.name),
+    localName: keep(form.localName, item.localName),
+    hsn: keep(form.hsn, item.hsn),
+    gstRate: String(item.gstRate),
+    unit: item.unit,
+    mrp: keep(form.mrp, item.lastMrp == null ? '' : String(item.lastMrp)),
+    barcodes: barcodeList(`${form.barcodes}\n${item.barcode}`).join('\n'),
+  };
+}
+
+// RTL05c: a code the catalog does not have still goes into the barcode list.
+export function withBarcode(form, code) {
+  return { ...form, barcodes: barcodeList(`${form.barcodes}\n${code}`).join('\n') };
+}
+
 export default function RetailProductsPage() {
   const t = useT();
   const { showToast } = useToast();
@@ -73,6 +94,9 @@ export default function RetailProductsPage() {
   const [form, setForm] = useState(BLANK);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const [lookup, setLookup] = useState('');
+  const [lookupNote, setLookupNote] = useState(null);
+  const [looking, setLooking] = useState(false);
 
   const load = useCallback(async (text) => {
     try {
@@ -103,6 +127,8 @@ export default function RetailProductsPage() {
     setErrors({});
     setEditing(p ?? {});
     setForm(p ? formOf(p) : BLANK);
+    setLookup('');
+    setLookupNote(null);
   };
 
   const submit = async () => {
@@ -126,6 +152,34 @@ export default function RetailProductsPage() {
       setErrors({ general: t('pos.networkError') });
     } finally {
       setBusy(false);
+    }
+  };
+
+  // RTL05c: scan a maker's barcode in the add form; the shared catalog fills the rest. Enter (sent by the scanner)
+  // looks the code up instead of saving the form.
+  const lookupCode = async () => {
+    const code = lookup.trim().toUpperCase();
+    if (!code || looking) return;
+    setLooking(true);
+    try {
+      const res = await fetch(`/api/catalog/barcode/${encodeURIComponent(code)}`);
+      if (res.ok) {
+        const item = await res.json();
+        setForm((f) => fillFromCatalog(f, item));
+        setLookupNote({ kind: 'found', text: item.mrpSeenOn ? t('retail.catalog.filledSeen', { date: item.mrpSeenOn }) : t('retail.catalog.filled') });
+        setLookup('');
+      } else if (res.status === 404) {
+        setForm((f) => withBarcode(f, code));
+        setLookupNote({ kind: 'missing', text: t('retail.catalog.missing') });
+        setLookup('');
+      } else {
+        const body = await res.json().catch(() => null);
+        setLookupNote({ kind: 'error', text: (body && body.message) || t('retail.catalog.failed') });
+      }
+    } catch {
+      setLookupNote({ kind: 'error', text: t('pos.networkError') });
+    } finally {
+      setLooking(false);
     }
   };
 
@@ -223,6 +277,36 @@ export default function RetailProductsPage() {
         onCancel={() => setEditing(null)}
         onSubmit={submit}
       >
+        {!editing?.id && (
+          <div className="mb-3" data-testid="retail-catalog-lookup">
+            <Field id="rp-lookup" label={t('retail.catalog.lookup')} hint={t('retail.catalog.lookupHint')}>
+              <div className="d-flex gap-2">
+                <input
+                  id="rp-lookup"
+                  className="form-control"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={lookup}
+                  onChange={(e) => setLookup(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      lookupCode();
+                    }
+                  }}
+                />
+                <button type="button" className="btn btn-outline-secondary px-3" onClick={lookupCode} disabled={looking || lookup.trim() === ''}>
+                  {t('retail.catalog.fill')}
+                </button>
+              </div>
+            </Field>
+            {lookupNote && (
+              <div role={lookupNote.kind === 'error' ? 'alert' : 'status'} className={`pos-hint mb-0${lookupNote.kind === 'error' ? ' text-danger' : ''}`}>
+                {lookupNote.text}
+              </div>
+            )}
+          </div>
+        )}
         <div className="row g-3">
           <div className="col-md-6">
             <Field id="rp-name" label={t('retail.products.name')} error={errors.name}>
