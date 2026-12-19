@@ -22,6 +22,8 @@ namespace POSSystem.Platform
         public const string PanShop = "pan-shop";
         public const string FoodTruck = "food-truck";
         public const string FruitVegShop = "fruit-veg-shop";
+        // RTL06 (Mahesh, 15 Dec 2026): kirana, grocery store or supermarket; bills in the Retail module.
+        public const string Grocery = "grocery";
 
         // C9: a business whose features differ from its type's list. Not in All, so it cannot be chosen.
         public const string Custom = "custom";
@@ -41,6 +43,7 @@ namespace POSSystem.Platform
             new OutletType(PanShop, "Pan shop", "Pan and mukhwas with quick counter bills.", new[] { Capabilities.Stock, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.Expenses }),
             new OutletType(FoodTruck, "Food truck", "Takeaway-only food truck with token numbers; use the Shop PC edition where the internet is weak.", new[] { Capabilities.KitchenScreen, Capabilities.Tokens, Capabilities.Stock, Capabilities.Recipes, Capabilities.Combos, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
             new OutletType(FruitVegShop, "Fruit and vegetable shop", "Fruit and vegetables sold by kg with quick counter bills.", new[] { Capabilities.Stock, Capabilities.SellByWeight, Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.CreditNotes, Capabilities.Expenses }),
+            new OutletType(Grocery, "Grocery store or supermarket", "Kirana, grocery store or supermarket with scan-first billing, MRP, GST by HSN, stock and supplier bills.", new[] { Capabilities.SimpleCounter, Capabilities.Shifts, Capabilities.Expenses, Capabilities.Retail }),
         };
 
         public static IReadOnlyList<string> Keys { get; } = All.Select(t => t.Key).ToList();
@@ -76,6 +79,7 @@ namespace POSSystem.Platform
                 case TeaStall:
                 case PanShop:
                 case FruitVegShop:
+                case Grocery:
                     Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true, payFirst: null);
                     break;
                 case JuiceBar:

@@ -95,9 +95,10 @@ namespace RestaurantPOS.Tests
         private static readonly string[] NewTypes = { "food-truck", "fruit-veg-shop" };
 
         [Fact]
-        public void All_ListsThirteenTypes_NewTwoLast()
+        public void All_ListsTheTypes_FoodTruckAndFruitVegBeforeGrocery()
         {
-            Assert.Equal(new[] { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop", "food-truck", "fruit-veg-shop" }, OutletTypes.Keys.ToArray());
+            // RTL06 added the grocery store type after these two.
+            Assert.Equal(new[] { "restaurant", "cafe", "takeaway-counter", "cloud-kitchen", "bakery", "dairy", "sweet-shop", "ice-cream-parlour", "juice-bar", "tea-stall", "pan-shop", "food-truck", "fruit-veg-shop", "grocery" }, OutletTypes.Keys.ToArray());
         }
 
         [Fact]
