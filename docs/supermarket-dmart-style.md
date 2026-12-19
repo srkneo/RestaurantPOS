@@ -20,6 +20,8 @@ RTL07 purchase screen: Menu & stock > Supplier bills lists the bills typed, open
 
 RTL08 returns: the owner or manager finds a paid bill by its number and takes goods back; stock comes back in and the money goes back in cash, or by UPI up to what was paid by UPI. Nothing can come back twice.
 
+RTL08 khata: off by default. The owner adds regular customers with a credit limit; only they can buy on khata, and never past their limit. Payments come in cash or UPI, and goods returned from a khata bill can come off the khata.
+
 RTL06 outlet type "Grocery store or supermarket" (key grocery): grocery billing, simple counter, shifts and expenses; full price Rs 500 a month or Rs 5,000 a year; opens the grocery counter after sign-in. Self-signup still makes a restaurant; choosing the type at signup and grocery demo data come later.
 
 ## 1. Fast checkout (phase 6)
