@@ -10,6 +10,8 @@ RTL04 grocery counter screen: one scan box (USB or Bluetooth scanner, short code
 
 RTL05 owner discount list screen and the shared product catalog: makers' EAN-13 barcodes looked up by owners and managers, new shop products sent to a review list that the platform owner approves (brand, pack size, category, last MRP with its date), no selling prices in the catalog.
 
+RTL06 outlet type "Grocery store or supermarket" (key grocery): grocery billing, simple counter, shifts and expenses; full price Rs 500 a month or Rs 5,000 a year; opens the grocery counter after sign-in. Self-signup still makes a restaurant; choosing the type at signup and grocery demo data come later.
+
 ## 1. Fast checkout (phase 6)
 
 - Scan-first billing screen, works with the keyboard only; a scanner reads 40+ items a minute, so the screen must never slow it down.

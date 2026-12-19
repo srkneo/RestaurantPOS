@@ -4,6 +4,15 @@ Grocery billing is for a shop that sells packed and loose goods with barcodes, l
 supermarket. It is switched on per business (the **Grocery billing** feature) and keeps its own products, separate from
 a restaurant menu.
 
+## Set up a grocery store
+
+When your provider adds your business, they can choose the outlet type **Grocery store or supermarket**. That type
+switches on grocery billing and leaves the restaurant parts (tables, kitchen screen, tokens) off. After you sign in,
+the app opens the grocery counter. Pay later and advance orders stay off until you switch them on.
+
+The grocery type is on the full plan: Rs 500 a month or Rs 5,000 a year (a launch offer, when you have one, is shown on
+your subscription page).
+
 ## Products
 
 Open **Menu & stock > Grocery products** (owner or manager).
