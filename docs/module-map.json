@@ -323,7 +323,8 @@
       "/api/retail/store",
       "/api/catalog",
       "/api/retail/stock",
-      "/api/retail/purchases"
+      "/api/retail/purchases",
+      "/api/retail/returns"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
@@ -345,7 +346,9 @@
       "RestaurantPOS.Tests/RetailStockTests.cs",
       "RestaurantPOS.Tests/RetailStockPostgresTests.cs",
       "RestaurantPOS.Tests/RetailPurchaseTests.cs",
-      "RestaurantPOS.Tests/RetailPurchasePostgresTests.cs"
+      "RestaurantPOS.Tests/RetailPurchasePostgresTests.cs",
+      "RestaurantPOS.Tests/RetailReturnTests.cs",
+      "RestaurantPOS.Tests/RetailReturnPostgresTests.cs"
     ],
     "frontend": [
       "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx",
