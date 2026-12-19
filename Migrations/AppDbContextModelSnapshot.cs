@@ -3736,6 +3736,10 @@ namespace RestaurantPOS.Migrations
                     b.Property<int>("OutletId")
                         .HasColumnType("integer");
 
+                    b.Property<decimal?>("ReorderLevel")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
                     b.Property<decimal>("SellingPrice")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -3947,6 +3951,65 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("RetailSaleId");
 
                     b.ToTable("RetailSaleLines", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailStockMove", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<int>("RetailProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetailPurchaseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetailSaleId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RetailProductId");
+
+                    b.HasIndex("RetailSaleId");
+
+                    b.HasIndex("TenantId", "OutletId", "RetailProductId");
+
+                    b.ToTable("RetailStockMoves", "retail");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -4259,6 +4322,22 @@ namespace RestaurantPOS.Migrations
                         .HasForeignKey("RetailSaleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailStockMove", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailProduct", null)
+                        .WithMany()
+                        .HasForeignKey("RetailProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POSSystem.Retail.RetailSale", "Sale")
+                        .WithMany()
+                        .HasForeignKey("RetailSaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Sale");
                 });
 
             modelBuilder.Entity("POSSystem.Billing.AdvanceOrder", b =>

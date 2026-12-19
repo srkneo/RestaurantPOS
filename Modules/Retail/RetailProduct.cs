@@ -25,6 +25,8 @@ namespace POSSystem.Retail
         // piece, kg, litre or pack (kg and litre are sold by weight or volume, in 3 decimals).
         [MaxLength(10)] public string Unit { get; set; } = RetailRules.Piece;
         public bool IsActive { get; set; } = true;
+        // RTL07a: at or under this stock the product shows as low; empty means no alert.
+        public decimal? ReorderLevel { get; set; }
         public List<RetailBarcode> Barcodes { get; set; } = new();
     }
 
