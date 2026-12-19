@@ -703,74 +703,75 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             {bill.status === 'Paid' && <p className="pos-bill-paid" role="status">{t('bill.paid')}</p>}
             {/* DONE1: finish a paid order here, printed or not */}
             {bill.status === 'Paid' && <OrderDoneButton orderId={orderId} onDone={() => { onChanged?.(); onClose?.(); }} />}
-            {/* COMP1b: only while nothing is paid yet */}
-            {bill.status === 'Unpaid' && (bill.payments ?? []).length === 0 && (
-              <>
-                {canComplimentary(roles) && !comping && (
-                  <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
-                    <i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.button')}
-                  </button>
-                )}
-                {comping && (
-                  <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
-                    onDone={() => { setComping(false); showToast(t('comp.done')); void load(); onChanged?.(); }} />
-                )}
-              </>
-            )}
-            {bill.status === 'Unpaid' && due > 0 && due <= smallChangeLimit && (bill.payments ?? []).some((p) => p.method !== 'Waived') && (
-              <button type="button" className="btn btn-outline-secondary align-self-start" disabled={busy} onClick={waive}>
-                {t('bill.waive', { amount: formatMoney(due) })}
-              </button>
-            )}
-
-            {/* DUE1b: pay later for a regular guest */}
-            {bill.status !== 'Void' && (
-              <DueSection bill={bill} due={due} isApprover={isApprover}
-                onDone={(data) => { showBill(data); onChanged?.(); showToast(t('due.done')); }} />
-            )}
-
             {bill.status !== 'Void' && bill.customerPhone && (
               <LoyaltyPanel phone={bill.customerPhone} name={bill.customerName} due={due} canUse={bill.status === 'Unpaid' && due > 0}
                 busy={busy} refreshKey={bill.version} onUse={payWithPoints} />
             )}
-
-            {bill.status !== 'Void' && <BuyerGstForm key={bill.id} bill={bill} busy={busy} onSaved={buyerSaved} />}
-
-            {bill.status !== 'Void' && has('tips') && (tipOpen ? (
-              <div className="pos-bill-tip d-flex flex-column gap-2">
-                <div className="d-flex gap-2 flex-wrap">
-                  <div className="flex-grow-1">
-                    <label htmlFor="tip-amount" className="form-label">{t('tips.amount')}</label>
-                    <input id="tip-amount" className="form-control" inputMode="decimal" autoComplete="off" value={tipAmount} onChange={(e) => setTipAmount(e.target.value)} />
+            {/* BILLUI1 (Mahesh, 19 Dec 2026): the bill window was cluttered. The extra actions (complimentary, split, tip,
+                customer GST, pay later, waive) sit together as one row of small buttons; an opened form takes the full width. */}
+            {bill.status !== 'Void' && (
+              <div className="pos-bill-extras" data-testid="bill-extras">
+                {bill.status === 'Unpaid' && (bill.payments ?? []).length === 0 && (
+                  <>
+                    {canComplimentary(roles) && !comping && (
+                      <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
+                        <i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.button')}
+                      </button>
+                    )}
+                    {comping && (
+                      <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
+                        onDone={() => { setComping(false); showToast(t('comp.done')); void load(); onChanged?.(); }} />
+                    )}
+                  </>
+                )}
+                {bill.status === 'Unpaid' && due > 0 && (
+                  <SplitSharesPanel key={`split-${bill.id}`} bill={bill} busy={busy} onConflict={load}
+                    onPaid={(data) => { showBill(data); onChanged?.(); if (data.status === 'Paid') showToast(t('bill.paidToast', { number: data.invoiceNumber })); }} />
+                )}
+                {has('tips') && (tipOpen ? (
+                  <div className="pos-bill-tip d-flex flex-column gap-2">
+                    <div className="d-flex gap-2 flex-wrap">
+                      <div className="flex-grow-1">
+                        <label htmlFor="tip-amount" className="form-label">{t('tips.amount')}</label>
+                        <input id="tip-amount" className="form-control" inputMode="decimal" autoComplete="off" value={tipAmount} onChange={(e) => setTipAmount(e.target.value)} />
+                      </div>
+                      <div className="flex-grow-1">
+                        <label htmlFor="tip-method" className="form-label">{t('tips.method')}</label>
+                        <select id="tip-method" className="form-select" value={tipMethod} onChange={(e) => setTipMethod(e.target.value)}>
+                          {METHODS.map((m) => <option key={m} value={m}>{t(`bill.method.${m}`)}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="tip-waiter" className="form-label">{t('tips.waiter')}</label>
+                      <input id="tip-waiter" className="form-control" maxLength={100} autoComplete="off" placeholder={t('tips.waiterHint')}
+                        value={tipWaiter} onChange={(e) => setTipWaiter(e.target.value)} />
+                    </div>
+                    <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={saveTip}>{t('tips.save')}</button>
                   </div>
-                  <div className="flex-grow-1">
-                    <label htmlFor="tip-method" className="form-label">{t('tips.method')}</label>
-                    <select id="tip-method" className="form-select" value={tipMethod} onChange={(e) => setTipMethod(e.target.value)}>
-                      {METHODS.map((m) => <option key={m} value={m}>{t(`bill.method.${m}`)}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="tip-waiter" className="form-label">{t('tips.waiter')}</label>
-                  <input id="tip-waiter" className="form-control" maxLength={100} autoComplete="off" placeholder={t('tips.waiterHint')}
-                    value={tipWaiter} onChange={(e) => setTipWaiter(e.target.value)} />
-                </div>
-                <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={saveTip}>{t('tips.save')}</button>
+                ) : (
+                  <button type="button" className="btn btn-outline-secondary" onClick={() => setTipOpen(true)}>{t('tips.add')}</button>
+                ))}
+                <BuyerGstForm key={`gst-${bill.id}`} bill={bill} busy={busy} onSaved={buyerSaved} />
+                {/* DUE1b: pay later for a regular guest */}
+                <DueSection bill={bill} due={due} isApprover={isApprover}
+                  onDone={(data) => { showBill(data); onChanged?.(); showToast(t('due.done')); }} />
+                {bill.status === 'Unpaid' && due > 0 && due <= smallChangeLimit && (bill.payments ?? []).some((p) => p.method !== 'Waived') && (
+                  <button type="button" className="btn btn-outline-secondary align-self-start" disabled={busy} onClick={waive}>
+                    {t('bill.waive', { amount: formatMoney(due) })}
+                  </button>
+                )}
               </div>
-            ) : (
-              <button type="button" className="btn btn-link px-0 align-self-start" onClick={() => setTipOpen(true)}>{t('tips.add')}</button>
-            ))}
-
+            )}
+            {/* BILLUI1: taking the payment in one box: method, one-tap exact amount, amount and cash side by side. */}
             {bill.status === 'Unpaid' && due > 0 && (
-              <>
-                <SplitSharesPanel key={bill.id} bill={bill} busy={busy} onConflict={load}
-                  onPaid={(data) => { showBill(data); onChanged?.(); if (data.status === 'Paid') showToast(t('bill.paidToast', { number: data.invoiceNumber })); }} />
-                <div className="pos-bill-choices" role="group" aria-label={t('bill.method')}>
+              <div className="pos-bill-pay" data-testid="bill-pay">
+                <div className="pos-bill-choices pos-bill-methods" role="group" aria-label={t('bill.method')}>
                   {METHODS.map((m) => (
                     <button key={m} type="button" className="pos-chip" aria-pressed={method === m} onClick={() => setMethod(m)}>{t(`bill.method.${m}`)}</button>
                   ))}
                 </div>
-                <div className="pos-bill-choices" role="group" aria-label={t('bill.exactGroup')}>
+                <div className="pos-bill-choices pos-bill-exact" role="group" aria-label={t('bill.exactGroup')}>
                   <button type="button" className="btn btn-outline-success btn-sm bill-exact-cash" disabled={busy} onClick={() => payExact('Cash')}>
                     {t('bill.exactCash', { amount: formatMoney(due) })}
                     {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+C</kbd>}
@@ -780,49 +781,51 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                     {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+U</kbd>}
                   </button>
                 </div>
-                <div>
-                  <label htmlFor="bill-amount" className="form-label">{t('bill.amount')}</label>
-                  <input id="bill-amount" className="form-control" autoComplete="off" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-                </div>
-                {method === 'Cash' && (
+                <div className="pos-bill-amounts">
                   <div>
-                    <label htmlFor="bill-tendered" className="form-label">{t('bill.tendered')}</label>
-                    <input
-                      id="bill-tendered"
-                      className="form-control"
-                      autoComplete="off"
-                      inputMode="decimal"
-                      placeholder={t('bill.exactAmount')}
-                      value={tendered}
-                      onChange={(e) => { setTendered(e.target.value); setError(''); }}
-                    />
-                    {hasValidAmount && (
-                      <div className="pos-bill-choices mt-2" role="group" aria-label={t('bill.quickCash')}>
-                        <button
-                          type="button"
-                          className="pos-chip"
-                          aria-pressed={cashGiven && tenderedValue === amountValue}
-                          onClick={() => { setTendered(String(amountValue)); setError(''); }}
-                        >
-                          {t('bill.exact')}
-                        </button>
-                        {cashNotes.map((note) => (
-                          <button
-                            key={note}
-                            type="button"
-                            className="pos-chip"
-                            aria-pressed={cashGiven && tenderedValue === note}
-                            onClick={() => { setTendered(String(note)); setError(''); }}
-                          >
-                            {`₹${note.toLocaleString('en-IN')}`}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {cashTooLow && <p className="text-danger mt-2 mb-0" role="alert">{t('bill.cashTooLow')}</p>}
-                    {change !== null && <p className="pos-bill-change mb-0">{t('bill.change', { amount: formatMoney(change) })}</p>}
+                    <label htmlFor="bill-amount" className="form-label">{t('bill.amount')}</label>
+                    <input id="bill-amount" className="form-control" autoComplete="off" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                  </div>
+                  {method === 'Cash' && (
+                    <div>
+                      <label htmlFor="bill-tendered" className="form-label">{t('bill.tendered')}</label>
+                      <input
+                        id="bill-tendered"
+                        className="form-control"
+                        autoComplete="off"
+                        inputMode="decimal"
+                        placeholder={t('bill.exactAmount')}
+                        value={tendered}
+                        onChange={(e) => { setTendered(e.target.value); setError(''); }}
+                      />
+                    </div>
+                  )}
+                </div>
+                {method === 'Cash' && hasValidAmount && (
+                  <div className="pos-bill-choices pos-bill-notes" role="group" aria-label={t('bill.quickCash')}>
+                    <button
+                      type="button"
+                      className="pos-chip"
+                      aria-pressed={cashGiven && tenderedValue === amountValue}
+                      onClick={() => { setTendered(String(amountValue)); setError(''); }}
+                    >
+                      {t('bill.exact')}
+                    </button>
+                    {cashNotes.map((note) => (
+                      <button
+                        key={note}
+                        type="button"
+                        className="pos-chip"
+                        aria-pressed={cashGiven && tenderedValue === note}
+                        onClick={() => { setTendered(String(note)); setError(''); }}
+                      >
+                        {`₹${note.toLocaleString('en-IN')}`}
+                      </button>
+                    ))}
                   </div>
                 )}
+                {method === 'Cash' && cashTooLow && <p className="text-danger mb-0" role="alert">{t('bill.cashTooLow')}</p>}
+                {method === 'Cash' && change !== null && <p className="pos-bill-change mb-0">{t('bill.change', { amount: formatMoney(change) })}</p>}
                 {method === 'Upi' && (upiReady
                   ? <img className="pos-bill-qr" src={`/api/bills/${bill.id}/upi-qr.svg?due=${due}`} alt={t('bill.scanQr')} />
                   : <p className="pos-hint mb-0">{t('bill.noUpi')}</p>)}
@@ -833,7 +836,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                   </div>
                 )}
                 <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || cashTooLow} onClick={pay}>{t('bill.record')}</button>
-              </>
+              </div>
             )}
 
             {voiding && (

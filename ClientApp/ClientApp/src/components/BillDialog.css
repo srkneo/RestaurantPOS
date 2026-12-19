@@ -9,4 +9,23 @@
 .pos-bill-change { margin-top: 6px; font-size: 18px; font-weight: 700; color: var(--pos-accent-dark); }
 .pos-bill-qr { width: 200px; height: 200px; align-self: center; }
 .pos-bill-main { min-height: 52px; font-size: 17px; }
+/* BILLUI1 (Mahesh, 19 Dec 2026): a tidier bill window. Due stands out, the extra actions are one row of small buttons,
+   the payment sits in one box, and the buttons at the bottom line up in a grid. */
+.pos-bill-summary > div:last-child { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--pos-border-strong); }
+.pos-bill-summary > div:last-child strong { font-size: 24px; color: var(--pos-accent-dark); }
+.pos-bill-extras { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pos-bill-extras:empty { display: none; }
+.pos-bill-extras > * { flex: 1 1 100%; }
+.pos-bill-extras > .btn, .pos-bill-extras > .badge, .pos-bill-extras > .pos-bill-buyer:not(:has(form, p)) { flex: 0 0 auto; }
+.pos-bill-extras > .btn, .pos-bill-extras .pos-bill-buyer > .btn-link { min-height: 40px; padding: 6px 14px; font-size: 14px; border-radius: 20px; }
+.pos-bill-extras .pos-bill-buyer > .btn-link { border: 1px solid var(--pos-border-strong); color: var(--pos-text); text-decoration: none; }
+.pos-bill-pay { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--pos-border-strong); border-radius: 12px; }
+.pos-bill-methods > .pos-chip { flex: 1 1 0; }
+.pos-bill-exact { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.pos-bill-exact > .btn { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pos-bill-amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.pos-bill-notes > .pos-chip { min-height: 40px; padding: 0 14px; }
+.pos-bill-dialog .pos-dialog-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.pos-bill-dialog .pos-dialog-actions > .btn-outline-danger { order: 3; }
+.pos-bill-dialog .pos-dialog-actions > .btn:last-child { order: 4; }
 .pos-last-order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--pos-bg); }
