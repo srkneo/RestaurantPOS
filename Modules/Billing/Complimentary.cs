@@ -31,6 +31,9 @@ namespace POSSystem.Billing
         // The price a line is billed at.
         public static decimal PriceOf(OrderItem item) => item.Complimentary ? 0m : item.UnitPrice;
 
+        // COMP2: every dish of the order is on the house.
+        public static bool AllFree(KitchenOrder order) => order.Items.Count > 0 && order.Items.All(i => i.Complimentary);
+
         // After a bill is made or worked out again: its complimentary value and reason; a bill where every dish is
         // complimentary and nothing is left to pay is Paid at once, with no payment.
         public static void Apply(Bill bill, KitchenOrder order)
