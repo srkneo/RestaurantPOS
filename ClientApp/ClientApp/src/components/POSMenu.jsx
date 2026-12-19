@@ -1056,43 +1056,47 @@ const POSMenu = () => {
           {placing ? t('pos.placing') : editing ? t('pos.saveChanges') : tab ? t('pos.addToOrder', { token: tab.tokenNumber }) : t('pos.placeOrder')}
           {hints && <kbd className="pos-key-hint" aria-hidden="true">F8</kbd>}
         </button>
+        {/* LAYOUT1 (Mahesh, 19 Dec 2026): the action buttons take less height, so more of the order list shows:
+            KOT & bill and Bill only side by side, the smaller buttons in rows of three. */}
         {!isWaiter && !editing && (
-          <button type="button" className="btn btn-outline-primary pos-place-bill" onClick={() => placeOrder(true)} disabled={placing}>
-            {directPrinter ? t('pos.kotPrintBill') : t('pos.kotBill')}
-            {hints && <kbd className="pos-key-hint" aria-hidden="true">F9</kbd>}
+          <div className="pos-actions-row">
+            <button type="button" className="btn btn-outline-primary pos-place-bill" onClick={() => placeOrder(true)} disabled={placing}>
+              {directPrinter ? t('pos.kotPrintBill') : t('pos.kotBill')}
+              {hints && <kbd className="pos-key-hint" aria-hidden="true">F9</kbd>}
+            </button>
+            <button type="button" className="btn btn-outline-secondary pos-bill-only" onClick={() => placeOrder(true, false)} disabled={placing}>
+              {directPrinter ? t('pos.printBillOnly') : t('pos.billOnly')}
+              {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+F9</kbd>}
+            </button>
+          </div>
+        )}
+        <div className="pos-actions-small">
+          {/* ADV1b: book this cart for a later date and time */}
+          {!isWaiter && !editing && !tab && (
+            <AdvanceOrderButton orderType={orderType} customerName={customerName} customerPhone={customerPhone} deliveryAddress={deliveryAddress}
+              lines={lines} orderValue={total} hasOpen={hasOpenLines(cart)} disabled={placing || cart.length === 0} onBooked={resetOrder} />
+          )}
+          <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
+            {t('pos.clearOrder')}
           </button>
-        )}
-        {!isWaiter && !editing && (
-          <button type="button" className="btn btn-outline-secondary pos-bill-only" onClick={() => placeOrder(true, false)} disabled={placing}>
-            {directPrinter ? t('pos.printBillOnly') : t('pos.billOnly')}
-            {hints && <kbd className="pos-key-hint" aria-hidden="true">Shift+F9</kbd>}
-          </button>
-        )}
-        {/* ADV1b: book this cart for a later date and time */}
-        {!isWaiter && !editing && !tab && (
-          <AdvanceOrderButton orderType={orderType} customerName={customerName} customerPhone={customerPhone} deliveryAddress={deliveryAddress}
-            lines={lines} orderValue={total} hasOpen={hasOpenLines(cart)} disabled={placing || cart.length === 0} onBooked={resetOrder} />
-        )}
-        <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmClear(true)} disabled={cart.length === 0}>
-          {t('pos.clearOrder')}
-        </button>
-        {canHold && (
-          <button type="button" className="btn btn-outline-secondary" onClick={() => holdCurrent()} disabled={cart.length === 0}>
-            {t('hold.button')}
-            {hints && <kbd className="pos-key-hint" aria-hidden="true">F7</kbd>}
-          </button>
-        )}
-        {canAddOpen && (
-          <button type="button" className="btn btn-outline-secondary" data-testid="pos-open-item" onClick={() => setOpenItemOpen('add')}>
-            <i className="fa-solid fa-pen-to-square me-1" aria-hidden="true" />
-            {t('openItem.button')}
-          </button>
-        )}
-        {canHold && heldList.length > 0 && (
-          <button type="button" className="btn btn-outline-primary" onClick={() => setHeldOpen(true)}>
-            {t('hold.list', { count: heldList.length })}
-          </button>
-        )}
+          {canHold && (
+            <button type="button" className="btn btn-outline-secondary" onClick={() => holdCurrent()} disabled={cart.length === 0}>
+              {t('hold.button')}
+              {hints && <kbd className="pos-key-hint" aria-hidden="true">F7</kbd>}
+            </button>
+          )}
+          {canAddOpen && (
+            <button type="button" className="btn btn-outline-secondary" data-testid="pos-open-item" onClick={() => setOpenItemOpen('add')}>
+              <i className="fa-solid fa-pen-to-square me-1" aria-hidden="true" />
+              {t('openItem.button')}
+            </button>
+          )}
+          {canHold && heldList.length > 0 && (
+            <button type="button" className="btn btn-outline-primary" onClick={() => setHeldOpen(true)}>
+              {t('hold.list', { count: heldList.length })}
+            </button>
+          )}
+        </div>
       </aside>
 
       {/* Phones and tablets: the order is below a long menu, so this bar shows the total and jumps to it. */}

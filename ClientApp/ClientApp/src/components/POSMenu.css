@@ -97,7 +97,14 @@
 .pos-qty-input { width: 56px; height: 48px; padding: 0 4px; text-align: center; font-size: 18px; font-weight: 700; }
 .pos-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 2px solid var(--pos-text); }
 .pos-total-amount { font-family: var(--pos-font-display); font-size: 30px; font-weight: 700; }
-.pos-place { min-height: 60px; font-size: 18px; }
+.pos-place { min-height: 52px; font-size: 18px; }
+/* LAYOUT1 (Mahesh, 19 Dec 2026): the buttons under the total take less height, so more of the order list shows. */
+.pos-actions-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.pos-actions-row .btn { min-height: 44px; padding: 6px 8px; }
+.pos-actions-small { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.pos-actions-small:empty { display: none; }
+.pos-actions-small .btn { min-height: 40px; padding: 4px 6px; font-size: 14px; }
+.pos-actions-row .pos-key-hint, .pos-actions-small .pos-key-hint { margin-left: 4px; }
 @media (max-width: 575.98px) {
   .pos-menu, .pos-order { padding: 16px; }
   .pos-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
