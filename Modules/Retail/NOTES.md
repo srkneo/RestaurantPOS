@@ -13,6 +13,9 @@
 - **Counter (RTL04b)**: `RetailBillingPage` scans into one box (code lookup `/code/{code}`, then name search); `2*code` sets the quantity. The server prices again on save.
 - **Discounts screen (RTL05a)**: `/retail/discounts` lists all discounts (`?all=true`, owner and manager); cashiers get only active ones. No delete: switch off instead, so old bills keep their discount name.
 - **Bill print (RTL04a)**: `RetailReceipt.jsx` prints a saved bill; header from `/api/retail/store` (tenant name + outlet store profile; Outlet has no tenant query filter, so filter by hand). `retailBill.js` repeats the server maths for the live total; lines go to the server in scan order. Print CSS applies only while `body.retail-printing` is set.
+- **Shared catalog (RTL05b)**: `RetailCatalog.cs`, tables `CatalogItems` and `CatalogSuggestions` in schema `catalog` with no tenant id and no tenant filter (platform-wide), never a selling or cost price:
+  - Owners and managers: `/api/catalog/barcode/{ean13}` (404 when not there yet) and `/api/catalog?q=` (2 letters at least, 20 rows). Needs the `retail` capability.
+  - A new shop product with a valid EAN-13 the catalog lacks goes to the review list (`SuggestAsync`, once per shop while waiting). Only the platform role sees `/api/catalog/suggestions` and approves (fills brand, pack size, category; answers every waiting row for that barcode) or rejects.
 - **Bills (RTL03)**: `RetailSales.cs` (`/api/retail/sales`, `/api/retail/discounts`), maths in `RetailPricing.Fill`:
   - Prices include GST. A bill discount (only from the owner's `RetailDiscount` list, percent with an optional cap) is shared over the lines by value, the last line taking the rounding rest; GST per line from what is left; HSN summary per HSN + rate, CGST = half rounded, SGST = the rest.
   - Bill rounded to the rupee (`RoundOff`); `Saving` = MRP total less the bill. Lines keep a copy of name, prices and tax, so a paid bill never changes.
