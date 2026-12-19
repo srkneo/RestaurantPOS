@@ -8,6 +8,7 @@ namespace POSSystem.Retail
         public static IEndpointRouteBuilder MapRetailEndpoints(this IEndpointRouteBuilder app)
         {
             app.MapRetailProductEndpoints();
+            app.MapRetailSaleEndpoints();
             return app;
         }
     }

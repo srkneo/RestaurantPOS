@@ -34,7 +34,7 @@ Grocery billing (RTL01 onwards) starts in its own schema, so it never needs a mo
 
 | Schema | Module | Tables |
 |---|---|---|
-| retail | Retail (grocery billing) | RetailProducts, RetailBarcodes |
+| retail | Retail (grocery billing) | RetailProducts, RetailBarcodes, RetailSales, RetailSaleLines, RetailDiscounts |
 
 ## Order of the moves (M4a to M4e)
 
