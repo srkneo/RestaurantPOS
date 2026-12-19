@@ -101,7 +101,8 @@ namespace POSSystem.Platform
 
         // Outlet types that pay the full price; every other type (bakery, takeaway counter, dairy, sweets, juice, tea,
         // ice cream, pan, fruit and veg, food truck and any type added later) pays the shop price.
-        public static readonly string[] FullTypes = { OutletTypes.Restaurant, OutletTypes.Cafe, OutletTypes.CloudKitchen, OutletTypes.Custom };
+        // RTL06 (Mahesh, 15 Dec 2026): a grocery store or supermarket pays the full price, Rs 500 a month or Rs 5,000 a year.
+        public static readonly string[] FullTypes = { OutletTypes.Restaurant, OutletTypes.Cafe, OutletTypes.CloudKitchen, OutletTypes.Grocery, OutletTypes.Custom };
 
         public static string TierOf(Tenant t)
         {
