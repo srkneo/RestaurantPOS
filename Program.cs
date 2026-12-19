@@ -12,6 +12,7 @@ using POSSystem.Billing;
 using POSSystem.Inventory;
 using POSSystem.Reservations;
 using POSSystem.Loyalty;
+using POSSystem.Retail;
 using POSSystem.Repositories;
 using POSSystem.Services;
 using POSSystem.Staff;
@@ -129,6 +130,7 @@ try
     app.MapOfferEndpoints();
     app.MapDueEndpoints();
     app.MapAdvanceOrderEndpoints();
+    app.MapRetailEndpoints();
     app.MapQrOrderingEndpoints();
     app.MapDemoDataEndpoints();
     app.MapUserGuideEndpoints();
