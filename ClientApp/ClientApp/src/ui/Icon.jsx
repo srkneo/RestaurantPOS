@@ -1,7 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBan, faBookOpen, faBuilding, faCalendarDays, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faHeadset,
+  faBan, faBookOpen, faBuilding, faCalendarDays, faCartShopping, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faHeadset,
   faKey, faPen, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -11,6 +11,8 @@ const ICONS = {
   'book-open': faBookOpen,
   building: faBuilding,
   'calendar-days': faCalendarDays,
+  // ICON1a (Mahesh, 19 Dec 2026): cart mark on a POS tile that is already in the order.
+  'cart-shopping': faCartShopping,
   'cash-register': faCashRegister,
   'circle-check': faCircleCheck,
   chair: faChair,

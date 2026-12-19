@@ -973,7 +973,13 @@ const POSMenu = () => {
                         {item.variants?.length
                           ? t('pos.fromPrice', { price: formatMoney(Math.min(...item.variants.map((v) => Number(v.price)))) })
                           : formatMoney(item.price)}
-                        {qty > 0 && <span className="pos-badge">{t('pos.inCart', { count: qty })}</span>}
+                        {/* ICON1a (Mahesh, 19 Dec 2026): a cart icon instead of the words; the count shows in the hover tooltip and for screen readers. */}
+                        {qty > 0 && (
+                          <span className="pos-badge pos-cart-badge" title={t('pos.inCart', { count: qty })} data-testid="pos-in-cart">
+                            <Icon name="cart-shopping" />
+                            <span className="visually-hidden">{t('pos.inCart', { count: qty })}</span>
+                          </span>
+                        )}
                       </span>
                     </button>
                   );
