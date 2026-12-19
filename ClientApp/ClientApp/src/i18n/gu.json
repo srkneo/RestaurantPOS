@@ -329,7 +329,7 @@
   "comp.done": "કોમ્પ્લિમેન્ટરી કર્યું.",
   "bill.complimentaryLine": "કોમ્પ્લિમેન્ટરી: {amount} ({reason})",
   "print.free": "(મફત)",
-  "print.complimentary": "કોમ્પ્લિમેન્ટરી ({reason})",
+  "print.complimentary": "મફત આપેલ ({reason})",
   "share.billComplimentary": "કોમ્પ્લિમેન્ટરી: {amount} ({reason})",
   "openItem.button": "ઓપન આઇટમ",
   "openItem.title": "ઓપન આઇટમ ઉમેરો",

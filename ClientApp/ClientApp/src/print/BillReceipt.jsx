@@ -104,16 +104,17 @@ export default function BillReceipt({
 
       <div className="receipt-line" />
       <div className="receipt-note" data-testid="bill-total-qty">{t('print.totalQty', { count: totalQty(bill.lines) })}</div>
+      {/* COMP1b / COMP2: the menu value given free is a note, not a line among the amounts, so it does not look added */}
+      {Number(bill.complimentaryValue) > 0 && (
+        <div className="receipt-note" data-testid="bill-comp-row">{t('print.complimentary', { reason: bill.complimentaryReason ?? '' })}: {money(bill.complimentaryValue)}</div>
+      )}
       <div className="receipt-row"><span>{t('print.subtotal')}</span><span>{money(bill.itemsTotal)}</span></div>
       {/* BOGO1b: the free pieces come off before the bill discount */}
       {Number(bill.buyOneGetOneValue) > 0 && (
         <div className="receipt-row" data-testid="bill-bogo-row"><span>{t('print.bogo')}</span><span>-{money(bill.buyOneGetOneValue)}</span></div>
       )}
       {Number(bill.discount) > 0 && <div className="receipt-row" data-testid="receipt-discount"><span>{discountLabel(bill, t, 'print.discount')}</span><span>-{money(bill.discount)}</span></div>}
-      {/* COMP1b: the menu value given free, not part of the total */}
-      {Number(bill.complimentaryValue) > 0 && (
-        <div className="receipt-row" data-testid="bill-comp-row"><span>{t('print.complimentary', { reason: bill.complimentaryReason ?? '' })}</span><span>{money(bill.complimentaryValue)}</span></div>
-      )}
+      {/* COMP2: the complimentary value is now a note above the Sub total */}
       {chargeRows.map((line) => (
         <div className="receipt-row" data-testid="bill-charge-row" key={`charge-${line.chargeKind}`}>
           <span>{t(`print.charge${line.chargeKind}`)}</span><span>{money(line.amount)}</span>
