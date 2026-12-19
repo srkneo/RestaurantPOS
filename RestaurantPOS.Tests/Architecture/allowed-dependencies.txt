@@ -88,6 +88,8 @@ uses Billing -> Orders GuestReport.cs OrderType
 uses Billing -> Orders OfferDiscounts.cs KitchenOrder
 uses Core -> Billing AppDbContext.Advance.cs AdvanceOrder
 uses Core -> Billing AppDbContext.Advance.cs AdvancePayment
+uses Core -> Retail AppDbContext.Retail.cs RetailBarcode
+uses Core -> Retail AppDbContext.Retail.cs RetailProduct
 uses Core -> Billing AppDbContext.Audit.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs BillCounter

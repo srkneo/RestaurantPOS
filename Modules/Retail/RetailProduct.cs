@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using POSSystem.Models;
+
+namespace POSSystem.Retail
+{
+    // RTL01 (Mahesh, 15 Dec 2026): a product a grocery or supermarket counter sells. Kept in the Retail module's own
+    // tables (schema retail): retail never uses menu items, tables, tokens or kitchen stations (RetailGuardTests).
+    public class RetailProduct : TenantEntity
+    {
+        public int Id { get; set; }
+        [MaxLength(200)] public string Name { get; set; } = string.Empty;
+        // The name in Gujarati or Hindi, as the owner types it; searched as typed and printed under the name.
+        [MaxLength(200)] public string? LocalName { get; set; }
+        // A short code the cashier can type instead of scanning (loose items, items without a barcode).
+        [MaxLength(20)] public string? ShortCode { get; set; }
+        [MaxLength(8)] public string? Hsn { get; set; }
+        // GST rate in percent, included in the selling price (shop prices in India include GST).
+        public decimal GstRate { get; set; }
+        public decimal Mrp { get; set; }
+        // Never more than the MRP.
+        public decimal SellingPrice { get; set; }
+        // What the shop paid; owners and managers only.
+        public decimal? CostPrice { get; set; }
+        // piece, kg, litre or pack (kg and litre are sold by weight or volume, in 3 decimals).
+        [MaxLength(10)] public string Unit { get; set; } = RetailRules.Piece;
+        public bool IsActive { get; set; } = true;
+        public List<RetailBarcode> Barcodes { get; set; } = new();
+    }
+
+    // RTL01: one product can have several barcodes (the maker's EAN-13 and the shop's own codes). A code is unique in a business.
+    public class RetailBarcode : TenantEntity
+    {
+        public int Id { get; set; }
+        public int RetailProductId { get; set; }
+        [MaxLength(32)] public string Code { get; set; } = string.Empty;
+    }
+}

@@ -32,7 +32,8 @@ namespace RestaurantPOS.Tests
                 .OrderBy(a => a, StringComparer.Ordinal)
                 .ToArray();
 
-            Assert.Equal(new[] { "Billing", "Core", "Inventory", "Loyalty", "Menu", "Orders", "Platform", "Reservations", "Staff" }, areas);
+            // RTL01 (Mahesh, 15 Dec 2026): the grocery module (Modules/Retail) is one of the areas now.
+            Assert.Equal(new[] { "Billing", "Core", "Inventory", "Loyalty", "Menu", "Orders", "Platform", "Reservations", "Retail", "Staff" }, areas);
         }
 
         [Fact]

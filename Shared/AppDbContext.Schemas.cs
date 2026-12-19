@@ -17,6 +17,8 @@ namespace POSSystem.Data
             ("menu", new[] { "MenuCategories", "MenuItems", "ItemVariants", "ItemAddOns", "AddOnGroups", "AddOnChoices", "AddOnChoiceSizePrices", "MenuItemAddOnGroups", "MenuItemPhotos", "ComboParts", "KitchenStations", "MenuCards", "MenuCardCategories" }),
             ("restaurant", new[] { "KitchenOrders", "OrderItems", "OrderCounters", "RestaurantTables", "Reservations" }),
             ("billing", new[] { "Bills", "BillLines", "BillPayments", "BillCounters", "CreditNotes", "CreditNoteCounters", "Expenses", "CashShifts", "CashMovements", "Tips", "GuestFeedbacks", "Coupons", "CustomerGroups", "AdvanceOrders", "AdvancePayments" }),
+            // RTL01: grocery billing starts in its own schema (no move needed).
+            ("retail", new[] { "RetailProducts", "RetailBarcodes" }),
         };
 
         // Runs after every Configure... method, so no later ToTable call can reset a schema.

@@ -30,6 +30,12 @@ The billing gap tasks added MenuCards and MenuCardCategories (MENU2a, several me
 
 A new table goes into this list in the same change, and when its schema has already been moved, also into `AppDbContext.TableSchemas` (`SchemaPlanTests` fails otherwise).
 
+Grocery billing (RTL01 onwards) starts in its own schema, so it never needs a move:
+
+| Schema | Module | Tables |
+|---|---|---|
+| retail | Retail (grocery billing) | RetailProducts, RetailBarcodes |
+
 ## Order of the moves (M4a to M4e)
 
 Smallest and least used first, so a problem shows up on a small group:
