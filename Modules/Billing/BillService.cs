@@ -172,6 +172,8 @@ namespace POSSystem.Billing
             if (offer == null && checkDiscount != null && discount > 0 && discountBase > 0) await checkDiscount(discount * 100m / discountBase);
             var totals = BillCalculator.Calculate(inputs, taxMode, settings.PricesIncludeTax, discount, offers, category?.Lines);
             var charges = ChargesFor(order.OrderType, settings, request.PackingCharge, request.DeliveryCharge);
+            // COMP2: a whole order on the house carries no packing or delivery charge either.
+            if (Complimentary.AllFree(order)) charges = new List<ChargeInput>();
             var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, taxMode, settings.PricesIncludeTax);
 
             var now = DateTime.UtcNow;
@@ -305,7 +307,10 @@ namespace POSSystem.Billing
                 Sgst = l.Sgst
             }).ToList();
             // CHG1a: the bill keeps its own charges when more items come.
-            var charges = SavedCharges(bill);
+            // COMP2: a whole order on the house carries no packing or delivery charge either.
+            var allFree = Complimentary.AllFree(order);
+            var charges = allFree ? new List<ChargeInput>() : SavedCharges(bill);
+            if (allFree) { bill.PackingCharge = 0m; bill.DeliveryCharge = 0m; }
             var (charged, chargeLines) = BillCalculator.AddCharges(totals, charges, bill.TaxMode, bill.PricesIncludeTax);
             foreach (var chargeLine in ChargeBillLines(chargeLines, charges, bill.TenantId)) bill.Lines.Add(chargeLine);
             bill.ItemsTotal = totals.ItemsTotal;

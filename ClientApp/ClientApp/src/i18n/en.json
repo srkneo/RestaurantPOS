@@ -329,7 +329,7 @@
   "comp.done": "Marked complimentary.",
   "bill.complimentaryLine": "Complimentary: {amount} ({reason})",
   "print.free": "(Free)",
-  "print.complimentary": "Complimentary ({reason})",
+  "print.complimentary": "Given free ({reason})",
   "share.billComplimentary": "Complimentary: {amount} ({reason})",
   "openItem.button": "Open item",
   "openItem.title": "Add an open item",
