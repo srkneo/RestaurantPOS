@@ -23,6 +23,8 @@ namespace POSSystem.Retail
         // Set when a bill is paid, so the bill and its stock moves are saved together.
         public RetailSale? Sale { get; set; }
         public int? RetailPurchaseId { get; set; }
+        // RTL07b: set when a supplier bill is entered, so the bill and its stock moves are saved together.
+        public RetailPurchase? Purchase { get; set; }
         [MaxLength(80)] public string? Note { get; set; }
     }
 }
