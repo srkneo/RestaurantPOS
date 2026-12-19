@@ -136,6 +136,8 @@ namespace POSSystem.Retail
                 db.RetailProducts.Add(product);
                 var problem = await SaveAsync(db, product, req);
                 if (problem != null) return problem;
+                // RTL05b: a maker's barcode the shared catalog lacks goes to the platform owner's review list.
+                await RetailCatalogEndpoints.SuggestAsync(db, product);
                 return Results.Created($"/api/retail/products/{product.Id}", ToDto(product, true));
             }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("AddRetailProduct").WithSummary("Add a grocery product");
 

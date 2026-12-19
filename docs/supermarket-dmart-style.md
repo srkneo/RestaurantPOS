@@ -8,6 +8,8 @@ RTL03 grocery bills (server): GST included in prices, owner discount list shared
 
 RTL04 grocery counter screen: one scan box (USB or Bluetooth scanner, short code or name incl. Gujarati), `2*code` and `0.750*code` quantities, live total and "customer saves", hold and resume, cash and/or UPI with change, printed tax invoice with MRP, rate, you saved and HSN-wise GST.
 
+RTL05 owner discount list screen and the shared product catalog: makers' EAN-13 barcodes looked up by owners and managers, new shop products sent to a review list that the platform owner approves (brand, pack size, category, last MRP with its date), no selling prices in the catalog.
+
 ## 1. Fast checkout (phase 6)
 
 - Scan-first billing screen, works with the keyboard only; a scanner reads 40+ items a minute, so the screen must never slow it down.
