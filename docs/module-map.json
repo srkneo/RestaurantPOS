@@ -330,7 +330,9 @@
       "RestaurantPOS.Tests/RetailPostgresTests.cs",
       "RestaurantPOS.Tests/RetailGuardTests.cs"
     ],
-    "frontend": [],
+    "frontend": [
+      "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx"
+    ],
     "keywords": [
       "grocery", "kirana", "supermarket", "d-mart", "retail", "barcode", "scan", "ean", "mrp", "hsn", "product", "short code"
     ]

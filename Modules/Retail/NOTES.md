@@ -9,5 +9,6 @@
   - Barcodes are stored upper case, unique in a business (index TenantId + Code); 13-digit codes must pass the EAN-13 check digit. Short codes are upper case and unique in a business.
   - Cashiers see no cost price (`costPrice` is null for them).
   - Search: name (case-insensitive), local name (Gujarati or Hindi, as typed), exact short code or barcode; 50 a page.
+- **Screen**: `/retail/products` in `ClientApp/ClientApp/src/retail/` (RTL02); route in `modules/registry.js` with capability `retail`.
 - **Watch out**:
   - Use unique type names (`RetailProduct`, `RetailBill`...): the QA1 scan flags any name that is declared in another module.
