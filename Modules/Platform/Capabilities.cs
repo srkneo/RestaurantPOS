@@ -27,6 +27,7 @@ namespace POSSystem.Platform
         public const string Offers = "offers";
         public const string Due = "due";
         public const string AdvanceOrders = "advance-orders";
+        public const string Retail = "retail";
 
         public static IReadOnlyList<Capability> All { get; } = new List<Capability>
         {
@@ -48,7 +49,8 @@ namespace POSSystem.Platform
             new Capability(Expenses, "Expenses", "Daily expenses paid from the cash drawer.", Array.Empty<string>()),
             new Capability(Offers, "Offers", "Coupon codes and customer group discounts on bills.", Array.Empty<string>()),
             new Capability(Due, "Pay later (due)", "Regular loyalty guests pay their bill on a later day.", new[] { Loyalty }),
-            new Capability(AdvanceOrders, "Advance orders", "Takeaway or delivery orders booked for a later time, with an advance.", Array.Empty<string>())
+            new Capability(AdvanceOrders, "Advance orders", "Takeaway or delivery orders booked for a later time, with an advance.", Array.Empty<string>()),
+            new Capability(Retail, "Grocery billing", "Scan-first billing for grocery and supermarket counters: barcodes, MRP and HSN-wise GST.", Array.Empty<string>())
         };
 
         public static IReadOnlyList<string> Keys { get; } = All.Select(c => c.Key).ToList();

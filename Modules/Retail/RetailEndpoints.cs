@@ -1,0 +1,14 @@
+using Microsoft.AspNetCore.Routing;
+
+namespace POSSystem.Retail
+{
+    // RTL01: every endpoint of the grocery billing module, mapped from Program.cs in one call.
+    public static class RetailEndpoints
+    {
+        public static IEndpointRouteBuilder MapRetailEndpoints(this IEndpointRouteBuilder app)
+        {
+            app.MapRetailProductEndpoints();
+            return app;
+        }
+    }
+}

@@ -14,7 +14,7 @@ namespace RestaurantPOS.Tests
     public class SchemaPlanTests
     {
         // Schemas already moved; each M4 task adds its own (M4a loyalty ... M4e billing).
-        private static readonly string[] Moved = { "loyalty", "stock", "platform", "core", "menu", "restaurant", "billing" };
+        private static readonly string[] Moved = { "loyalty", "stock", "platform", "core", "menu", "restaurant", "billing", "retail" };
 
         private static string RepoRoot()
         {
