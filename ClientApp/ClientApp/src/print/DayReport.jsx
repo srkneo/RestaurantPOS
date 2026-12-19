@@ -103,6 +103,14 @@ export default function DayReport({ report, lang = 'en', width = 80 }) {
         </>
       )}
 
+      {/* COMP3 (Mahesh, 19 Dec 2026): the menu value given free today; not part of sales or cash */}
+      {Number(r.complimentaryValue ?? 0) > 0 && (
+        <>
+          <div className="receipt-line" />
+          <Row label={t('print.dayComplimentary')} value={money(r.complimentaryValue)} />
+        </>
+      )}
+
       {/* ADV1b: advances taken today for orders on a later date (not sales yet) */}
       {Number(r.advanceReceived ?? 0) > 0 && (
         <>
