@@ -1,0 +1,425 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useT } from '../i18n/I18nContext';
+import { useToast } from '../ui/ToastContext';
+import StateMessage from '../ui/StateMessage';
+import FormDialog from '../ui/FormDialog';
+import { send } from '../ui/forms';
+import { formatMoney } from '../ui/format';
+import RetailReceipt from './RetailReceipt';
+import { addLine, billTotals, isLoose, lineTotal, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines } from './retailBill';
+import './retail.css';
+
+// RTL04 (Mahesh, 15 Dec 2026): the grocery counter. The cashier scans (a USB or Bluetooth scanner types the code and
+// presses Enter), types a short code, or types a name; "2*code" or "0.750*code" sets the quantity. The same product
+// again adds to its line. Payment is cash and/or UPI only. A bill can be held while the next customer is served.
+export default function RetailBillingPage() {
+  const t = useT();
+  const { showToast } = useToast();
+  const scanRef = useRef(null);
+  const [state, setState] = useState('loading');
+  const [blocked, setBlocked] = useState('');
+  const [discounts, setDiscounts] = useState([]);
+  const [store, setStore] = useState(null);
+  const [scan, setScan] = useState('');
+  const [lines, setLines] = useState([]);
+  const [discountId, setDiscountId] = useState('');
+  const [heldSaleId, setHeldSaleId] = useState(null);
+  const [message, setMessage] = useState('');
+  const [choices, setChoices] = useState(null);
+  const [heldCount, setHeldCount] = useState(0);
+  const [heldList, setHeldList] = useState(null);
+  const [payOpen, setPayOpen] = useState(false);
+  const [cash, setCash] = useState('');
+  const [upi, setUpi] = useState('');
+  const [payError, setPayError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+
+  const discount = discounts.find((d) => String(d.id) === discountId) ?? null;
+  const totals = billTotals(lines, discount);
+  const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
+
+  const refreshHeld = useCallback(async () => {
+    const res = await fetch('/api/retail/sales/held').catch(() => null);
+    if (res?.ok) {
+      const list = await res.json();
+      setHeldCount(list.length);
+      return list;
+    }
+    return null;
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const [discountRes, storeRes] = await Promise.all([fetch('/api/retail/discounts'), fetch('/api/retail/store')]);
+      if (discountRes.status === 403) {
+        const body = await discountRes.json().catch(() => null);
+        setBlocked((body && body.message) || '');
+        setState('blocked');
+        return;
+      }
+      if (!discountRes.ok || !storeRes.ok) throw new Error('load');
+      setDiscounts(await discountRes.json());
+      setStore(await storeRes.json());
+      await refreshHeld();
+      setState('ready');
+      focusScan();
+    } catch {
+      setState('error');
+    }
+  }, [refreshHeld]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const add = (product, quantity) => {
+    const problem = quantityProblem(product, quantity);
+    if (problem) {
+      setMessage(t(problem, { name: product.name }));
+      return;
+    }
+    setLines((current) => addLine(current, product, quantity));
+    setChoices(null);
+    setScan('');
+    focusScan();
+  };
+
+  const onScan = async (e) => {
+    e.preventDefault();
+    const { quantity, code } = parseScan(scan);
+    if (!code) return;
+    setMessage('');
+    setChoices(null);
+    try {
+      const res = await fetch(`/api/retail/products/code/${encodeURIComponent(code)}`);
+      if (res.ok) {
+        add(await res.json(), quantity);
+        return;
+      }
+      if (res.status !== 404) throw new Error('scan');
+      const found = await fetch(`/api/retail/products?q=${encodeURIComponent(code)}`);
+      const list = found.ok ? await found.json() : [];
+      if (list.length === 1) add(list[0], quantity);
+      else if (list.length > 1) setChoices({ list, quantity });
+      else {
+        setMessage(t('retail.billing.notFound', { code }));
+        setScan('');
+        focusScan();
+      }
+    } catch {
+      setMessage(t('pos.networkError'));
+    }
+  };
+
+  const setQuantity = (productId, text) => {
+    const line = lines.find((l) => l.productId === productId);
+    const quantity = Number(text);
+    const problem = quantityProblem(line, quantity);
+    if (problem) {
+      setMessage(t(problem, { name: line.name }));
+      return;
+    }
+    setMessage('');
+    setLines((current) => current.map((l) => (l.productId === productId ? { ...l, quantity } : l)));
+  };
+
+  const remove = (productId) => {
+    setLines((current) => current.filter((l) => l.productId !== productId));
+    focusScan();
+  };
+
+  const clearBill = () => {
+    setLines([]);
+    setDiscountId('');
+    setHeldSaleId(null);
+    setMessage('');
+    setChoices(null);
+    focusScan();
+  };
+
+  const body = (extra) => ({ lines: requestLines(lines), discountId: discount ? discount.id : null, heldSaleId, ...extra });
+
+  const hold = async () => {
+    setBusy(true);
+    try {
+      const res = await send('/api/retail/sales', 'POST', body({ hold: true }));
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setMessage((data && data.message) || t('common.error'));
+        return;
+      }
+      showToast(t('retail.billing.heldAs', { name: data.holdName }));
+      clearBill();
+      refreshHeld();
+    } catch {
+      setMessage(t('pos.networkError'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openHeld = async () => {
+    const list = await refreshHeld();
+    if (list) setHeldList(list);
+    else setMessage(t('common.error'));
+  };
+
+  const resume = async (id) => {
+    if (lines.length > 0) {
+      setHeldList(null);
+      setMessage(t('retail.billing.finishFirst'));
+      return;
+    }
+    const res = await fetch(`/api/retail/sales/${id}`).catch(() => null);
+    if (!res?.ok) {
+      setMessage(t('common.error'));
+      return;
+    }
+    const bill = await res.json();
+    setLines(linesFromBill(bill));
+    setHeldSaleId(id);
+    setHeldList(null);
+    setMessage('');
+    focusScan();
+  };
+
+  const removeHeld = async (id) => {
+    const res = await send(`/api/retail/sales/${id}`, 'DELETE').catch(() => null);
+    if (!res?.ok) {
+      setMessage(t('common.error'));
+      return;
+    }
+    const list = await refreshHeld();
+    setHeldList(list ?? []);
+  };
+
+  const openPay = () => {
+    setCash('');
+    setUpi('');
+    setPayError('');
+    setPayOpen(true);
+  };
+
+  const check = paymentCheck(totals.total, cash, upi);
+  const checkText = check.problem ? t(check.problem, { amount: formatMoney(check.short ?? 0) }) : t('retail.billing.changeIs', { amount: formatMoney(check.change) });
+
+  const pay = async () => {
+    if (check.problem) {
+      setPayError(checkText);
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await send('/api/retail/sales', 'POST', body({ cash: check.cash, upi: check.upi }));
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setPayError((data && data.message) || t('common.error'));
+        return;
+      }
+      setPayOpen(false);
+      setReceipt(data);
+      clearBill();
+      refreshHeld();
+    } catch {
+      setPayError(t('pos.networkError'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const print = () => {
+    document.body.classList.add('retail-printing');
+    try {
+      window.print();
+    } finally {
+      document.body.classList.remove('retail-printing');
+    }
+  };
+
+  const newBill = () => {
+    setReceipt(null);
+    focusScan();
+  };
+
+  if (state !== 'ready') {
+    return (
+      <main className="pos-page">
+        <h1>{t('retail.billing.title')}</h1>
+        {state === 'loading' && <StateMessage kind="loading" />}
+        {state === 'error' && <StateMessage kind="error" onRetry={load} />}
+        {state === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
+      </main>
+    );
+  }
+
+  return (
+    <main className="pos-page">
+      <div className="pos-page-head d-flex align-items-center gap-2">
+        <h1 className="mb-0">{t('retail.billing.title')}</h1>
+        {heldSaleId && <span className="badge text-bg-warning">{t('retail.billing.resumed')}</span>}
+      </div>
+
+      {receipt && (
+        <section className="pos-card p-3 mb-3" aria-label={t('retail.billing.lastBill')}>
+          <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <strong>{t('retail.billing.paid', { number: receipt.number, amount: formatMoney(receipt.total) })}</strong>
+            {Number(receipt.change) > 0 && <span>{t('retail.billing.changeIs', { amount: formatMoney(receipt.change) })}</span>}
+            <button type="button" className="btn btn-outline-secondary px-3 ms-auto" onClick={print}>{t('retail.billing.print')}</button>
+            <button type="button" className="btn btn-primary px-3" onClick={newBill}>{t('retail.billing.newBill')}</button>
+          </div>
+          <RetailReceipt bill={receipt} store={store} />
+        </section>
+      )}
+
+      <div className="retail-counter">
+        <section aria-label={t('retail.billing.linesTitle')}>
+          <form className="retail-scan d-flex gap-2 mb-2" onSubmit={onScan}>
+            <input
+              ref={scanRef}
+              className="form-control"
+              aria-label={t('retail.billing.scan')}
+              placeholder={t('retail.billing.scan')}
+              value={scan}
+              onChange={(e) => setScan(e.target.value)}
+              autoComplete="off"
+            />
+            <button type="submit" className="btn btn-outline-secondary px-3">{t('retail.billing.add')}</button>
+          </form>
+          <p className="pos-hint">{t('retail.billing.scanHint')}</p>
+          {message && <div className="alert alert-warning py-2" role="alert">{message}</div>}
+          {choices && (
+            <div className="pos-card p-2 mb-2" role="group" aria-label={t('retail.billing.pick')}>
+              <div className="mb-1">{t('retail.billing.pick')}</div>
+              <div className="d-flex flex-wrap gap-2">
+                {choices.list.map((p) => (
+                  <button key={p.id} type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => add(p, choices.quantity)}>
+                    {p.name} · {formatMoney(p.sellingPrice)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {lines.length === 0 && <StateMessage kind="empty" message={t('retail.billing.empty')} />}
+          {lines.length > 0 && (
+            <div className="pos-card table-responsive">
+              <table className="table align-middle retail-lines mb-0">
+                <thead>
+                  <tr>
+                    <th>{t('retail.billing.item')}</th>
+                    <th className="num">{t('retail.billing.qty')}</th>
+                    <th className="num">{t('retail.billing.mrp')}</th>
+                    <th className="num">{t('retail.billing.rate')}</th>
+                    <th className="num">{t('retail.billing.amount')}</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.map((line) => (
+                    <tr key={line.productId} data-testid={`retail-line-${line.productId}`}>
+                      <td>
+                        {line.name}
+                        {line.localName && <div className="pos-hint mb-0">{line.localName}</div>}
+                      </td>
+                      <td className="num">
+                        <input
+                          type="number"
+                          className="form-control form-control-sm retail-qty d-inline-block"
+                          aria-label={t('retail.billing.qtyOf', { name: line.name })}
+                          min={isLoose(line.unit) ? 0.001 : 1}
+                          step={isLoose(line.unit) ? 0.001 : 1}
+                          value={line.quantity}
+                          onChange={(e) => setQuantity(line.productId, e.target.value)}
+                        />
+                      </td>
+                      <td className="num">{formatMoney(line.mrp)}</td>
+                      <td className="num">{formatMoney(line.price)}</td>
+                      <td className="num fw-semibold">{formatMoney(lineTotal(line))}</td>
+                      <td className="text-end">
+                        <button type="button" className="btn btn-outline-danger btn-sm px-2" aria-label={t('retail.billing.remove', { name: line.name })} onClick={() => remove(line.productId)}>×</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <aside className="retail-side pos-card p-3" aria-label={t('retail.billing.totalsTitle')}>
+          <dl className="mb-2">
+            <div><dt>{t('retail.billing.items')}</dt><dd>{totals.count}</dd></div>
+            <div><dt>{t('retail.billing.mrpTotal')}</dt><dd>{formatMoney(totals.mrpTotal)}</dd></div>
+            {totals.discount > 0 && <div><dt>{t('retail.billing.discount')}</dt><dd>-{formatMoney(totals.discount)}</dd></div>}
+            {totals.roundOff !== 0 && <div><dt>{t('retail.billing.roundOff')}</dt><dd>{formatMoney(totals.roundOff)}</dd></div>}
+          </dl>
+          <div className="pos-hint mb-0">{t('retail.billing.toPay')}</div>
+          <div className="retail-total" data-testid="retail-total">{formatMoney(totals.total)}</div>
+          {totals.saving > 0 && <div className="retail-saving mb-2" data-testid="retail-saving">{t('retail.billing.saving', { amount: formatMoney(totals.saving) })}</div>}
+
+          <label htmlFor="retail-discount" className="form-label mt-2">{t('retail.billing.discountPick')}</label>
+          <select id="retail-discount" className="form-select mb-3" value={discountId} onChange={(e) => setDiscountId(e.target.value)} disabled={discounts.length === 0}>
+            <option value="">{t('retail.billing.noDiscount')}</option>
+            {discounts.map((d) => (
+              <option key={d.id} value={String(d.id)}>{t('retail.billing.discountOption', { name: d.name, percent: Number(d.percent) })}</option>
+            ))}
+          </select>
+
+          <div className="d-grid gap-2">
+            <button type="button" className="btn btn-success btn-lg" disabled={lines.length === 0 || busy} onClick={openPay}>{t('retail.billing.pay')}</button>
+            <button type="button" className="btn btn-outline-secondary" disabled={lines.length === 0 || busy} onClick={hold}>{t('retail.billing.hold')}</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={openHeld}>{t('retail.billing.heldBills', { count: heldCount })}</button>
+            <button type="button" className="btn btn-link" disabled={lines.length === 0} onClick={clearBill}>{t('retail.billing.clear')}</button>
+          </div>
+        </aside>
+      </div>
+
+      <FormDialog
+        open={payOpen}
+        title={t('retail.billing.payTitle', { amount: formatMoney(totals.total) })}
+        submitLabel={t('retail.billing.confirmPay')}
+        busy={busy}
+        error={payError || null}
+        onCancel={() => setPayOpen(false)}
+        onSubmit={pay}
+      >
+        <div className="row g-3">
+          <div className="col-6">
+            <label htmlFor="retail-cash" className="form-label">{t('retail.billing.cash')}</label>
+            <input id="retail-cash" className="form-control" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} />
+            <button type="button" className="btn btn-link px-0" onClick={() => { setCash(String(totals.total)); setUpi(''); }}>{t('retail.billing.allCash')}</button>
+          </div>
+          <div className="col-6">
+            <label htmlFor="retail-upi" className="form-label">{t('retail.billing.upi')}</label>
+            <input id="retail-upi" className="form-control" inputMode="decimal" value={upi} onChange={(e) => setUpi(e.target.value)} />
+            <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(totals.total)); setCash(''); }}>{t('retail.billing.allUpi')}</button>
+          </div>
+        </div>
+        <p className="mt-2 mb-0" data-testid="retail-pay-check">{checkText}</p>
+      </FormDialog>
+
+      <FormDialog
+        open={heldList !== null}
+        title={t('retail.billing.heldTitle')}
+        submitLabel={t('retail.billing.close')}
+        hideCancel
+        onCancel={() => setHeldList(null)}
+        onSubmit={() => setHeldList(null)}
+      >
+        {heldList && heldList.length === 0 && <StateMessage kind="empty" message={t('retail.billing.noHeld')} />}
+        {heldList && heldList.length > 0 && (
+          <ul className="list-unstyled mb-0">
+            {heldList.map((h) => (
+              <li key={h.id} className="d-flex align-items-center gap-2 py-1" data-testid={`retail-held-${h.id}`}>
+                <span className="me-auto">{t('retail.billing.heldLine', { name: h.holdName ?? '', count: h.lines, amount: formatMoney(h.total) })}</span>
+                <button type="button" className="btn btn-primary btn-sm px-3" onClick={() => resume(h.id)}>{t('retail.billing.resume')}</button>
+                <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => removeHeld(h.id)}>{t('retail.billing.removeHeld')}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </FormDialog>
+    </main>
+  );
+}

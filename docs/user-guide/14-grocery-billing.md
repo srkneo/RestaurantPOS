@@ -20,3 +20,28 @@ Open **Menu & stock > Grocery products** (owner or manager).
 - **On sale**: untick it to stop selling a product without losing it.
 
 Search by name, Gujarati name, short code or barcode: scan a pack into the search box to find it at once.
+
+## Billing at the counter
+
+Open **Grocery billing** at the top (cashier, manager or owner). The cursor waits in the scan box.
+
+- **Scan** a pack: it goes on the bill. Scan the same pack again and its quantity goes up by one.
+- **Type** a short code or a barcode and press Enter. Type a name (English, Gujarati or Hindi) when there is no code: if
+  more than one product matches, pick the right one from the buttons.
+- **Quantity**: type `3*code` for 3 packs, or `0.750*SUG` for 750 grams of loose sugar. You can also change the quantity
+  on the line. Packs and pieces take whole numbers only; kg and litre take up to 3 decimals.
+- The right side shows the MRP total, the amount to pay (rounded to the rupee) and how much the customer saves on MRP.
+- **Shop discount**: pick one of the discounts the owner has set up. Cashiers cannot type their own discount.
+
+## Hold a bill
+
+A customer forgot something? Press **Hold bill** and serve the next customer. Press **Held bills** to open it again
+(at today's prices) or delete it. Up to 20 bills can be on hold.
+
+## Payment and the printed bill
+
+Press **Take payment**, type the cash and/or UPI amounts (or press **All cash** or **All UPI**) and press **Save bill**.
+The screen shows the change to give back. UPI cannot be more than the bill. Card payment is not offered.
+
+The printed bill (**Print bill**) has your shop name, address and GSTIN (from **Admin > Store**), MRP and rate for each
+item, "You saved" on MRP and the GST for each HSN code (CGST and SGST).
