@@ -94,7 +94,8 @@ export default function ComplimentaryPanel({ orderId, needsPin, onDone, onCancel
       </label>
       <div>
         <label htmlFor="comp-reason" className="form-label">{t('comp.reason')}</label>
-        <input id="comp-reason" className="form-control" maxLength={COMP_REASON_MAX} value={reason} onChange={(e) => setReason(e.target.value)} />
+        {/* BILLUI2: an old error goes away as soon as the reason is typed */}
+        <input id="comp-reason" className="form-control" maxLength={COMP_REASON_MAX} value={reason} onChange={(e) => { setReason(e.target.value); setError(''); }} />
       </div>
       {needsPin && (
         <div>
