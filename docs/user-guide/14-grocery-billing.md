@@ -45,3 +45,14 @@ The screen shows the change to give back. UPI cannot be more than the bill. Card
 
 The printed bill (**Print bill**) has your shop name, address and GSTIN (from **Admin > Store**), MRP and rate for each
 item, "You saved" on MRP and the GST for each HSN code (CGST and SGST).
+
+## Shop discounts
+
+Open **Menu & stock > Grocery discounts** (owner or manager) and press **Add discount**.
+
+- Give it a name the cashier understands, like "Senior citizen" or "Damaged pack", and the discount in percent (up to 90%).
+- **Largest discount (₹)**: the most it can take off one bill. Leave it empty for no limit.
+- Untick **Cashiers can use it** to stop a discount without deleting it.
+
+At the counter the cashier picks one of these under **Shop discount**. The bill shows its name. Cashiers can never type a
+discount of their own.
