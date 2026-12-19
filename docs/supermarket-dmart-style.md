@@ -6,6 +6,8 @@ Built so far (full code queue files): RTL01 product master in `Modules/Retail` (
 
 RTL03 grocery bills (server): GST included in prices, owner discount list shared over the lines, HSN-wise CGST/SGST summary, round off to the rupee, "you saved" against MRP, cash and/or UPI only, hold up to 20 bills and resume them at today's prices.
 
+RTL04 grocery counter screen: one scan box (USB or Bluetooth scanner, short code or name incl. Gujarati), `2*code` and `0.750*code` quantities, live total and "customer saves", hold and resume, cash and/or UPI with change, printed tax invoice with MRP, rate, you saved and HSN-wise GST.
+
 ## 1. Fast checkout (phase 6)
 
 - Scan-first billing screen, works with the keyboard only; a scanner reads 40+ items a minute, so the screen must never slow it down.

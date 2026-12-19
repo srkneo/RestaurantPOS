@@ -339,7 +339,8 @@
       "RestaurantPOS.Tests/RetailStoreTests.cs"
     ],
     "frontend": [
-      "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx"
+      "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx",
+      "ClientApp/ClientApp/src/retail/RetailBillingPage.jsx"
     ],
     "keywords": [
       "grocery", "kirana", "supermarket", "d-mart", "retail", "barcode", "scan", "ean", "mrp", "hsn", "product", "short code"
