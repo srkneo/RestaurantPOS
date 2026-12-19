@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using POSSystem.Models;
+
+namespace POSSystem.Retail
+{
+    // RTL08a (Mahesh, 15 Dec 2026): goods a customer brings back from a paid grocery bill. The owner or manager picks the
+    // lines and quantities; the stock comes back in and the money goes back in cash, or by UPI when the bill had UPI.
+    public class RetailReturn : TenantEntity
+    {
+        public const string Cash = "cash";
+        public const string Upi = "upi";
+
+        public int Id { get; set; }
+        public int RetailSaleId { get; set; }
+        // The bill number printed on the receipt, kept here so the list of returns needs no join.
+        public int SaleNumber { get; set; }
+        public decimal Amount { get; set; }
+        [MaxLength(4)] public string Refund { get; set; } = Cash;
+        [MaxLength(80)] public string Reason { get; set; } = string.Empty;
+        public List<RetailReturnLine> Lines { get; set; } = new();
+    }
+
+    public class RetailReturnLine : TenantEntity
+    {
+        public int Id { get; set; }
+        public int RetailReturnId { get; set; }
+        // The line's place on the bill (RetailSaleLine.Position), as the receipt shows it.
+        public int Position { get; set; }
+        public int RetailProductId { get; set; }
+        [MaxLength(200)] public string Name { get; set; } = string.Empty;
+        [MaxLength(10)] public string Unit { get; set; } = RetailRules.Piece;
+        public decimal Quantity { get; set; }
+        public decimal Amount { get; set; }
+    }
+}
