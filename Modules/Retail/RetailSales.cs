@@ -150,7 +150,7 @@ namespace POSSystem.Retail
                 return sale == null ? Results.NotFound() : Results.Ok(RetailPricing.ToDto(sale));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("GetRetailSale").WithSummary("One grocery bill, as paid or held");
 
-            // Only a held bill can be removed; a paid bill stays (returns come later).
+            // Only a held bill can be removed; a paid bill stays (goods come back through RetailReturns, RTL08a).
             sales.MapDelete("/{id:int}", async (int id, AppDbContext db) =>
             {
                 var sale = await db.RetailSales.Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == id);

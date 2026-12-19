@@ -13,6 +13,7 @@ namespace POSSystem.Retail
             app.MapRetailCatalogEndpoints();
             app.MapRetailStockEndpoints();
             app.MapRetailPurchaseEndpoints();
+            app.MapRetailReturnEndpoints();
             return app;
         }
     }
