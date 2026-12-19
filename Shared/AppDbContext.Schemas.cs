@@ -19,6 +19,8 @@ namespace POSSystem.Data
             ("billing", new[] { "Bills", "BillLines", "BillPayments", "BillCounters", "CreditNotes", "CreditNoteCounters", "Expenses", "CashShifts", "CashMovements", "Tips", "GuestFeedbacks", "Coupons", "CustomerGroups", "AdvanceOrders", "AdvancePayments" }),
             // RTL01: grocery billing starts in its own schema (no move needed).
             ("retail", new[] { "RetailProducts", "RetailBarcodes", "RetailSales", "RetailSaleLines", "RetailDiscounts" }),
+            // RTL05b: the shared product catalog, platform-wide (no tenant id).
+            ("catalog", new[] { "CatalogItems", "CatalogSuggestions" }),
         };
 
         // Runs after every Configure... method, so no later ToTable call can reset a schema.

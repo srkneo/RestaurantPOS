@@ -93,6 +93,8 @@ uses Core -> Retail AppDbContext.Retail.cs RetailProduct
 uses Core -> Retail AppDbContext.Retail.cs RetailDiscount
 uses Core -> Retail AppDbContext.Retail.cs RetailSale
 uses Core -> Retail AppDbContext.Retail.cs RetailSaleLine
+uses Core -> Retail AppDbContext.Catalog.cs RetailCatalogItem
+uses Core -> Retail AppDbContext.Catalog.cs RetailCatalogSuggestion
 uses Core -> Billing AppDbContext.Audit.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs BillCounter
