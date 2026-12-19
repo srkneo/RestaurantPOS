@@ -73,3 +73,16 @@ Open **Menu & stock > Grocery discounts** (owner or manager) and press **Add dis
 
 At the counter the cashier picks one of these under **Shop discount**. The bill shows its name. Cashiers can never type a
 discount of their own.
+
+## Grocery stock
+
+Open **Menu & stock > Grocery stock** (owner or manager). Every paid grocery bill takes its items out of stock, and every
+supplier bill brings them in. The top shows what your stock is worth at cost price.
+
+- **Count**: type what you counted on the shelf. The stock becomes that number, and the difference is kept as a stock count.
+- **Damage**: type how many are damaged or expired and say why. They leave the stock.
+- **Reorder level**: the product shows **Low** at or below this number. Leave it empty for no alert. Tick **Only low stock**
+  to see what to order.
+- **Moves**: every sale, supplier bill, count and damage behind the stock, newest first.
+
+Kg and litre take up to 3 decimals; pieces and packs are whole numbers. Stock below 0 shows in red: count that product.

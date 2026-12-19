@@ -93,6 +93,7 @@ describe('Module registry (M5)', () => {
       '/retail/products': MENU_ROLES,
       '/retail/billing': POS_ROLES,
       '/retail/discounts': MENU_ROLES,
+      '/retail/stock': MENU_ROLES,
     });
   });
 

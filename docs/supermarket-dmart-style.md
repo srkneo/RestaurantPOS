@@ -14,6 +14,8 @@ RTL07 stock: a ledger of moves per outlet (paid bills take stock out, purchase e
 
 RTL07 purchase entry: the owner or manager types each supplier bill (supplier, bill number, date, products with quantity, cost and MRP); stock comes in, cost prices and MRP update, and the same supplier bill can't be entered twice.
 
+RTL07 stock screen: Menu & stock > Grocery stock shows stock per product, its value at cost and low stock; the owner counts the shelf, takes damaged goods out with a reason and sets reorder levels.
+
 RTL06 outlet type "Grocery store or supermarket" (key grocery): grocery billing, simple counter, shifts and expenses; full price Rs 500 a month or Rs 5,000 a year; opens the grocery counter after sign-in. Self-signup still makes a restaurant; choosing the type at signup and grocery demo data come later.
 
 ## 1. Fast checkout (phase 6)
