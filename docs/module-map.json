@@ -311,6 +311,31 @@
     "keywords": ["reservation", "reservations", "booking", "bookings", "advance", "pickup", "party order"]
   },
   {
+    "module": "Retail",
+    "folder": "Modules/Retail",
+    "namespaces": [
+      "POSSystem.Retail"
+    ],
+    "apiPrefixes": [
+      "/api/retail/products"
+    ],
+    "files": [
+      "Modules/Retail/RetailProduct.cs",
+      "Modules/Retail/RetailRules.cs",
+      "Modules/Retail/RetailProducts.cs",
+      "Modules/Retail/RetailEndpoints.cs"
+    ],
+    "tests": [
+      "RestaurantPOS.Tests/RetailProductTests.cs",
+      "RestaurantPOS.Tests/RetailPostgresTests.cs",
+      "RestaurantPOS.Tests/RetailGuardTests.cs"
+    ],
+    "frontend": [],
+    "keywords": [
+      "grocery", "kirana", "supermarket", "d-mart", "retail", "barcode", "scan", "ean", "mrp", "hsn", "product", "short code"
+    ]
+  },
+  {
     "module": "Staff",
     "folder": "Modules/Staff",
     "namespaces": ["POSSystem.Staff"],

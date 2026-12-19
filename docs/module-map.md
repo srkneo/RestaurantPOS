@@ -94,6 +94,18 @@ Where each feature lives across `Modules/`, `Shared/` and `ClientApp/`, kept in 
   - Entire `/api/reservations` group requires `Capabilities.Reservations`; POS table board ignores 403 on `/upcoming` when switched off.
   - All datetimes are stored/compared as UTC.
 
+## Retail
+
+- **Purpose**: Grocery and supermarket billing (D-Mart style), behind the `retail` capability: product master with several barcodes, MRP, HSN and GST (RTL01); scan-first billing comes next.
+- **Namespaces**: `POSSystem.Retail` (`Modules/Retail/NOTES.md`).
+- **API paths**: `/api/retail/products`.
+- **Main files**: `Modules/Retail/RetailProduct.cs`, `Modules/Retail/RetailRules.cs`, `Modules/Retail/RetailProducts.cs`, `Modules/Retail/RetailEndpoints.cs`.
+- **Screens**: none yet.
+- **Tests**: `RetailProductTests.cs`, `RetailPostgresTests.cs`, `RetailGuardTests.cs`.
+- **Keywords**: grocery, kirana, supermarket, d-mart, retail, barcode, scan, ean, mrp, hsn, product, short code.
+- **Watch out**:
+  - Retail may not use any other module's types or tables (`RetailGuardTests`); keep its own tables in the `retail` schema.
+
 ## Staff
 
 - **Purpose**: Creating, listing, updating and disabling staff accounts (`admin`, `manager`, `cashier`, `waiter`, `kitchen`) per business/outlet.
