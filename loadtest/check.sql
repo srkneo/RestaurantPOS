@@ -2,14 +2,16 @@
 -- Every query lists problems; an empty result means all good.
 SET search_path TO menu, restaurant, billing, public;   -- tables live in module schemas since M4 (docs/schema-plan.md)
 \echo '1. Bills whose items total is not the sum of their order lines'
-SELECT b."Id", b."InvoiceNumber", b."ItemsTotal", SUM(oi."Quantity" * oi."UnitPrice") AS order_total
+-- BCHK1 (20 Dec 2026): a complimentary dish is 0 on the bill; each line is rounded to paise like BillCalculator.
+SELECT b."Id", b."InvoiceNumber", b."ItemsTotal", SUM(CASE WHEN oi."Complimentary" THEN 0 ELSE round(oi."Quantity" * oi."UnitPrice", 2) END) AS order_total
 FROM "Bills" b JOIN "OrderItems" oi ON oi."KitchenOrderId" = b."KitchenOrderId"
-GROUP BY b."Id" HAVING b."ItemsTotal" <> SUM(oi."Quantity" * oi."UnitPrice");
+GROUP BY b."Id" HAVING b."ItemsTotal" <> SUM(CASE WHEN oi."Complimentary" THEN 0 ELSE round(oi."Quantity" * oi."UnitPrice", 2) END);
 
 \echo '2. Bill lines that do not add up to the bill'
 SELECT b."Id", b."InvoiceNumber" FROM "Bills" b JOIN "BillLines" l ON l."BillId" = b."Id"
-GROUP BY b."Id" HAVING b."ItemsTotal" <> SUM(l."Amount") OR b."Cgst" <> SUM(l."Cgst") OR b."Sgst" <> SUM(l."Sgst")
-   OR b."Discount" <> SUM(l."Discount") OR b."TaxableValue" <> SUM(l."TaxableValue");
+-- BCHK1: packing and delivery charge lines (ChargeKind set) are not items: they count in GST and taxable value only.
+GROUP BY b."Id" HAVING b."ItemsTotal" <> COALESCE(SUM(l."Amount") FILTER (WHERE l."ChargeKind" IS NULL), 0) OR b."Cgst" <> SUM(l."Cgst") OR b."Sgst" <> SUM(l."Sgst")
+   OR b."Discount" + b."BuyOneGetOneValue" <> SUM(l."Discount") OR b."TaxableValue" <> SUM(l."TaxableValue");
 
 \echo '3. Totals that are not taxable + GST + round-off, or a round-off over 50 paise'
 SELECT "Id", "InvoiceNumber" FROM "Bills"
