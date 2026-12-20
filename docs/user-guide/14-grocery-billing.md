@@ -74,6 +74,22 @@ Open **Menu & stock > Grocery discounts** (owner or manager) and press **Add dis
 At the counter the cashier picks one of these under **Shop discount**. The bill shows its name. Cashiers can never type a
 discount of their own.
 
+## Product offers
+
+Open **Menu & stock > Offers** (owner or manager) and press **Add offer**.
+
+1. Give the offer the name to print on the bill, like "Buy 2 get 1".
+2. Find the product by name or code and press **Pick**. Offers are only for products sold by the piece or pack, not for
+   loose goods by the kg or litre.
+3. Pick the kind of offer:
+   - **Buy some, get some free**: for example the customer buys 2 and gets 1 free, so 3 soaps cost the price of 2.
+   - **A price for many**: for example 3 packets for ₹75. The price must be below what that many cost today.
+4. Press **Save offer**.
+
+A product can have one offer on at a time. To end an offer, press **Change** and untick **Offer is on**; old bills keep
+the offer's name. At the counter the offer comes off the bill by itself, before any shop discount, and only whole
+pieces count: with "buy 2 get 1", the customer must take 3 to get one free.
+
 ## Grocery stock
 
 Open **Menu & stock > Grocery stock** (owner or manager). Every paid grocery bill takes its items out of stock, and every
