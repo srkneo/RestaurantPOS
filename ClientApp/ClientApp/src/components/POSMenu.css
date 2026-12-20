@@ -32,10 +32,36 @@
 @media (prefers-reduced-motion: reduce) { .pos-code-shake { animation: none; } }
 /* CHIP1: 6px around the category row, so the ring of a category in focus (3px, 2px away) is not cut off. */
 .pos-chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px; }
+/* MENUUI1 (Mahesh, 20 Dec 2026): stylish pill switcher for multiple menus, matching the green POS theme. */
+.pos-menu-bar {
+  display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+  max-width: 100%; padding: 6px 8px 6px 14px; border-radius: 16px; flex-shrink: 0;
+  border: 1px solid var(--pos-border); background: var(--pos-surface);
+  box-shadow: 0 1px 3px rgba(22, 33, 29, 0.05);
+}
+.pos-menu-label {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pos-muted);
+}
+.pos-menu-pills { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 4px; }
+.pos-menu-pill {
+  min-height: 40px; padding: 0 18px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid transparent; background: transparent; color: var(--pos-text);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pos-menu-pill:hover:not([aria-pressed="true"]) { background: var(--pos-hover); }
+.pos-menu-pill[aria-pressed="true"] {
+  background: var(--pos-accent); border-color: var(--pos-accent); color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 123, 90, 0.28);
+}
+.pos-menu-pill:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
 .pos-chip {
   min-height: 48px; padding: 0 22px; border-radius: 24px; white-space: nowrap;
   border: 1px solid var(--pos-border-strong); background: var(--pos-surface); color: var(--pos-text); font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
+.pos-chip:hover:not([aria-pressed="true"]) { border-color: var(--pos-accent); background: var(--pos-hover); }
 .pos-chip[aria-pressed="true"] { background: var(--pos-text); border-color: var(--pos-text); color: #FFFFFF; }
 /* FIX15b: rows are as tall as their tallest tile (max-content). With minmax(132px, auto) the desktop grid, which scrolls
    inside a fixed-height column, squeezed every row back to 132px once the menu was longer than the screen, so photo
@@ -48,10 +74,18 @@
   min-height: 132px; padding: 16px 18px; border-radius: 14px; text-align: left;
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
   border: 1px solid var(--pos-border); background: var(--pos-surface); color: var(--pos-text);
+  box-shadow: 0 1px 3px rgba(22, 33, 29, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.pos-item:hover { border-color: var(--pos-accent); }
+.pos-item:hover { border-color: var(--pos-accent); box-shadow: 0 6px 16px rgba(15, 123, 90, 0.12); }
 .pos-item.in-cart { border: 2px solid var(--pos-accent); }
 .pos-item-photo { width: calc(100% + 36px); margin: -16px -18px 4px; height: 96px; object-fit: cover; border-radius: 13px 13px 0 0; display: block; }
+/* MENUUI1: subtle placeholder header when a row mixes photo and no-photo dishes so card content aligns evenly. */
+.pos-item-photo-empty {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #EEF4F1 0%, #E1ECE6 100%);
+  color: #7C9288; font-size: 26px; border-bottom: 1px solid var(--pos-border);
+}
 /* Combo parts or the description, two lines at most */
 .pos-item-desc { font-size: 13px; color: var(--pos-muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
@@ -72,6 +106,7 @@
 }
 .pos-touch-large .pos-item { min-height: 170px; padding: 20px 22px; }
 .pos-touch-large .pos-item-photo { width: calc(100% + 44px); margin: -20px -22px 6px; height: 120px; }
+.pos-touch-large .pos-item-photo-empty { font-size: 32px; }
 .pos-touch-large .pos-qty-btn { width: 56px; height: 56px; }
 .pos-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
 .pos-fav-star { color: #f2b01e; flex-shrink: 0; }

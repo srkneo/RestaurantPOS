@@ -650,6 +650,7 @@ const POSMenu = () => {
     const exactCode = (i) => (q !== '' && (i.shortCode ?? '').toLowerCase() === q ? 1 : 0);
     return [...list].sort((a, b) => exactCode(b) - exactCode(a) || Number(!!b.isFavorite) - Number(!!a.isFavorite));
   }, [shownItems, activeCategory, search]);
+  const anyPhoto = (orderSettings?.showPosPhotos ?? true) && visibleItems.some((i) => i.photoVersion != null);
 
   const qtyOf = (id) => cart.filter((l) => l.id === id).reduce((sum, l) => sum + l.quantity, 0);
   const itemCount = cart.reduce((sum, l) => sum + l.quantity, 0);
@@ -940,11 +941,16 @@ const POSMenu = () => {
         {loadState === 'ready' && (
           <>
             {chosenMenu != null && (
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <label htmlFor="pos-menu-card" className="form-label mb-0"><Icon name="book-open" className="me-1" />{t('pos.menu')}</label>
-                <select id="pos-menu-card" className="form-select form-select-sm w-auto" value={chosenMenu} onChange={(e) => chooseMenu(e.target.value)}>
-                  {menuCards.menus.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                </select>
+              <div className="pos-menu-bar" role="group" aria-label={t('pos.menu')}>
+                <span className="pos-menu-label"><Icon name="book-open" />{t('pos.menu')}</span>
+                <div className="pos-menu-pills">
+                  {menuCards.menus.map((m) => (
+                    <button key={m.id} type="button" className="pos-menu-pill"
+                      aria-pressed={chosenMenu === m.id} onClick={() => chooseMenu(m.id)}>
+                      {m.name}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             <div className="pos-chips" role="group" aria-label={t('pos.categories')}>
@@ -966,6 +972,9 @@ const POSMenu = () => {
                       aria-label={t('pos.addItem', { name: item.name })} onClick={() => tapItem(item)}>
                       {showPhoto && (
                         <img className="pos-item-photo" src={`/api/menu/items/${item.id}/photo?v=${item.photoVersion}`} alt="" loading="lazy" />
+                      )}
+                      {!showPhoto && anyPhoto && (
+                        <span className="pos-item-photo pos-item-photo-empty" aria-hidden="true"><Icon name="utensils" /></span>
                       )}
                       <span className="pos-item-cat"><VegMark isVeg={item.isVeg} /><span>{item.category}</span>{item.shortCode && <span className="pos-item-code">{item.shortCode}</span>}{item.isFavorite && <Icon name="star" className="pos-fav-star ms-auto" />}</span>
                       <span className="pos-item-name">{item.name}</span>
