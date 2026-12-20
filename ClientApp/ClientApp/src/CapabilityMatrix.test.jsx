@@ -81,7 +81,9 @@ describe('Capability matrix (QA2a)', () => {
         </CapabilityProvider>
       </I18nProvider>,
     );
-    expect(await screen.findByText('This feature is not in your plan. Ask your provider to switch it on.', {}, { timeout: 5000 })).toBeInTheDocument();
+    // FIX01: grocery billing has its own message; every other capability has the general one.
+    const off = key === 'retail' ? 'Grocery billing is not switched on for this shop.' : 'This feature is not in your plan. Ask your provider to switch it on.';
+    expect(await screen.findByText(off, {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByText(`Allowed content ${key}`)).not.toBeInTheDocument();
 
     cleanup();
