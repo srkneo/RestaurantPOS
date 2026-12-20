@@ -66,13 +66,28 @@ export function billTotals(lines, discount) {
 }
 
 // Change from cash, or the problem with the amounts (UPI never more than the bill).
-export function paymentCheck(total, cashText, upiText) {
+// RTL08e: khataText is the part put on the chosen customer's khata, up to what they can still take (available).
+export function paymentCheck(total, cashText, upiText, khataText = '', available = 0) {
   const cash = String(cashText ?? '').trim() === '' ? 0 : Number(cashText);
   const upi = String(upiText ?? '').trim() === '' ? 0 : Number(upiText);
-  if (!Number.isFinite(cash) || !Number.isFinite(upi) || cash < 0 || upi < 0) return { problem: 'retail.billing.badAmount' };
+  const khata = String(khataText ?? '').trim() === '' ? 0 : Number(khataText);
+  if (!Number.isFinite(cash) || !Number.isFinite(upi) || !Number.isFinite(khata) || cash < 0 || upi < 0 || khata < 0) return { problem: 'retail.billing.badAmount' };
+  if (money2(khata) !== khata) return { problem: 'retail.billing.badAmount' };
   if (upi > total) return { problem: 'retail.billing.upiTooMuch' };
-  if (cash + upi < total) return { problem: 'retail.billing.short', short: money2(total - cash - upi) };
-  return { cash, upi, change: money2(cash + upi - total) };
+  if (khata > 0 && khata > money2(total - upi)) return { problem: 'retail.billing.khataTooMuch' };
+  if (khata > available) return { problem: 'retail.billing.khataLimit', short: available };
+  if (cash + upi + khata < total) return { problem: 'retail.billing.short', short: money2(total - cash - upi - khata) };
+  const paid = { cash, upi, change: money2(cash + upi + khata - total) };
+  return khata > 0 ? { cash, upi, khata, change: paid.change } : paid;
+}
+
+// What is left of the bill after cash and UPI, as much as the customer can still take on khata.
+export function restOnKhata(total, cashText, upiText, available) {
+  const read = (text) => {
+    const n = Number(String(text ?? '').trim() || 0);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
+  return money2(Math.max(0, Math.min(available, total - read(cashText) - read(upiText))));
 }
 
 // Sent in the order they were scanned (the screen shows the newest on top), so the printed bill reads in scan order.

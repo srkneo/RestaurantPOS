@@ -26,6 +26,8 @@ RTL08 returns screen: Menu & stock > Returns finds a paid bill by its number, ta
 
 RTL08 khata screen: Grocery billing > Khata lists credit customers with what each owes and can still take; the owner adds customers and limits, and anyone at the counter can take a payment in cash or UPI.
 
+RTL08 khata at the counter: the pay dialog lets the cashier put the rest of a bill on a khata customer, within their limit; the printed bill shows it.
+
 RTL06 outlet type "Grocery store or supermarket" (key grocery): grocery billing, simple counter, shifts and expenses; full price Rs 500 a month or Rs 5,000 a year; opens the grocery counter after sign-in. Self-signup still makes a restaurant; choosing the type at signup and grocery demo data come later.
 
 ## 1. Fast checkout (phase 6)

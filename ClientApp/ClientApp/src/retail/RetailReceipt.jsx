@@ -59,6 +59,7 @@ export default function RetailReceipt({ bill, store }) {
         <div className="retail-receipt-net"><dt>{t('retail.receipt.net')}</dt><dd>{formatMoney(bill.total)}</dd></div>
         {Number(bill.cash) > 0 && <div><dt>{t('retail.receipt.cash')}</dt><dd>{formatMoney(bill.cash)}</dd></div>}
         {Number(bill.upi) > 0 && <div><dt>{t('retail.receipt.upi')}</dt><dd>{formatMoney(bill.upi)}</dd></div>}
+        {Number(bill.khata) > 0 && <div><dt>{t('retail.receipt.khata')}</dt><dd>{formatMoney(bill.khata)}</dd></div>}
         {Number(bill.change) > 0 && <div><dt>{t('retail.receipt.change')}</dt><dd>{formatMoney(bill.change)}</dd></div>}
       </dl>
 

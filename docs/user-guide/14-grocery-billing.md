@@ -124,3 +124,7 @@ limit, the most the customer can owe at one time (up to ₹1,00,000).
   cashier can do this too.
 - Press **Open** to see every bill, payment and return on a customer's khata.
 - To stop someone buying on khata, press **Edit** and untick **Can buy on khata**. What they owe stays on the list.
+
+At the counter, after **Take payment**, pick the customer under **Khata customer** (shown only once you have khata
+customers). Type what they pay now in cash or UPI and press **Rest on khata**; the rest of the bill goes on their khata,
+never past what they can still take. The printed bill shows the amount on khata.
