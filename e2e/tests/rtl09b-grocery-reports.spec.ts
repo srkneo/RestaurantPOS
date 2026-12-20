@@ -32,8 +32,8 @@ test('RTL09b owner sees grocery reports for today and downloads the GST CSV', as
   await expect(page.getByTestId('retail-report-stock-selling')).toContainText('₹');
 
   // An end date before the start is refused on the screen and by the server (negative).
-  await page.getByLabel('From').fill('2099-01-02');
-  await page.getByLabel('To').fill('2099-01-01');
+  await page.getByLabel('From', { exact: true }).fill('2099-01-02');
+  await page.getByLabel('To', { exact: true }).fill('2099-01-01');
   await page.getByRole('button', { name: 'Show' }).click();
   await expect(page.getByRole('alert')).toContainText('The end date is before the start date.');
   const refused = await api.get('/api/retail/reports/sales?from=2099-01-02&to=2099-01-01');

@@ -90,7 +90,7 @@ export default function RetailReportsPage() {
   }, []);
 
   useEffect(() => {
-    load(null);
+    void load(null);
     fetch('/api/retail/reports/stock-value')
       .then((res) => (res?.ok ? res.json() : null))
       .then((data) => setStock(data))
@@ -100,14 +100,14 @@ export default function RetailReportsPage() {
   const pick = (kind) => {
     const r = quickRange(kind, businessToday);
     setRange(r);
-    load(r);
+    void load(r);
   };
 
   const report = state.report;
   return (
     <main className="pos-page">
       <div className="pos-page-head"><h1>{t('retail.reports.title')}</h1></div>
-      <form className="d-flex flex-wrap align-items-end gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); load(range); }}>
+      <form className="d-flex flex-wrap align-items-end gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); void load(range); }}>
         <div>
           <label htmlFor="retail-reports-from" className="form-label">{t('retail.reports.from')}</label>
           <input id="retail-reports-from" type="date" className="form-control" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
