@@ -59,6 +59,51 @@ async function postJson(url, body) {
   return { res, data };
 }
 
+// BILLUI3 (Mahesh, 20 Dec 2026): show the real items total above discounts, Buy 1 Get 1, charges and GST so Bill total sits at the bottom of the breakdown.
+function BillSummary({ bill, due, t }) {
+  const itemsTotal = Number(bill.itemsTotal ?? 0);
+  const bogoVal = Number(bill.buyOneGetOneValue ?? 0);
+  const discVal = Number(bill.discount ?? 0);
+  const packVal = Number(bill.packingCharge ?? 0);
+  const delVal = Number(bill.deliveryCharge ?? 0);
+  const taxVal = Math.round((Number(bill.cgst ?? 0) + Number(bill.sgst ?? 0)) * 100) / 100;
+  const roundVal = Number(bill.roundOff ?? 0);
+  const showGst = !bill.pricesIncludeTax && taxVal > 0;
+  const hasBreakdown = itemsTotal > 0 && (bogoVal > 0 || discVal > 0 || packVal > 0 || delVal > 0 || showGst);
+  const roundText = roundVal > 0 ? `+${formatMoney(roundVal)}` : `-${formatMoney(Math.abs(roundVal))}`;
+  return (
+    <div className="pos-bill-summary">
+      {hasBreakdown && (
+        <div data-testid="bill-items-total-line"><span>{t('bill.itemsTotal')}</span><span>{formatMoney(itemsTotal)}</span></div>
+      )}
+      {bogoVal > 0 && (
+        <div data-testid="bill-bogo-line"><span>{t('bogo.line')}</span><span>-{formatMoney(bogoVal)}</span></div>
+      )}
+      {discVal > 0 && (
+        <div data-testid="bill-discount-line"><span>{discountLabel(bill, t, 'bill.discountGiven')}</span><span>-{formatMoney(discVal)}</span></div>
+      )}
+      {packVal > 0 && (
+        <div data-testid="bill-packing-line"><span>{t('print.chargePacking')}</span><span>{formatMoney(packVal)}</span></div>
+      )}
+      {delVal > 0 && (
+        <div data-testid="bill-delivery-line"><span>{t('print.chargeDelivery')}</span><span>{formatMoney(delVal)}</span></div>
+      )}
+      {showGst && (
+        <div data-testid="bill-gst-line"><span>{t('bill.gst')}</span><span>{formatMoney(taxVal)}</span></div>
+      )}
+      {hasBreakdown && roundVal !== 0 && (
+        <div data-testid="bill-roundoff-line"><span>{t('print.roundOff')}</span><span>{roundText}</span></div>
+      )}
+      <div data-testid="bill-total-line"><span>{t('bill.total')}</span><strong>{formatMoney(bill.total)}</strong></div>
+      {Number(bill.complimentaryValue) > 0 && (
+        <div data-testid="bill-comp-line"><span>{t('bill.complimentaryLine', { amount: formatMoney(bill.complimentaryValue), reason: bill.complimentaryReason ?? '' })}</span><span /></div>
+      )}
+      <div><span>{t('bill.paidSoFar')}</span><span>{formatMoney(bill.amountPaid)}</span></div>
+      <div><span>{t('bill.due')}</span><strong>{formatMoney(due)}</strong></div>
+    </div>
+  );
+}
+
 // Bill for one order: make it (with an optional discount), take cash / UPI (split allowed), print, void.
 export default function BillDialog({ orderId, onClose, onChanged }) {
   const t = useT();
@@ -677,20 +722,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
         {stage === 'pay' && bill && (
           <>
-            <div className="pos-bill-summary">
-              <div><span>{t('bill.total')}</span><strong>{formatMoney(bill.total)}</strong></div>
-              {Number(bill.buyOneGetOneValue) > 0 && (
-                <div data-testid="bill-bogo-line"><span>{t('bogo.line')}</span><span>-{formatMoney(bill.buyOneGetOneValue)}</span></div>
-              )}
-              {Number(bill.discount) > 0 && <div data-testid="bill-discount-line"><span>{discountLabel(bill, t, 'bill.discountGiven')}</span><span>{formatMoney(bill.discount)}</span></div>}
-              {Number(bill.packingCharge) > 0 && <div data-testid="bill-packing-line"><span>{t('print.chargePacking')}</span><span>{formatMoney(bill.packingCharge)}</span></div>}
-              {Number(bill.deliveryCharge) > 0 && <div data-testid="bill-delivery-line"><span>{t('print.chargeDelivery')}</span><span>{formatMoney(bill.deliveryCharge)}</span></div>}
-              {Number(bill.complimentaryValue) > 0 && (
-                <div data-testid="bill-comp-line"><span>{t('bill.complimentaryLine', { amount: formatMoney(bill.complimentaryValue), reason: bill.complimentaryReason ?? '' })}</span><span /></div>
-              )}
-              <div><span>{t('bill.paidSoFar')}</span><span>{formatMoney(bill.amountPaid)}</span></div>
-              <div><span>{t('bill.due')}</span><strong>{formatMoney(due)}</strong></div>
-            </div>
+            <BillSummary bill={bill} due={due} t={t} />
 
             {(bill.payments ?? []).length > 0 && (
               <ul className="pos-bill-payments">

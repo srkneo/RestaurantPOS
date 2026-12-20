@@ -1480,6 +1480,8 @@
   "bill.badDiscount": "સાચું ડિસ્કાઉન્ટ લખો.",
   "bill.mixedGst": "GST બહારની વાનગીઓ (જેમ કે દારૂ) બીજી વાનગીઓ સાથે GST બિલ પર ન આવી શકે. તેમને અલગ બિલ પર બિલ કરો.",
   "bill.make": "બિલ બનાવો",
+  "bill.itemsTotal": "વસ્તુઓનું કુલ",
+  "bill.gst": "GST",
   "bill.total": "બિલ કુલ",
   "bill.discountGiven": "આપેલ ડિસ્કાઉન્ટ",
   "bill.paidSoFar": "ચૂકવ્યા",
