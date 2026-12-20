@@ -90,6 +90,8 @@
 .pos-line-name { font-weight: 600; }
 .pos-line-options { font-size: 14px; color: var(--pos-muted); }
 .pos-line-price { font-size: 14px; color: var(--pos-muted); }
+.pos-line-bogo { font-size: 12px; font-weight: 600; color: var(--pos-accent); }
+.pos-bogo-total { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--pos-accent); padding: 4px 0; }
 .pos-qty-btn {
   width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px;
   border: 1px solid var(--pos-border-strong); background: var(--pos-surface); color: var(--pos-text); font-size: 22px; font-weight: 600;

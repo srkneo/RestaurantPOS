@@ -74,7 +74,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [comping, setComping] = useState(false);
   // BOGO1b: free pieces on the order (0 hides the Buy 1 Get 1 button) and whether it is pressed for this bill.
   const [bogoFree, setBogoFree] = useState(0);
-  const [bogoOn, setBogoOn] = useState(false);
+  const [bogoOn, setBogoOn] = useState(true);
   const [bill, setBill] = useState(null);
   const [upiReady, setUpiReady] = useState(false);
   const [smallChangeLimit, setSmallChangeLimit] = useState(5);
@@ -199,7 +199,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
         }
         setBogoFree(free);
         setDiscountCats(cats);
-        if (free === 0) setBogoOn(false);
+        setBogoOn(free > 0);
         setStage('create');
       } else if (billRes.ok) {
         showBill(await billRes.json());
@@ -313,7 +313,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
       }
     }
     if (discountPin && pin.trim()) body = { ...body, approverPin: pin.trim() };
-    if (bogoOn && bogoFree > 0) body = { ...body, applyBuyOneGetOne: true };
+    if (bogoFree > 0) body = { ...body, applyBuyOneGetOne: bogoOn };
     // CHG1b: an empty field keeps the outlet's usual charge; 0 removes it from this bill.
     const chargeFields = [];
     if (orderType === 'Takeaway' || orderType === 'Delivery') chargeFields.push(['packingCharge', packingCharge, 500]);

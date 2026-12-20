@@ -106,27 +106,26 @@ describe('Buy 1 Get 1 in the bill window', () => {
     expect(calls.find((c) => c.key === 'POST /api/orders/3/bill').body).toEqual({});
   });
 
-  it('shows the free count, sends the offer when pressed, and shows the bill line', async () => {
+  it('starts on automatically, sends true without clicking, and shows the bill line', async () => {
     const calls = mockApi([pizza(2), pizza(3, 11)]);
     renderDialog();
     const button = await screen.findByTestId('bill-bogo');
     expect(button).toHaveTextContent('Buy 1 Get 1 (2 free)');
-    expect(button).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(button);
     expect(button).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Make bill' }));
     expect(await screen.findByTestId('bill-bogo-line')).toHaveTextContent('-₹200.00');
     expect(calls.find((c) => c.key === 'POST /api/orders/3/bill').body).toEqual({ applyBuyOneGetOne: true });
   });
 
-  it('sends nothing when pressed twice (taken off again)', async () => {
+  it('sends false when turned off before making the bill', async () => {
     const calls = mockApi([pizza(2)]);
     renderDialog();
     const button = await screen.findByTestId('bill-bogo');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(button);
-    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Make bill' }));
     await waitFor(() => expect(calls.some((c) => c.key === 'POST /api/orders/3/bill')).toBe(true));
-    expect(calls.find((c) => c.key === 'POST /api/orders/3/bill').body).toEqual({});
+    expect(calls.find((c) => c.key === 'POST /api/orders/3/bill').body).toEqual({ applyBuyOneGetOne: false });
   });
 });
