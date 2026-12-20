@@ -71,8 +71,23 @@ function BillSummary({ bill, due, t }) {
   const showGst = !bill.pricesIncludeTax && taxVal > 0;
   const hasBreakdown = itemsTotal > 0 && (bogoVal > 0 || discVal > 0 || packVal > 0 || delVal > 0 || showGst);
   const roundText = roundVal > 0 ? `+${formatMoney(roundVal)}` : `-${formatMoney(Math.abs(roundVal))}`;
+  const itemLines = (bill.lines ?? []).filter((l) => !l.chargeKind);
   return (
-    <div className="pos-bill-summary">
+    <>
+      {itemLines.length > 0 && (
+        <ul className="pos-bill-items" data-testid="bill-items-list">
+          {itemLines.map((l, idx) => (
+            <li key={l.id ?? `${l.itemName}-${idx}`}>
+              <span className="pos-bill-item-name">
+                {l.itemName} <span className="text-muted">× {l.quantity}</span>
+                {l.complimentary && <span className="badge text-bg-light border ms-1">{t('bill.freeItem')}</span>}
+              </span>
+              <span className="pos-bill-item-amount">{formatMoney(l.amount)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="pos-bill-summary">
       {hasBreakdown && (
         <div data-testid="bill-items-total-line"><span>{t('bill.itemsTotal')}</span><span>{formatMoney(itemsTotal)}</span></div>
       )}
@@ -100,7 +115,8 @@ function BillSummary({ bill, due, t }) {
       )}
       <div><span>{t('bill.paidSoFar')}</span><span>{formatMoney(bill.amountPaid)}</span></div>
       <div><span>{t('bill.due')}</span><strong>{formatMoney(due)}</strong></div>
-    </div>
+      </div>
+    </>
   );
 }
 
