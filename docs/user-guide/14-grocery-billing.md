@@ -99,3 +99,16 @@ When goods arrive, open **Menu & stock > Supplier bills** (owner or manager) and
 The stock comes in, and each product takes the new cost price and MRP. If the new MRP is lower than the selling price,
 the selling price comes down to the MRP. The same bill number from the same supplier can't be saved twice; press
 **Open** in the list to see a bill you saved.
+
+## Returns
+
+When a customer brings goods back, open **Menu & stock > Returns** (owner or manager) and press **Take a return**.
+
+1. Type the bill number from the top of the receipt and press **Find bill**.
+2. Type how much of each product came back. A line that has all come back already shows **All back**.
+3. Write the reason, for example damaged or wrong item, and choose how the money goes back: **Cash**, **UPI** (only
+   when the bill was paid by UPI) or **Off the khata** (only for a khata bill).
+4. Press **Save return**. The screen tells you how much to give back.
+
+The stock comes back in. The money is what the customer paid for those items after any bill discount, so it can be a
+little less than the price on the pack. The same goods can't come back twice.
