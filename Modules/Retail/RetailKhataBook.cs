@@ -52,7 +52,7 @@ namespace POSSystem.Retail
             new(c.Id, c.Name, c.Phone, c.CreditLimit, c.IsActive, c.Note, balance, Math.Max(0m, c.CreditLimit - balance));
 
         // Called from the counter before a bill is paid with part on khata. The amount must fit what is left of the bill
-        // after UPI (cash can give change, khata can't) and the customer's credit limit.
+        // after UPI and the customer's credit limit. A bill with a khata part gives no change (FIX04, checked in RetailSales).
         public static async Task<(RetailCustomer? Customer, string? Problem)> CheckBillAsync(AppDbContext db, int? customerId, decimal amount, decimal room)
         {
             if (customerId is not { } id) return (null, "Pick the customer whose khata this bill goes on.");
