@@ -206,7 +206,7 @@ export default function TableViewPage() {
           {groups.map((g) => (
             <section key={g.name || '-'} className="tv-section" aria-label={g.name || t('tableView.otherTables')}>
               {named && <h2>{g.name || t('tableView.otherTables')}</h2>}
-              <div className="pos-table-tiles">{g.tables.map(tile)}</div>
+              <div className="pos-table-tiles tv-tiles">{g.tables.map(tile)}</div>
             </section>
           ))}
         </>

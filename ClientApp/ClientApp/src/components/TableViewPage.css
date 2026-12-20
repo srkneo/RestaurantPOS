@@ -9,8 +9,10 @@
 .tv-tile-minutes { font-size: 0.8rem; font-weight: 500; opacity: 0.85; }
 .tv-tile-number { font-size: 1.25rem; }
 .tv-tile-amount { font-size: 0.9rem; }
-.tv-tile-icons { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
-.tv-icon-btn { min-width: 40px; min-height: 36px; }
+/* TVUI1 (Mahesh, 20 Dec 2026): widen table view tiles so all 3 action icons fit inside their own column with no overlap. */
+.tv-tiles { grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 12px; }
+.tv-tile-icons { display: flex; justify-content: center; gap: 6px; margin-top: 6px; width: 100%; }
+.tv-icon-btn { flex: 1 1 0; min-width: 0; max-width: 44px; min-height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .tv-order-lines { list-style: none; padding: 0; margin: 0; }
 .tv-order-lines li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
 .tv-order-total { display: flex; justify-content: space-between; font-weight: 700; }
