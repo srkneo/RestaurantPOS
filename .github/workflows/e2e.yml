@@ -10,14 +10,15 @@ permissions:
 jobs:
   e2e-shard:
     runs-on: ubuntu-latest
-    # CI2 (Mahesh, 10 Dec 2026): the tests run on 2 machines at the same time (about half the test time).
+    # CI2 (Mahesh, 10 Dec 2026): the tests run on several machines at the same time.
+    # 8CI01 (Mahesh, 17 Dec 2026): 4 machines instead of 2 (about a quarter of the test time each).
     # Generous total, but every step has its own limit so a stuck step stops early (Mahesh, 8 Dec 2026).
     # PR #379: setup took ~22 min and the old 25 min total cancelled passing tests.
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - name: Start the stack
@@ -46,7 +47,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         timeout-minutes: 15
         working-directory: e2e
-      - run: npx playwright test --shard=${{ matrix.shard }}/2
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
         timeout-minutes: 20
         working-directory: e2e
         env:
