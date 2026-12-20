@@ -6,7 +6,7 @@ import FormDialog from '../ui/FormDialog';
 import { send } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
-import { addLine, billTotals, isLoose, lineTotal, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines } from './retailBill';
+import { addLine, billTotals, isLoose, lineTotal, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines, restOnKhata } from './retailBill';
 import './retail.css';
 
 // RTL04 (Mahesh, 15 Dec 2026): the grocery counter. The cashier scans (a USB or Bluetooth scanner types the code and
@@ -31,6 +31,10 @@ export default function RetailBillingPage() {
   const [payOpen, setPayOpen] = useState(false);
   const [cash, setCash] = useState('');
   const [upi, setUpi] = useState('');
+  // RTL08e: khata customers, read when the pay dialog opens; an empty list means khata is off for this shop.
+  const [khataCustomers, setKhataCustomers] = useState([]);
+  const [customerId, setCustomerId] = useState('');
+  const [khata, setKhata] = useState('');
   const [payError, setPayError] = useState('');
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState(null);
@@ -197,11 +201,18 @@ export default function RetailBillingPage() {
   const openPay = () => {
     setCash('');
     setUpi('');
+    setKhata('');
+    setCustomerId('');
     setPayError('');
     setPayOpen(true);
+    fetch('/api/retail/khata/customers')
+      .then((res) => (res?.ok ? res.json() : []))
+      .then((list) => setKhataCustomers(Array.isArray(list) ? list : []))
+      .catch(() => setKhataCustomers([]));
   };
 
-  const check = paymentCheck(totals.total, cash, upi);
+  const khataCustomer = khataCustomers.find((c) => String(c.id) === customerId) ?? null;
+  const check = paymentCheck(totals.total, cash, upi, khataCustomer ? khata : '', khataCustomer ? khataCustomer.available : 0);
   const checkText = check.problem ? t(check.problem, { amount: formatMoney(check.short ?? 0) }) : t('retail.billing.changeIs', { amount: formatMoney(check.change) });
 
   const pay = async () => {
@@ -211,7 +222,8 @@ export default function RetailBillingPage() {
     }
     setBusy(true);
     try {
-      const res = await send('/api/retail/sales', 'POST', body({ cash: check.cash, upi: check.upi }));
+      const paid = { cash: check.cash, upi: check.upi };
+      const res = await send('/api/retail/sales', 'POST', body(check.khata ? { ...paid, khata: check.khata, customerId: khataCustomer.id } : paid));
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setPayError((data && data.message) || t('common.error'));
@@ -396,6 +408,24 @@ export default function RetailBillingPage() {
             <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(totals.total)); setCash(''); }}>{t('retail.billing.allUpi')}</button>
           </div>
         </div>
+        {khataCustomers.length > 0 && (
+          <div className="row g-3 mt-0">
+            <div className="col-6">
+              <label htmlFor="retail-khata-customer" className="form-label">{t('retail.billing.khataCustomer')}</label>
+              <select id="retail-khata-customer" className="form-select" value={customerId} onChange={(e) => { setCustomerId(e.target.value); setKhata(''); }}>
+                <option value="">{t('retail.billing.noKhata')}</option>
+                {khataCustomers.map((c) => <option key={c.id} value={String(c.id)}>{t('retail.billing.khataOption', { name: c.name, amount: formatMoney(c.available) })}</option>)}
+              </select>
+            </div>
+            {khataCustomer && (
+              <div className="col-6">
+                <label htmlFor="retail-khata-amount" className="form-label">{t('retail.billing.khataAmount')}</label>
+                <input id="retail-khata-amount" className="form-control" inputMode="decimal" value={khata} onChange={(e) => setKhata(e.target.value)} />
+                <button type="button" className="btn btn-link px-0" onClick={() => setKhata(String(restOnKhata(totals.total, cash, upi, khataCustomer.available)))}>{t('retail.billing.restOnKhata')}</button>
+              </div>
+            )}
+          </div>
+        )}
         <p className="mt-2 mb-0" data-testid="retail-pay-check">{checkText}</p>
       </FormDialog>
 
