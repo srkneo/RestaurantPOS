@@ -145,7 +145,7 @@ describe('Grocery stock page', () => {
     mockApi({
       'GET /api/retail/stock': () => [200, [RICE]],
       'GET /api/retail/stock/5/moves': () => [200, [
-        { id: 31, kind: 'count', quantity: -2, note: 'shelf 3', createdAt: '2026-12-15T06:00:00', createdBy: 'owner' },
+        { id: 31, kind: 'count', quantity: -2, note: 'shelf 3', createdAt: '2026-12-15T06:00:00', createdBy: 'u-71', by: 'Asha Patel' },
         { id: 30, kind: 'purchase', quantity: 24, note: null, createdAt: '2026-12-14T06:00:00', createdBy: 'owner' },
       ]],
     });
@@ -155,6 +155,10 @@ describe('Grocery stock page', () => {
     expect(count).toHaveTextContent('Stock count');
     expect(count).toHaveTextContent('-2');
     expect(count).toHaveTextContent('shelf 3');
+    // FIX03: the person's name, not the user id; a move with no name keeps what the server sent.
+    expect(count).toHaveTextContent('Asha Patel');
+    expect(count).not.toHaveTextContent('u-71');
+    expect(screen.getByTestId('retail-move-30')).toHaveTextContent('owner');
     expect(screen.getByTestId('retail-move-30')).toHaveTextContent('Supplier bill');
     expect(screen.getByTestId('retail-move-30')).toHaveTextContent('+24');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
