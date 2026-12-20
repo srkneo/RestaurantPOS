@@ -7,7 +7,7 @@ namespace POSSystem.Retail
     public record RetailPricedItem(RetailProduct Product, decimal Quantity);
 
     public record RetailBillLineDto(int ProductId, string Name, string? LocalName, string? Hsn, decimal GstRate, string Unit, decimal Quantity,
-        decimal Mrp, decimal Price, decimal Total, decimal Saving);
+        decimal Mrp, decimal Price, decimal Total, decimal Saving, string? OfferName = null, decimal OfferSaving = 0m);
 
     public record RetailHsnRowDto(string Hsn, decimal GstRate, decimal Taxable, decimal Cgst, decimal Sgst);
 
@@ -30,9 +30,13 @@ namespace POSSystem.Retail
         }
 
         // Prices the items and fills the sale's totals and lines (a held sale's old lines are replaced).
-        public static void Fill(RetailSale sale, IReadOnlyList<RetailPricedItem> items, RetailDiscount? discount)
+        // RTL11a: the offer on a product (by product id) comes off its line first; the bill discount is then shared over what is left.
+        public static void Fill(RetailSale sale, IReadOnlyList<RetailPricedItem> items, RetailDiscount? discount,
+            IReadOnlyDictionary<int, RetailOffer>? offers = null)
         {
-            var totals = items.Select(i => Money(i.Product.SellingPrice * i.Quantity)).ToList();
+            var offerOf = items.Select(i => offers != null && offers.TryGetValue(i.Product.Id, out var o) ? o : null).ToList();
+            var savings = items.Select((i, n) => RetailOffers.SavingOf(offerOf[n], i.Product.SellingPrice, i.Quantity)).ToList();
+            var totals = items.Select((i, n) => Money(i.Product.SellingPrice * i.Quantity) - savings[n]).ToList();
             var gross = totals.Sum();
             var discountAmount = DiscountOf(gross, discount);
             var left = discountAmount;
@@ -57,6 +61,8 @@ namespace POSSystem.Retail
                     Mrp = product.Mrp,
                     Price = product.SellingPrice,
                     Total = totals[i],
+                    OfferName = savings[i] > 0 ? offerOf[i]!.Name : null,
+                    OfferSaving = savings[i],
                     Taxable = taxable,
                     Tax = net - taxable,
                 });
@@ -85,7 +91,7 @@ namespace POSSystem.Retail
         public static RetailBillDto ToDto(RetailSale sale) => new(
             sale.Id == 0 ? null : sale.Id, sale.Number, sale.Status, sale.HoldName,
             sale.Lines.OrderBy(l => l.Position).Select(l => new RetailBillLineDto(l.RetailProductId, l.Name, l.LocalName, l.Hsn, l.GstRate, l.Unit,
-                l.Quantity, l.Mrp, l.Price, l.Total, Math.Max(0m, Money(l.Mrp * l.Quantity) - l.Total))).ToList(),
+                l.Quantity, l.Mrp, l.Price, l.Total, Math.Max(0m, Money(l.Mrp * l.Quantity) - l.Total), l.OfferName, l.OfferSaving)).ToList(),
             sale.MrpTotal, sale.Gross, sale.DiscountName, sale.Discount, sale.RoundOff, sale.Total, sale.Saving,
             HsnRows(sale.Lines), sale.Cash, sale.Upi, sale.Change, sale.PaidAt, sale.Khata, sale.RetailCustomerId);
     }

@@ -70,7 +70,7 @@ namespace POSSystem.Retail
                 var (items, discount, problem) = await ReadAsync(db, req);
                 if (problem != null) return Problem(problem);
                 var sale = new RetailSale();
-                RetailPricing.Fill(sale, items!, discount);
+                RetailPricing.Fill(sale, items!, discount, await RetailOffers.ActiveAsync(db, items!));
                 return Results.Ok(RetailPricing.ToDto(sale));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("QuoteRetailSale").WithSummary("Price a grocery bill without saving it");
 
@@ -93,7 +93,8 @@ namespace POSSystem.Retail
                     sale = new RetailSale();
                     db.RetailSales.Add(sale);
                 }
-                RetailPricing.Fill(sale, items!, discount);
+                // RTL11a: the offers that are on now, also for a held bill paid later.
+                RetailPricing.Fill(sale, items!, discount, await RetailOffers.ActiveAsync(db, items!));
                 sale.UpdatedAt = DateTime.UtcNow;
 
                 if (req.Hold == true)
