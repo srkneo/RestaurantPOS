@@ -363,7 +363,8 @@
       "ClientApp/ClientApp/src/retail/RetailPurchasesPage.jsx",
       "ClientApp/ClientApp/src/retail/RetailReturnsPage.jsx",
       "ClientApp/ClientApp/src/retail/RetailKhataPage.jsx",
-      "ClientApp/ClientApp/src/retail/RetailReportsPage.jsx"
+      "ClientApp/ClientApp/src/retail/RetailReportsPage.jsx",
+      "ClientApp/ClientApp/src/retail/RetailLabelsPage.jsx"
     ],
     "keywords": [
       "grocery", "kirana", "supermarket", "d-mart", "retail", "barcode", "scan", "ean", "mrp", "hsn", "product", "short code"
