@@ -191,7 +191,10 @@ namespace RestaurantPOS.Tests
             await AddProduct(As(f, "admin", other.ToString()), Product("Lifebuoy 100g", Soap));
             rows = await Waiting(f);
             Assert.Equal(2, rows.GetArrayLength());
-            Assert.Contains(rows.EnumerateArray(), r => r.GetProperty("fromShop").GetString() == "Patel Kirana");
+            // FIX02: the newest row comes first.
+            Assert.Equal("Patel Kirana", rows[0].GetProperty("fromShop").GetString());
+            Assert.Equal("Lifebuoy 100g", rows[0].GetProperty("name").GetString());
+            Assert.Equal("Lifebuoy Soap 100 g", rows[1].GetProperty("name").GetString());
 
             Assert.Equal(HttpStatusCode.BadRequest, (await Platform(f).GetAsync("/api/catalog/suggestions?status=maybe")).StatusCode);
         }
@@ -203,7 +206,8 @@ namespace RestaurantPOS.Tests
             var other = AddTenant(f, "Patel Kirana");
             await AddProduct(As(f, "admin"), Product("Lifebuoy Soap 100 g", Soap));
             await AddProduct(As(f, "admin", other.ToString()), Product("Lifebuoy 100g", Soap));
-            var first = (await Waiting(f)).EnumerateArray().First().GetProperty("id").GetInt32();
+            // FIX02: the list is newest first, so pick the first shop's row by its name.
+            var first = (await Waiting(f)).EnumerateArray().Single(r => r.GetProperty("name").GetString() == "Lifebuoy Soap 100 g").GetProperty("id").GetInt32();
             var platform = Platform(f);
 
             var bad = await Read(await platform.PostAsync($"/api/catalog/suggestions/{first}/approve", Json(new { gstRate = 7m })), HttpStatusCode.BadRequest);
