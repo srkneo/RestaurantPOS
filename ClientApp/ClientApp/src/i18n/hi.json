@@ -1056,6 +1056,8 @@
   "bill.badDiscount": "सही छूट लिखें।",
   "bill.mixedGst": "GST से बाहर के व्यंजन (जैसे शराब) दूसरे व्यंजनों के साथ GST बिल पर नहीं आ सकते। उन्हें अलग बिल पर बिल करें।",
   "bill.make": "बिल बनाएँ",
+  "bill.itemsTotal": "आइटम कुल",
+  "bill.gst": "GST",
   "bill.total": "बिल कुल",
   "bill.discountGiven": "दी गई छूट",
   "bill.paidSoFar": "भुगतान",

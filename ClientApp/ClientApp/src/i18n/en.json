@@ -1480,6 +1480,8 @@
   "bill.badDiscount": "Enter a valid discount.",
   "bill.mixedGst": "Dishes outside GST (such as alcohol) cannot be on a GST bill with other dishes. Bill them on their own bill.",
   "bill.make": "Make bill",
+  "bill.itemsTotal": "Items total",
+  "bill.gst": "GST",
   "bill.total": "Bill total",
   "bill.discountGiven": "Discount given",
   "bill.paidSoFar": "Paid",
