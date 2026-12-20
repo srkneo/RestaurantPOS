@@ -4,8 +4,9 @@ using Xunit;
 
 namespace RestaurantPOS.Tests
 {
-    // CI2 (Mahesh, 10 Dec 2026): E2E tests split over 2 parallel shards; the job named e2e stays as the check
+    // CI2 (Mahesh, 10 Dec 2026): E2E tests split over parallel shards; the job named e2e stays as the check
     // that runner2.ps1 and branch protection wait for, and it fails when any shard failed.
+    // 8CI01 (Mahesh, 17 Dec 2026): 4 shards instead of 2, because the grocery tests made each shard too long.
     public class E2eShardTests
     {
         private static string Workflow()
@@ -20,11 +21,20 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
-        public void CI2_Tests_Run_In_Two_Shards()
+        public void CI01_Tests_Run_In_Four_Shards()
         {
             var w = Workflow();
-            Assert.Contains("shard: [1, 2]", w);
-            Assert.Contains("npx playwright test --shard=${{ matrix.shard }}/2", w);
+            Assert.Contains("shard: [1, 2, 3, 4]", w);
+            Assert.Contains("npx playwright test --shard=${{ matrix.shard }}/4", w);
+        }
+
+        [Fact]
+        public void CI01_Negative_No_Two_Shard_Leftovers()
+        {
+            var w = Workflow();
+            Assert.DoesNotContain("shard: [1, 2]\n", w);
+            Assert.DoesNotContain("--shard=${{ matrix.shard }}/2", w);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(w, @"--shard="));
         }
 
         [Fact]
