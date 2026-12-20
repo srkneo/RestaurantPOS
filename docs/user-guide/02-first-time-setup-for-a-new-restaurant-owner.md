@@ -17,6 +17,11 @@ What it is for: everything printed at the top and bottom of the bill.
 4. Write the **bill header** if you want one (up to 2 lines of 48 characters, printed under the address, e.g. your opening hours or Instagram; a third line or a longer line is refused) and the **receipt footer**, e.g. "Thank you, visit again".
 5. Tap **Save**.
 
+Further down the same Store page are two more parts for the bottom of the bill:
+
+- **Google review QR on bills**: paste your **Google review link** (from Google Maps: open your business, tap **Share** or **Ask for reviews**) and tap **Save link**. Bills then print a QR for guests to review you. Leave it empty for none.
+- **Feedback QR on bills**: switch on **Print a feedback QR on every bill**. It saves at once. Guests scan it and give 1 to 5 stars and a comment (page 8).
+
 ## 2. Billing – Admin ▾ → Billing
 
 What it is for: how bills are calculated and printed.
@@ -51,7 +56,7 @@ What it is for: how your outlet works.
 - **Quantity limit** per line (stops typing 100 by mistake).
 - **Quick amounts for kg (grams)** and **Quick amounts for litre (ml)**: the quick buttons shown in the **How much?** window when an item is sold by weight or volume (up to 8 whole numbers from `1` to `100000`, e.g. `5, 100, 150, 250, 500, 1000`, saved in ascending order; leave blank for `250, 500, 1000`).
 - **Approvals**: the biggest discount a cashier may give without a manager PIN; whether a bill reprint needs a PIN.
-- **Feedback QR on bill** and your **Google review link**.
+- The **Feedback QR** and the **Google review link** are not here: they are on **Admin ▾ → Store** (step 1).
 - **Allow support access**: lets your provider sign in as **Support** to help you (2 hours, a red banner on every screen, payments, refunds, voids and password changes blocked, every change in **Admin ▾ → Activity log**). Untick it to refuse support logins; your provider then sees "This business has turned off support access."
 
 **Open items.** "Highest price of one open item" stops a typing mistake: an open item (a dish typed on the POS with its own name and price) can cost at most this much (₹2000 at first, up to ₹100000).
