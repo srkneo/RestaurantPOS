@@ -18,12 +18,12 @@ test('MENU2 switch menus on the POS and add a dish from each', async ({ browser 
   try {
     const page = await pageAs(browser);
     await page.goto('/pos?type=Takeaway');
-    const select = page.getByLabel('Menu', { exact: true });
-    await select.selectOption(String(lunch.id), { timeout: 5000 });
+    const menuBar = page.getByRole('group', { name: 'Menu', exact: true });
+    await menuBar.getByRole('button', { name: `Lunch ${id}`, exact: true }).click({ timeout: 5000 });
     await expect(page.getByRole('button', { name: `Add ${lassi}` })).toHaveCount(0);
     await addOnPos(page, dal);
 
-    await select.selectOption(String(bar.id));
+    await menuBar.getByRole('button', { name: `Bar ${id}`, exact: true }).click();
     await expect(page.getByRole('button', { name: `Add ${dal}` })).toHaveCount(0);
     await addOnPos(page, lassi);
     await expect(page.getByText('₹180.00').first()).toBeVisible();

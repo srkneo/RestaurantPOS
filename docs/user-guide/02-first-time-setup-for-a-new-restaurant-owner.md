@@ -97,7 +97,7 @@ What it is for: the dishes, prices and categories the POS shows.
 
 ### Several menus (Lunch, Bar, Party)
 
-Under **Menus** on the Menu page tap **Add menu**, give it a name and tick its categories (a category can be in more than one menu). **Turned on** shows it on the POS; **QR guests see this menu** chooses the menu on the table QR. With two or more menus turned on, the POS shows a **Menu** drop-down. **Delete menu** removes only the menu: its categories and dishes stay. No menus means every category, as before.
+Under **Menus** on the Menu page tap **Add menu**, give it a name and tick its categories (a category can be in more than one menu). **Turned on** shows it on the POS; **QR guests see this menu** chooses the menu on the table QR. With two or more menus turned on, the POS shows a **Menu** switcher. **Delete menu** removes only the menu: its categories and dishes stay. No menus means every category, as before.
 
 ## Bakery, dairy and other counters
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nProvider } from '../i18n/I18nContext';
@@ -67,7 +67,7 @@ describe('POS menu drop-down', () => {
       stubPosApi(menus);
       const { container } = renderPos();
       expect(await screen.findByRole('button', { name: 'Add Dal Fry' }, { timeout: 5000 })).toBeInTheDocument();
-      expect(screen.queryByLabelText('Menu')).toBeNull();
+      expect(screen.queryByRole('group', { name: 'Menu' })).toBeNull();
       expect(shown(container)).toEqual(['Dal Fry', 'Paneer Tikka', 'Sweet Lassi']);
       cleanup();
     }
@@ -76,12 +76,15 @@ describe('POS menu drop-down', () => {
   it('switching shows only that menu, and the choice is kept on the device', async () => {
     stubPosApi({ menus: [LUNCH, BAR], defaultMenuId: 5 });
     const { container } = renderPos();
-    const select = await screen.findByLabelText('Menu', {}, { timeout: 5000 });
+    const menuBar = await screen.findByRole('group', { name: 'Menu' }, { timeout: 5000 });
     await waitFor(() => expect(shown(container)).toEqual(['Dal Fry', 'Paneer Tikka']));
+    expect(within(menuBar).getByRole('button', { name: 'Lunch' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(menuBar).getByRole('button', { name: 'Bar' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByRole('button', { name: 'Drinks' })).toBeNull();
 
-    fireEvent.change(select, { target: { value: '6' } });
+    fireEvent.click(within(menuBar).getByRole('button', { name: 'Bar' }));
     await waitFor(() => expect(shown(container)).toEqual(['Paneer Tikka', 'Sweet Lassi']));
+    expect(within(menuBar).getByRole('button', { name: 'Bar' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('button', { name: 'Mains' })).toBeNull();
     expect(localStorage.getItem(MENU_KEY)).toBe('6');
   });
