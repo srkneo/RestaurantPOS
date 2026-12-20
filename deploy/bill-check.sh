@@ -23,13 +23,17 @@ read -r -d '' SQL <<SQL || true
 WITH recent AS (SELECT * FROM "Bills" WHERE "IssuedAt" > now() - interval '${DAYS} days')
 SELECT 'bill total differs from its order lines', COUNT(*) FROM (
   SELECT b."Id" FROM recent b JOIN "OrderItems" oi ON oi."KitchenOrderId" = b."KitchenOrderId"
-  WHERE b."Status" <> 'Void' GROUP BY b."Id", b."ItemsTotal" HAVING b."ItemsTotal" <> SUM(oi."Quantity" * oi."UnitPrice")) x
+  -- BCHK1 (20 Dec 2026): a complimentary dish is 0 on the bill (COMP1/COMP2); each line is rounded to paise like BillCalculator.
+  WHERE b."Status" <> 'Void' GROUP BY b."Id", b."ItemsTotal"
+  HAVING b."ItemsTotal" <> SUM(CASE WHEN oi."Complimentary" THEN 0 ELSE round(oi."Quantity" * oi."UnitPrice", 2) END)) x
 UNION ALL
 SELECT 'bill lines do not add up to the bill', COUNT(*) FROM (
   SELECT b."Id" FROM recent b JOIN "BillLines" l ON l."BillId" = b."Id"
-  GROUP BY b."Id", b."ItemsTotal", b."Cgst", b."Sgst", b."Discount", b."TaxableValue"
-  HAVING b."ItemsTotal" <> SUM(l."Amount") OR b."Cgst" <> SUM(l."Cgst") OR b."Sgst" <> SUM(l."Sgst")
-      OR b."Discount" <> SUM(l."Discount") OR b."TaxableValue" <> SUM(l."TaxableValue")) x
+  GROUP BY b."Id", b."ItemsTotal", b."Cgst", b."Sgst", b."Discount", b."BuyOneGetOneValue", b."TaxableValue"
+  -- BCHK1: packing and delivery charge lines (ChargeKind set, CHG1a) are not items: they count in GST and taxable value only.
+  HAVING b."ItemsTotal" <> COALESCE(SUM(l."Amount") FILTER (WHERE l."ChargeKind" IS NULL), 0) OR b."Cgst" <> SUM(l."Cgst") OR b."Sgst" <> SUM(l."Sgst")
+      -- BCHK1: a line's Discount includes its buy-one-get-one offer (BOGO1a); the bill keeps the offer in BuyOneGetOneValue.
+      OR b."Discount" + b."BuyOneGetOneValue" <> SUM(l."Discount") OR b."TaxableValue" <> SUM(l."TaxableValue")) x
 UNION ALL
 SELECT 'total is not taxable + GST + round-off', COUNT(*) FROM recent
   WHERE "Total" <> "TaxableValue" + "Cgst" + "Sgst" + "RoundOff" OR abs("RoundOff") > 0.50 OR "Total" < 0
@@ -67,10 +71,30 @@ checked="$(echo "$result" | grep '^bills checked|' | cut -d'|' -f2)"
 echo "$(date -u +%FT%TZ) checked ${checked} bills from the last ${DAYS} days"
 
 if [[ -n "$problems" ]]; then
+  # BCHK1b (Mahesh, 20 Dec 2026): name up to 10 bills (business id/invoice number) for each of the two bill checks.
+  read -r -d '' LIST_SQL <<SQL || true
+WITH recent AS (SELECT * FROM "Bills" WHERE "IssuedAt" > now() - interval '${DAYS} days')
+SELECT 'bill total differs from its order lines', string_agg(bill, ' ' ORDER BY bill) FROM (
+  SELECT b."TenantId"::text || '/' || b."InvoiceNumber" AS bill FROM recent b JOIN "OrderItems" oi ON oi."KitchenOrderId" = b."KitchenOrderId"
+  WHERE b."Status" <> 'Void' GROUP BY b."Id", b."TenantId", b."InvoiceNumber", b."ItemsTotal"
+  HAVING b."ItemsTotal" <> SUM(CASE WHEN oi."Complimentary" THEN 0 ELSE round(oi."Quantity" * oi."UnitPrice", 2) END)
+  ORDER BY b."Id" LIMIT 10) x
+UNION ALL
+SELECT 'bill lines do not add up to the bill', string_agg(bill, ' ' ORDER BY bill) FROM (
+  SELECT b."TenantId"::text || '/' || b."InvoiceNumber" AS bill FROM recent b JOIN "BillLines" l ON l."BillId" = b."Id"
+  GROUP BY b."Id", b."TenantId", b."InvoiceNumber", b."ItemsTotal", b."Cgst", b."Sgst", b."Discount", b."BuyOneGetOneValue", b."TaxableValue"
+  HAVING b."ItemsTotal" <> COALESCE(SUM(l."Amount") FILTER (WHERE l."ChargeKind" IS NULL), 0) OR b."Cgst" <> SUM(l."Cgst") OR b."Sgst" <> SUM(l."Sgst")
+      OR b."Discount" + b."BuyOneGetOneValue" <> SUM(l."Discount") OR b."TaxableValue" <> SUM(l."TaxableValue")
+  ORDER BY b."Id" LIMIT 10) x;
+SQL
+  bills="$(docker exec -i -e PGOPTIONS='-c search_path=menu,restaurant,billing,public' "$DB_CONTAINER" psql -U pos -d restaurant_pos -tA -F '|' -c "$LIST_SQL" || true)"
+  listed="$(echo "$bills" | awk -F'|' '$2 != "" { print "• " $1 " (business/bill, first 10): " $2 }')"
   echo "$problems"
+  echo "$listed"
   notify "❌ RestaurantPOS bill check on $(hostname): problems in the last ${DAYS} days (${checked} bills checked)
 ${problems}
-Run loadtest/check.sql on the server to see the bills."
+${listed}
+Run loadtest/check.sql on the server for the full list."
   exit 1
 fi
 echo "bill check passed"
