@@ -112,3 +112,15 @@ When a customer brings goods back, open **Menu & stock > Returns** (owner or man
 
 The stock comes back in. The money is what the customer paid for those items after any bill discount, so it can be a
 little less than the price on the pack. The same goods can't come back twice.
+
+## Khata
+
+Khata is credit for regular customers you trust. It stays off until you add a customer: open **Grocery billing >
+Khata** and press **Add customer** (owner or manager). Type the name, the mobile number if you like, and the credit
+limit, the most the customer can owe at one time (up to ₹1,00,000).
+
+- Only customers on this list can buy on khata, and never past their limit.
+- When a customer pays some back, press **Take payment** on their row, type the amount and choose cash or UPI. A
+  cashier can do this too.
+- Press **Open** to see every bill, payment and return on a customer's khata.
+- To stop someone buying on khata, press **Edit** and untick **Can buy on khata**. What they owe stays on the list.
