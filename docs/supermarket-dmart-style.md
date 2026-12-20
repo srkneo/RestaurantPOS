@@ -32,6 +32,8 @@ RTL09 reports: the owner sees each day's sales, cash and UPI that came in, khata
 
 RTL10 shelf labels: the owner prints price labels for the shelf in two sizes, with the selling price large, the MRP and saving, and the barcode.
 
+RTL11 offers: the owner sets "buy 2 get 1 free" or "3 for ₹100" on a product; the counter takes it off that line by itself, before any bill discount, and the bill shows the offer and the saving.
+
 RTL06 outlet type "Grocery store or supermarket" (key grocery): grocery billing, simple counter, shifts and expenses; full price Rs 500 a month or Rs 5,000 a year; opens the grocery counter after sign-in. Self-signup still makes a restaurant; choosing the type at signup and grocery demo data come later.
 
 ## 1. Fast checkout (phase 6)
