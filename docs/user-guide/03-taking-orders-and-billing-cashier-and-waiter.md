@@ -37,7 +37,7 @@ Every key for every screen (windows, bill window, Orders page, Alt+P / O / K / R
 
 ## Choosing the menu
 
-If your business has two or more menus (for example Lunch and Bar), pick one in the **Menu** drop-down above the categories. Only that menu's dishes show. This till remembers your choice.
+If your business has two or more menus (for example Lunch and Bar), pick one with the **Menu** buttons above the categories. Only that menu's dishes show. This till remembers your choice.
 
 ## Taking a dine-in order
 
