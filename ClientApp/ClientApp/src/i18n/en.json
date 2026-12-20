@@ -212,6 +212,8 @@
   "retail.receipt.taxable": "Taxable",
   "retail.receipt.cgst": "CGST",
   "retail.receipt.sgst": "SGST",
+  "retail.billing.offerLine": "{name}: you save {saving}",
+  "retail.receipt.offer": "Offer {name}: -{amount}",
   "nav.retailOffers": "Offers",
   "retail.offers.title": "Product offers",
   "retail.offers.hint": "Set \"buy 2 get 1 free\" or \"3 for ₹100\" on a product sold by the piece or pack. The counter takes it off the bill by itself.",

@@ -40,6 +40,9 @@ export default function RetailReceipt({ bill, store }) {
               <td>
                 {line.name}
                 {line.localName && <div className="retail-receipt-local">{line.localName}</div>}
+                {Number(line.offerSaving) > 0 && (
+                  <div className="retail-receipt-offer">{t('retail.receipt.offer', { name: line.offerName ?? '', amount: Number(line.offerSaving).toFixed(2) })}</div>
+                )}
               </td>
               <td className="num">{qtyText(line)}</td>
               <td className="num">{Number(line.mrp).toFixed(2)}</td>

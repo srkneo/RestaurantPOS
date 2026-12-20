@@ -7,6 +7,7 @@ import { send } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
 import { addLine, billTotals, isLoose, lineTotal, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines, restOnKhata } from './retailBill';
+import { offersByProduct, withOffers } from './retailOffers';
 import './retail.css';
 
 // RTL04 (Mahesh, 15 Dec 2026): the grocery counter. The cashier scans (a USB or Bluetooth scanner types the code and
@@ -38,9 +39,12 @@ export default function RetailBillingPage() {
   const [payError, setPayError] = useState('');
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  // RTL11c: the offers that are on, by product id. Without them the counter shows full prices; the server prices the bill anyway.
+  const [offers, setOffers] = useState({});
 
   const discount = discounts.find((d) => String(d.id) === discountId) ?? null;
-  const totals = billTotals(lines, discount);
+  const priced = withOffers(lines, offers);
+  const totals = billTotals(priced, discount);
   const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
 
   const refreshHeld = useCallback(async () => {
@@ -65,6 +69,8 @@ export default function RetailBillingPage() {
       if (!discountRes.ok || !storeRes.ok) throw new Error('load');
       setDiscounts(await discountRes.json());
       setStore(await storeRes.json());
+      const offerRes = await fetch('/api/retail/offers').catch(() => null);
+      setOffers(offerRes?.ok ? offersByProduct(await offerRes.json()) : {});
       await refreshHeld();
       setState('ready');
       focusScan();
@@ -328,11 +334,16 @@ export default function RetailBillingPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {lines.map((line) => (
+                  {priced.map((line) => (
                     <tr key={line.productId} data-testid={`retail-line-${line.productId}`}>
                       <td>
                         {line.name}
                         {line.localName && <div className="pos-hint mb-0">{line.localName}</div>}
+                        {line.offerSaving > 0 && (
+                          <div className="retail-offer-tag" data-testid={`retail-offer-tag-${line.productId}`}>
+                            {t('retail.billing.offerLine', { name: line.offerName, saving: formatMoney(line.offerSaving) })}
+                          </div>
+                        )}
                       </td>
                       <td className="num">
                         <input

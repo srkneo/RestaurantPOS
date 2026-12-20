@@ -212,6 +212,8 @@
   "retail.receipt.taxable": "કરપાત્ર",
   "retail.receipt.cgst": "CGST",
   "retail.receipt.sgst": "SGST",
+  "retail.billing.offerLine": "{name}: તમારી બચત {saving}",
+  "retail.receipt.offer": "ઓફર {name}: -{amount}",
   "nav.retailOffers": "ઓફર",
   "retail.offers.title": "સામાન પર ઓફર",
   "retail.offers.hint": "પીસ કે પેકમાં વેચાતા સામાન પર \"2 લો 1 મફત\" કે \"3 ₹100 માં\" રાખો. કાઉન્ટર તેને બિલમાંથી જાતે ઓછું કરે છે.",
