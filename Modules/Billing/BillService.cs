@@ -35,9 +35,9 @@ namespace POSSystem.Billing
         decimal Total, string Status, int Version);
 
     // CHG1a: PackingCharge and DeliveryCharge change (or with 0 remove) the outlet's charge on this one bill.
-    // BOGO1a: ApplyBuyOneGetOne makes half (rounded down) of each marked dish free; a discount then applies to what is left.
+    // BOGO1a/BOGO2: ApplyBuyOneGetOne defaults to on (null/omitted = true) so marked dishes get Buy 1 Get 1 automatically; pass false to skip on one bill.
     public record CreateBillRequest(decimal? DiscountPercent, decimal? DiscountAmount, string? ApproverPin = null,
-        decimal? PackingCharge = null, decimal? DeliveryCharge = null, bool ApplyBuyOneGetOne = false,
+        decimal? PackingCharge = null, decimal? DeliveryCharge = null, bool? ApplyBuyOneGetOne = null,
         int? DiscountCategoryId = null, string? DiscountReason = null, string? CouponCode = null, bool UseGroupDiscount = false);
     public record VoidBillRequest(string? Reason, int Version, string? ApproverPin = null);
     public record BillingSettingsDto(string TaxMode, bool PricesIncludeTax, string BillPrefix, string? UpiId = null, string? UpiName = null,
@@ -156,8 +156,9 @@ namespace POSSystem.Billing
                     taxMode == TaxMode.Regular ? rates.GetValueOrDefault(i.MenuItemId, 5m) : 0m))
                 .ToList();
             var itemsTotal = inputs.Sum(i => BillCalculator.Paise(i.Quantity * i.UnitPrice));
-            // BOGO1a: an owner-set offer, so the cashier limit below only looks at the discount on what is left after it.
-            var offers = request.ApplyBuyOneGetOne ? await BuyOneGetOne.OffersFor(_db, ordered) : new decimal[ordered.Count];
+            // BOGO1a/BOGO2: an owner-set offer (on unless explicitly false), so the cashier limit below only looks at the discount on what is left after it.
+            var applyBogo = request.ApplyBuyOneGetOne ?? true;
+            var offers = applyBogo ? await BuyOneGetOne.OffersFor(_db, ordered) : new decimal[ordered.Count];
             var leftAfterOffers = itemsTotal - offers.Sum();
             // CATD1a: a discount on one category is worked out on that category's value and shared only over its lines.
             var category = await CategoryDiscount.For(_db, request, ordered);
@@ -197,7 +198,7 @@ namespace POSSystem.Billing
                 Sgst = charged.Sgst,
                 RoundOff = charged.RoundOff,
                 Total = charged.Total,
-                BuyOneGetOne = request.ApplyBuyOneGetOne,
+                BuyOneGetOne = applyBogo,
                 BuyOneGetOneValue = totals.OfferTotal,
                 DiscountCategoryId = category?.Id,
                 DiscountCategoryName = category?.Name,

@@ -213,13 +213,16 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
-        public async Task OfferNotAsked_BillIsAsBefore()
+        public async Task OfferDefault_AppliesAutomatically_AndCanBeTurnedOff()
         {
             var s = Build();
+            // BOGO2: omitted applyBuyOneGetOne (e.g. direct KOT & bill / Bill only) still applies the offer automatically.
             var bill = await Bill(s, await Place(s, Pizza(s, 2)), new { });
-            Assert.Equal(0m, D(bill, "buyOneGetOneValue"));
-            Assert.Equal(420m, D(bill, "total"));
+            Assert.Equal(200m, D(bill, "buyOneGetOneValue"));
+            Assert.Equal(210m, D(bill, "total"));
+            // Explicit opt-out skips the offer for that bill.
             var off = await Bill(s, await Place(s, Pizza(s, 2)), new { applyBuyOneGetOne = false });
+            Assert.Equal(0m, D(off, "buyOneGetOneValue"));
             Assert.Equal(420m, D(off, "total"));
         }
 
