@@ -342,6 +342,7 @@
   "retail.billing.restOnKhata": "બાકી ખાતે",
   "retail.billing.khataTooMuch": "ખાતાનો ભાગ UPI પછી બાકી બિલથી વધુ ન હોઈ શકે.",
   "retail.billing.khataLimit": "આ ગ્રાહક ખાતે ફક્ત {amount} વધુ લઈ શકે.",
+  "retail.billing.khataNoChange": "આ બિલનો ભાગ ખાતે છે, તેથી છુટ્ટા પાછા નહીં મળે: રોકડમાં વધુમાં વધુ {amount} લો.",
   "retail.receipt.khata": "ખાતે",
   "nav.retailKhata": "ખાતું",
   "retail.khata.title": "ખાતું",

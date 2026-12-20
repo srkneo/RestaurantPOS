@@ -78,6 +78,8 @@ export function paymentCheck(total, cashText, upiText, khataText = '', available
   if (khata > 0 && khata > money2(total - upi)) return { problem: 'retail.billing.khataTooMuch' };
   if (khata > available) return { problem: 'retail.billing.khataLimit', short: available };
   if (cash + upi + khata < total) return { problem: 'retail.billing.short', short: money2(total - cash - upi - khata) };
+  // FIX04 (Mahesh, 15 Dec 2026): a bill with a khata part gives no change; short is the most cash that can be taken.
+  if (khata > 0 && money2(cash + upi + khata - total) > 0) return { problem: 'retail.billing.khataNoChange', short: money2(Math.max(0, total - upi - khata)) };
   const paid = { cash, upi, change: money2(cash + upi + khata - total) };
   return khata > 0 ? { cash, upi, khata, change: paid.change } : paid;
 }
