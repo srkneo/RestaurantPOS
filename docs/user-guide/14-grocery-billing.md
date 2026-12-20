@@ -143,3 +143,16 @@ and press **Show**, or press **Last 7 days** or **This month**.
 - **Best sellers** and, for more than one day, **Day by day**.
 - **Stock value now**: what the stock on hand is worth at cost price, selling price and MRP. Products without a cost
   price are left out of the cost value; add the cost price when you enter a purchase.
+
+## Shelf labels
+
+Open **Menu & stock > Shelf labels** (owner or manager) to print price labels for the shelf.
+
+1. Type a product name or code and press **Find**, then press **Add** for each product. Press **Add** again for one
+   more label of the same product, or type the number of labels (1 to 50).
+2. Pick **Small (38 × 25 mm)** or **Shelf strip (60 × 30 mm)** under **Label size**.
+3. Press **Print labels**. Up to 200 labels print at a time.
+
+Each label shows the selling price in large letters, the MRP and what the customer saves, "per kg" or "per litre" for
+loose goods, and the product's barcode so it can be scanned off the shelf. After you change a price, print its label
+again.

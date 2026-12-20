@@ -98,6 +98,7 @@ describe('Module registry (M5)', () => {
       '/retail/returns': MENU_ROLES,
       '/retail/khata': POS_ROLES,
       '/retail/reports': MENU_ROLES,
+      '/retail/labels': MENU_ROLES,
     });
   });
 
