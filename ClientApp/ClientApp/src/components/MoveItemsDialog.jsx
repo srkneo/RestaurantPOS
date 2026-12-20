@@ -6,6 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import Icon from '../ui/Icon';
 import { groupTables } from './tableSections';
 import { clampQty, moveBody, moveTargets, roundsOf } from './moveItems';
+import './MoveItemsDialog.css';
 
 // MOVE1b (Mahesh, 13 Dec 2026): move one KOT round or some items of a running table to another table. Running targets get
 // the items as a new round on their token; a free table gets a new token. Tables with a printed or paid bill are not offered.
@@ -49,6 +50,8 @@ export default function MoveItemsDialog({ orderId, onClose, onMoved }) {
 
   const fromTable = order?.table?.tableNumber ?? '';
   const choices = moveTargets(tables, order?.tableId);
+  const groups = groupTables(choices);
+  const named = groups.some((g) => g.name);
   const rounds = roundsOf(order);
 
   const submit = async (e) => {
@@ -77,7 +80,7 @@ export default function MoveItemsDialog({ orderId, onClose, onMoved }) {
 
   return (
     <div className="pos-overlay" role="presentation" onClick={onClose}>
-      <form className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="move-items-title"
+      <form className="pos-dialog pos-move-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="move-items-title"
         onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <DialogHeader id="move-items-title" onClose={onClose} title={t('move.title', { number: fromTable })} />
         {state === 'loading' && <StateMessage kind="loading" />}
@@ -92,15 +95,17 @@ export default function MoveItemsDialog({ orderId, onClose, onMoved }) {
             </div>
 
             {mode === 'round' && (
-              <fieldset className="d-flex flex-column gap-1">
+              <fieldset className="pos-move-rounds">
                 {rounds.map((r) => (
-                  <label key={r.round} className="form-check">
+                  <label key={r.round} className={`pos-move-round${round === r.round ? ' selected' : ''}`}>
                     <input type="radio" className="form-check-input" name="move-round" checked={round === r.round}
                       onChange={() => setRound(r.round)} data-testid={`move-round-${r.round}`} />
-                    <span className="form-check-label">{t('move.round', { round: r.round, count: r.count })}</span>
-                    <ul className="small text-muted mb-0">
-                      {(order.items ?? []).filter((i) => (i.round ?? 1) === r.round).map((i) => <li key={i.id}>{`${i.quantity} x ${i.itemName}`}</li>)}
-                    </ul>
+                    <div className="pos-move-round-body">
+                      <span className="fw-semibold">{t('move.round', { round: r.round, count: r.count })}</span>
+                      <ul className="small text-muted pos-move-round-items">
+                        {(order.items ?? []).filter((i) => (i.round ?? 1) === r.round).map((i) => <li key={i.id}>{`${i.quantity} x ${i.itemName}`}</li>)}
+                      </ul>
+                    </div>
                   </label>
                 ))}
               </fieldset>
@@ -122,13 +127,13 @@ export default function MoveItemsDialog({ orderId, onClose, onMoved }) {
             <div>
               <div className="form-label">{t('move.toTable')}</div>
               {choices.length === 0 && <div className="text-muted">{t('move.noTables')}</div>}
-              {groupTables(choices).map((g) => (
-                <section key={g.name || '-'} aria-label={g.name || t('tableView.otherTables')}>
-                  {g.name && <h3 className="h6 mt-2">{g.name}</h3>}
-                  <div className="pos-table-tiles">
+              {groups.map((g) => (
+                <section key={g.name || '-'} className="pos-move-section" aria-label={g.name || t('tableView.otherTables')}>
+                  {named && <h3 className="pos-move-section-title">{g.name || t('tableView.otherTables')}</h3>}
+                  <div className="pos-move-tiles">
                     {g.tables.map((tb) => (
                       <button key={tb.id} type="button" data-testid={`move-table-${tb.id}`} aria-pressed={target === tb.id}
-                        className={`pos-table-tile pos-tile-${(tb.status ?? 'Free').toLowerCase()}${target === tb.id ? ' active' : ''}`}
+                        className={`pos-table-tile pos-move-tile pos-tile-${(tb.status ?? 'Free').toLowerCase()}${target === tb.id ? ' active' : ''}`}
                         onClick={() => setTarget(tb.id)}>
                         <span className="pos-tile-number">{tb.tableNumber}</span>
                         {tb.status === 'Occupied' && <span className="small">{t('move.running')}</span>}

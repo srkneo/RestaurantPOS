@@ -1,0 +1,15 @@
+/* MOVEUI1 (Mahesh, 20 Dec 2026): tidy layout for the Move items dialog — clean round cards, clear floor headings
+   (including Other tables), and compact centered table tiles that sit in even rows. */
+.pos-move-dialog { width: min(100%, 480px); max-height: calc(100vh - 32px); overflow-y: auto; }
+.pos-move-rounds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pos-move-round { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--pos-border); border-radius: 10px; background: var(--pos-bg); cursor: pointer; }
+.pos-move-round.selected { border-color: var(--pos-accent); background: #E6F6EE; }
+.pos-move-round .form-check-input { margin: 3px 0 0; float: none; flex-shrink: 0; }
+.pos-move-round-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pos-move-round-items { margin: 2px 0 0; padding-left: 16px; }
+.pos-move-section { margin-top: 12px; }
+.pos-move-section:first-of-type { margin-top: 4px; }
+.pos-move-section-title { font-size: 0.85rem; font-weight: 600; color: var(--pos-muted); margin: 0 0 8px; }
+.pos-move-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.pos-move-tile { min-height: 56px; justify-content: center; padding: 8px 6px; }
+.pos-move-tile .pos-tile-number { font-size: 22px; }
