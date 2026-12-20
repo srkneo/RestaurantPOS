@@ -101,6 +101,7 @@ export const MODULES = [
       { path: '/retail/khata', roles: POS_ROLES, label: 'nav.retailKhata', load: () => import('../retail/RetailKhataPage') },
       { path: '/retail/reports', roles: MENU_ROLES, label: 'nav.retailReports', load: () => import('../retail/RetailReportsPage') },
       { path: '/retail/labels', roles: MENU_ROLES, label: 'nav.retailLabels', load: () => import('../retail/RetailLabelsPage') },
+      { path: '/retail/offers', roles: MENU_ROLES, label: 'nav.retailOffers', load: () => import('../retail/RetailOffersPage') },
     ],
   },
 ];
