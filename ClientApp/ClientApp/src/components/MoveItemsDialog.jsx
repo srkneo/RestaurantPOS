@@ -112,16 +112,28 @@ export default function MoveItemsDialog({ orderId, onClose, onMoved }) {
             )}
 
             {mode === 'items' && (
-              <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
-                {(order.items ?? []).map((i) => (
-                  <li key={i.id} className="d-flex align-items-center gap-2">
-                    <input type="number" className="form-control form-control-sm" style={{ width: '5rem' }} min={0} max={i.quantity}
-                      inputMode="numeric" aria-label={t('move.qty', { name: i.itemName })} data-testid={`move-qty-${i.id}`}
-                      value={qty[i.id] ?? 0} onChange={(e) => setQty((q) => ({ ...q, [i.id]: clampQty(e.target.value, i.quantity) }))} />
-                    <span>{`/ ${i.quantity} x ${i.itemName}`}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="d-flex flex-column gap-2">
+                <div className="d-flex gap-2">
+                  <button type="button" className="btn btn-outline-primary btn-sm" data-testid="move-select-all"
+                    onClick={() => setQty(Object.fromEntries((order.items ?? []).map((i) => [i.id, i.quantity])))}>
+                    {t('move.selectAll')}
+                  </button>
+                  <button type="button" className="btn btn-outline-secondary btn-sm" data-testid="move-clear-all"
+                    disabled={!Object.values(qty).some((v) => v > 0)} onClick={() => setQty({})}>
+                    {t('move.clearAll')}
+                  </button>
+                </div>
+                <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
+                  {(order.items ?? []).map((i) => (
+                    <li key={i.id} className="d-flex align-items-center gap-2">
+                      <input type="number" className="form-control form-control-sm" style={{ width: '5rem' }} min={0} max={i.quantity}
+                        inputMode="numeric" aria-label={t('move.qty', { name: i.itemName })} data-testid={`move-qty-${i.id}`}
+                        value={qty[i.id] ?? 0} onChange={(e) => setQty((q) => ({ ...q, [i.id]: clampQty(e.target.value, i.quantity) }))} />
+                      <span>{`/ ${i.quantity} x ${i.itemName}`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             <div>

@@ -725,6 +725,8 @@
   "move.title": "टेबल {number} से आइटम दूसरी टेबल पर",
   "move.byRound": "पूरा KOT राउंड",
   "move.byItems": "कुछ आइटम",
+  "move.selectAll": "सब चुनें",
+  "move.clearAll": "साफ़ करें",
   "move.round": "राउंड {round} ({count} आइटम)",
   "move.qty": "कितने {name} भेजने हैं",
   "move.toTable": "किस टेबल पर",

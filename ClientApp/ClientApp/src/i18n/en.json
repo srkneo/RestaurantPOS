@@ -725,6 +725,8 @@
   "move.title": "Move items from table {number}",
   "move.byRound": "A KOT round",
   "move.byItems": "Some items",
+  "move.selectAll": "Select all",
+  "move.clearAll": "Clear",
   "move.round": "Round {round} ({count} items)",
   "move.qty": "How many {name} to move",
   "move.toTable": "To table",
