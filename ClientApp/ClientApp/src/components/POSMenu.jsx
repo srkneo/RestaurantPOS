@@ -9,6 +9,7 @@ import DialogHeader from '../ui/DialogHeader';
 import BillDialog from './BillDialog';
 import MoveItemsDialog from './MoveItemsDialog';
 import ItemOptionsDialog from './ItemOptionsDialog';
+import { bogoCartOffers } from './buyOneGetOne';
 import StateMessage from '../ui/StateMessage';
 import Icon from '../ui/Icon';
 import { formatMoney, minutesSince, newClientId } from '../ui/format';
@@ -653,7 +654,9 @@ const POSMenu = () => {
   const qtyOf = (id) => cart.filter((l) => l.id === id).reduce((sum, l) => sum + l.quantity, 0);
   const itemCount = cart.reduce((sum, l) => sum + l.quantity, 0);
   const orderPanel = useRef(null);
-  const total = cart.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  const bogoOffers = useMemo(() => bogoCartOffers(cart, menuItems), [cart, menuItems]);
+  const grossTotal = cart.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  const total = Math.max(0, Math.round((grossTotal - bogoOffers.totalDiscount) * 100) / 100);
   const tableNumber = tables.find((tb) => String(tb.id) === selectedTable)?.tableNumber;
   const orderLabel = orderType === 'Delivery'
     ? (customerName.trim() ? t('pos.deliveryName', { name: customerName.trim() }) : t('pos.delivery'))
@@ -999,13 +1002,26 @@ const POSMenu = () => {
           {cart.length === 0 ? (
             <p className="pos-empty-cart">{t('pos.emptyCart')}</p>
           ) : (
-            cart.map((l) => (
+            cart.map((l) => {
+              const bogoOffer = bogoOffers.lineOffers.get(l.key);
+              const lineAmount = bogoOffer ? Math.max(0, l.price * l.quantity - bogoOffer.amount) : l.price * l.quantity;
+              return (
               <div key={l.key} className={`pos-line-wrap${selectedLine === l.key ? ' pos-line-selected' : ''}`} aria-current={selectedLine === l.key ? 'true' : undefined}>
                 <div className="pos-line">
                   <div className="pos-line-info">
                     <div className="pos-line-name">{l.name}</div>
                     {l.options && <div className="pos-line-options">{l.options}</div>}
-                    <div className="pos-line-price">{formatMoney(l.price * l.quantity)}</div>
+                    <div className="pos-line-price">
+                      {formatMoney(lineAmount)}
+                      {bogoOffer && (
+                        <>
+                          {' '}
+                          <span className="pos-line-bogo" data-testid="pos-line-bogo">
+                            {t('bogo.cartFree', { count: bogoOffer.freeCount, amount: formatMoney(bogoOffer.amount) })}
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
                   <button type="button" className="pos-qty-btn" aria-label={t('pos.oneLess', { name: l.name })} onClick={() => changeQty(l, -1)}>−</button>
                   {qtyEdit?.key === l.key ? (
@@ -1034,9 +1050,16 @@ const POSMenu = () => {
                   </button>
                 )}
               </div>
-            ))
+              );
+            })
           )}
         </div>
+        {bogoOffers.totalDiscount > 0 && (
+          <div className="pos-bogo-total" data-testid="pos-bogo-line">
+            <span>{t('bogo.line')}</span>
+            <span>-{formatMoney(bogoOffers.totalDiscount)}</span>
+          </div>
+        )}
         <div className="pos-total">
           <span className="fw-semibold">{t('pos.total', { count: itemCount })}</span>
           <span className="pos-total-amount">{formatMoney(total)}</span>

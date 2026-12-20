@@ -14,6 +14,8 @@ test('BOGO1 two marked pizzas billed with one free', async ({ page }) => {
   await page.goto('/pos?type=Takeaway');
   await addOnPos(page, pizza);
   await addOnPos(page, pizza);
+  // BOGO2: the POS cart applies Buy 1 Get 1 automatically before placing the order.
+  await expect(page.getByTestId('pos-bogo-line')).toContainText('200');
   await page.getByLabel('Customer name').fill(`Bogo Ravi ${id}`);
   const [placed] = await Promise.all([
     page.waitForResponse((r) => new URL(r.url()).pathname === '/api/orders' && r.request().method() === 'POST'),
@@ -27,7 +29,6 @@ test('BOGO1 two marked pizzas billed with one free', async ({ page }) => {
   await page.getByRole('button', { name: 'Bill & pay' }).click();
   const bogo = page.getByTestId('bill-bogo');
   await expect(bogo).toContainText('1 free');
-  await bogo.click();
   await expect(bogo).toHaveAttribute('aria-pressed', 'true');
 
   const [made] = await Promise.all([

@@ -155,7 +155,7 @@ In the bill window choose **Percent off** or **Rupees off** and type the discoun
 
 ## Buy 1 Get 1
 
-When the order has a dish the owner marked **Buy 1 Get 1**, the bill window shows a **Buy 1 Get 1 (N free)** button before **Make bill**. Press it (it turns green) and then **Make bill**. The bill, the print and the WhatsApp bill show "Buy 1 Get 1: -₹X". Half of each marked dish of the same size, rounded down, is free; extras stay charged. A discount you give as well comes off what is left. The offer is the owner's, so it needs no manager PIN. More items added to the same unpaid bill keep the offer. Press the button again before **Make bill** to leave the offer out.
+When the order has a dish the owner marked **Buy 1 Get 1**, the POS cart shows the free piece and lower total right away, and direct **KOT & bill** / **Bill only** apply the offer automatically. In the bill window, **Buy 1 Get 1 (N free)** starts selected (green) before **Make bill**. Press it once before **Make bill** only if you want to leave the offer out for that bill. The bill, the print and the WhatsApp bill show "Buy 1 Get 1: -₹X". Half of each marked dish of the same size, rounded down, is free; extras stay charged. A discount you give as well comes off what is left. The offer is the owner's, so it needs no manager PIN. More items added to the same unpaid bill apply the offer too.
 
 ## Complimentary (free) dishes
 
