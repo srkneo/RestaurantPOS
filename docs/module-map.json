@@ -325,7 +325,8 @@
       "/api/retail/stock",
       "/api/retail/purchases",
       "/api/retail/returns",
-      "/api/retail/khata"
+      "/api/retail/khata",
+      "/api/retail/reports"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
@@ -351,7 +352,8 @@
       "RestaurantPOS.Tests/RetailReturnTests.cs",
       "RestaurantPOS.Tests/RetailReturnPostgresTests.cs",
       "RestaurantPOS.Tests/RetailKhataTests.cs",
-      "RestaurantPOS.Tests/RetailKhataPostgresTests.cs"
+      "RestaurantPOS.Tests/RetailKhataPostgresTests.cs",
+      "RestaurantPOS.Tests/RetailReportTests.cs"
     ],
     "frontend": [
       "ClientApp/ClientApp/src/retail/RetailProductsPage.jsx",
