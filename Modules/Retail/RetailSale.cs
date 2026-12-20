@@ -49,7 +49,10 @@ namespace POSSystem.Retail
         public decimal Quantity { get; set; }
         public decimal Mrp { get; set; }
         public decimal Price { get; set; }
+        // RTL11a: Total is price x quantity less the line's offer (OfferSaving), before the bill discount.
         public decimal Total { get; set; }
+        [MaxLength(60)] public string? OfferName { get; set; }
+        public decimal OfferSaving { get; set; }
         // After the bill discount: the value without GST and the GST in it.
         public decimal Taxable { get; set; }
         public decimal Tax { get; set; }

@@ -16,6 +16,7 @@ namespace POSSystem.Retail
             app.MapRetailReturnEndpoints();
             app.MapRetailKhataEndpoints();
             app.MapRetailReportEndpoints();
+            app.MapRetailOfferEndpoints();
             return app;
         }
     }

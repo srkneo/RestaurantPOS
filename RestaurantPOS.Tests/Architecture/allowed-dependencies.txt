@@ -110,6 +110,10 @@ uses Core -> Retail AppDbContext.RetailReturns.cs RetailSale
 uses Core -> Retail AppDbContext.RetailKhata.cs RetailCustomer
 uses Core -> Retail AppDbContext.RetailKhata.cs RetailKhataEntry
 uses Core -> Retail AppDbContext.RetailKhata.cs RetailSale
+uses Core -> Retail AppDbContext.RetailOffers.cs RetailOffer
+uses Core -> Retail AppDbContext.RetailOffers.cs RetailOffers
+uses Core -> Retail AppDbContext.RetailOffers.cs RetailProduct
+uses Core -> Retail AppDbContext.RetailOffers.cs RetailSaleLine
 uses Core -> Billing AppDbContext.Audit.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs Bill
 uses Core -> Billing AppDbContext.Billing.cs BillCounter
