@@ -35,7 +35,7 @@ From **Reports ▾ → Day report (Z report)** or from Day close: the end-of-day
 
 What it is for: what guests think.
 
-- If **Feedback QR on bill** is on, every bill has a QR. Guests scan it and give 1–5 stars and a comment.
+- If the feedback QR is on (**Admin ▾ → Store**, part **Feedback QR on bills**), every bill has a QR. Guests scan it and give 1–5 stars and a comment.
 - The Feedback page lists them with filters by stars; the average shows on reports and the day summary.
 - Happy guests (4–5 stars) are shown your **Google review** link if you set one.
 
