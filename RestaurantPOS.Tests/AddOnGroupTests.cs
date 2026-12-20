@@ -350,7 +350,7 @@ namespace RestaurantPOS.Tests
             var s = Build();
             using var f = s.Factory;
             var before = await BillLine(s, await Place(s, new { menuItemId = s.PizzaId, quantity = 1, variantId = s.Large, addOnIds = new[] { s.Cheese } }));
-            Assert.Equal("Pizza (Large) + Extra cheese", before.GetProperty("itemName").GetString());
+            Assert.Equal("Pizza (Large) + Extra cheese (+30.00)", before.GetProperty("itemName").GetString());
             Assert.Equal(380m, before.GetProperty("unitPrice").GetDecimal());
             Assert.Equal(0, (await PosItem(s, "Garlic bread")).GetProperty("groups").GetArrayLength());
             Assert.Equal(1, (await PosItem(s, "Pizza")).GetProperty("addOns").GetArrayLength());
@@ -361,7 +361,7 @@ namespace RestaurantPOS.Tests
             {
                 menuItemId = s.PizzaId, quantity = 1, variantId = s.Large, addOnIds = new[] { s.Cheese }, choiceIds = new[] { ChoiceId(crust, "Thin") }
             }));
-            Assert.Equal("Pizza (Large) + Extra cheese, Crust: Thin", mixed.GetProperty("itemName").GetString());
+            Assert.Equal("Pizza (Large) + Extra cheese (+30.00), Crust: Thin", mixed.GetProperty("itemName").GetString());
             Assert.Equal(380m, mixed.GetProperty("unitPrice").GetDecimal());
 
             // A plain dish orders as before.
