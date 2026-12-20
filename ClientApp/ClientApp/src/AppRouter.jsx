@@ -134,6 +134,7 @@ function AppHeader() {
           can(MENU_ROLES) && { to: '/reports/day', label: t('nav.dayReport') },
           can(MENU_ROLES) && { to: '/admin/reports', label: t('nav.reports') },
           can(MENU_ROLES) && { to: '/admin/analysis', label: t('nav.analysis') },
+          navItem('/retail/reports', can, t),
           navItem('/admin/feedback', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.admin')} icon="gear" items={adminMenuItems(user.roles, t, licenceRequired)} />
