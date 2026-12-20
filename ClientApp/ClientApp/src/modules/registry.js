@@ -97,6 +97,7 @@ export const MODULES = [
       { path: '/retail/discounts', roles: MENU_ROLES, label: 'nav.retailDiscounts', load: () => import('../retail/RetailDiscountsPage') },
       { path: '/retail/stock', roles: MENU_ROLES, label: 'nav.retailStock', load: () => import('../retail/RetailStockPage') },
       { path: '/retail/purchases', roles: MENU_ROLES, label: 'nav.retailPurchases', load: () => import('../retail/RetailPurchasesPage') },
+      { path: '/retail/returns', roles: MENU_ROLES, label: 'nav.retailReturns', load: () => import('../retail/RetailReturnsPage') },
     ],
   },
 ];
