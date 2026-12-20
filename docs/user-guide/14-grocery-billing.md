@@ -88,7 +88,8 @@ Open **Menu & stock > Offers** (owner or manager) and press **Add offer**.
 
 A product can have one offer on at a time. To end an offer, press **Change** and untick **Offer is on**; old bills keep
 the offer's name. At the counter the offer comes off the bill by itself, before any shop discount, and only whole
-pieces count: with "buy 2 get 1", the customer must take 3 to get one free.
+pieces count: with "buy 2 get 1", the customer must take 3 to get one free. The counter shows the offer under the product as soon as
+there are enough pieces, and the printed bill shows the offer and its saving under that line.
 
 ## Grocery stock
 
