@@ -19,6 +19,8 @@
 .retail-receipt-table th { border-bottom: 1px dashed #000; font-weight: 700; text-align: left; }
 .retail-receipt-table .num { text-align: right; white-space: nowrap; }
 .retail-receipt-local { font-size: 11px; }
+.retail-receipt-offer { font-size: 11px; font-style: italic; }
+.retail-offer-tag { font-size: 0.8rem; font-weight: 600; color: var(--bs-success, #1e7d43); }
 .retail-receipt-totals { margin: 1mm 0; border-top: 1px dashed #000; }
 .retail-receipt-totals > div { display: flex; justify-content: space-between; }
 .retail-receipt-totals dd { margin: 0; }

@@ -37,8 +37,9 @@ export function addLine(lines, product, quantity = 1) {
   }, ...lines];
 }
 
+// RTL11c: less the line's offer saving when the counter has worked one out (withOffers in retailOffers.js).
 export function lineTotal(line) {
-  return money2(line.price * line.quantity);
+  return money2(money2(line.price * line.quantity) - Number(line.offerSaving ?? 0));
 }
 
 export function discountOf(gross, discount) {

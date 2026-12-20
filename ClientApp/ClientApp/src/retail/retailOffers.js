@@ -21,6 +21,13 @@ export function offerSaving(offer, price, quantity) {
   return 0;
 }
 
+// RTL11c: the cart lines with their offer worked out, for the counter's live total and the offer shown on each line.
+export const withOffers = (lines, byProduct) => lines.map((l) => {
+  const offer = byProduct?.[l.productId] ?? null;
+  const saving = offerSaving(offer, l.price, l.quantity);
+  return saving > 0 ? { ...l, offerName: offer.name, offerSaving: saving } : { ...l, offerName: null, offerSaving: 0 };
+});
+
 // The offers that are on, by product id (the counter reads /api/retail/offers once).
 export const offersByProduct = (offers) => {
   const map = {};

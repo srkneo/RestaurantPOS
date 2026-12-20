@@ -212,6 +212,8 @@
   "retail.receipt.taxable": "कर योग्य",
   "retail.receipt.cgst": "CGST",
   "retail.receipt.sgst": "SGST",
+  "retail.billing.offerLine": "{name}: आपकी बचत {saving}",
+  "retail.receipt.offer": "ऑफ़र {name}: -{amount}",
   "nav.retailOffers": "ऑफ़र",
   "retail.offers.title": "सामान पर ऑफ़र",
   "retail.offers.hint": "पीस या पैक में बिकने वाले सामान पर \"2 खरीदो 1 मुफ़्त\" या \"3 ₹100 में\" रखें। काउंटर इसे बिल से अपने आप घटा देता है।",
