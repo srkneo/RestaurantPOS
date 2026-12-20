@@ -128,3 +128,18 @@ limit, the most the customer can owe at one time (up to ₹1,00,000).
 At the counter, after **Take payment**, pick the customer under **Khata customer** (shown only once you have khata
 customers). Type what they pay now in cash or UPI and press **Rest on khata**; the rest of the bill goes on their khata,
 never past what they can still take. The printed bill shows the amount on khata.
+
+## Reports
+
+Open **Reports > Grocery reports** (owner or manager). It shows today first; pick other days with **From** and **To**
+and press **Show**, or press **Last 7 days** or **This month**.
+
+- **Sales**: the number of bills, what was billed, the discount given, what customers saved on MRP, returns and net
+  sales.
+- **Money in**: the cash that should be in the drawer and the UPI that came in, with khata given, khata paid back and
+  money given back for returns.
+- **GST**: GST by rate and by HSN, with returns taken off on the day they were made. Press **Download GST (CSV)** to
+  give the HSN summary to your accountant.
+- **Best sellers** and, for more than one day, **Day by day**.
+- **Stock value now**: what the stock on hand is worth at cost price, selling price and MRP. Products without a cost
+  price are left out of the cost value; add the cost price when you enter a purchase.
