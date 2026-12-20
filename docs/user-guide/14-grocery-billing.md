@@ -144,7 +144,8 @@ limit, the most the customer can owe at one time (up to ₹1,00,000).
 
 At the counter, after **Take payment**, pick the customer under **Khata customer** (shown only once you have khata
 customers). Type what they pay now in cash or UPI and press **Rest on khata**; the rest of the bill goes on their khata,
-never past what they can still take. The printed bill shows the amount on khata.
+never past what they can still take. The printed bill shows the amount on khata. When part of a bill is on khata there is
+no change: take at most the part not on khata in cash.
 
 ## Reports
 

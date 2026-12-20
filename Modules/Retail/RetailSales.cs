@@ -123,6 +123,10 @@ namespace POSSystem.Retail
                     customer = found;
                 }
                 if (cash + upi + khata < sale.Total) return Problem($"₹{sale.Total - cash - upi - khata:0.00} more is needed to pay this bill.");
+                // FIX04 (Mahesh, 15 Dec 2026): a bill with a khata part gives no change. Cash can't be more than what is
+                // left after UPI and khata, so the khata never holds money the customer took back in hand.
+                if (khata > 0 && cash + upi + khata > sale.Total)
+                    return Problem($"Part of this bill is on khata, so there is no change: take at most ₹{Math.Max(0m, sale.Total - upi - khata):0.00} in cash.");
                 sale.Cash = RetailPricing.Money(cash);
                 sale.Upi = RetailPricing.Money(upi);
                 sale.Khata = customer == null ? 0m : khata;

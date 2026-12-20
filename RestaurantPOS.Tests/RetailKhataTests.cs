@@ -143,6 +143,11 @@ namespace RestaurantPOS.Tests
             Assert.Equal("The khata amount can't be more than what is left of the bill after UPI.", await Refused(await cashier.PostAsync("/api/retail/sales", Json(Bill(soap, ramesh, 0m, 100m, 150m)))));
             Assert.Equal("Use at most 2 decimals in the khata amount.", await Refused(await cashier.PostAsync("/api/retail/sales", Json(Bill(soap, ramesh, 100m, 0m, 99.999m)))));
             Assert.Equal("₹50.00 more is needed to pay this bill.", await Refused(await cashier.PostAsync("/api/retail/sales", Json(Bill(soap, ramesh, 50m, 0m, 100m)))));
+            // FIX04: with part of the bill on khata there is no change (negative).
+            Assert.Equal("Part of this bill is on khata, so there is no change: take at most ₹100.00 in cash.",
+                await Refused(await cashier.PostAsync("/api/retail/sales", Json(Bill(soap, ramesh, 150m, 0m, 100m)))));
+            Assert.Equal("Part of this bill is on khata, so there is no change: take at most ₹70.00 in cash.",
+                await Refused(await cashier.PostAsync("/api/retail/sales", Json(Bill(soap, ramesh, 71m, 30m, 100m)))));
 
             await Read(await owner.PutAsync($"/api/retail/khata/customers/{ramesh}", Json(new { name = "Ramesh Patel", creditLimit = 1000m, isActive = false })));
             Assert.Equal("This customer can't buy on khata. Ask the owner.", await Refused(await cashier.PostAsync("/api/retail/sales", Json(Bill(soap, ramesh, 100m, 0m, 100m)))));
