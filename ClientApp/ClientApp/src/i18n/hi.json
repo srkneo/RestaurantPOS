@@ -1058,6 +1058,7 @@
   "bill.make": "बिल बनाएँ",
   "bill.itemsTotal": "आइटम कुल",
   "bill.gst": "GST",
+  "bill.freeItem": "मुफ़्त",
   "bill.total": "बिल कुल",
   "bill.discountGiven": "दी गई छूट",
   "bill.paidSoFar": "भुगतान",

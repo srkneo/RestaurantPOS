@@ -1482,6 +1482,7 @@
   "bill.make": "Make bill",
   "bill.itemsTotal": "Items total",
   "bill.gst": "GST",
+  "bill.freeItem": "Free",
   "bill.total": "Bill total",
   "bill.discountGiven": "Discount given",
   "bill.paidSoFar": "Paid",
