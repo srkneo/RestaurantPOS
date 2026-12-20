@@ -899,6 +899,7 @@
   "login.error": "Invalid email or password",
   "common.loading": "Loading...",
   "capability.off": "This feature is not in your plan. Ask your provider to switch it on.",
+  "capability.offRetail": "Grocery billing is not switched on for this shop.",
   "common.retry": "Try again",
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
