@@ -171,7 +171,7 @@ namespace POSSystem.Menu
             // ADD1: choices from the dish's add-on groups, checked against each group's rule and priced for the chosen size.
             var pick = MenuAddOnGroups.Pick(line.ChoiceIds, item, variant, groups);
             var optionParts = new List<string>();
-            if (extras.Count > 0) optionParts.Add(string.Join(", ", extras.Select(a => a.Name)));
+            if (extras.Count > 0) optionParts.Add(string.Join(", ", extras.Select(ExtraText)));
             if (pick.Text != null) optionParts.Add(pick.Text);
             var optionText = optionParts.Count > 0 ? string.Join(", ", optionParts) : null;
             if (optionText != null && optionText.Length > 500) optionText = optionText[..499] + "…";
@@ -190,6 +190,10 @@ namespace POSSystem.Menu
                 ChoiceIds = pick.Ids.Count > 0 ? string.Join(",", pick.Ids) : null
             };
         }
+
+        // OPTPRICE1 (Mahesh, 20 Dec 2026): include each paid extra's price so bills show "+ Extra cheese (+30.00)".
+        private static string ExtraText(ItemAddOn a) =>
+            a.Price > 0m ? $"{a.Name} (+{a.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)})" : a.Name;
 
         public const decimal MaxMeasure = 100m;
 

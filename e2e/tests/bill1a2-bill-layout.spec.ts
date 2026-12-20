@@ -32,7 +32,7 @@ test('BILL1a2 printed bill shows cashier, Total qty, the add-on under the dish a
   await page.goto(`/print/bill/${bill.id}`);
   let receipt = page.getByTestId('bill-receipt');
   await expect(receipt.getByText(`Bill1a2 Pizza ${id}`, { exact: true })).toBeVisible();
-  await expect(receipt.getByText('+ Extra cheese', { exact: true })).toBeVisible();
+  await expect(receipt.getByText('+ Extra cheese (+30.00)', { exact: true })).toBeVisible();
   await expect(receipt.getByText('Total qty: 3', { exact: true })).toBeVisible();
   if (bill.cashierName) await expect(receipt.getByText(bill.cashierName, { exact: true })).toBeVisible();
   // Negative: a takeaway has no waiter, an unpaid bill has no Paid by line, no discount means no You saved.

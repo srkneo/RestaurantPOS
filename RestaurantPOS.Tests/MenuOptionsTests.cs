@@ -124,7 +124,7 @@ namespace RestaurantPOS.Tests
 
             var bill = await Read(await As(f, "cashier").PostAsync($"/api/orders/{orderId}/bill", Json(new { })));
             var line = bill.GetProperty("lines")[0];
-            Assert.Equal("Pizza (Large) + Extra cheese, Olives", line.GetProperty("itemName").GetString());
+            Assert.Equal("Pizza (Large) + Extra cheese (+30.00), Olives (+20.00)", line.GetProperty("itemName").GetString());
             Assert.Equal(400m, line.GetProperty("unitPrice").GetDecimal());
             Assert.Equal(800m, bill.GetProperty("total").GetDecimal());
         }
