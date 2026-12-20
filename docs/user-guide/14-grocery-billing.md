@@ -100,7 +100,7 @@ supplier bill brings them in. The top shows what your stock is worth at cost pri
 - **Damage**: type how many are damaged or expired and say why. They leave the stock.
 - **Reorder level**: the product shows **Low** at or below this number. Leave it empty for no alert. Tick **Only low stock**
   to see what to order.
-- **Moves**: every sale, supplier bill, count and damage behind the stock, newest first.
+- **Moves**: every sale, supplier bill, count and damage behind the stock, newest first, and who made it.
 
 Kg and litre take up to 3 decimals; pieces and packs are whole numbers. Stock below 0 shows in red: count that product.
 

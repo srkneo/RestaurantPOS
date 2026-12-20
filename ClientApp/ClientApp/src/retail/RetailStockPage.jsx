@@ -248,7 +248,7 @@ export default function RetailStockPage() {
                     <td>{t(`retail.stock.kind.${m.kind}`)}</td>
                     <td className={`text-end${Number(m.quantity) < 0 ? ' text-danger' : ''}`}>{signed(m.quantity, moves.row.unit)}</td>
                     <td>{m.note}</td>
-                    <td>{m.createdBy}</td>
+                    <td>{m.by ?? m.createdBy}</td>
                   </tr>
                 ))}
               </tbody>
