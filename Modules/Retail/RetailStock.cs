@@ -14,8 +14,9 @@ namespace POSSystem.Retail
     public record RetailStockRowDto(int ProductId, string Name, string? LocalName, string Unit, decimal OnHand, decimal? ReorderLevel,
         bool Low, decimal? CostPrice, decimal StockValue);
 
+    // FIX03: By is the person's display name, or their email when they have none; CreatedBy stays the user id.
     public record RetailStockMoveDto(int Id, string Kind, decimal Quantity, int? RetailSaleId, int? RetailPurchaseId, string? Note,
-        DateTime CreatedAt, string? CreatedBy);
+        DateTime CreatedAt, string? CreatedBy, string? By = null);
 
     public record RetailStockCountRequest(decimal? Counted, string? Note);
 
@@ -105,6 +106,12 @@ namespace POSSystem.Retail
                     .OrderByDescending(m => m.Id).Take(MovesShown)
                     .Select(m => new RetailStockMoveDto(m.Id, m.Kind, m.Quantity, m.RetailSaleId, m.RetailPurchaseId, m.Note, m.CreatedAt, m.CreatedBy))
                     .ToListAsync();
+                // FIX03 (Mahesh, 15 Dec 2026): name the person behind each move. The ids come from this outlet's own moves.
+                var ids = moves.Where(m => !string.IsNullOrEmpty(m.CreatedBy)).Select(m => m.CreatedBy!).Distinct().ToList();
+                var people = await db.Users.IgnoreQueryFilters().AsNoTracking().Where(u => ids.Contains(u.Id))
+                    .Select(u => new { u.Id, u.DisplayName, u.Email }).ToListAsync();
+                var names = people.ToDictionary(p => p.Id, p => string.IsNullOrWhiteSpace(p.DisplayName) ? p.Email : p.DisplayName!.Trim());
+                moves = moves.Select(m => m with { By = m.CreatedBy == null ? null : names.GetValueOrDefault(m.CreatedBy) }).ToList();
                 return Results.Ok(moves);
             }).WithName("ListRetailStockMoves").WithSummary("The latest stock moves of one grocery product, newest first");
 
