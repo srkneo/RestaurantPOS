@@ -1352,7 +1352,7 @@ Do not test these until they are merged. Add their test cases when they land.
 - Stock expiry and batches (EXP1)
 - Quick bill pay and typing a quantity on the POS (BILL2, BQTY1)
 - KOT format upgrade (KOT2), UPI QR improvements (UPI2)
-- Retail: MRP checks, barcodes, grocery and supermarket checkout (phase 5 onwards)
+- Retail: MRP checks, barcodes, grocery and supermarket checkout (RTL01 to RTL11c): test cases are in [grocery-manual-test-plan.md](grocery-manual-test-plan.md)
 - Online ordering, Swiggy/Zomato and ONDC (AGG1, ONL1–ONL5)
 
 ## Appendix B: sources checked
