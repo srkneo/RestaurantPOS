@@ -5,7 +5,7 @@ Every pull request and every push to master runs these checks on GitHub. The run
 | Check | Workflow | What it finds |
 | --- | --- | --- |
 | build-test | `.github/workflows/ci.yml` | Server build, xUnit tests (in 8 rounds, see below), screens build and Vitest tests, vulnerable NuGet/npm packages |
-| e2e | `.github/workflows/e2e.yml` | Playwright tests against the full app in Docker (every step has its own time limit) |
+| e2e | `.github/workflows/e2e.yml` | Playwright tests against the full app in Docker, split over 4 parallel shards (8CI01; every step has its own time limit) |
 | CodeQL | GitHub code scanning | Security bugs in C#, JavaScript and workflows |
 | secrets | gitleaks | Passwords or keys committed by mistake |
 | zap | OWASP ZAP baseline | Missing security headers on the running app |
