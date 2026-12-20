@@ -84,8 +84,10 @@ namespace POSSystem.Retail
             {
                 var wanted = Clean(status)?.ToLowerInvariant() ?? RetailCatalogRules.Waiting;
                 if (!RetailCatalogRules.Statuses.Contains(wanted)) return Problem("Status must be waiting, approved or rejected.");
+                // FIX02 (Mahesh, 15 Dec 2026): newest first. Every new grocery shop adds rows, so the oldest 100 hid
+                // the suggestions the platform owner had just been told about.
                 var rows = await db.RetailCatalogSuggestions.AsNoTracking().Where(s => s.Status == wanted)
-                    .OrderBy(s => s.CreatedAt).ThenBy(s => s.Id).Take(100).ToListAsync();
+                    .OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id).Take(100).ToListAsync();
                 var tenantIds = rows.Select(s => s.FromTenantId).Distinct().ToList();
                 var shopNames = await db.Tenants.AsNoTracking().Where(t => tenantIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Name);
                 var codes = rows.Select(s => s.Barcode).Distinct().ToList();
