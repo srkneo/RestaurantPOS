@@ -21,7 +21,7 @@ export default function RetailReceipt({ bill, store }) {
         {shop.phone && <div>{t('retail.receipt.phone', { phone: shop.phone })}</div>}
         {shop.gstin && <div>{t('retail.receipt.gstin', { gstin: shop.gstin })}</div>}
         <div className="retail-receipt-title">{t('retail.receipt.title')}</div>
-        <div>{t('retail.receipt.number', { number: bill.number })}{paidAt && ` · ${paidAt}`}</div>
+        <div>{t('retail.receipt.number', { number: bill.billNo ?? bill.number })}{paidAt && ` · ${paidAt}`}</div>
       </div>
 
       <table className="retail-receipt-table">

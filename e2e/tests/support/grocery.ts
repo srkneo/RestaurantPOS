@@ -22,6 +22,8 @@ export interface Bill {
   id: number | null; number: number | null; status: string; holdName: string | null; lines: BillLine[]; mrpTotal: number; gross: number;
   discountName: string | null; discount: number; roundOff: number; total: number; saving: number; hsn: HsnRow[];
   cash: number; upi: number; change: number; paidAt: string | null; khata?: number; customerId?: number | null;
+  // GAP02b: the printed bill number (INV/26-27/5) and its financial year (2026), null while held.
+  billNo?: string | null; year?: number | null;
 }
 
 // Plan 0.3. Prices include GST. Sugar is loose (sold by the kg); papad has no HSN (only GBIL-05 and GPRT-05).

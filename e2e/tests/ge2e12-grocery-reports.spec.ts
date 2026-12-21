@@ -136,7 +136,7 @@ test('GRPT-03 sales of the day add up', SMOKE, async ({ page, browser }) => {
   await openCounter(page, cashier.email, cashier.password);
   for (const code of ['8901000000057', '8901000000057', '8901000000026']) await scan(page, code); // Detergent x2, Butter
   const receipt = await payOnScreen(page, { cash: 500 }, 'Give back ₹184.00');
-  const a = Number(/Bill no\. (\d+)/.exec((await receipt.textContent()) ?? '')?.[1]);
+  const a = Number(/Bill no\. INV\/\d{2}-\d{2}\/(\d+)/.exec((await receipt.textContent()) ?? '')?.[1]);
   await workedDay(shop, a);
   const owner = await (await browser.newContext()).newPage();
   await ownerReports(owner, shop);

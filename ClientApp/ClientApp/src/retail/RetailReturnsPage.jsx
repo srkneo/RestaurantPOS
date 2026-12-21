@@ -22,6 +22,24 @@ export function lineBack(line, quantity) {
   return Math.round((line.net * quantity / line.quantity) * 100) / 100;
 }
 
+// GAP02b (Mahesh, 15 Dec 2026): bill numbers start again every April, and the receipt prints INV/26-27/5. Read what was
+// typed: "5" (this year's bill 5), "26-27/5" or "INV/26-27/5". Gives { number, year } (year null for this year), or null.
+export function readBillNumber(text) {
+  const m = /^(?:[A-Za-z0-9]{1,3}\/)?(?:(\d{2})-(\d{2})\/)?(\d{1,9})$/.exec(String(text ?? '').trim());
+  if (!m) return null;
+  const number = Number(m[3]);
+  if (number < 1) return null;
+  if (m[1] === undefined) return { number, year: null };
+  const first = Number(m[1]);
+  if ((first + 1) % 100 !== Number(m[2])) return null;
+  return { number, year: 2000 + first };
+}
+
+// The address of a bill for returns: ?year= only for a bill from another year.
+export function billUrl(number, year) {
+  return `/api/retail/returns/bill/${number}${year ? `?year=${year}` : ''}`;
+}
+
 // The body for POST /api/retail/returns/bill/{number}, or { error, vars } with the key of the first problem.
 export function returnBody(bill, typed, refund, reason) {
   const why = String(reason ?? '').trim();
@@ -92,15 +110,15 @@ export default function RetailReturnsPage() {
   const find = async (e) => {
     e.preventDefault();
     setError('');
-    const n = number.trim();
-    if (!/^\d{1,9}$/.test(n)) {
+    const n = readBillNumber(number);
+    if (!n) {
       setFinding(t('retail.returns.numberOnly'));
       return;
     }
     setFinding('');
     setBill(null);
     try {
-      const res = await fetch(`/api/retail/returns/bill/${n}`);
+      const res = await fetch(billUrl(n.number, n.year));
       if (res.status === 404) {
         const body = await res.json().catch(() => null);
         setFinding((body && body.message) || t('retail.returns.notFound'));
@@ -128,7 +146,7 @@ export default function RetailReturnsPage() {
     setBusy(true);
     setError('');
     try {
-      const res = await send(`/api/retail/returns/bill/${bill.number}`, 'POST', built.body);
+      const res = await send(billUrl(bill.number, bill.year), 'POST', built.body);
       if (!res.ok) {
         const errors = await readErrors(res);
         setError(errors.general || t('retail.returns.saveFailed'));
@@ -162,7 +180,7 @@ export default function RetailReturnsPage() {
         <form className="d-flex flex-wrap align-items-end gap-2 mb-2" onSubmit={find}>
           <div>
             <label htmlFor="retail-return-number" className="form-label">{t('retail.returns.billNumber')}</label>
-            <input id="retail-return-number" className="form-control" inputMode="numeric" autoFocus value={number} onChange={(e) => setNumber(e.target.value)} />
+            <input id="retail-return-number" className="form-control" autoFocus autoComplete="off" value={number} onChange={(e) => setNumber(e.target.value)} />
           </div>
           <button type="submit" className="btn btn-outline-primary px-3">{t('retail.returns.find')}</button>
         </form>
@@ -171,7 +189,7 @@ export default function RetailReturnsPage() {
         {bill && (
           <form onSubmit={save}>
             <p className="mb-2" data-testid="retail-return-bill">
-              {t('retail.returns.billLine', { number: bill.number, date: showDate(bill.paidAt), total: formatMoney(bill.total) })}
+              {t('retail.returns.billLine', { number: bill.billNo ?? bill.number, date: showDate(bill.paidAt), total: formatMoney(bill.total) })}
             </p>
             <div className="pos-card table-responsive mb-3">
               <table className="table align-middle mb-0">

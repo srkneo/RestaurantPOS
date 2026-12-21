@@ -158,7 +158,9 @@ test('GCTR-22 Print bill prints only the narrow bill', async ({ page }) => {
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => document.body.classList.add('retail-printing'));
   await expect(receipt(page)).toBeVisible();
-  for (const text of [shop.name, 'Tax invoice', 'Bill no. 1', 'Salt 1 kg', 'Butter 100 g', rs(81)]) await expect(receipt(page)).toContainText(text);
+  for (const text of [shop.name, 'Tax invoice', 'Salt 1 kg', 'Butter 100 g', rs(81)]) await expect(receipt(page)).toContainText(text);
+  // GAP02b: the first bill of the year at this shop, with the prefix and the financial year.
+  await expect(receipt(page)).toContainText(/Bill no\. INV\/\d{2}-\d{2}\/1 ·/);
   for (const screenPart of [scanBox(page), page.getByRole('navigation', { name: 'Main' }), btn(page, 'Print bill'), btn(page, 'Take payment')]) {
     await expect(screenPart).toBeHidden();
   }

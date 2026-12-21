@@ -41,6 +41,18 @@ describe('grocery bill print', () => {
     expect(within(receipt).getByText('Thank you, visit again')).toBeInTheDocument();
   });
 
+  // GAP02b (Mahesh, 15 Dec 2026): the printed number carries the prefix and the financial year.
+  it('prints the bill number with its prefix and year when the bill has one', () => {
+    show({ ...BILL, billNo: 'INV/26-27/12', year: 2026 });
+    const receipt = screen.getByTestId('retail-receipt');
+    expect(within(receipt).getByText(/Bill no\. INV\/26-27\/12/)).toBeInTheDocument();
+    // An old bill without one prints the count alone (negative: no empty prefix or year).
+    cleanup();
+    show({ ...BILL, billNo: null });
+    expect(within(screen.getByTestId('retail-receipt')).getByText(/Bill no\. 12/)).toBeInTheDocument();
+    expect(screen.getByTestId('retail-receipt')).not.toHaveTextContent('/12');
+  });
+
   it('shows the discount, round off, cash, UPI, change and what the customer saved', () => {
     show();
     expect(screen.getByText('Discount Senior citizen')).toBeInTheDocument();
