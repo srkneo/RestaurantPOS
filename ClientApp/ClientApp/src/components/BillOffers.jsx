@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
+import Icon from '../ui/Icon';
 
 // CPN1b2 (Mahesh, 13 Dec 2026): a coupon code or the guest's customer group discount in the bill window.
 // A bill has one discount, so while either is on the cashier's own discount is hidden. The server checks again when
@@ -41,16 +42,16 @@ export default function BillOffers({ orderId, showCoupon, coupon, onCoupon, grou
       {group && !coupon && (groupActive ? (
         <div className="d-flex align-items-center gap-2" data-testid="group-chip">
           <span className="badge text-bg-success fs-6 fw-normal">
-            <i className="fa-solid fa-user-group me-1" aria-hidden="true" />
+            <Icon name="user-group" className="me-1" />
             {t('offerGroup.chip', { name: group.name, percent: Number(group.discountPercent) })}
           </span>
-          <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={t('offerGroup.remove')} onClick={() => onGroupOn(false)}>
-            <i className="fa-solid fa-xmark" aria-hidden="true" />
+          <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={t('offerGroup.remove')} title={t('offerGroup.remove')} onClick={() => onGroupOn(false)}>
+            <Icon name="xmark" />
           </button>
         </div>
       ) : (
         <button type="button" className="btn btn-outline-success align-self-start" data-testid="group-give" onClick={() => onGroupOn(true)}>
-          <i className="fa-solid fa-user-group me-1" aria-hidden="true" />
+          <Icon name="user-group" className="me-1" />
           {t('offerGroup.give', { name: group.name, percent: Number(group.discountPercent) })}
         </button>
       ))}
@@ -58,11 +59,11 @@ export default function BillOffers({ orderId, showCoupon, coupon, onCoupon, grou
       {showCoupon && !groupActive && (coupon ? (
         <div className="d-flex align-items-center gap-2" data-testid="coupon-chip">
           <span className="badge text-bg-success fs-6 fw-normal">
-            <i className="fa-solid fa-ticket me-1" aria-hidden="true" />
+            <Icon name="ticket" className="me-1" />
             {t('coupon.applied', { code: coupon.code, amount: formatMoney(coupon.discount) })}
           </span>
-          <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={t('coupon.clear')} onClick={() => onCoupon(null)}>
-            <i className="fa-solid fa-xmark" aria-hidden="true" />
+          <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={t('coupon.clear')} title={t('coupon.clear')} onClick={() => onCoupon(null)}>
+            <Icon name="xmark" />
           </button>
         </div>
       ) : (

@@ -523,7 +523,7 @@ export default function MenuPage() {
                         <span>{item.name}</span>
                         {item.shortCode && <span className="badge text-bg-light border ms-1">{item.shortCode}</span>}
                         {item.outsideGst && <span className="badge text-bg-warning border ms-1">{t('menu.outsideGst.tag')}</span>}
-                        {item.buyOneGetOne && <span className="badge text-bg-success ms-1"><i className="fa-solid fa-tags me-1" aria-hidden="true" />{t('menu.bogo.tag')}</span>}
+                        {item.buyOneGetOne && <span className="badge text-bg-success ms-1"><Icon name="tags" className="me-1" />{t('menu.bogo.tag')}</span>}
                       </td>
                       <td className="pos-menu-cat-cell" data-label={t('menu.category')}>{item.category}</td>
                       <td className="text-end text-nowrap" data-label={t('menu.price')}>{formatMoney(item.price)}</td>

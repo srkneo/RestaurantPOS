@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useAuth } from '../AuthContext';
 import { useToast } from '../ui/ToastContext';
+import Icon from '../ui/Icon';
 import StateMessage from '../ui/StateMessage';
 import { formatMoney } from '../ui/format';
 import './BillDialog.css';
@@ -719,13 +720,13 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             {bogoFree > 0 && (
               <button type="button" className={`btn ${bogoOn ? 'btn-success' : 'btn-outline-success'} align-self-start`} data-testid="bill-bogo"
                 aria-pressed={bogoOn} onClick={() => setBogoOn((on) => !on)}>
-                <i className="fa-solid fa-tags me-1" aria-hidden="true" />{t('bogo.button', { count: bogoFree })}
+                <Icon name="tags" className="me-1" />{t('bogo.button', { count: bogoFree })}
               </button>
             )}
             {/* COMP1b */}
             {canComplimentary(roles) && !comping && (
               <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
-                <i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.button')}
+                <Icon name="gift" className="me-1" />{t('comp.button')}
               </button>
             )}
             {comping && (
@@ -763,7 +764,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                   <>
                     {canComplimentary(roles) && !comping && (
                       <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
-                        <i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.button')}
+                        <Icon name="gift" className="me-1" />{t('comp.button')}
                       </button>
                     )}
                     {comping && (

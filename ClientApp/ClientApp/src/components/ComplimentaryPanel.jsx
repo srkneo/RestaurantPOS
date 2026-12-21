@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
+import Icon from '../ui/Icon';
 
 // COMP1b (Mahesh, 13 Dec 2026): make dishes of this order, or the whole order, complimentary from the bill window.
 export const COMP_REASON_MIN = 3;
@@ -69,7 +70,7 @@ export default function ComplimentaryPanel({ orderId, needsPin, onDone, onCancel
 
   return (
     <section className="border rounded p-2 d-flex flex-column gap-2" aria-labelledby="comp-title" data-testid="comp-panel">
-      <h3 id="comp-title" className="h6 mb-0"><i className="fa-solid fa-gift me-1" aria-hidden="true" />{t('comp.title')}</h3>
+      <h3 id="comp-title" className="h6 mb-0"><Icon name="gift" className="me-1" />{t('comp.title')}</h3>
       <div className="form-text mt-0">{t('comp.help')}</div>
       {items == null && <div className="small">{t('common.loading')}</div>}
       {items != null && (
