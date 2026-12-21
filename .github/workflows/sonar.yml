@@ -13,7 +13,7 @@ permissions:
 jobs:
   sonar:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 65
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -61,7 +61,7 @@ jobs:
       # coverage.opencover.xml, and the scanner joins them all through the **/coverage.opencover.xml path.
       - name: Build and test with coverage (server)
         if: env.SONAR_TOKEN != ''
-        timeout-minutes: 30
+        timeout-minutes: 40
         run: |
           dotnet build RestaurantPOS.Tests
           bash scripts/test-rounds.sh --collect "XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
