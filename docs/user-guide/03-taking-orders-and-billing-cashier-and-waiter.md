@@ -79,6 +79,8 @@ If your business has two or more menus (for example Lunch and Bar), pick one wit
 
 Choose the same table: the screen says "Table 5 has token 12 open. New items are added to it." Add dishes and place – they go to the kitchen as the next round on the **same token**.
 
+For any open order (Takeaway, Delivery, or Dine-In) — or an unpaid bill with no payment received yet — you can also tap **Add items** in the Bill window, search dishes, tap to add, and save right on the spot without closing the bill.
+
 If the bill was already printed but not paid, the new items still join the **same token and the same bill**; the bill total is worked out again. **Print the bill again** before taking payment. Once any money is received the bill is fixed and more items need a new order. Guests ordering from the table QR are asked to call staff in this case.
 
 ## Takeaway
