@@ -91,7 +91,6 @@ export default function RetailBillingPage() {
     }
     setLines((current) => addLine(current, product, quantity));
     setChoices(null);
-    setScan('');
     focusScan();
   };
 
@@ -115,7 +114,6 @@ export default function RetailBillingPage() {
       else if (list.length > 1) setChoices({ list, quantity });
       else {
         setMessage(t('retail.billing.notFound', { code }));
-        setScan('');
         focusScan();
       }
     } catch {

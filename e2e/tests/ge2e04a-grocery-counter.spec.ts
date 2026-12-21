@@ -300,7 +300,11 @@ test('GCTR-14 the × button removes a line at once', async ({ page }) => {
 
 test('GCTR-15 Clear bill empties the bill at once and saves nothing', async ({ page }) => {
   await counter(page);
-  for (const code of ['8901000000019', '8901000000026', '8901000000057']) await scan(page, code);
+  for (const code of ['8901000000019', '8901000000026', '8901000000057']) {
+    const done = page.waitForResponse((r) => r.url().includes('/api/retail/products/code/') && r.request().method() === 'GET');
+    await scan(page, code);
+    await done;
+  }
   await expect(rows(page)).toHaveCount(3);
   await btn(page, 'Clear bill').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

@@ -47,4 +47,26 @@ describe('SCANFIX1 rapid grocery barcode scans', () => {
     expect(await screen.findByTestId('retail-line-2')).toHaveTextContent('Butter');
     await waitFor(() => expect(screen.getByTestId('retail-total')).toHaveTextContent('₹81.00'));
   });
+
+  it('does not wipe a second barcode typed while the first lookup is still in flight', async () => {
+    let resolveSalt;
+    vi.stubGlobal('fetch', vi.fn((url) => {
+      if (url === '/api/retail/store') return Promise.resolve({ ok: true, json: async () => STORE });
+      if (url === '/api/retail/discounts') return Promise.resolve({ ok: true, json: async () => [] });
+      if (url === '/api/retail/sales/held') return Promise.resolve({ ok: true, json: async () => [] });
+      if (url === '/api/retail/products/code/SALT') return new Promise((resolve) => { resolveSalt = () => resolve({ ok: true, json: async () => SALT }); });
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({}) });
+    }));
+
+    render(<I18nProvider initialLang="en"><ToastProvider><RetailBillingPage /></ToastProvider></I18nProvider>);
+    const box = await screen.findByLabelText('Scan barcode or type code or name', {}, { timeout: 5000 });
+
+    fireEvent.change(box, { target: { value: 'SALT' } });
+    fireEvent.submit(box.closest('form'));
+    fireEvent.change(box, { target: { value: 'BUTTER' } });
+
+    resolveSalt();
+    expect(await screen.findByTestId('retail-line-1')).toHaveTextContent('Salt 1 kg');
+    expect(box).toHaveValue('BUTTER');
+  });
 });
