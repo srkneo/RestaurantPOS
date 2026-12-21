@@ -258,11 +258,10 @@ test('GBIL-08 a quantity above 9999 is stopped by the server (neg)', async ({ pa
   await page.getByRole('button', { name: 'Hold bill' }).click();
   await expect(alert(page)).toHaveText(message);
   await expect(page.getByRole('button', { name: 'Held bills (0)' })).toBeVisible();
-  const dialog = await openPay(page, 250000);
-  await dialog.getByRole('button', { name: 'All cash' }).click();
-  await dialog.getByRole('button', { name: 'Save bill' }).click();
-  await expect(alert(dialog)).toHaveText(message);
-  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  // GAP01b: Take payment asks the server first, so the pay window stays shut with the same message.
+  await page.getByRole('button', { name: 'Take payment' }).click();
+  await expect(alert(page)).toHaveText(message);
+  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Clear bill' }).click();
   expect(await ok(await api.get('/api/retail/sales/held'))).toEqual([]);
   expect(await nextNumber(api, shop)).toBe(1);
@@ -352,7 +351,10 @@ test('GBIL-11 payment checks on the screen and the server (neg)', async ({ page 
 test('GBIL-12 the cashier can use only the owner\'s discounts', async ({ page }) => {
   const { shop, api } = await counter(page);
   await expect(options(page)).toHaveText(['No discount', 'Senior citizen (5% off)', 'Staff (10% off)']);
-  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(1);
+  // GAP01b: the counter has two text boxes, the scan box and the held bill's name.
+  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(2);
+  await expect(page.getByRole('main').getByRole('textbox', { name: 'Scan barcode or type code or name' })).toHaveCount(1);
+  await expect(page.getByRole('main').getByRole('textbox', { name: 'Name for held bill (optional)' })).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('textbox', { name: /discount|%|amount/i })).toHaveCount(0);
   await expectRefused(await api.post('/api/retail/discounts', { data: { name: 'My own 50%', percent: 50 } }), 403);
   expect((await ok(await shop.api.get('/api/retail/discounts?all=true'))).map((d: Discount) => d.name)).toEqual(['Senior citizen', 'Staff']);

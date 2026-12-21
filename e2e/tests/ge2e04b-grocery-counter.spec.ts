@@ -295,25 +295,28 @@ test('GCTR-30 a price change or a product switched off while on the bill (neg)',
   const { shop } = await shopAndCounter(page, (s) => [[[s.p.salt, 1], [s.p.butter, 1]]]);
   // 1. The owner changes Salt's selling price from 25 to 26 (after the counter loaded).
   await ok(await changeProduct(shop.api, shop.p.salt, { sellingPrice: 26 }));
-  // 2. The held bill still shows the held price, but the server charges today's price.
+  // 2. GAP01b: the held bill opens at today's price and says so.
   await (await openHeldBills(page, 1)).getByRole('button', { name: 'Open' }).click();
-  await expect(page.getByTestId(`retail-line-${shop.p.salt.id}`).locator('td').nth(3)).toHaveText(rs(25));
-  await expect(total(page)).toHaveText(rs(81));
+  await expect(page.getByTestId(`retail-line-${shop.p.salt.id}`).locator('td').nth(3)).toHaveText(rs(26));
+  await expect(page.getByRole('alert')).toHaveText("Prices changed since this bill was held. It now has today's prices.");
+  await expect(total(page)).toHaveText(rs(82));
+  // 3. The price changes again while the bill is on screen: Take payment asks for today's total and says why.
+  await ok(await changeProduct(shop.api, shop.p.salt, { sellingPrice: 27 }));
   await btn(page, 'Take payment').click();
-  const pay = payDialog(page);
-  await pay.getByLabel('Cash', { exact: true }).fill('81');
-  await pay.getByRole('button', { name: 'Save bill' }).click();
-  await expect(pay.getByRole('alert')).toHaveText('₹1.00 more is needed to pay this bill.');
-  // 3. Enough cash: saved at today's price.
+  const pay = page.getByRole('dialog', { name: `Take ${rs(83)}` });
+  await expect(pay.getByTestId('retail-price-note')).toHaveText("Prices changed since these items were scanned. The bill now has today's prices.");
+  await expect(total(page)).toHaveText(rs(83));
   await pay.getByLabel('Cash', { exact: true }).fill('100');
+  await expect(check(page)).toHaveText('Give back ₹17.00');
   await pay.getByRole('button', { name: 'Save bill' }).click();
-  await expect(bar(page).getByText('Bill 1 paid: ₹82.00', { exact: true })).toBeVisible();
-  await expect(receiptRow(page, 'Change')).toHaveText(rs(18));
-  // 4. Detergent is switched off after it was scanned.
+  await expect(bar(page).getByText('Bill 1 paid: ₹83.00', { exact: true })).toBeVisible();
+  await expect(receiptRow(page, 'Change')).toHaveText(rs(17));
+  // 4. Detergent is switched off after it was scanned: the pay window stays shut and the server's message shows.
   await scan(page, '8901000000057');
   await ok(await changeProduct(shop.api, shop.p.detergent, { isActive: false }));
-  await refusedAllCash(page, 'A product on this bill is no longer on sale. Remove it and scan again.');
-  await pay.getByRole('button', { name: 'Cancel' }).click();
+  await btn(page, 'Take payment').click();
+  await expect(page.getByRole('alert')).toHaveText('A product on this bill is no longer on sale. Remove it and scan again.');
+  await expect(payDialog(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Remove Detergent 1 kg' }).click();
   await expect(page.getByText('Scan the first item to start the bill.')).toBeVisible();
 });

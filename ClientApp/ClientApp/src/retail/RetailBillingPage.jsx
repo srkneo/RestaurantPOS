@@ -6,7 +6,9 @@ import FormDialog from '../ui/FormDialog';
 import { send } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
-import { addLine, billTotals, isLoose, lineTotal, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines, restOnKhata } from './retailBill';
+import {
+  addLine, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
+} from './retailBill';
 import { offersByProduct, withOffers } from './retailOffers';
 import './retail.css';
 
@@ -41,10 +43,16 @@ export default function RetailBillingPage() {
   const [receipt, setReceipt] = useState(null);
   // RTL11c: the offers that are on, by product id. Without them the counter shows full prices; the server prices the bill anyway.
   const [offers, setOffers] = useState({});
+  // GAP01b: the total the server gave when Take payment was pressed (null: the counter's own total), a note when prices
+  // moved since the items were scanned, and the optional name typed for a held bill.
+  const [payTotal, setPayTotal] = useState(null);
+  const [priceNote, setPriceNote] = useState('');
+  const [holdName, setHoldName] = useState('');
 
   const discount = discounts.find((d) => String(d.id) === discountId) ?? null;
   const priced = withOffers(lines, offers);
   const totals = billTotals(priced, discount);
+  const toPay = payTotal ?? totals.total;
   const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
 
   const refreshHeld = useCallback(async () => {
@@ -82,6 +90,41 @@ export default function RetailBillingPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // GAP01b (Mahesh, 15 Dec 2026): the owner may change a discount or an offer while the counter is open. Reads both again
+  // and returns the discounts the cashier can give now (the old list when the read fails).
+  const refreshLists = async (pickedId) => {
+    const [discountRes, offerRes] = await Promise.all([
+      fetch('/api/retail/discounts').catch(() => null),
+      fetch('/api/retail/offers').catch(() => null),
+    ]);
+    let list = discounts;
+    const fresh = discountRes?.ok ? await discountRes.json().catch(() => null) : null;
+    if (Array.isArray(fresh)) {
+      list = fresh;
+      setDiscounts(fresh);
+      if (pickedId && !fresh.some((d) => String(d.id) === pickedId)) setDiscountId('');
+    }
+    const freshOffers = offerRes?.ok ? await offerRes.json().catch(() => null) : null;
+    if (Array.isArray(freshOffers)) setOffers(offersByProduct(freshOffers));
+    return list;
+  };
+
+  // GAP01b: the server prices the cart as it would be paid now. Answers { quote } with today's prices, { problem } with
+  // the server's message (a product or discount that is gone), or {} when it can't be asked: then the counter goes on with
+  // what it has, and the server prices the bill again when it is saved.
+  const askQuote = async (cartLines, pickedId, heldId) => {
+    try {
+      const res = await send('/api/retail/sales/quote', 'POST', {
+        lines: requestLines(cartLines), discountId: pickedId ? Number(pickedId) : null, heldSaleId: heldId,
+      });
+      const data = await res.json().catch(() => null);
+      if (res.status === 400) return { problem: (data && data.message) || t('common.error') };
+      return res.ok && isQuote(data) ? { quote: data } : {};
+    } catch {
+      return {};
+    }
+  };
 
   const add = (product, quantity) => {
     const problem = quantityProblem(product, quantity);
@@ -142,6 +185,7 @@ export default function RetailBillingPage() {
     setLines([]);
     setDiscountId('');
     setHeldSaleId(null);
+    setHoldName('');
     setMessage('');
     setChoices(null);
     focusScan();
@@ -152,7 +196,7 @@ export default function RetailBillingPage() {
   const hold = async () => {
     setBusy(true);
     try {
-      const res = await send('/api/retail/sales', 'POST', body({ hold: true }));
+      const res = await send('/api/retail/sales', 'POST', body({ hold: true, holdName: holdName.trim() || null }));
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setMessage((data && data.message) || t('common.error'));
@@ -186,10 +230,27 @@ export default function RetailBillingPage() {
       return;
     }
     const bill = await res.json();
-    setLines(linesFromBill(bill));
+    // GAP01b: the held bill opens with its discount (when it is still on) and at today's prices.
+    let restored = linesFromBill(bill);
+    const list = await refreshLists('');
+    const notes = [];
+    let picked = '';
+    if (bill.discountId != null) {
+      if (list.some((d) => d.id === bill.discountId)) picked = String(bill.discountId);
+      else notes.push(t('retail.billing.heldDiscountGone'));
+    }
+    const answer = await askQuote(restored, picked, id);
+    if (answer.problem) notes.push(answer.problem);
+    if (answer.quote) {
+      const fresh = pricesFromQuote(restored, answer.quote);
+      restored = fresh.lines;
+      if (fresh.changed) notes.push(t('retail.billing.heldPricesChanged'));
+    }
+    setLines(restored);
+    setDiscountId(picked);
     setHeldSaleId(id);
     setHeldList(null);
-    setMessage('');
+    setMessage(notes.join(' '));
     focusScan();
   };
 
@@ -203,7 +264,33 @@ export default function RetailBillingPage() {
     setHeldList(list ?? []);
   };
 
-  const openPay = () => {
+  // GAP01b: before the pay window opens, the server prices the bill: the window asks for the server's total, and lines
+  // whose price changed show today's rate. A product or discount that is gone keeps the window shut with the server's message.
+  const openPay = async () => {
+    setBusy(true);
+    setMessage('');
+    let answer;
+    try {
+      answer = await askQuote(lines, discountId, heldSaleId);
+    } finally {
+      setBusy(false);
+    }
+    if (answer.problem) {
+      setMessage(answer.problem);
+      await refreshLists(discountId);
+      return;
+    }
+    let note = '';
+    if (answer.quote) {
+      const fresh = pricesFromQuote(lines, answer.quote);
+      if (fresh.changed) {
+        setLines(fresh.lines);
+        note = t('retail.billing.pricesChanged');
+      }
+      await refreshLists(discountId);
+    }
+    setPayTotal(answer.quote ? answer.quote.total : null);
+    setPriceNote(note);
     setCash('');
     setUpi('');
     setKhata('');
@@ -217,7 +304,7 @@ export default function RetailBillingPage() {
   };
 
   const khataCustomer = khataCustomers.find((c) => String(c.id) === customerId) ?? null;
-  const check = paymentCheck(totals.total, cash, upi, khataCustomer ? khata : '', khataCustomer ? khataCustomer.available : 0);
+  const check = paymentCheck(toPay, cash, upi, khataCustomer ? khata : '', khataCustomer ? khataCustomer.available : 0);
   const checkText = check.problem ? t(check.problem, { amount: formatMoney(check.short ?? 0) }) : t('retail.billing.changeIs', { amount: formatMoney(check.change) });
 
   const pay = async () => {
@@ -235,6 +322,7 @@ export default function RetailBillingPage() {
         return;
       }
       setPayOpen(false);
+      setPayTotal(null);
       setReceipt(data);
       clearBill();
       refreshHeld();
@@ -388,6 +476,16 @@ export default function RetailBillingPage() {
             ))}
           </select>
 
+          <label htmlFor="retail-hold-name" className="form-label">{t('retail.billing.holdName')}</label>
+          <input
+            id="retail-hold-name"
+            className="form-control mb-3"
+            maxLength={40}
+            value={holdName}
+            onChange={(e) => setHoldName(e.target.value)}
+            autoComplete="off"
+          />
+
           <div className="d-grid gap-2">
             <button type="button" className="btn btn-success btn-lg" disabled={lines.length === 0 || busy} onClick={openPay}>{t('retail.billing.pay')}</button>
             <button type="button" className="btn btn-outline-secondary" disabled={lines.length === 0 || busy} onClick={hold}>{t('retail.billing.hold')}</button>
@@ -399,23 +497,24 @@ export default function RetailBillingPage() {
 
       <FormDialog
         open={payOpen}
-        title={t('retail.billing.payTitle', { amount: formatMoney(totals.total) })}
+        title={t('retail.billing.payTitle', { amount: formatMoney(toPay) })}
         submitLabel={t('retail.billing.confirmPay')}
         busy={busy}
         error={payError || null}
-        onCancel={() => setPayOpen(false)}
+        onCancel={() => { setPayOpen(false); setPayTotal(null); }}
         onSubmit={pay}
       >
+        {priceNote && <p className="retail-price-note mb-2" data-testid="retail-price-note">{priceNote}</p>}
         <div className="row g-3">
           <div className="col-6">
             <label htmlFor="retail-cash" className="form-label">{t('retail.billing.cash')}</label>
             <input id="retail-cash" className="form-control" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} />
-            <button type="button" className="btn btn-link px-0" onClick={() => { setCash(String(totals.total)); setUpi(''); }}>{t('retail.billing.allCash')}</button>
+            <button type="button" className="btn btn-link px-0" onClick={() => { setCash(String(toPay)); setUpi(''); }}>{t('retail.billing.allCash')}</button>
           </div>
           <div className="col-6">
             <label htmlFor="retail-upi" className="form-label">{t('retail.billing.upi')}</label>
             <input id="retail-upi" className="form-control" inputMode="decimal" value={upi} onChange={(e) => setUpi(e.target.value)} />
-            <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(totals.total)); setCash(''); }}>{t('retail.billing.allUpi')}</button>
+            <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(toPay)); setCash(''); }}>{t('retail.billing.allUpi')}</button>
           </div>
         </div>
         {khataCustomers.length > 0 && (
@@ -431,7 +530,7 @@ export default function RetailBillingPage() {
               <div className="col-6">
                 <label htmlFor="retail-khata-amount" className="form-label">{t('retail.billing.khataAmount')}</label>
                 <input id="retail-khata-amount" className="form-control" inputMode="decimal" value={khata} onChange={(e) => setKhata(e.target.value)} />
-                <button type="button" className="btn btn-link px-0" onClick={() => setKhata(String(restOnKhata(totals.total, cash, upi, khataCustomer.available)))}>{t('retail.billing.restOnKhata')}</button>
+                <button type="button" className="btn btn-link px-0" onClick={() => setKhata(String(restOnKhata(toPay, cash, upi, khataCustomer.available)))}>{t('retail.billing.restOnKhata')}</button>
               </div>
             )}
           </div>

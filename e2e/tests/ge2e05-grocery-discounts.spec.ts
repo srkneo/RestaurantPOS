@@ -270,7 +270,10 @@ test('GDSC-11 the cashier can only pick, never type, a discount', { tag: '@groce
   await saltAndButter(page);
   await expect(picker(page).locator('option')).toHaveText(['No discount', 'Senior citizen (5% off)', 'Regular customer (7.5% off)', 'Damaged pack (10% off)']);
   // The only text box on the counter is the scan box; the payment window has only Cash and UPI.
-  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(1);
+  // GAP01b: the counter has two text boxes, the scan box and the held bill's name.
+  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(2);
+  await expect(page.getByRole('main').getByRole('textbox', { name: 'Scan barcode or type code or name' })).toHaveCount(1);
+  await expect(page.getByRole('main').getByRole('textbox', { name: 'Name for held bill (optional)' })).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('textbox', { name: /discount|%|amount/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Take payment' }).click();
   const pay = page.getByRole('dialog', { name: 'Take ₹81.00' });
@@ -296,15 +299,15 @@ test('GDSC-12 a discount switched off during the bill is refused at payment (neg
   await expect(total(page)).toHaveText('₹77.00');
   await setDiscount(shop.api, shop.d.senior, { isActive: false });
 
+  // GAP01b: the counter checks the bill before the pay window opens; the switched-off discount leaves the list.
   await page.getByRole('button', { name: 'Take payment' }).click();
-  const pay = page.getByRole('dialog', { name: 'Take ₹77.00' });
-  await pay.getByRole('button', { name: 'All cash' }).click();
-  await pay.getByRole('button', { name: 'Save bill' }).click();
-  await expect(pay.getByRole('alert')).toHaveText('This discount is not available. Ask the owner.');
+  await expect(page.getByRole('alert')).toHaveText('This discount is not available. Ask the owner.');
+  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
   await expect(page.getByTestId('retail-receipt')).toHaveCount(0);
+  await expect(picker(page).locator('option:checked')).toHaveText('No discount');
+  await expect(picker(page).locator('option', { hasText: 'Senior citizen' })).toHaveCount(0);
+  await expect(total(page)).toHaveText('₹81.00');
 
-  await pay.getByRole('button', { name: 'Cancel' }).click();
-  await picker(page).selectOption({ label: 'No discount' });
   await page.getByRole('button', { name: 'Take payment' }).click();
   const again = page.getByRole('dialog', { name: 'Take ₹81.00' });
   await again.getByRole('button', { name: 'All cash' }).click();
@@ -314,7 +317,7 @@ test('GDSC-12 a discount switched off during the bill is refused at payment (neg
   await setDiscount(shop.api, shop.d.senior, { isActive: true });
 });
 
-test('GDSC-13 a held bill shows its discounted total but opens without the discount', async ({ page }) => {
+test('GDSC-13 a held bill keeps its discount when it is opened again', async ({ page }) => {
   const shop = await dscShop();
   const cashier = await staffOf(shop, 'cashier');
   await openCounter(page, cashier.email, cashier.password);
@@ -327,7 +330,7 @@ test('GDSC-13 a held bill shows its discounted total but opens without the disco
   const held = page.getByRole('dialog', { name: 'Held bills' }).locator('li');
   await expect(held).toContainText('Held bill 1: 2 items, ₹77.00');
   await held.getByRole('button', { name: 'Open' }).click();
-  // The cashier must pick the discount again (see spec gaps).
-  await expect(picker(page).locator('option:checked')).toHaveText('No discount');
-  await expect(total(page)).toHaveText('₹81.00');
+  // GAP01a: the held bill opens with its discount.
+  await expect(picker(page).locator('option:checked')).toHaveText('Senior citizen (5% off)');
+  await expect(total(page)).toHaveText('₹77.00');
 });

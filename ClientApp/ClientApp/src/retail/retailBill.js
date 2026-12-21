@@ -100,3 +100,23 @@ export const requestLines = (lines) => [...lines].reverse().map((l) => ({ produc
 export const linesFromBill = (bill) => [...(bill.lines ?? [])].reverse().map((l) => ({
   productId: l.productId, name: l.name, localName: l.localName ?? null, unit: l.unit, mrp: Number(l.mrp), price: Number(l.price), quantity: Number(l.quantity),
 }));
+
+// GAP01b (Mahesh, 15 Dec 2026): a /quote answer is a priced bill with lines and a total in numbers.
+export const isQuote = (data) => !!data && Array.isArray(data.lines) && typeof data.total === 'number' && Number.isFinite(data.total);
+
+// GAP01b: today's rate and MRP from a /quote answer onto the cart lines, matched by product. changed tells the counter to
+// say so. Lines the quote does not have stay as they are.
+export function pricesFromQuote(lines, quote) {
+  const byProduct = new Map((quote?.lines ?? []).map((l) => [l.productId, l]));
+  let changed = false;
+  const next = lines.map((line) => {
+    const fresh = byProduct.get(line.productId);
+    if (!fresh) return line;
+    const price = Number(fresh.price);
+    const mrp = Number(fresh.mrp);
+    if (!Number.isFinite(price) || !Number.isFinite(mrp) || (price === line.price && mrp === line.mrp)) return line;
+    changed = true;
+    return { ...line, price, mrp };
+  });
+  return { lines: next, changed };
+}
