@@ -365,10 +365,14 @@ test('GCTR-32 who can use the counter; switched off; other shop (neg)', async ({
     await p.context().close();
   }
   // 2. Kitchen staff: no menu item and the counter does not open.
+  // A grocery shop has no kitchen or tables, so the kitchen user's Main nav has no links (empty, 0px tall).
   const k = await (await browser.newContext()).newPage();
   await signIn(k, kitchen.email, kitchen.password);
+  const caps = k.waitForResponse((r) => r.url().includes('/api/me/capabilities') && r.request().method() === 'GET');
   await k.goto('/help');
-  await expect(k.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  await caps;
+  await expect(k.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
+  await expect(k.getByRole('banner')).toBeVisible();
   await expect(k.getByRole('navigation', { name: 'Main' }).getByText('Grocery billing')).toHaveCount(0);
   await k.goto('/retail/billing');
   await expect(k.getByText('You do not have access to this page.')).toBeVisible();
