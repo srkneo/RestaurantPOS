@@ -99,6 +99,7 @@ export default function RetailBillingPage() {
     e.preventDefault();
     const { quantity, code } = parseScan(scan);
     if (!code) return;
+    setScan('');
     setMessage('');
     setChoices(null);
     try {
