@@ -418,7 +418,7 @@ export default function PlatformPage() {
     const { page, pageCount, pageItems, setPage, total } = usePaged(shownTenants, 50);
 
     return (
-        <main className="pos-page">
+        <main className="pos-page pos-platform-page">
             <div className="pos-page-head">
                 <h1>{t('platform.title')}</h1>
                 <button type="button" className="btn btn-primary px-3" onClick={openAdd}>
@@ -443,8 +443,8 @@ export default function PlatformPage() {
                             <tr>
                                 <th>{t('platform.restaurant')}</th>
                                 <th>{t('platform.outletType')}</th>
-                                <th>{t('platform.outlets')}</th>
-                                <th>{t('platform.staff')}</th>
+                                <th className="pos-platform-num">{t('platform.outlets')}</th>
+                                <th className="pos-platform-num">{t('platform.staff')}</th>
                                 <th>{t('platform.lastOrder')}</th>
                                 <th>{t('platform.subscription')}</th>
                                 <th>{t('staff.status')}</th>
@@ -461,10 +461,10 @@ export default function PlatformPage() {
                                     <tr key={tenant.id}>
                                         <td className="fw-semibold pos-platform-name-cell" data-label={t('platform.restaurant')}>{tenant.name}</td>
                                         <td data-label={t('platform.outletType')}>{typeLabel}</td>
-                                        <td data-label={t('platform.outlets')}>{tenant.outletCount}</td>
-                                        <td data-label={t('platform.staff')}>{tenant.staffCount}</td>
-                                        <td data-label={t('platform.lastOrder')}>{lastOrder(tenant.lastOrderAt)}</td>
-                                        <td data-label={t('platform.subscription')} className={tenant.state === 'suspended' ? 'text-danger fw-semibold' : tenant.state === 'overdue' ? 'text-warning fw-semibold' : ''}>{subscriptionText(tenant)}</td>
+                                        <td className="pos-platform-num" data-label={t('platform.outlets')}>{tenant.outletCount}</td>
+                                        <td className="pos-platform-num" data-label={t('platform.staff')}>{tenant.staffCount}</td>
+                                        <td className="pos-platform-date" data-label={t('platform.lastOrder')}>{lastOrder(tenant.lastOrderAt)}</td>
+                                        <td data-label={t('platform.subscription')} className={`pos-platform-sub${tenant.state === 'suspended' ? ' text-danger fw-semibold' : tenant.state === 'overdue' ? ' text-warning fw-semibold' : ''}`}>{subscriptionText(tenant)}</td>
                                         <td data-label={t('staff.status')}>
                                             <span className={`pos-status ${tenant.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
                                                 {tenant.isActive ? t('platform.active') : t('platform.disabled')}
@@ -472,7 +472,7 @@ export default function PlatformPage() {
                                         </td>
                                         <td className="pos-platform-actions-cell">
                                             <div className="pos-platform-actions">
-                                                <button type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => openFeatures(tenant)}>{t('platform.editFeatures')}</button>
+                                                <button type="button" className="btn btn-outline-primary btn-sm px-2" onClick={() => openFeatures(tenant)}>{t('platform.editFeatures')}</button>
                                                 <RowMenu label={t('platform.more')}>
                                                     <button type="button" className="pos-more-item" onClick={() => openPay(tenant)}>{t('platform.payment')}</button>
                                                     <button type="button" className="pos-more-item" onClick={() => openSub(tenant)}>{t('platform.subAction')}</button>
