@@ -40,7 +40,8 @@ namespace POSSystem.Data
                 foreach (var money in new[] { nameof(RetailSale.MrpTotal), nameof(RetailSale.Gross), nameof(RetailSale.Discount), nameof(RetailSale.RoundOff),
                     nameof(RetailSale.Total), nameof(RetailSale.Saving), nameof(RetailSale.Cash), nameof(RetailSale.Upi), nameof(RetailSale.Change) })
                     b.Property(money).HasPrecision(12, 2);
-                b.HasIndex(x => new { x.TenantId, x.Number }).IsUnique().HasFilter("\"Number\" IS NOT NULL");
+                // GAP02a: a bill number is unique within one outlet and one financial year.
+                b.HasIndex(x => new { x.TenantId, x.OutletId, x.FinancialYear, x.Number }).IsUnique().HasFilter("\"Number\" IS NOT NULL");
                 b.HasIndex(x => new { x.TenantId, x.Status });
                 b.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.RetailSaleId).OnDelete(DeleteBehavior.Cascade);
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);

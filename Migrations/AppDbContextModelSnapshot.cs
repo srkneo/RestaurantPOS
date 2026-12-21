@@ -4193,6 +4193,10 @@ namespace RestaurantPOS.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BillNo")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
                     b.Property<decimal>("Cash")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -4214,6 +4218,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("DiscountName")
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
+
+                    b.Property<int?>("FinancialYear")
+                        .HasColumnType("integer");
 
                     b.Property<decimal>("Gross")
                         .HasPrecision(12, 2)
@@ -4280,11 +4287,11 @@ namespace RestaurantPOS.Migrations
 
                     b.HasIndex("RetailCustomerId");
 
-                    b.HasIndex("TenantId", "Number")
+                    b.HasIndex("TenantId", "Status");
+
+                    b.HasIndex("TenantId", "OutletId", "FinancialYear", "Number")
                         .IsUnique()
                         .HasFilter("\"Number\" IS NOT NULL");
-
-                    b.HasIndex("TenantId", "Status");
 
                     b.ToTable("RetailSales", "retail");
                 });
