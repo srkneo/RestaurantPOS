@@ -230,11 +230,10 @@ test('GCTR-11 wrong star quantities add no line; above 9999 the save is refused 
   await expectLine(page, own.p.salt, '9999', 249975);
   await scan(page, '8901000000019');
   await expect(qtyOf(page, 'Salt 1 kg')).toHaveValue('10000');
+  // GAP01b: Take payment asks the server first, so the pay window stays shut with the same message.
   await btn(page, 'Take payment').click();
-  const pay = page.getByRole('dialog', { name: /^Take ₹/ });
-  await pay.getByRole('button', { name: 'All cash' }).click();
-  await pay.getByRole('button', { name: 'Save bill' }).click();
-  await expect(pay.getByRole('alert')).toHaveText('Enter a quantity of Salt 1 kg between 0 and 9999.');
+  await expect(warning(page, 'Enter a quantity of Salt 1 kg between 0 and 9999.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
   await expect(page.getByTestId('retail-receipt')).toHaveCount(0);
   // No bill was saved: the next bill of this business is still bill 1.
   expect((await sell(own.api, [[own.p.salt, 1]])).number).toBe(1);

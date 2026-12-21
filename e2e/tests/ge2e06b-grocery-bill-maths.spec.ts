@@ -114,10 +114,11 @@ test('GBIL-14 a discount switched off or changed while the counter is open (neg)
   await billE3(page);
   await pick(page, 'Staff (10% off)');
   await setDiscount(shop.api, shop.d.staff, { isActive: false });
-  const dialog = await openPay(page, 1368);
-  await dialog.getByRole('button', { name: 'All cash' }).click();
-  await dialog.getByRole('button', { name: 'Save bill' }).click();
-  await expect(alert(dialog)).toHaveText('This discount is not available. Ask the owner.');
+  // GAP01b: the pay window stays shut with the server's message, and the discount leaves the list.
+  await page.getByRole('button', { name: 'Take payment' }).click();
+  await expect(alert(page)).toHaveText('This discount is not available. Ask the owner.');
+  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
+  await expect(options(page)).toHaveText(['No discount', 'Senior citizen (5% off)']);
   await page.reload();
   await expect(options(page)).toHaveText(['No discount', 'Senior citizen (5% off)']);
   const all = await ok(await shop.api.get('/api/retail/discounts?all=true'));
@@ -125,15 +126,16 @@ test('GBIL-14 a discount switched off or changed while the counter is open (neg)
   await setDiscount(shop.api, shop.d.staff, { isActive: true });
   await page.reload();
   await expect(options(page)).toHaveText(['No discount', 'Senior citizen (5% off)', 'Staff (10% off)']);
-  // The owner makes Staff 20%; the counter (not reloaded) still shows 10%, the server charges 20% (see spec gaps).
+  // The owner makes Staff 20% while the counter shows 10%: Take payment asks for the 20% total (GAP01b).
   await setDiscount(shop.api, shop.d.staff, { percent: 20 });
   await billE3(page);
   await pick(page, 'Staff (10% off)');
   await expect(total(page)).toHaveText('₹1368.00');
-  const bill: Bill = await (await pay(page, 1368)).res.json();
+  const bill: Bill = await (await pay(page, 1216)).res.json();
   expect([bill.number, bill.total, bill.discount]).toEqual([1, 1216, 304]);
+  await expect(options(page).filter({ hasText: 'Staff (20% off)' })).toHaveCount(1);
   await expect(lastBill(page)).toContainText('Bill 1 paid: ₹1216.00');
-  await expect(lastBill(page)).toContainText('Give back ₹152.00');
+  await expect(lastBill(page).getByText(/Give back/)).toHaveCount(0);
 });
 
 test('GBIL-15 hold a bill, serve the next customer, open it again and pay', async ({ page }) => {
@@ -162,7 +164,7 @@ test('GBIL-15 hold a bill, serve the next customer, open it again and pay', asyn
   await expect(held.getByText('No bills are on hold.')).toBeVisible();
 });
 
-test('GBIL-16 a held bill does not keep its discount', async ({ page }) => {
+test('GBIL-16 a held bill keeps its discount', async ({ page }) => {
   await counter(page);
   await billE2(page);
   await page.getByRole('button', { name: 'Hold bill' }).click();
@@ -170,13 +172,14 @@ test('GBIL-16 a held bill does not keep its discount', async ({ page }) => {
   const held = page.getByRole('dialog', { name: 'Held bills' });
   await expect(held.locator('li')).toHaveText([/^Held bill 1: 3 items, ₹554\.00/]);
   await held.getByRole('button', { name: 'Open' }).click();
-  await expect(page.getByLabel('Shop discount').locator('option:checked')).toHaveText('No discount');
-  await expect(total(page)).toHaveText('₹583.00');
-  await pick(page, 'Senior citizen (5% off)');
+  // GAP01a: it opens with Senior citizen picked.
+  await expect(page.getByLabel('Shop discount').locator('option:checked')).toHaveText('Senior citizen (5% off)');
   await expect(total(page)).toHaveText('₹554.00');
+  await pick(page, 'No discount');
+  await expect(total(page)).toHaveText('₹583.00');
 });
 
-test('GBIL-17 a held bill is paid at today\'s price (see spec gaps)', async ({ page }) => {
+test('GBIL-17 a held bill opens and is paid at today\'s price', async ({ page }) => {
   test.setTimeout(120_000);
   const { shop } = await counter(page);
   const heldBill = async () => {
@@ -184,31 +187,27 @@ test('GBIL-17 a held bill is paid at today\'s price (see spec gaps)', async ({ p
     await page.getByRole('button', { name: 'Hold bill' }).click();
     await expect(page.getByRole('button', { name: 'Held bills (1)' })).toBeVisible();
   };
-  const reopen = async () => {
+  // GAP01b: the held bill opens at today's price and says so.
+  const reopen = async (amount: number) => {
     await page.getByRole('button', { name: 'Held bills (1)' }).click();
     await page.getByRole('dialog', { name: 'Held bills' }).getByRole('button', { name: 'Open' }).click();
-    await expect(total(page)).toHaveText('₹260.00');
+    await expect(total(page)).toHaveText(rs(amount));
+    await expect(alert(page)).toHaveText("Prices changed since this bill was held. It now has today's prices.");
   };
   await heldBill();
   await ok(await changeProduct(shop.api, shop.p.detergent, { sellingPrice: 135 }));
-  await reopen();
-  const dialog = await openPay(page, 260);
-  await dialog.getByRole('button', { name: 'All cash' }).click();
-  await dialog.getByRole('button', { name: 'Save bill' }).click();
-  await expect(alert(dialog)).toHaveText('₹10.00 more is needed to pay this bill.');
-  await dialog.getByLabel('Cash', { exact: true }).fill('270');
-  await expect(page.getByTestId('retail-pay-check')).toHaveText('Give back ₹10.00');
-  await dialog.getByRole('button', { name: 'Save bill' }).click();
+  await reopen(270);
+  await pay(page, 270, { all: 'All cash' }, 'Give back ₹0.00');
   await expect(lastBill(page)).toContainText('Bill 1 paid: ₹270.00');
   await expect(lastBill(page).getByText(/Give back/)).toHaveCount(0);
   await nextCustomer(page);
-  // The price is lowered instead: All cash ₹260.00 saves a ₹250.00 bill with ₹10.00 back.
+  // The price is lowered instead: the bill opens at ₹250.00.
   await ok(await changeProduct(shop.api, shop.p.detergent, { sellingPrice: 130 }));
   await page.reload();
   await heldBill();
   await ok(await changeProduct(shop.api, shop.p.detergent, { sellingPrice: 125 }));
-  await reopen();
-  await pay(page, 260);
+  await reopen(250);
+  await pay(page, 250, { cash: '260' }, 'Give back ₹10.00');
   await expect(lastBill(page)).toContainText('Bill 2 paid: ₹250.00');
   await expect(lastBill(page)).toContainText('Give back ₹10.00');
 });
@@ -293,11 +292,10 @@ test('GBIL-21 a product switched off after it was scanned (neg)', async ({ page 
   const message = 'A product on this bill is no longer on sale. Remove it and scan again.';
   await page.getByRole('button', { name: 'Hold bill' }).click();
   await expect(alert(page)).toHaveText(message);
-  const dialog = await openPay(page, 196);
-  await dialog.getByRole('button', { name: 'All cash' }).click();
-  await dialog.getByRole('button', { name: 'Save bill' }).click();
-  await expect(alert(dialog)).toHaveText(message);
-  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  // GAP01b: Take payment asks the server first, so the pay window stays shut with the same message.
+  await page.getByRole('button', { name: 'Take payment' }).click();
+  await expect(alert(page)).toHaveText(message);
+  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Remove Butter 100 g' }).click();
   await pay(page, 140);
   await expect(lastBill(page)).toContainText('Bill 1 paid: ₹140.00');
