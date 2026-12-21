@@ -18,7 +18,7 @@ const MENU = [
   { id: 1, name: 'Chaas', shortCode: 'CH', price: 50, isAvailable: true, isVeg: true },
   { id: 2, name: 'Samosa', shortCode: 'SM', price: 40, isAvailable: true, isVeg: true },
   { id: 3, name: 'Pizza', price: 200, isAvailable: true, variants: [{ id: 31, name: 'Regular', price: 200 }, { id: 32, name: 'Large', price: 320 }] },
-  { id: 4, name: 'Paneer Loose', price: 400, isAvailable: true, soldByWeight: true },
+  { id: 4, name: 'Paneer Loose', price: 400, isAvailable: true, sellUnit: 'kg' },
   { id: 5, name: 'Sold Out Dish', price: 99, isAvailable: false },
 ];
 
