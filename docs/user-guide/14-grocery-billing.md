@@ -45,12 +45,22 @@ Open **Grocery billing** at the top (cashier, manager or owner). The cursor wait
 ## Hold a bill
 
 A customer forgot something? Press **Hold bill** and serve the next customer. Press **Held bills** to open it again
-(at today's prices) or delete it. Up to 20 bills can be on hold.
+or delete it. Up to 20 bills can be on hold.
+
+- To find it easily, type a name in **Name for held bill (optional)** before you press **Hold bill**, like "Blue bag".
+  Two held bills can't have the same name. With no name, the bill is called "Held bill 1", "Held bill 2" and so on.
+- A held bill opens with the shop discount it had. If the owner switched that discount off meanwhile, the bill opens
+  without it and the screen says so.
+- A held bill opens at today's prices. If a price changed while it was held, the screen says so.
 
 ## Payment and the printed bill
 
 Press **Take payment**, type the cash and/or UPI amounts (or press **All cash** or **All UPI**) and press **Save bill**.
 The screen shows the change to give back. UPI cannot be more than the bill. Card payment is not offered.
+
+When you press **Take payment**, the counter first checks today's prices, offers and discounts. If the owner changed a
+price or a discount after you scanned, the bill shows the new amount and the payment window says so. If a product or the
+discount was switched off, the window does not open: the message says what to change.
 
 The printed bill (**Print bill**) has your shop name, address and GSTIN (from **Admin > Store**), MRP and rate for each
 item, "You saved" on MRP and the GST for each HSN code (CGST and SGST).
