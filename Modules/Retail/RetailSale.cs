@@ -13,8 +13,13 @@ namespace POSSystem.Retail
         public const string Paid = "paid";
 
         public int Id { get; set; }
-        // 1, 2, 3... per business, given when the bill is paid (null while held).
+        // 1, 2, 3... given when the bill is paid (null while held). GAP02a (Mahesh, 15 Dec 2026): the count is per outlet and
+        // starts again at 1 every financial year (1 April), as GST asks for invoice numbers.
         public int? Number { get; set; }
+        // GAP02a: the financial year the bill was paid in, by its first calendar year (2026 for April 2026 to March 2027),
+        // and the bill number printed on the receipt, like INV/26-27/5 (the outlet's bill prefix, the year, the count).
+        public int? FinancialYear { get; set; }
+        [MaxLength(24)] public string? BillNo { get; set; }
         [MaxLength(10)] public string Status { get; set; } = Held;
         [MaxLength(40)] public string? HoldName { get; set; }
         public decimal MrpTotal { get; set; }

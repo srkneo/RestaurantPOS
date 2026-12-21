@@ -15,7 +15,7 @@ using Xunit;
 
 namespace RestaurantPOS.Tests
 {
-    // RTL03: grocery bills on real PostgreSQL: tables in the retail schema, bill numbers unique in a business.
+    // RTL03: grocery bills on real PostgreSQL: tables in the retail schema, bill numbers unique in an outlet's financial year (GAP02a).
     [Collection("Postgres")]
     public class RetailSalePostgresTests : IClassFixture<PostgresFixture>, IClassFixture<WebApplicationFactory<Program>>
     {
@@ -86,7 +86,13 @@ namespace RestaurantPOS.Tests
             Assert.Equal(63.00m, await Scalar(conn, "SELECT \"Total\" FROM retail.\"RetailSales\" WHERE \"Number\" = 1"));
             Assert.Equal(1L, await Scalar(conn, "SELECT COUNT(*) FROM retail.\"RetailSales\" WHERE \"Number\" IS NULL"));
 
-            db.RetailSales.Add(new RetailSale { Number = 1, Status = RetailSale.Paid, Total = 10m });
+            // GAP02a: a number is unique within one outlet and one financial year; the receipt number carries the year.
+            var year = Convert.ToInt32(await Scalar(conn, "SELECT \"FinancialYear\" FROM retail.\"RetailSales\" WHERE \"Number\" = 1"));
+            Assert.Equal(RetailBillNumbers.Text("INV", year, 1), await Scalar(conn, "SELECT \"BillNo\" FROM retail.\"RetailSales\" WHERE \"Number\" = 1"));
+            db.RetailSales.Add(new RetailSale { Number = 1, FinancialYear = year - 1, Status = RetailSale.Paid, Total = 10m });
+            await db.SaveChangesAsync();
+            db.ChangeTracker.Clear();
+            db.RetailSales.Add(new RetailSale { Number = 1, FinancialYear = year, Status = RetailSale.Paid, Total = 10m });
             await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         }
     }

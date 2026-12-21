@@ -26,7 +26,8 @@ namespace POSSystem.Retail
         decimal Price, decimal Net);
 
     public record RetailReturnBillDto(int SaleId, int Number, DateTime? PaidAt, decimal Total, decimal Cash, decimal Upi, decimal UpiLeft,
-        List<RetailReturnableLineDto> Lines, List<RetailReturnDto> Returns, decimal Khata = 0m, decimal KhataLeft = 0m);
+        List<RetailReturnableLineDto> Lines, List<RetailReturnDto> Returns, decimal Khata = 0m, decimal KhataLeft = 0m,
+        string? BillNo = null, int? Year = null);
 
     // RTL08a: returns from a paid grocery bill, found by the bill number on the receipt. Each line can come back up to the
     // quantity sold. The money for a line is what the customer paid for it after the bill discount, in proportion.
@@ -46,11 +47,17 @@ namespace POSSystem.Retail
         private static RetailReturnDto ToDto(RetailReturn r) => new(r.Id, r.SaleNumber, r.Amount, r.Refund, r.Reason, r.CreatedAt, r.CreatedBy,
             r.Lines.OrderBy(l => l.Position).Select(l => new RetailReturnLineDto(l.Position, l.RetailProductId, l.Name, l.Unit, l.Quantity, l.Amount)).ToList());
 
-        private static async Task<RetailSale?> FindBill(AppDbContext db, int number, bool tracked)
+        // GAP02a: bill numbers start again every financial year, so a number alone means this year's bill (or a bill paid
+        // before years were kept). ?year=2025 finds bill 5 of April 2025 to March 2026.
+        private static async Task<RetailSale?> FindBill(AppDbContext db, int number, int? year, bool tracked)
         {
             var outlet = db.CurrentOutletId;
-            var query = db.RetailSales.Include(s => s.Lines).Where(s => s.Number == number && s.Status == RetailSale.Paid && s.OutletId == outlet);
-            return await (tracked ? query : query.AsNoTracking()).FirstOrDefaultAsync();
+            var thisYear = year ?? (await RetailBillNumbers.TodayAsync(db)).Year;
+            var olderToo = year == null;
+            var query = db.RetailSales.Include(s => s.Lines).Where(s => s.Number == number && s.Status == RetailSale.Paid && s.OutletId == outlet
+                && (s.FinancialYear == thisYear || (olderToo && s.FinancialYear == null)));
+            var found = await (tracked ? query : query.AsNoTracking()).ToListAsync();
+            return found.OrderByDescending(s => s.FinancialYear.HasValue).FirstOrDefault();
         }
 
         private static async Task<List<RetailReturn>> ReturnsOf(AppDbContext db, int saleId) =>
@@ -67,7 +74,7 @@ namespace POSSystem.Retail
             }).ToList();
             var khataLeft = Math.Max(0m, sale.Khata - returns.Where(r => r.Refund == RetailReturn.Khata).Sum(r => r.Amount));
             return new RetailReturnBillDto(sale.Id, sale.Number ?? 0, sale.PaidAt, sale.Total, sale.Cash, sale.Upi, upiLeft, lines, returns.Select(ToDto).ToList(),
-                sale.Khata, khataLeft);
+                sale.Khata, khataLeft, sale.BillNo, sale.FinancialYear);
         }
 
         public static IEndpointRouteBuilder MapRetailReturnEndpoints(this IEndpointRouteBuilder app)
@@ -85,16 +92,16 @@ namespace POSSystem.Retail
                 return Results.Ok(rows);
             }).WithName("ListRetailReturns").WithSummary("The latest goods returned at this grocery outlet");
 
-            group.MapGet("/bill/{number:int}", async (int number, AppDbContext db) =>
+            group.MapGet("/bill/{number:int}", async (int number, int? year, AppDbContext db) =>
             {
-                var sale = await FindBill(db, number, tracked: false);
+                var sale = await FindBill(db, number, year, tracked: false);
                 if (sale == null) return Results.NotFound(new { message = "No paid grocery bill has this number at this shop." });
                 return Results.Ok(ReturnableBill(sale, await ReturnsOf(db, sale.Id)));
             }).WithName("GetRetailBillForReturn").WithSummary("A paid grocery bill with what can still be returned");
 
-            group.MapPost("/bill/{number:int}", async (int number, RetailReturnRequest req, AppDbContext db) =>
+            group.MapPost("/bill/{number:int}", async (int number, int? year, RetailReturnRequest req, AppDbContext db) =>
             {
-                var sale = await FindBill(db, number, tracked: true);
+                var sale = await FindBill(db, number, year, tracked: true);
                 if (sale == null) return Results.NotFound(new { message = "No paid grocery bill has this number at this shop." });
                 var reason = req.Reason?.Trim();
                 if (string.IsNullOrEmpty(reason)) return Problem("Say why the goods came back, for example damaged or wrong item.");
