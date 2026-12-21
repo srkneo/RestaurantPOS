@@ -4243,6 +4243,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<int?>("RetailCustomerId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RetailDiscountId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("RoundOff")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
