@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import { formatMoney } from '../ui/format';
+import Icon from '../ui/Icon';
 import { send } from '../ui/forms';
 import StateMessage from '../ui/StateMessage';
 
@@ -98,7 +99,7 @@ export default function DuesPage() {
 
   return (
     <main className="container py-3 d-flex flex-column gap-3">
-      <h1 className="h4 mb-0"><i className="fa-solid fa-book-open me-2" aria-hidden="true" />{t('dues.title')}</h1>
+      <h1 className="h4 mb-0"><Icon name="book-open" className="me-2" />{t('dues.title')}</h1>
       {state.status === 'loading' && <StateMessage kind="loading" />}
       {state.status === 'error' && <div className="alert alert-danger" role="alert">{state.message || t('common.error')}</div>}
       {state.status === 'ready' && (

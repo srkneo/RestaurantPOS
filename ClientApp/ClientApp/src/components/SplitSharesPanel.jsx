@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
+import Icon from '../ui/Icon';
 
 // SPLIT2b (Mahesh, 13 Dec 2026): split what is due on the bill equally or by percent. The server works out the shares
 // (GET /api/bills/{id}/shares); each share is paid as a normal cash or UPI payment and the bill is Paid when all are paid.
@@ -98,7 +99,7 @@ export default function SplitSharesPanel({ bill, busy, onPaid, onConflict }) {
   if (!open) {
     return (
       <button type="button" className="btn btn-outline-secondary btn-sm align-self-start" data-testid="bill-split" onClick={() => setOpen(true)}>
-        <i className="fa-solid fa-people-group me-1" aria-hidden="true" />{t('split.button')}
+        <Icon name="people-group" className="me-1" />{t('split.button')}
       </button>
     );
   }
@@ -143,8 +144,8 @@ export default function SplitSharesPanel({ bill, busy, onPaid, onConflict }) {
                       <button type="button" className="btn btn-outline-success btn-sm" data-testid={`split-upi-${s.number}`} disabled={disabled} onClick={() => pay(s, 'Upi')}>{t('split.upi')}</button>
                     </>
                   )}
-                  <button type="button" className="btn btn-outline-secondary btn-sm" data-testid={`split-slip-${s.number}`} aria-label={`${t('split.slip')} ${s.number}`} onClick={() => slip(s)}>
-                    <i className="fa-solid fa-print" aria-hidden="true" />
+                  <button type="button" className="btn btn-outline-secondary btn-sm" data-testid={`split-slip-${s.number}`} aria-label={`${t('split.slip')} ${s.number}`} title={`${t('split.slip')} ${s.number}`} onClick={() => slip(s)}>
+                    <Icon name="print" />
                   </button>
                 </li>
               );

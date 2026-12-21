@@ -1,8 +1,8 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBan, faBookOpen, faBuilding, faCalendarDays, faCartShopping, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faHeadset,
-  faKey, faPen, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTrashCan, faTriangleExclamation, faUserXmark, faUtensils, faXmark,
+  faBan, faBookOpen, faBuilding, faCalendarDays, faCartShopping, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faGift, faHeadset,
+  faKey, faPen, faPenToSquare, faPeopleGroup, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTags, faTicket, faTrashCan, faTriangleExclamation, faUserGroup, faUserXmark, faUtensils, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Font Awesome Free icons (icons CC BY 4.0, code MIT), listed on the About page. Only the icons named here are bundled.
@@ -24,9 +24,12 @@ const ICONS = {
   // TBL1 (Mahesh, 13 Dec 2026): see order and print bill on the table view.
   eye: faEye,
   gear: faGear,
+  gift: faGift,
   headset: faHeadset,
   key: faKey,
   pen: faPen,
+  'pen-to-square': faPenToSquare,
+  'people-group': faPeopleGroup,
   print: faPrint,
   receipt: faReceipt,
   'right-from-bracket': faRightFromBracket,
@@ -34,8 +37,11 @@ const ICONS = {
   'right-left': faRightLeft,
   'rotate-left': faRotateLeft,
   star: faStar,
+  tags: faTags,
+  ticket: faTicket,
   'trash-can': faTrashCan,
   'triangle-exclamation': faTriangleExclamation,
+  'user-group': faUserGroup,
   'user-xmark': faUserXmark,
   utensils: faUtensils,
   xmark: faXmark,

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
 import { send } from '../ui/forms';
+import Icon from '../ui/Icon';
 
 // DUE1b (Mahesh, 13 Dec 2026): put an unpaid bill on due (pay later) for a regular guest. The guest is found by phone,
 // or added with their consent. Above the outlet's limit a cashier types a manager PIN; managers and the owner need none.
@@ -69,7 +70,7 @@ export default function DuePanel({ bill, due, isApprover, onDone, onCancel }) {
 
   return (
     <section className="border rounded p-2 d-flex flex-column gap-2" aria-labelledby="due-title" data-testid="due-panel">
-      <h3 id="due-title" className="h6 mb-0"><i className="fa-solid fa-book-open me-1" aria-hidden="true" />{t('due.title', { amount: formatMoney(due) })}</h3>
+      <h3 id="due-title" className="h6 mb-0"><Icon name="book-open" className="me-1" />{t('due.title', { amount: formatMoney(due) })}</h3>
       <div className="form-text mt-0">{t('due.help')}</div>
       <div className="d-flex gap-2 align-items-end">
         <div className="flex-grow-1">

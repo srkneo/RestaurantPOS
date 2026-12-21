@@ -1125,7 +1125,7 @@ const POSMenu = () => {
           )}
           {canAddOpen && (
             <button type="button" className="btn btn-outline-secondary" data-testid="pos-open-item" onClick={() => setOpenItemOpen('add')}>
-              <i className="fa-solid fa-pen-to-square me-1" aria-hidden="true" />
+              <Icon name="pen-to-square" className="me-1" />
               {t('openItem.button')}
             </button>
           )}

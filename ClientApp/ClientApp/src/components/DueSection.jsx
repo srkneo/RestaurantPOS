@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useCapabilities } from '../CapabilityContext';
 import DuePanel from './DuePanel';
+import Icon from '../ui/Icon';
 
 // DUE1b: the Due button in the bill window, shown when pay later is in the plan and turned on for this outlet.
 export default function DueSection({ bill, due, isApprover, onDone }) {
@@ -29,7 +30,7 @@ export default function DueSection({ bill, due, isApprover, onDone }) {
   if (!open) {
     return (
       <button type="button" className="btn btn-outline-warning align-self-start" data-testid="bill-due" onClick={() => setOpen(true)}>
-        <i className="fa-solid fa-book-open me-1" aria-hidden="true" />{t('due.button')}
+        <Icon name="book-open" className="me-1" />{t('due.button')}
       </button>
     );
   }
