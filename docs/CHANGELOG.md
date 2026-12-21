@@ -2,6 +2,16 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.0.0 (21 Dec 2026): Grocery and supermarket billing
+
+- **New business type: Grocery store or supermarket** (₹500 a month or ₹5,000 a year). It opens on its own scan-first counter.
+- **Products** with several barcodes, MRP, HSN and GST. Scan a maker's barcode to fill in a product from the shared list.
+- **Counter**: scan, weigh loose items, hold and resume bills, owner discounts, cash and UPI with change, and a printed bill with **You saved** and GST by HSN.
+- **Stock and supplier bills**: stock goes down with every sale and up with supplier bills, with stock count, damage and a low-stock list.
+- **Returns** against the bill number, and **khata** (customer credit) with a limit and payments.
+- **Offers** such as buy 2 get 1 free or 3 for ₹100, and **shelf price labels** with barcodes.
+- **Grocery reports**: sales, money in, GST by rate and HSN, best sellers and stock value.
+
 ## v2.6.2 (19 Dec 2026): Launch offer for new businesses
 
 - **Launch offer**: the first 10 businesses that sign up by themselves pay ₹300 a month for their first year. The offer shows on the pricing, signup and subscription pages.
