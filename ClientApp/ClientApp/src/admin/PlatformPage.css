@@ -1,14 +1,77 @@
+.pos-platform-page {
+  max-width: 1400px;
+}
+
+.pos-platform-table {
+  font-size: 14px;
+}
+
+.pos-platform-table th,
+.pos-platform-table td {
+  padding: 10px 10px;
+  white-space: nowrap;
+}
+
+.pos-platform-table th:first-child,
+.pos-platform-table td:first-child {
+  padding-left: 16px;
+}
+
+.pos-platform-table th:last-child,
+.pos-platform-table td:last-child {
+  padding-right: 16px;
+}
+
+.pos-platform-table thead th {
+  background: var(--pos-bg);
+  border-bottom: 1px solid var(--pos-border-strong);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.pos-platform-table tbody tr:hover {
+  background: var(--pos-hover);
+}
+
+.pos-platform-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pos-platform-table td.pos-platform-name-cell {
+  white-space: normal;
+  min-width: 160px;
+  max-width: 260px;
+  line-height: 1.3;
+}
+
+.pos-platform-table td.pos-platform-sub {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.pos-platform-table .pos-platform-num {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  width: 1%;
+}
+
+.pos-platform-table td.pos-platform-date {
+  font-size: 13px;
+  color: var(--pos-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .pos-platform-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   justify-content: flex-end;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
 
-.pos-platform-table th,
-.pos-platform-table td {
-  white-space: nowrap;
+.pos-platform-actions .btn-sm {
+  min-height: 34px;
 }
 
 @media (max-width: 767.98px) {
@@ -59,6 +122,13 @@
     font-size: 17px;
     padding-top: 0;
     padding-bottom: 8px;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .pos-platform-table td.pos-platform-num {
+    width: 100%;
+    text-align: right;
   }
 
   .pos-platform-table td.pos-platform-name-cell::before {
