@@ -28,7 +28,13 @@ const receiptRow = (page: Page, label: string) =>
   receipt(page).locator('dl > div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
 const heldList = (shop: Shop) => shop.api.get('/api/retail/sales/held');
 
-const scanAll = async (page: Page, codes: string[]) => { for (const code of codes) await scan(page, code); };
+const scanAll = async (page: Page, codes: string[]) => {
+  for (const code of codes) {
+    const done = page.waitForResponse((r) => r.url().includes('/api/retail/products/code/') && r.request().method() === 'GET');
+    await scan(page, code);
+    await done;
+  }
+};
 async function openHeldBills(page: Page, count: number) {
   await btn(page, `Held bills (${count})`).click();
   await expect(heldDialog(page)).toBeVisible();
