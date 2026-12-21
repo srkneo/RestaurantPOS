@@ -2,12 +2,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
 import Icon from '../ui/Icon';
+import { useAuth } from '../AuthContext';
+import { useToast } from '../ui/ToastContext';
+import { printDocument } from '../print/directPrint';
+import { autoPrintAllowed } from '../print/autoPrint';
 
 // ADDITEM1 (Mahesh, 21 Dec 2026): add forgotten dishes straight from the Bill window on any open order
 // or unpaid bill with no payments yet (reuses POST /api/orders/{id}/add-items).
 const MAX_SHOWN = 10;
 
-const needsPosOnly = (item) => Boolean(item.soldByWeight || (item.addOnGroups?.length ?? 0) > 0);
+// ADDITEM1b (Claude review, 21 Dec 2026): the menu marks weighed dishes with sellUnit kg/litre and add-on groups as groups
+// (same fields as POSMenu.jsx); those need the POS dialogs, so they are not added here.
+const needsPosOnly = (item) => Boolean(item.sellUnit === 'kg' || item.sellUnit === 'litre' || (item.groups?.length ?? 0) > 0);
 
 export function filterQuickItems(items = [], query = '') {
   const q = String(query).trim().toLowerCase();
@@ -23,6 +29,9 @@ export function filterQuickItems(items = [], query = '') {
 
 export default function QuickAddItemsPanel({ orderId, onDone, onCancel }) {
   const t = useT();
+  const auth = useAuth();
+  const toast = useToast();
+  const showToast = toast?.showToast ?? (() => {});
   const [order, setOrder] = useState(null);
   const [menu, setMenu] = useState(null);
   const [query, setQuery] = useState('');
@@ -99,6 +108,11 @@ export default function QuickAddItemsPanel({ orderId, onDone, onCancel }) {
       if (!res.ok) {
         setError(data?.message || t('common.error'));
         return;
+      }
+      // ADDITEM1b: the new round's KOT prints by itself when this device has auto-print KOT on (same as the POS, PRN5b).
+      const round = Math.max(1, ...(data.items ?? []).map((i) => i.round ?? 1));
+      if (autoPrintAllowed('kot', auth?.user?.roles ?? [])) {
+        void Promise.resolve(printDocument({ kind: 'kot', id: orderId, round: round > 1 ? round : null, showToast, t })).catch(() => {});
       }
       onDone?.(data, totalQty);
     } catch {
