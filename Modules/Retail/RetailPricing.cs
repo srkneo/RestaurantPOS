@@ -14,7 +14,7 @@ namespace POSSystem.Retail
     public record RetailBillDto(int? Id, int? Number, string Status, string? HoldName, IReadOnlyList<RetailBillLineDto> Lines,
         decimal MrpTotal, decimal Gross, string? DiscountName, decimal Discount, decimal RoundOff, decimal Total, decimal Saving,
         IReadOnlyList<RetailHsnRowDto> Hsn, decimal Cash, decimal Upi, decimal Change, DateTime? PaidAt, decimal Khata = 0m, int? CustomerId = null,
-        int? DiscountId = null);
+        int? DiscountId = null, string? BillNo = null, int? Year = null);
 
     // RTL03: grocery bill maths. Prices include GST. A bill discount is shared over the lines by their value, the last line
     // taking what rounding leaves. GST is worked out per line from what is left, and summed per HSN code and rate (CGST and
@@ -96,6 +96,7 @@ namespace POSSystem.Retail
             sale.Lines.OrderBy(l => l.Position).Select(l => new RetailBillLineDto(l.RetailProductId, l.Name, l.LocalName, l.Hsn, l.GstRate, l.Unit,
                 l.Quantity, l.Mrp, l.Price, l.Total, Math.Max(0m, Money(l.Mrp * l.Quantity) - l.Total), l.OfferName, l.OfferSaving)).ToList(),
             sale.MrpTotal, sale.Gross, sale.DiscountName, sale.Discount, sale.RoundOff, sale.Total, sale.Saving,
-            HsnRows(sale.Lines), sale.Cash, sale.Upi, sale.Change, sale.PaidAt, sale.Khata, sale.RetailCustomerId, sale.RetailDiscountId);
+            HsnRows(sale.Lines), sale.Cash, sale.Upi, sale.Change, sale.PaidAt, sale.Khata, sale.RetailCustomerId, sale.RetailDiscountId,
+            sale.BillNo, sale.FinancialYear);
     }
 }
