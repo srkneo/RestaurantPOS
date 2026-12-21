@@ -91,8 +91,8 @@ export default function CustomerCard({ phone, onReorder }) {
     <div className="pos-field-guest pos-hint d-flex flex-wrap align-items-center gap-2" role="status" data-testid="guest-card">
       {guest.favourite && <span className="text-warning" title={t('guestCard.favourite')} aria-label={t('guestCard.favourite')}><Icon name="star" /></span>}
       <strong>{guest.name}</strong>
-      {groupName && <span className="badge text-bg-light">{t('guestCard.group', { name: groupName })}</span>}
-      <button type="button" className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={openHistory}
+      {groupName && <span className="badge pos-guest-group">{t('guestCard.group', { name: groupName })}</span>}
+      <button type="button" className="btn btn-sm btn-outline-secondary pos-guest-history ms-auto" disabled={busy} onClick={openHistory}
         aria-label={t('guestCard.historyOf', { name: guest.name })}>
         <Icon name="receipt" />{t('guestCard.history')}
       </button>

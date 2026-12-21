@@ -25,7 +25,7 @@
 .pos-table-cell { display: flex; flex-direction: column; }
 .pos-field-search { flex: 1 1 220px; }
 /* SC1: Short code box next to the search, and the code in the corner of a tile. */
-.pos-field-code { flex: 0 1 170px; }
+.pos-field-code { flex: 0 1 200px; }
 .pos-item-code { margin-left: auto; font-size: 0.75em; font-weight: 600; line-height: 1.4; padding: 0 0.35em; border: 1px solid var(--bs-border-color); border-radius: 4px; }
 .pos-code-shake { animation: pos-code-shake 0.3s ease-in-out; }
 @keyframes pos-code-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
@@ -168,8 +168,20 @@
 .pos-type { display: flex; gap: 8px; }
 .pos-chip:disabled { opacity: 0.6; }
 .pos-field-customer { flex: 1 1 200px; }
-.pos-field-phone { width: 180px; }
-.pos-field-guest { flex: 1 1 100%; margin: 0; }
+.pos-field-phone { flex: 0 1 220px; min-width: 180px; }
+/* GUESTUI1 (Mahesh, 21 Dec 2026): neat green-accent guest banner with clear group pill and right-aligned History button. */
+.pos-field-guest {
+  flex: 1 1 100%; margin: 0; padding: 8px 14px; border-radius: 12px;
+  background: var(--pos-surface); border: 1px solid var(--pos-border);
+  border-left: 4px solid var(--pos-accent);
+  box-shadow: 0 1px 2px rgba(22, 33, 29, 0.05);
+}
+.pos-guest-group {
+  background: var(--pos-accent-soft); color: var(--pos-accent-dark);
+  border: 1px solid rgba(15, 123, 90, 0.25); border-radius: 999px;
+  padding: 4px 10px; font-size: 12px; font-weight: 600;
+}
+.pos-guest-history { min-height: 36px; padding: 4px 12px; border-radius: 999px; font-size: 13px; }
 .pos-line-wrap { border-bottom: 1px solid #E4EAE7; padding-bottom: 8px; }
 .pos-line-wrap .pos-line { border-bottom: 0; padding-bottom: 6px; }
 .pos-note { margin-top: 2px; }
@@ -186,7 +198,7 @@
   padding: 10px 16px; border-radius: 12px; background: var(--pos-wait-bg); color: var(--pos-wait-text); font-weight: 600;
 }
 @media (max-width: 575.98px) {
-  .pos-field-phone, .pos-field-table { width: 100%; }
+  .pos-field-phone, .pos-field-table, .pos-field-code { width: 100%; flex-basis: 100%; }
 }
 
 /* Long menus: rows above the items keep their full height (a scrolling row in a column can otherwise shrink to nothing).
