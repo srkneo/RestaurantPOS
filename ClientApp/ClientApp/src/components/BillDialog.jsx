@@ -18,6 +18,7 @@ import { billKeyAction } from './dialogKeys';
 import { hintsOn } from './posKeys';
 import './posKeys.css';
 import ComplimentaryPanel, { canComplimentary } from './ComplimentaryPanel';
+import QuickAddItemsPanel from './QuickAddItemsPanel';
 import { bogoIds, bogoFreeCount } from './buyOneGetOne';
 import { billCategories, discountLabel } from './categoryDiscount';
 import BillOffers from './BillOffers';
@@ -134,6 +135,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const [stage, setStage] = useState('loading'); // loading | create | pay | error
   // COMP1b: the complimentary panel is open (before Make bill, or on an unpaid bill with no payment yet).
   const [comping, setComping] = useState(false);
+  // ADDITEM1: inline quick-add panel for adding forgotten dishes on open orders or unpaid bills (0 payments).
+  const [addingItems, setAddingItems] = useState(false);
   // BOGO1b: free pieces on the order (0 hides the Buy 1 Get 1 button) and whether it is pressed for this bill.
   const [bogoFree, setBogoFree] = useState(0);
   const [bogoOn, setBogoOn] = useState(true);
@@ -205,6 +208,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     setTendered('');
     setReference('');
     setVoiding(false);
+    setAddingItems(false);
     setAskWhatsApp(false);
     setWaPhone('');
     setWaError('');
@@ -292,6 +296,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
   useEffect(() => {
     if (orderId == null) return;
+    setAddingItems(false);
     setDiscountMode('none');
     setCoupon(null);
     setGuestGroup(null);
@@ -723,17 +728,28 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 <Icon name="tags" className="me-1" />{t('bogo.button', { count: bogoFree })}
               </button>
             )}
-            {/* COMP1b */}
-            {canComplimentary(roles) && !comping && (
-              <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
-                <Icon name="gift" className="me-1" />{t('comp.button')}
-              </button>
+            {/* ADDITEM1 + COMP1b */}
+            {!comping && !addingItems && (
+              <div className="d-flex flex-wrap gap-2">
+                <button type="button" className="btn btn-outline-primary" data-testid="bill-add-items" onClick={() => setAddingItems(true)}>
+                  <Icon name="plus" className="me-1" />{t('quickAdd.button')}
+                </button>
+                {canComplimentary(roles) && (
+                  <button type="button" className="btn btn-outline-secondary" data-testid="bill-comp" onClick={() => setComping(true)}>
+                    <Icon name="gift" className="me-1" />{t('comp.button')}
+                  </button>
+                )}
+              </div>
+            )}
+            {addingItems && (
+              <QuickAddItemsPanel orderId={orderId} onCancel={() => setAddingItems(false)}
+                onDone={(_, count) => { setAddingItems(false); showToast(t('quickAdd.done', { count })); void load(); onChanged?.(); }} />
             )}
             {comping && (
               <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
                 onDone={() => { setComping(false); showToast(t('comp.done')); void load(); onChanged?.(); }} />
             )}
-            <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || comping} onClick={createBill}>{t('bill.make')}</button>
+            <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || comping || addingItems} onClick={createBill}>{t('bill.make')}</button>
           </>
         )}
 
@@ -762,10 +778,19 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               <div className="pos-bill-extras" data-testid="bill-extras">
                 {bill.status === 'Unpaid' && (bill.payments ?? []).length === 0 && (
                   <>
-                    {canComplimentary(roles) && !comping && (
+                    {!comping && !addingItems && (
+                      <button type="button" className="btn btn-outline-primary align-self-start" data-testid="bill-add-items" onClick={() => setAddingItems(true)}>
+                        <Icon name="plus" className="me-1" />{t('quickAdd.button')}
+                      </button>
+                    )}
+                    {canComplimentary(roles) && !comping && !addingItems && (
                       <button type="button" className="btn btn-outline-secondary align-self-start" data-testid="bill-comp" onClick={() => setComping(true)}>
                         <Icon name="gift" className="me-1" />{t('comp.button')}
                       </button>
+                    )}
+                    {addingItems && (
+                      <QuickAddItemsPanel orderId={orderId} onCancel={() => setAddingItems(false)}
+                        onDone={(_, count) => { setAddingItems(false); showToast(t('quickAdd.done', { count })); void load(); onChanged?.(); }} />
                     )}
                     {comping && (
                       <ComplimentaryPanel orderId={orderId} needsPin={!isApprover} onCancel={() => setComping(false)}
