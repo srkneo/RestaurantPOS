@@ -99,10 +99,26 @@ namespace POSSystem.Retail
 
                 if (req.Hold == true)
                 {
-                    var heldCount = await db.RetailSales.CountAsync(s => s.Status == RetailSale.Held && s.Id != sale.Id);
+                    var others = db.RetailSales.Where(s => s.Status == RetailSale.Held && s.Id != sale.Id);
+                    var heldCount = await others.CountAsync();
                     if (heldCount >= MaxHeld) return Problem($"At most {MaxHeld} bills can be held. Pay or remove one first.");
+                    // GAP01a (Mahesh, 15 Dec 2026): two held bills never share a name. A typed name in use is refused;
+                    // with no name typed, a bill held again keeps its own name and a new one takes the next free number.
+                    var taken = await others.Where(s => s.HoldName != null).Select(s => s.HoldName!).ToListAsync();
+                    bool InUse(string text) => taken.Any(t => string.Equals(t.Trim(), text, StringComparison.OrdinalIgnoreCase));
                     var name = req.HoldName?.Trim();
-                    sale.HoldName = string.IsNullOrEmpty(name) ? $"Held bill {heldCount + 1}" : name.Length > 40 ? name[..40] : name;
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        if (name.Length > 40) name = name[..40].TrimEnd();
+                        if (InUse(name)) return Problem($"Another held bill is already called {name}. Pick another name.");
+                        sale.HoldName = name;
+                    }
+                    else if (string.IsNullOrEmpty(sale.HoldName) || InUse(sale.HoldName))
+                    {
+                        var next = heldCount + 1;
+                        while (InUse($"Held bill {next}")) next++;
+                        sale.HoldName = $"Held bill {next}";
+                    }
                     sale.Status = RetailSale.Held;
                     sale.Cash = sale.Upi = sale.Change = 0m;
                     await db.SaveChangesAsync();

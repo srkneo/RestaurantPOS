@@ -20,6 +20,8 @@ namespace POSSystem.Retail
         public decimal MrpTotal { get; set; }
         public decimal Gross { get; set; }
         [MaxLength(60)] public string? DiscountName { get; set; }
+        // GAP01a (Mahesh, 15 Dec 2026): the shop discount the cashier picked, so a held bill opens with it again.
+        public int? RetailDiscountId { get; set; }
         public decimal Discount { get; set; }
         public decimal RoundOff { get; set; }
         public decimal Total { get; set; }

@@ -37,6 +37,7 @@
   - Bill rounded to the rupee (`RoundOff`); `Saving` = MRP total less the bill. Lines keep a copy of name, prices and tax, so a paid bill never changes.
   - Pay with cash and/or UPI only (no card). UPI may not be more than the bill; change comes from cash. `/quote` prices without saving.
   - Hold: `hold: true` (at most 20 held per business); pay a held bill with `heldSaleId` at today's prices. Only held bills can be removed. Numbers 1, 2, 3... per business on payment (unique index, retried on a clash).
+  - GAP01a: `RetailSale.RetailDiscountId` keeps the discount picked (bill DTO `discountId`, also on `/quote`), so a held bill opens with it; paying still checks the discount is on. Held names never clash: a typed `holdName` in use (any capitals) is a 400 "Another held bill is already called ..."; with no name, a re-held bill keeps its name and a new one gets "Held bill N", N = held count + 1 or the next free number.
   - Pieces and packs take whole quantities; kg and litre up to 3 decimals.
 - **Watch out**:
   - Use unique type names (`RetailProduct`, `RetailBill`...): the QA1 scan flags any name that is declared in another module.
