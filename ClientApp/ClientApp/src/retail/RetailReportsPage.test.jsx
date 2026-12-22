@@ -66,11 +66,13 @@ describe('Grocery reports page', () => {
     await waitFor(() => expect(urls).toContain('/api/retail/reports/sales?from=2026-12-09&to=2026-12-15'));
 
     // An end before the start is refused on the screen (negative).
-    const before = urls.length;
+    // P6-02b: the counter report below reads its own lists, so only the sales reads are counted here.
+    const salesReads = () => urls.filter((url) => url.startsWith('/api/retail/reports/sales')).length;
+    const before = salesReads();
     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-20' } });
     fireEvent.click(screen.getByRole('button', { name: 'Show' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('The end date is before the start date.');
-    expect(urls.length).toBe(before);
+    expect(salesReads()).toBe(before);
   });
 
   it('says so when nothing was sold and shows the server\'s refusal', async () => {

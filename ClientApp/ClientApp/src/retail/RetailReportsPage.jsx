@@ -3,6 +3,7 @@ import { useT } from '../i18n/I18nContext';
 import StateMessage from '../ui/StateMessage';
 import { formatMoney } from '../ui/format';
 import { formatQty } from './RetailStockPage';
+import RetailCounterReport from './RetailCounterReport';
 import { gstCsvUrl, moneyRows, quickRange, rangeProblem, salesUrl } from './retailReports';
 
 // RTL09b (Mahesh, 15 Dec 2026): grocery reports for the owner and manager. Pick the days (today first), then see the
@@ -192,6 +193,9 @@ export default function RetailReportsPage() {
               </table>
             </section>
           )}
+
+          {/* P6-02b (Mahesh, 15 Dec 2026): the same days by cashier, and what was taken off at the counter. */}
+          <RetailCounterReport from={report.from} to={report.to} />
         </>
       )}
 
