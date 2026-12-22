@@ -6,6 +6,9 @@ import FormDialog from '../ui/FormDialog';
 import { send } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
+import RetailKeyBar from './RetailKeyBar';
+import RetailTillInfo from './RetailTillInfo';
+import { counterKey, moveLine } from './retailKeys';
 import {
   addLine, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
 } from './retailBill';
@@ -27,6 +30,8 @@ export default function RetailBillingPage() {
   const [lines, setLines] = useState([]);
   const [discountId, setDiscountId] = useState('');
   const [heldSaleId, setHeldSaleId] = useState(null);
+  // GROCUI2: the line the keys work on (F3, Delete); the last scanned one until the arrow keys pick another.
+  const [currentId, setCurrentId] = useState(null);
   const [message, setMessage] = useState('');
   const [choices, setChoices] = useState(null);
   const [heldCount, setHeldCount] = useState(0);
@@ -132,6 +137,7 @@ export default function RetailBillingPage() {
       setMessage(t(problem, { name: product.name }));
       return;
     }
+    setCurrentId(product.id);
     setLines((current) => addLine(current, product, quantity));
     setChoices(null);
     focusScan();
@@ -347,6 +353,60 @@ export default function RetailBillingPage() {
     focusScan();
   };
 
+  // GROCUI2 (22 Dec 2026): everything the key bar and the keys can do.
+  const currentLine = lines.find((l) => l.productId === currentId) ?? lines[0] ?? null;
+  // The marked line stays in sight when a long bill scrolls.
+  const markLine = (step) => {
+    const id = moveLine(lines, currentLine.productId, step);
+    setCurrentId(id);
+    document.querySelector(`[data-testid="retail-line-${id}"]`)?.scrollIntoView?.({ block: 'nearest' });
+  };
+  const counter = {
+    pay: () => openPay(),
+    hold: () => hold(),
+    held: () => openHeld(),
+    reprint: () => print(),
+    clear: () => clearBill(),
+    remove: () => remove(currentLine.productId),
+    up: () => markLine(-1),
+    down: () => markLine(1),
+    scan: () => focusScan(),
+    discount: () => document.getElementById('retail-discount')?.focus(),
+    quantity: () => {
+      const box = document.querySelector(`[data-testid="retail-line-${currentLine.productId}"] .retail-qty`);
+      box?.focus();
+      box?.select();
+    },
+  };
+  // The actions change every render, so the listener reads them from a ref. F10 empties the bill, so it asks for a second press.
+  const keysRef = useRef(null);
+  const clearAsked = useRef(false);
+  keysRef.current = {
+    counter,
+    askClear: () => setMessage(t('retail.till.clearAgain')),
+    state: { busy: busy || state !== 'ready', hasLines: lines.length > 0, hasDiscounts: discounts.length > 0, hasReceipt: receipt !== null, scanEmpty: scan === '' },
+  };
+  useEffect(() => {
+    const onKey = (e) => {
+      const asked = clearAsked.current;
+      clearAsked.current = false;
+      const keys = keysRef.current;
+      const action = counterKey(e, {
+        ...keys.state, windowOpen: document.querySelector('[aria-modal="true"]') !== null, inScan: e.target === scanRef.current,
+      });
+      if (!action) return;
+      e.preventDefault();
+      if (action === 'clear' && !asked) {
+        clearAsked.current = true;
+        keys.askClear();
+        return;
+      }
+      keys.counter[action]();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (state !== 'ready') {
     return (
       <main className="pos-page">
@@ -359,17 +419,18 @@ export default function RetailBillingPage() {
   }
 
   return (
-    <main className="pos-page">
+    <main className="pos-page retail-till">
       <div className="pos-page-head d-flex align-items-center gap-2">
         <h1 className="mb-0">{t('retail.billing.title')}</h1>
+        <RetailTillInfo />
         {heldSaleId && <span className="badge text-bg-warning">{t('retail.billing.resumed')}</span>}
       </div>
 
       {receipt && (
-        <section className="pos-card p-3 mb-3" aria-label={t('retail.billing.lastBill')}>
+        <section className="pos-card p-3 mb-3 retail-last" aria-label={t('retail.billing.lastBill')}>
           <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
             <strong>{t('retail.billing.paid', { number: receipt.number, amount: formatMoney(receipt.total) })}</strong>
-            {Number(receipt.change) > 0 && <span>{t('retail.billing.changeIs', { amount: formatMoney(receipt.change) })}</span>}
+            {Number(receipt.change) > 0 && <span className="retail-change">{t('retail.billing.changeIs', { amount: formatMoney(receipt.change) })}</span>}
             <button type="button" className="btn btn-outline-secondary px-3 ms-auto" onClick={print}>{t('retail.billing.print')}</button>
             <button type="button" className="btn btn-primary px-3" onClick={newBill}>{t('retail.billing.newBill')}</button>
           </div>
@@ -406,12 +467,13 @@ export default function RetailBillingPage() {
             </div>
           )}
 
-          {lines.length === 0 && <StateMessage kind="empty" message={t('retail.billing.empty')} />}
-          {lines.length > 0 && (
-            <div className="pos-card table-responsive">
+          {/* GROCUI2: the table is always there. Line number and code are header cells of the row; the figures are its cells. */}
+          <div className="pos-card table-responsive retail-lines-box">
               <table className="table align-middle retail-lines mb-0">
                 <thead>
                   <tr>
+                    <th className="retail-line-no" aria-label={t('retail.till.lineNo')}>#</th>
+                    <th className="retail-line-code">{t('retail.till.code')}</th>
                     <th>{t('retail.billing.item')}</th>
                     <th className="num">{t('retail.billing.qty')}</th>
                     <th className="num">{t('retail.billing.mrp')}</th>
@@ -421,8 +483,13 @@ export default function RetailBillingPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {priced.map((line) => (
-                    <tr key={line.productId} data-testid={`retail-line-${line.productId}`}>
+                  {lines.length === 0 && <tr className="retail-lines-empty"><td colSpan={8}>{t('retail.billing.empty')}</td></tr>}
+                  {priced.map((line, index) => (
+                    <tr key={line.productId} data-testid={`retail-line-${line.productId}`}
+                      className={line.productId === currentLine?.productId ? 'retail-line-current' : undefined}
+                      aria-current={line.productId === currentLine?.productId ? 'true' : undefined}>
+                      <th scope="row" className="retail-line-no">{priced.length - index}</th>
+                      <th scope="row" className="retail-line-code">{line.code ?? ''}</th>
                       <td>
                         {line.name}
                         {line.localName && <div className="pos-hint mb-0">{line.localName}</div>}
@@ -441,6 +508,8 @@ export default function RetailBillingPage() {
                           step={isLoose(line.unit) ? 0.001 : 1}
                           value={line.quantity}
                           onChange={(e) => setQuantity(line.productId, e.target.value)}
+                          onFocus={() => setCurrentId(line.productId)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') focusScan(); }}
                         />
                       </td>
                       <td className="num">{formatMoney(line.mrp)}</td>
@@ -453,8 +522,7 @@ export default function RetailBillingPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
+          </div>
         </section>
 
         <aside className="retail-side pos-card p-3" aria-label={t('retail.billing.totalsTitle')}>
@@ -464,7 +532,7 @@ export default function RetailBillingPage() {
             {totals.discount > 0 && <div><dt>{t('retail.billing.discount')}</dt><dd>-{formatMoney(totals.discount)}</dd></div>}
             {totals.roundOff !== 0 && <div><dt>{t('retail.billing.roundOff')}</dt><dd>{formatMoney(totals.roundOff)}</dd></div>}
           </dl>
-          <div className="pos-hint mb-0">{t('retail.billing.toPay')}</div>
+          <div className="pos-hint mb-0 retail-to-pay">{t('retail.billing.toPay')}</div>
           <div className="retail-total" data-testid="retail-total">{formatMoney(totals.total)}</div>
           {totals.saving > 0 && <div className="retail-saving mb-2" data-testid="retail-saving">{t('retail.billing.saving', { amount: formatMoney(totals.saving) })}</div>}
 
@@ -486,14 +554,21 @@ export default function RetailBillingPage() {
             autoComplete="off"
           />
 
-          <div className="d-grid gap-2">
-            <button type="button" className="btn btn-success btn-lg" disabled={lines.length === 0 || busy} onClick={openPay}>{t('retail.billing.pay')}</button>
-            <button type="button" className="btn btn-outline-secondary" disabled={lines.length === 0 || busy} onClick={hold}>{t('retail.billing.hold')}</button>
-            <button type="button" className="btn btn-outline-secondary" onClick={openHeld}>{t('retail.billing.heldBills', { count: heldCount })}</button>
-            <button type="button" className="btn btn-link" disabled={lines.length === 0} onClick={clearBill}>{t('retail.billing.clear')}</button>
+          <div className="d-grid gap-2 retail-pay">
+            <button type="button" className="btn btn-success btn-lg" aria-keyshortcuts="F2" disabled={lines.length === 0 || busy} onClick={openPay}>{t('retail.billing.pay')}<kbd className="retail-key" aria-hidden="true">F2</kbd></button>
           </div>
         </aside>
       </div>
+
+      <RetailKeyBar label={t('retail.till.keys')} items={[
+        { key: 'F3', label: t('retail.till.quantity'), onClick: counter.quantity, disabled: lines.length === 0, till: true },
+        { key: 'F4', label: t('retail.billing.hold'), onClick: counter.hold, disabled: lines.length === 0 || busy },
+        { key: 'F7', label: t('retail.till.discount'), onClick: counter.discount, disabled: discounts.length === 0, till: true },
+        { key: 'F8', label: t('retail.billing.heldBills', { count: heldCount }), onClick: counter.held },
+        { key: 'F9', label: t('retail.till.reprint'), onClick: counter.reprint, disabled: receipt === null, till: true },
+        { key: 'F10', label: t('retail.billing.clear'), onClick: counter.clear, disabled: lines.length === 0 },
+        { key: 'Delete', show: 'Del', label: t('retail.till.remove'), onClick: counter.remove, disabled: lines.length === 0, till: true },
+      ]} />
 
       <FormDialog
         open={payOpen}

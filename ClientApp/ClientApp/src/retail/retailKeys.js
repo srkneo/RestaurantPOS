@@ -1,0 +1,29 @@
+// GROCUI2 (22 Dec 2026): the keys of the grocery counter, so a whole bill can be made without the mouse.
+// F6 and F12 are left alone (the browser uses them); F1, F5 and F11 are help, reload and full screen.
+export const COUNTER_KEYS = {
+  F2: 'pay', F3: 'quantity', F4: 'hold', F7: 'discount', F8: 'held', F9: 'reprint', F10: 'clear', Delete: 'remove', ArrowUp: 'up', ArrowDown: 'down', Escape: 'scan',
+};
+const NEEDS_LINES = new Set(['pay', 'quantity', 'hold', 'clear', 'remove', 'up', 'down']);
+
+// The counter action for a key press, or null. Nothing happens while a window is open, while the counter is busy, with Ctrl,
+// Alt or Cmd held, or for a key held down. Delete and the arrows stay normal typing keys inside a box: they act on the bill
+// only from the scan box (Delete: an empty one) or when no box has the cursor.
+export function counterKey(event, { windowOpen = false, busy = false, hasLines = false, hasDiscounts = false, hasReceipt = false, inScan = false, scanEmpty = true } = {}) {
+  if (!event || event.ctrlKey || event.altKey || event.metaKey) return null;
+  const action = COUNTER_KEYS[event.key];
+  if (!action || windowOpen || busy) return null;
+  if (event.repeat && action !== 'up' && action !== 'down') return null;
+  if (NEEDS_LINES.has(action) && !hasLines) return null;
+  if (action === 'discount' && !hasDiscounts) return null;
+  if (action === 'reprint' && !hasReceipt) return null;
+  const typing = !inScan && ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target?.tagName);
+  if (typing && (action === 'remove' || action === 'up' || action === 'down')) return null;
+  if (action === 'remove' && inScan && !scanEmpty) return null;
+  return action;
+}
+
+// The line the keys work on after an arrow key: one row up or down, staying on the first or last row.
+export function moveLine(lines, currentId, step) {
+  const at = Math.max(0, lines.findIndex((l) => l.productId === currentId));
+  return lines[Math.min(lines.length - 1, Math.max(0, at + step))]?.productId ?? null;
+}
