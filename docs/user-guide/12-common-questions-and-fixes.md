@@ -35,3 +35,10 @@
 **Screen shows "Something went wrong on this screen."** Tap **Reload** to refresh the screen (the crash details are already sent to support).
 
 **Need help.** Tap **?** → Help, or call/WhatsApp support (hours shown there).
+
+## Terms of service and tax records
+
+The **Terms of service** and the **Privacy policy** are linked at the bottom of the front page and on the signup and price
+pages. The most important points: you answer for your own taxes and licences; every sale has to be entered; an issued bill
+can't be deleted, only voided with a reason or corrected with a credit note; export your records for your accountant before
+you leave.
