@@ -90,6 +90,10 @@ discount was switched off, the window does not open: the message says what to ch
 The printed bill (**Print bill**) has your shop name, address and GSTIN (from **Admin > Store**), MRP and rate for each
 item, "You saved" on MRP and the GST for each HSN code (CGST and SGST).
 
+Each bill has a number like INV/26-27/5: your bill prefix, the financial year (April to March) and the count. Each shop
+counts its own bills, and the count starts again at 1 on 1 April, as GST asks. The prefix is the one set for the outlet
+(INV if none is set).
+
 ## Fill a product from the shared list
 
 In **Add product**, scan the maker's barcode into **Scan the maker's barcode** (or type it and press **Fill**).
@@ -156,7 +160,8 @@ the selling price comes down to the MRP. The same bill number from the same supp
 
 When a customer brings goods back, open **Menu & stock > Returns** (owner or manager) and press **Take a return**.
 
-1. Type the bill number from the top of the receipt and press **Find bill**.
+1. Type the bill number from the top of the receipt and press **Find bill**. For this year's bill the last part is enough
+   (5 for INV/26-27/5). For a bill from last year, type the year too, like 25-26/5.
 2. Type how much of each product came back. A line that has all come back already shows **All back**.
 3. Write the reason, for example damaged or wrong item, and choose how the money goes back: **Cash**, **UPI** (only
    when the bill was paid by UPI) or **Off the khata** (only for a khata bill).
