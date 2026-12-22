@@ -20,6 +20,8 @@ namespace POSSystem.Retail
         public decimal Amount { get; set; }
         [MaxLength(5)] public string Refund { get; set; } = Cash;
         [MaxLength(80)] public string Reason { get; set; } = string.Empty;
+        // P6-01a (Mahesh, 15 Dec 2026): the shift of the person who gave the money back (cash leaves that drawer).
+        public int? RetailShiftId { get; set; }
         public List<RetailReturnLine> Lines { get; set; } = new();
     }
 

@@ -3788,6 +3788,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<int?>("RetailSaleId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RetailShiftId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer");
 
@@ -3802,6 +3805,8 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("RetailCustomerId");
 
                     b.HasIndex("RetailSaleId");
+
+                    b.HasIndex("RetailShiftId");
 
                     b.ToTable("RetailKhataEntries", "retail");
                 });
@@ -4102,6 +4107,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<int>("RetailSaleId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RetailShiftId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SaleNumber")
                         .HasColumnType("integer");
 
@@ -4117,6 +4125,8 @@ namespace RestaurantPOS.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RetailSaleId");
+
+                    b.HasIndex("RetailShiftId");
 
                     b.HasIndex("TenantId", "OutletId", "CreatedAt");
 
@@ -4253,6 +4263,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<int?>("RetailDiscountId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RetailShiftId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("RoundOff")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -4286,6 +4299,8 @@ namespace RestaurantPOS.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RetailCustomerId");
+
+                    b.HasIndex("RetailShiftId");
 
                     b.HasIndex("TenantId", "Status");
 
@@ -4390,6 +4405,124 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("RetailSaleId");
 
                     b.ToTable("RetailSaleLines", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ShiftsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OutletId")
+                        .IsUnique();
+
+                    b.ToTable("RetailSettings", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailShift", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CloseNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ClosedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("CountedCash")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Counts")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("Difference")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal?>("ExpectedCash")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("OpeningCash")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OutletId", "OpenedAt");
+
+                    b.HasIndex("TenantId", "OutletId", "UserId")
+                        .IsUnique()
+                        .HasFilter("\"ClosedAt\" IS NULL");
+
+                    b.ToTable("RetailShifts", "retail");
                 });
 
             modelBuilder.Entity("POSSystem.Retail.RetailStockMove", b =>

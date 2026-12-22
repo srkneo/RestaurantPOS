@@ -39,6 +39,8 @@ namespace POSSystem.Retail
         public int? RetailCustomerId { get; set; }
         public decimal Change { get; set; }
         public DateTime? PaidAt { get; set; }
+        // P6-01a (Mahesh, 15 Dec 2026): the cashier's shift the bill was paid in (null when no shift was open).
+        public int? RetailShiftId { get; set; }
         public List<RetailSaleLine> Lines { get; set; } = new();
     }
 
