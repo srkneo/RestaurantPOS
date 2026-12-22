@@ -4257,6 +4257,14 @@ namespace RestaurantPOS.Migrations
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("PaidBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("PaidByName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<int?>("RetailCustomerId")
                         .HasColumnType("integer");
 
@@ -4303,6 +4311,8 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("RetailShiftId");
 
                     b.HasIndex("TenantId", "Status");
+
+                    b.HasIndex("TenantId", "OutletId", "PaidBy");
 
                     b.HasIndex("TenantId", "OutletId", "FinancialYear", "Number")
                         .IsUnique()
@@ -4435,6 +4445,9 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("text");
+
+                    b.Property<bool>("VoidPinRequired")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
@@ -4584,6 +4597,86 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "OutletId", "RetailProductId");
 
                     b.ToTable("RetailStockMoves", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailVoid", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("Lines")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("RetailProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetailSaleId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetailShiftId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OutletId", "CreatedAt");
+
+                    b.ToTable("RetailVoids", "retail");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

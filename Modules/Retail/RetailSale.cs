@@ -41,6 +41,9 @@ namespace POSSystem.Retail
         public DateTime? PaidAt { get; set; }
         // P6-01a (Mahesh, 15 Dec 2026): the cashier's shift the bill was paid in (null when no shift was open).
         public int? RetailShiftId { get; set; }
+        // P6-02a (Mahesh, 15 Dec 2026): who took the payment (user id and name), for the report by cashier.
+        [MaxLength(450)] public string? PaidBy { get; set; }
+        [MaxLength(100)] public string? PaidByName { get; set; }
         public List<RetailSaleLine> Lines { get; set; } = new();
     }
 
