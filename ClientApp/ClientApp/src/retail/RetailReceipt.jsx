@@ -24,7 +24,7 @@ export default function RetailReceipt({ bill, store }) {
         <div>{t('retail.receipt.number', { number: bill.billNo ?? bill.number })}{paidAt && ` · ${paidAt}`}</div>
       </div>
 
-      <table className="retail-receipt-table">
+      <table className="retail-receipt-table retail-receipt-items">
         <thead>
           <tr>
             <th>{t('retail.receipt.item')}</th>
