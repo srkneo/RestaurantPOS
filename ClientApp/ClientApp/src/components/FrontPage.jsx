@@ -33,7 +33,7 @@ const FEATURES = [
   { title: 'Keeps billing offline', text: 'The Shop PC edition bills without internet, backs up every night and copies the backup off the PC.', icon: 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01' },
 ];
 
-const EXTRAS = ['Table QR ordering', 'Reservations', 'Loyalty points', 'Staff roles and PIN', 'Activity log', 'Sales reports'];
+const EXTRAS = ['Table QR ordering', 'Reservations', 'Loyalty points', 'Staff roles and PIN', 'Activity log', 'Bills can\'t be deleted', 'Sales reports'];
 
 const STEPS = [
   { n: '1', title: 'Tell us your business type', text: 'Restaurant, bakery, dairy, takeaway and more: the right features and a sample menu are ready.' },

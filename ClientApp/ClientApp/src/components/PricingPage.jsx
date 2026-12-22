@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import LaunchOfferNote from './LaunchOfferNote';
 
-const FEATURES = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9'];
+const FEATURES = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10'];
 // SUB1: two price tiers; the prices come from the server (Pricing:Full:* and Pricing:Shop:*).
 const TIERS = [
   { key: 'full', title: 'pricing.fullTitle', who: 'pricing.fullFor' },
