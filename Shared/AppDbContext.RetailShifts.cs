@@ -8,6 +8,8 @@ namespace POSSystem.Data
     {
         public DbSet<RetailShift> RetailShifts { get; set; }
         public DbSet<RetailSetting> RetailSettings { get; set; }
+        // P6-02a (Mahesh, 15 Dec 2026): items and bills taken off at the counter.
+        public DbSet<RetailVoid> RetailVoids { get; set; }
 
         private void ConfigureRetailShifts(ModelBuilder modelBuilder)
         {
@@ -27,6 +29,15 @@ namespace POSSystem.Data
                 b.HasIndex(x => new { x.TenantId, x.OutletId }).IsUnique();
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
             });
+            modelBuilder.Entity<RetailVoid>(b =>
+            {
+                b.ToTable("RetailVoids", "retail");
+                b.Property(x => x.Quantity).HasPrecision(12, 3);
+                b.Property(x => x.Amount).HasPrecision(12, 2);
+                b.HasIndex(x => new { x.TenantId, x.OutletId, x.CreatedAt });
+                b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
+            });
+            modelBuilder.Entity<RetailSale>(b => b.HasIndex(x => new { x.TenantId, x.OutletId, x.PaidBy }));
             // The shift a bill was paid in, a cash refund was given in, or a khata payment was taken in.
             modelBuilder.Entity<RetailSale>(b => b.HasIndex(x => x.RetailShiftId));
             modelBuilder.Entity<RetailReturn>(b => b.HasIndex(x => x.RetailShiftId));

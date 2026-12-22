@@ -32,5 +32,34 @@ namespace POSSystem.Retail
         public int Id { get; set; }
         // Cashiers must open a shift before they can take payment (off by default).
         public bool ShiftsRequired { get; set; }
+        // P6-02a (Mahesh, 15 Dec 2026): a cashier needs a manager PIN to take an item off a bill, clear a bill or remove a
+        // held bill (off by default). The owner or manager never types a PIN for their own removals.
+        public bool VoidPinRequired { get; set; }
+    }
+
+    // P6-02a (Mahesh, 15 Dec 2026): something taken off at the counter before payment: one item off the bill ("line"), the
+    // whole bill cleared ("bill"), or a held bill removed ("held"). Kept for the owner, with who allowed it.
+    public class RetailVoid : TenantEntity
+    {
+        public const string Line = "line";
+        public const string Bill = "bill";
+        public const string HeldBill = "held";
+
+        public int Id { get; set; }
+        [MaxLength(10)] public string Kind { get; set; } = Line;
+        // The item (line) or the held bill's name (held); null for a cleared bill.
+        public int? RetailProductId { get; set; }
+        public int? RetailSaleId { get; set; }
+        [MaxLength(200)] public string? Name { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal Amount { get; set; }
+        // How many items the bill had (1 for a line).
+        public int Lines { get; set; }
+        [MaxLength(100)] public string? Reason { get; set; }
+        [MaxLength(450)] public string UserId { get; set; } = string.Empty;
+        [MaxLength(100)] public string UserName { get; set; } = string.Empty;
+        // The manager whose PIN was typed, or the owner or manager who did it; null when no PIN was needed.
+        [MaxLength(100)] public string? ApprovedBy { get; set; }
+        public int? RetailShiftId { get; set; }
     }
 }
