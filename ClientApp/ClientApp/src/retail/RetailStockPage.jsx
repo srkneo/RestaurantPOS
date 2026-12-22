@@ -16,6 +16,13 @@ export function formatQty(quantity, unit) {
   return LOOSE.includes(unit) ? n.toFixed(3) : String(Math.round(n));
 }
 
+// GAP03b (Mahesh, 15 Dec 2026): damage more than the stock still saves (the count may be wrong), but the dialog warns first.
+export function damageMore(dialog, text) {
+  if (!dialog || dialog.mode !== 'damage') return false;
+  const result = quantityOf(text, dialog.row.unit);
+  return !result.error && result.value > Number(dialog.row.onHand);
+}
+
 // The number typed in a count, damage or reorder box: { value } or { error } with the key of the message.
 export function quantityOf(text, unit, { allowZero = false, allowEmpty = false } = {}) {
   const s = String(text ?? '').trim();
@@ -205,6 +212,11 @@ export default function RetailStockPage() {
               <Field id="retail-stock-qty" label={t(labels[dialog.mode], { unit: unitName(dialog.row.unit) })} hint={dialog.mode === 'reorder' ? t('retail.stock.levelHint') : undefined}>
                 <input id="retail-stock-qty" className="form-control" inputMode="decimal" autoFocus value={form.qty} onChange={(e) => setForm((f) => ({ ...f, qty: e.target.value }))} />
               </Field>
+              {damageMore(dialog, form.qty) && (
+                <p className="text-warning-emphasis small mt-1 mb-0" data-testid="retail-damage-more">
+                  {t('retail.stock.damageMore', { qty: `${formatQty(Math.max(0, Number(dialog.row.onHand)), dialog.row.unit)} ${unitName(dialog.row.unit)}` })}
+                </p>
+              )}
             </div>
             {dialog.mode !== 'reorder' && (
               <div className="col-12">

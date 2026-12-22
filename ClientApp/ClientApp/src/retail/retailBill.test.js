@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addLine, billTotals, discountOf, isLoose, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines } from './retailBill';
+import { addLine, addProblem, billTotals, discountOf, isLoose, linesFromBill, parseScan, paymentCheck, quantityProblem, requestLines, roundBill } from './retailBill';
 
 // RTL04 (Mahesh, 15 Dec 2026): grocery counter maths, matching the server's RetailPricing.
 const ATTA = { id: 1, name: 'Atta 5 kg', unit: 'pack', mrp: 310, sellingPrice: 289 };
@@ -36,6 +36,13 @@ describe('scanning', () => {
     expect(isLoose('kg')).toBe(true);
     expect(isLoose('pack')).toBe(false);
     expect(quantityProblem(SOAP, 1.5)).toBe('retail.billing.wholeQty');
+    // GAP03b: a pack says packs; a scan of the same product again checks the line as it would be.
+    expect(quantityProblem(ATTA, 1.5)).toBe('retail.billing.wholePacks');
+    const big = addLine([], SOAP, 9998);
+    expect(addProblem(big, SOAP, 1)).toBeNull();
+    expect(addProblem(big, SOAP, 2)).toBe('retail.billing.badQty');
+    expect(addProblem(big, SUGAR, 2)).toBeNull();
+    expect(addProblem([], SOAP, 1.5)).toBe('retail.billing.wholeQty');
     expect(quantityProblem(SUGAR, 0.1234)).toBe('retail.billing.threeDecimals');
     expect(quantityProblem(SUGAR, 0)).toBe('retail.billing.badQty');
     expect(quantityProblem(SUGAR, 'abc')).toBe('retail.billing.badQty');
@@ -57,6 +64,19 @@ describe('bill totals', () => {
     expect(discountOf(2000, { percent: 10, maxAmount: 50 })).toBe(50);
     expect(discountOf(2000, { percent: 10, maxAmount: null })).toBe(200);
     expect(billTotals([], senior).total).toBe(0);
+  });
+
+  // GAP03b (Mahesh, 15 Dec 2026): rounding up never takes the bill above the MRP total, like the server.
+  it('never rounds the bill up above the MRP total', () => {
+    const sugar = { id: 9, name: 'Sugar', unit: 'kg', mrp: 44, sellingPrice: 44 };
+    expect(billTotals(addLine([], sugar, 0.375), null)).toEqual({ count: 1, gross: 16.5, mrpTotal: 16.5, discount: 0, roundOff: -0.5, total: 16, saving: 0.5 });
+    const cheaper = { ...sugar, mrp: 48 };
+    expect(billTotals(addLine([], cheaper, 0.375), null).total).toBe(17);
+    expect(roundBill(16.5, 16.5)).toBe(16);
+    expect(roundBill(16.5, 18)).toBe(17);
+    expect(roundBill(16.4, 16.4)).toBe(16);
+    expect(roundBill(16, 16)).toBe(16);
+    expect(roundBill(0, 0)).toBe(0);
   });
 
   it('gives change from cash and refuses UPI above the bill or too little money (negative)', () => {

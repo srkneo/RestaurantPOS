@@ -5,7 +5,7 @@ import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-li
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
-import RetailStockPage, { formatQty, quantityOf } from './RetailStockPage';
+import RetailStockPage, { damageMore, formatQty, quantityOf } from './RetailStockPage';
 
 // RTL07c (Mahesh, 15 Dec 2026): the owner's grocery stock screen.
 afterEach(() => {
@@ -121,6 +121,30 @@ describe('Grocery stock page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Rice 1kg: 2 Piece taken out as damaged.')).toBeInTheDocument();
     expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 2, note: 'Expired' });
+  });
+
+  // GAP03b (Mahesh, 15 Dec 2026): damage more than the stock warns, but still saves.
+  it('warns when damage is more than the stock and still saves it', async () => {
+    expect(damageMore({ mode: 'damage', row: RICE }, '12')).toBe(false);
+    expect(damageMore({ mode: 'damage', row: RICE }, '13')).toBe(true);
+    expect(damageMore({ mode: 'damage', row: SUGAR }, '0.5')).toBe(true);
+    expect(damageMore({ mode: 'count', row: RICE }, '13')).toBe(false);
+    expect(damageMore({ mode: 'damage', row: RICE }, 'abc')).toBe(false);
+    expect(damageMore(null, '13')).toBe(false);
+    const calls = mockApi({
+      'GET /api/retail/stock': () => [200, [RICE]],
+      'POST /api/retail/stock/5/damage': (url, body) => [200, { ...RICE, onHand: 12 - body.quantity }],
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Damage of Rice 1kg' }, { timeout: 5000 }));
+    fireEvent.change(screen.getByLabelText('Damaged quantity (Piece)'), { target: { value: '12' } });
+    expect(screen.queryByTestId('retail-damage-more')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Damaged quantity (Piece)'), { target: { value: '15' } });
+    expect(screen.getByTestId('retail-damage-more')).toHaveTextContent('This is more than the 12 Piece in stock, so stock will go below 0. Save only if the count was wrong.');
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Flood' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Rice 1kg: 15 Piece taken out as damaged.')).toBeInTheDocument();
+    expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 15, note: 'Flood' });
   });
 
   it('clears the reorder level with an empty box and shows a server message (negative)', async () => {

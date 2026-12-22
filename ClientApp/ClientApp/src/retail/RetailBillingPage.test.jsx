@@ -99,7 +99,7 @@ describe('Grocery billing page', () => {
     await scan('9999999999999');
     expect(await screen.findByRole('alert')).toHaveTextContent('Nothing found for 9999999999999.');
     await scan('1.5*ATTA5');
-    expect(await screen.findByText('Atta 5 kg is sold in whole pieces.')).toBeInTheDocument();
+    expect(await screen.findByText('Atta 5 kg is sold in whole packs.')).toBeInTheDocument();
     expect(screen.queryByTestId('retail-line-1')).not.toBeInTheDocument();
   });
 
@@ -163,6 +163,51 @@ describe('Grocery billing page', () => {
     await screen.findByTestId('retail-receipt');
     const pay = calls.filter((c) => c.key === 'POST /api/retail/sales').pop();
     expect(pay.body).toEqual({ lines: [{ productId: 1, quantity: 1 }], discountId: 2, heldSaleId: 5, cash: 0, upi: 275 });
+  });
+
+  // GAP03b (Mahesh, 15 Dec 2026): gap fixes on the counter.
+  it('refuses a scan that would take the line past 9999 and keeps the line as it was (negative)', async () => {
+    mockApi();
+    show();
+    await scan('9999*ATTA5');
+    await waitFor(() => expect(screen.getByLabelText('Quantity of Atta 5 kg')).toHaveValue(9999));
+    await scan('ATTA5');
+    expect(await screen.findByText('Check the quantity of Atta 5 kg.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Quantity of Atta 5 kg')).toHaveValue(9999);
+  });
+
+  it('shows the server reason when a held bill cannot be deleted, and a gone bill leaves the list (negative)', async () => {
+    let held = [{ id: 5, holdName: 'Bill 1', lines: 1, total: 289, createdAt: '2026-12-15T06:00:00Z' }, { id: 6, holdName: 'Bill 2', lines: 1, total: 50, createdAt: '2026-12-15T06:05:00Z' }];
+    mockApi({
+      'GET /api/retail/sales/held': () => [200, held],
+      'DELETE /api/retail/sales/5': () => [409, { message: 'A paid bill cannot be removed.' }],
+      'DELETE /api/retail/sales/6': () => { held = held.filter((h) => h.id !== 6); return [404, null]; },
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Held bills (2)' }, { timeout: 5000 }));
+    fireEvent.click(within(await screen.findByTestId('retail-held-5')).getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('A paid bill cannot be removed.')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByTestId('retail-held-6')).getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('This held bill is no longer there. The list is updated.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('retail-held-6')).not.toBeInTheDocument());
+    expect(screen.getByTestId('retail-held-5')).toBeInTheDocument();
+  });
+
+  it('says in the pay window when the khata customers do not load, and stays quiet when khata is not set up', async () => {
+    mockApi({ 'GET /api/retail/khata/customers': () => [500, null] });
+    show();
+    await scan('ATTA5');
+    await screen.findByTestId('retail-line-1');
+    fireEvent.click(screen.getByRole('button', { name: 'Take payment' }));
+    expect(await screen.findByTestId('retail-khata-failed')).toHaveTextContent('The khata customers could not be loaded. Take cash or UPI, or close and press Pay again.');
+    cleanup();
+    mockApi();
+    show();
+    await scan('ATTA5');
+    await screen.findByTestId('retail-line-1');
+    fireEvent.click(screen.getByRole('button', { name: 'Take payment' }));
+    await screen.findByLabelText('Cash');
+    expect(screen.queryByTestId('retail-khata-failed')).not.toBeInTheDocument();
   });
 
   it('shows the server message when grocery billing is not switched on (negative)', async () => {

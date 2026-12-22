@@ -12,7 +12,7 @@ import { counterKey, moveLine } from './retailKeys';
 import { watchScanner } from './retailScanner';
 import RetailCashNotes from './RetailCashNotes';
 import {
-  addLine, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
+  addLine, addProblem, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
 } from './retailBill';
 import { offersByProduct, withOffers } from './retailOffers';
 import './retail.css';
@@ -43,6 +43,7 @@ export default function RetailBillingPage() {
   const [upi, setUpi] = useState('');
   // RTL08e: khata customers, read when the pay dialog opens; an empty list means khata is off for this shop.
   const [khataCustomers, setKhataCustomers] = useState([]);
+  const [khataFailed, setKhataFailed] = useState(false);
   const [customerId, setCustomerId] = useState('');
   const [khata, setKhata] = useState('');
   const [payError, setPayError] = useState('');
@@ -134,7 +135,7 @@ export default function RetailBillingPage() {
   };
 
   const add = (product, quantity) => {
-    const problem = quantityProblem(product, quantity);
+    const problem = addProblem(lines, product, quantity);
     if (problem) {
       setMessage(t(problem, { name: product.name }));
       return;
@@ -270,7 +271,10 @@ export default function RetailBillingPage() {
   const removeHeld = async (id) => {
     const res = await send(`/api/retail/sales/${id}`, 'DELETE').catch(() => null);
     if (!res?.ok) {
-      setMessage(t('common.error'));
+      // GAP03b: the server's reason (for example the bill was paid at another counter), or the network message.
+      const data = res ? await res.json().catch(() => null) : null;
+      setMessage((data && data.message) || t(!res ? 'pos.networkError' : res.status === 404 ? 'retail.billing.heldGone' : 'common.error'));
+      if (res?.status === 404 || res?.status === 409) setHeldList((await refreshHeld()) ?? []);
       return;
     }
     const list = await refreshHeld();
@@ -310,10 +314,19 @@ export default function RetailBillingPage() {
     setCustomerId('');
     setPayError('');
     setPayOpen(true);
+    setKhataFailed(false);
+    // GAP03b: a list that does not load says so in the pay window; a 404 means khata is not set up here.
     fetch('/api/retail/khata/customers')
-      .then((res) => (res?.ok ? res.json() : []))
+      .then((res) => {
+        if (res?.ok) return res.json();
+        if (!res || res.status >= 500) setKhataFailed(true);
+        return [];
+      })
       .then((list) => setKhataCustomers(Array.isArray(list) ? list : []))
-      .catch(() => setKhataCustomers([]));
+      .catch(() => {
+        setKhataFailed(true);
+        setKhataCustomers([]);
+      });
   };
 
   const khataCustomer = khataCustomers.find((c) => String(c.id) === customerId) ?? null;
@@ -633,6 +646,7 @@ export default function RetailBillingPage() {
             )}
           </div>
         )}
+        {khataFailed && <p className="text-warning-emphasis mt-2 mb-0" data-testid="retail-khata-failed">{t('retail.billing.khataNotLoaded')}</p>}
         <p className="mt-2 mb-0" data-testid="retail-pay-check">{checkText}</p>
       </FormDialog>
 

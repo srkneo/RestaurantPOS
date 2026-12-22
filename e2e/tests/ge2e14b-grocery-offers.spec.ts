@@ -116,7 +116,7 @@ test('GOFR-12 buy 2 get 1 free at the counter, maths', { tag: '@grocery-smoke' }
   await offerTable(page, shop.p.biscuits, B2G1, [[1, 0, 30], [2, 0, 60], [3, 30, 60], [4, 30, 90], [5, 30, 120], [6, 60, 120], [7, 60, 150]]);
   // A part piece is refused (neg).
   await qtyOf(page, 'Biscuits 250 g').fill('2.5');
-  await expect(page.getByRole('alert')).toHaveText('Biscuits 250 g is sold in whole pieces.');
+  await expect(page.getByRole('alert')).toHaveText('Biscuits 250 g is sold in whole packs.');
 });
 
 test('GOFR-13 a price for many at the counter, maths', async ({ page }) => {

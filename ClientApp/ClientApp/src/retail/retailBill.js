@@ -18,9 +18,19 @@ export function parseScan(text) {
 export function quantityProblem(product, quantity) {
   const q = Number(quantity);
   if (!Number.isFinite(q) || q <= 0 || q > 9999) return 'retail.billing.badQty';
-  if (!isLoose(product.unit) && !Number.isInteger(q)) return 'retail.billing.wholeQty';
+  // GAP03b: a pack says packs, a piece says pieces.
+  if (!isLoose(product.unit) && !Number.isInteger(q)) return product.unit === 'pack' ? 'retail.billing.wholePacks' : 'retail.billing.wholeQty';
   if (qty3(q) !== q) return 'retail.billing.threeDecimals';
   return null;
+}
+
+// GAP03b (Mahesh, 15 Dec 2026): a scan of the same product again checks the line as it would be, so a line never
+// passes 9999 on the screen only to be refused at Pay.
+export function addProblem(lines, product, quantity) {
+  const problem = quantityProblem(product, quantity);
+  if (problem) return problem;
+  const line = lines.find((l) => l.productId === product.id);
+  return line ? quantityProblem(product, qty3(line.quantity + Number(quantity))) : null;
 }
 
 // Adds a scanned product: the same product again adds to its line, a new product goes on top of the list.
@@ -51,12 +61,18 @@ export function discountOf(gross, discount) {
 }
 
 // The same totals the server works out: rounded to the rupee, "you saved" against the MRP.
+// GAP03a/b (Mahesh, 15 Dec 2026): rounding up never takes the bill above the MRP total (RetailPricing.RoundBill).
+export function roundBill(payable, mrpTotal) {
+  const rounded = Math.round(payable);
+  return rounded > payable && rounded > mrpTotal ? Math.floor(payable) : rounded;
+}
+
 export function billTotals(lines, discount) {
   const gross = money2(lines.reduce((sum, l) => sum + lineTotal(l), 0));
   const mrpTotal = money2(lines.reduce((sum, l) => sum + money2(l.mrp * l.quantity), 0));
   const off = discountOf(gross, discount);
   const payable = money2(gross - off);
-  const total = Math.round(payable);
+  const total = roundBill(payable, mrpTotal);
   return {
     count: lines.length,
     gross,
