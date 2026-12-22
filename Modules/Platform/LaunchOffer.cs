@@ -11,11 +11,11 @@ using POSSystem.Models;
 namespace POSSystem.Platform
 {
     public record LaunchOfferDto(int Places, int Taken, int Left, decimal Monthly, decimal Yearly);
-    public record LaunchOfferBusinessDto(int Id, string Name, DateOnly Until, bool Running);
+    public record LaunchOfferBusinessDto(int Id, string Name, DateOnly Until, bool Running, bool Paid);
     public record LaunchOfferStatusDto(int Places, int Taken, int Left, decimal Monthly, decimal Yearly, IReadOnlyList<LaunchOfferBusinessDto> Businesses);
 
-    // LCH1a (Mahesh, 15 Dec 2026): the first 10 businesses that sign up by themselves get every feature at Rs 300 a month
-    // for their first year; after that they pay the normal price of their tier. The year starts the day after the free
+    // LCH1a (Mahesh, 15 Dec 2026): the first 10 businesses that sign up by themselves and start paying (SIGN1b) get every
+    // feature at Rs 300 a month for their first year; after that they pay the normal price of their tier. The year starts the day after the free
     // trial ends, so the offer covers 12 paid months. A monthly payment gets the offer price when its period starts on or
     // before the offer's last day; a yearly payment only when the whole year is inside the offer (then 12 x Rs 300, never
     // more than the tier's yearly price). The offer never makes a price higher than the tier's normal price.
@@ -48,7 +48,20 @@ namespace POSSystem.Platform
             return Math.Min(regular, offer);
         }
 
-        public static Task<int> TakenAsync(AppDbContext db) => db.Tenants.CountAsync(t => t.LaunchOfferUntil != null);
+        // SIGN1b (Mahesh, 19 Dec 2026): a place is taken by a business that has the offer and has made a payment that was not
+        // rejected. A signup that never pays takes no place, so made-up signups cannot use the offer up.
+        private static IQueryable<int> Payers(AppDbContext db) =>
+            db.TenantPayments.Where(p => p.Status != SubscriptionPayments.Rejected).Select(p => p.TenantId);
+
+        public static Task<int> TakenAsync(AppDbContext db)
+        {
+            var payers = Payers(db);
+            return db.Tenants.CountAsync(t => t.LaunchOfferUntil != null && payers.Contains(t.Id));
+        }
+
+        // Does this business keep its place? True once it has a payment that was not rejected.
+        public static Task<bool> IsPayerAsync(AppDbContext db, int tenantId) =>
+            db.TenantPayments.AnyAsync(p => p.TenantId == tenantId && p.Status != SubscriptionPayments.Rejected);
 
         public static async Task<LaunchOfferDto> SummaryAsync(AppDbContext db, IConfiguration config)
         {
@@ -57,8 +70,7 @@ namespace POSSystem.Platform
             return new LaunchOfferDto(places, taken, Math.Max(0, places - taken), Monthly(config), Yearly(config));
         }
 
-        // Called by self-signup once the business and its trial are saved. Gives the offer while places are left.
-        // Two signups at the same moment can both see a free place; the later one (higher id) then gives it back.
+        // Called by self-signup once the business and its trial are saved. Every signup gets the offer while places are left.
         public static async Task<bool> GrantAsync(AppDbContext db, IConfiguration config, Tenant tenant)
         {
             var places = Places(config);
@@ -66,11 +78,20 @@ namespace POSSystem.Platform
             if (await TakenAsync(db) >= places) return false;
             tenant.LaunchOfferUntil = trialEnd.AddYears(1);
             await db.SaveChangesAsync();
-            var before = await db.Tenants.CountAsync(t => t.LaunchOfferUntil != null && t.Id < tenant.Id);
-            if (before < places) return true;
-            tenant.LaunchOfferUntil = null;
-            await db.SaveChangesAsync();
-            return false;
+            return true;
+        }
+
+        // SIGN1b: called after a payment is saved. Once every place is taken, the businesses that have not paid yet lose the
+        // offer and pay the normal price of their tier. Gives how many lost it. 0 places (closed by hand) changes nothing.
+        public static async Task<int> CloseIfFullAsync(AppDbContext db, IConfiguration config)
+        {
+            var places = Places(config);
+            if (places <= 0 || await TakenAsync(db) < places) return 0;
+            var payers = Payers(db);
+            var unpaid = await db.Tenants.Where(t => t.LaunchOfferUntil != null && !payers.Contains(t.Id)).ToListAsync();
+            foreach (var t in unpaid) t.LaunchOfferUntil = null;
+            if (unpaid.Count > 0) await db.SaveChangesAsync();
+            return unpaid.Count;
         }
 
         public static async Task<LaunchOfferStatusDto> StatusAsync(AppDbContext db, IConfiguration config)
@@ -79,8 +100,9 @@ namespace POSSystem.Platform
             var today = Subscription.Today();
             var rows = await db.Tenants.AsNoTracking().Where(t => t.LaunchOfferUntil != null).OrderBy(t => t.Id)
                 .Select(t => new { t.Id, t.Name, Until = t.LaunchOfferUntil!.Value }).ToListAsync();
+            var payers = (await Payers(db).Distinct().ToListAsync()).ToHashSet();
             return new LaunchOfferStatusDto(summary.Places, summary.Taken, summary.Left, summary.Monthly, summary.Yearly,
-                rows.Select(r => new LaunchOfferBusinessDto(r.Id, r.Name, r.Until, today <= r.Until)).ToList());
+                rows.Select(r => new LaunchOfferBusinessDto(r.Id, r.Name, r.Until, today <= r.Until, payers.Contains(r.Id))).ToList());
         }
     }
 }

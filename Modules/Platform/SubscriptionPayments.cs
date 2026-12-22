@@ -163,6 +163,7 @@ namespace POSSystem.Platform
                 var amount = LaunchOffer.PriceOf(config, tenant, plan);
                 Extend(db, tenant, plan, amount, Claimed, Note(tenant.Id, plan), user.FindFirst(ClaimTypes.Email)?.Value ?? user.Identity?.Name);
                 await db.SaveChangesAsync();
+                await LaunchOffer.CloseIfFullAsync(db, config);
                 gate.Forget(tenant.Id);
                 try { await telegram.SendAsync(TelegramText(tenant, plan, amount, tier)); }
                 catch (Exception) { /* the message is a courtesy; the payment is saved */ }

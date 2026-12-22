@@ -38,7 +38,7 @@ namespace POSSystem.Platform
     }
 
     public record SubscriptionDto(string? Plan, DateOnly? PaidUntil, string State, int? DaysLeft, int GraceDays, decimal Monthly, decimal Yearly, string Tier, DateOnly? StopsOn,
-        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null);
+        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null, bool LaunchOfferKept = false);
     public record PlanTierDto(string Key, decimal Monthly, decimal Yearly);
     // Monthly and Yearly are the full tier, kept for screens that still show one price (platform payment dialog until SUB1c).
     public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly, LaunchOfferDto? Launch = null);
@@ -220,7 +220,8 @@ namespace POSSystem.Platform
                 return Results.Ok(new SubscriptionDto(tenant.Plan, tenant.PaidUntil, Subscription.StateOf(tenant, grace), daysLeft,
                     Subscription.GraceOf(tenant, grace), LaunchOffer.PriceOf(config, tenant, "monthly"), LaunchOffer.PriceOf(config, tenant, "yearly"),
                     tier, Subscription.StopsOn(tenant, grace), !string.IsNullOrWhiteSpace(settings?.UpiId), settings?.UpiName, pending,
-                    tenant.LaunchOfferUntil, SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly")));
+                    tenant.LaunchOfferUntil, SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly"),
+                    tenant.LaunchOfferUntil != null && await LaunchOffer.IsPayerAsync(db, tenant.Id)));
             }).RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Subscriptions")
               .WithName("GetSubscription").WithSummary("This restaurant's plan, paid-up date and state");
 
@@ -251,6 +252,7 @@ namespace POSSystem.Platform
                 tenant.Plan = plan;
                 tenant.PaidUntil = to;
                 await db.SaveChangesAsync();
+                await LaunchOffer.CloseIfFullAsync(db, config);
                 gate.Forget(id);
                 return Results.Ok(new { plan, paidUntil = to, state = Subscription.StateOf(tenant, await Subscription.DefaultGraceAsync(db)) });
             }).WithName("RecordTenantPayment").WithSummary("Record a monthly or yearly payment; extends the paid-up date");
