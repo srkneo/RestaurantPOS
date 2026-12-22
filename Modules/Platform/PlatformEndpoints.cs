@@ -19,7 +19,7 @@ namespace POSSystem.Platform
         IReadOnlyList<string>? Capabilities = null, int? GraceDays = null, bool AutoSuspend = true, string? PriceTier = null, string Tier = "full",
         DateTimeOffset? OwnerLockedUntil = null);
 
-    // C9: OutletType and Capabilities are optional. No type = restaurant (self-signup, older callers); no list = the type's features.
+    // C9: OutletType and Capabilities are optional. No type = restaurant (older callers); no list = the type's features.
     public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword,
         string? OutletType = null, List<string>? Capabilities = null);
 
@@ -264,6 +264,10 @@ namespace POSSystem.Platform
                 db.CurrentTenantId = tenantBefore;
             }
         }
+
+        // SIGN2a: orders that are not finished; with them open the type of business cannot change (their screens could go away).
+        public static Task<bool> HasOpenOrdersAsync(AppDbContext db, int tenantId) =>
+            db.KitchenOrders.IgnoreQueryFilters().AnyAsync(o => o.TenantId == tenantId && o.Status != OrderStatus.Completed && o.Status != OrderStatus.Cancelled);
 
         private static async Task<IResult> SetActive(int id, bool active, AppDbContext db, TenantStatus status)
         {

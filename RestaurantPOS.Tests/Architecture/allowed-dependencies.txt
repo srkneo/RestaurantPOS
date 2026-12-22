@@ -229,6 +229,7 @@ uses Platform -> Orders DemoData.cs OrderType
 uses Platform -> Orders DemoData.cs RestaurantTable
 uses Platform -> Orders OutletTypes.cs OrderType
 uses Platform -> Orders Platform.cs OrderType
+uses Platform -> Orders PlatformEndpoints.cs OrderStatus
 uses Platform -> Orders PlatformEndpoints.cs RestaurantTable
 uses Platform -> Orders StoreRules.cs OpenItems
 uses Platform -> Orders StoreRules.cs OrderType

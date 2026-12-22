@@ -31,6 +31,7 @@ On **Platform → Licences**, open a licence and choose the cloud business. That
 ### How subscriptions work
 
 - Self-signup gives a **30-day trial**.
+- **Type of business** (SIGN2): a new business chooses its type on the signup page, so it starts with the right menus and price (₹500 or ₹300 a month). The Telegram signup message names the type. The owner can change it on **Subscription**; you get a Telegram with the old and new type and price. Your own **More → Features** and a price tier you set by hand work as before.
 - **One trial per mobile** (SIGN1a): a second self-signup with a mobile number that already has a business is refused ("This mobile number already has a business"). Businesses you add on /platform are not checked.
 - **Launch offer on the pages** (LCH1b): the pricing and signup pages show the launch offer with the places left while places are free; it disappears when all are taken. The business's **Subscription** page shows the offer price, its last day and the normal price after it. On **/platform**, above the list, one line says how many of the places have paid; **Who has it** lists each business with its offer end date and **Paid** or **Not paid yet**.
 - **A place is taken only by the first payment** (SIGN1b): signups that never pay take no place. Every new signup sees the offer while places are left. When the 10th business pays, the businesses that have not paid yet lose the offer and pay the normal price. If you reject a payment, its place is free again for new signups.

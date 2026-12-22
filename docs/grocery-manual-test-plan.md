@@ -168,9 +168,10 @@ Expected: shop plan, Rs 300 a month. Test Kirana still shows Rs 500 / Rs 5,000.
 1. Open the pricing page (signed out) in English, then Gujarati, then Hindi.
 Expected: the full plan reads exactly "Restaurant, café or cloud kitchen with tables and kitchen screen, or a grocery store or supermarket with scan billing, stock and supplier bills." Gujarati and Hindi texts contain "સુપરમાર્કેટ" / "सुपरमार्केट". The shop plan text does not mention grocery.
 
-**GTYP-15 Self-signup cannot make a grocery store (neg)**
-1. Sign up a new business through the public sign-up.
-Expected: there is no way to choose Grocery store or supermarket; the new business is a restaurant. A grocery store can only be added by the platform owner.
+**GTYP-15 Self-signup as a grocery store**
+1. Open the public sign-up page and press **Start free trial** without choosing a type.
+2. Pick **Grocery store or supermarket**, fill in the form and start the trial.
+Expected: step 1 says "Choose your type of business." and makes no business. Step 2 opens the new business as a grocery store: grocery billing is on, tables and kitchen screen are off.
 
 **GTYP-16 First bill smoke test**
 Pre: P1 Salt 1 kg added (GPRD-02).

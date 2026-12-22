@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import LaunchOfferNote from './LaunchOfferNote';
+import BusinessTypePicker from './BusinessTypePicker';
 
-const EMPTY = { restaurantName: '', ownerName: '', ownerEmail: '', ownerPhone: '', ownerPassword: '', website: '' };
+const EMPTY = { restaurantName: '', ownerName: '', ownerEmail: '', ownerPhone: '', ownerPassword: '', website: '', outletType: '' };
 
 // Cloud only: a new restaurant starts a free trial by itself, then lands on the setup checklist.
 export default function SignupPage() {
@@ -17,6 +18,7 @@ export default function SignupPage() {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const typeRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -32,6 +34,12 @@ export default function SignupPage() {
   const submit = async (e) => {
     e.preventDefault();
     setErrors({});
+    // SIGN2b: the type sets the features and the price, so nobody starts without choosing one.
+    if (plans?.types?.length > 0 && !form.outletType) {
+      setErrors({ outlettype: t('signup.chooseType') });
+      typeRef.current?.scrollIntoView?.({ block: 'center' });
+      return;
+    }
     setBusy(true);
     try {
       const res = await send('/api/signup', 'POST', form);
@@ -68,6 +76,14 @@ export default function SignupPage() {
           <p className="mb-0" role="alert">{t('signup.closed')}</p>
         ) : (
           <>
+            {plans?.types?.length > 0 && (
+              <div ref={typeRef}>
+                <div className="form-label" id="signup-type">{t('signup.type')}</div>
+                <BusinessTypePicker types={plans.types} value={form.outletType} labelledBy="signup-type"
+                  onPick={(key) => { setForm({ ...form, outletType: key }); setErrors({ ...errors, outlettype: undefined }); }} />
+                {errors.outlettype && <p className="text-danger mb-0 mt-2" role="alert">{errors.outlettype}</p>}
+              </div>
+            )}
             <Field id="signup-restaurant" label={t('signup.restaurantName')} error={errors.restaurantname}>
               <input id="signup-restaurant" className="form-control" maxLength={200} required value={form.restaurantName} onChange={set('restaurantName')} />
             </Field>

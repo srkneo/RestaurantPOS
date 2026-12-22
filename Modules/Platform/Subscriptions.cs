@@ -38,11 +38,15 @@ namespace POSSystem.Platform
     }
 
     public record SubscriptionDto(string? Plan, DateOnly? PaidUntil, string State, int? DaysLeft, int GraceDays, decimal Monthly, decimal Yearly, string Tier, DateOnly? StopsOn,
-        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null, bool LaunchOfferKept = false);
+        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null, bool LaunchOfferKept = false, string? OutletType = null);
     public record PlanTierDto(string Key, decimal Monthly, decimal Yearly);
     // Monthly and Yearly are the full tier, kept for screens that still show one price (platform payment dialog until SUB1c).
-    public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly, LaunchOfferDto? Launch = null);
-    public record SignupRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPhone, string? OwnerPassword, string? Website);
+    public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly, LaunchOfferDto? Launch = null,
+        IReadOnlyList<SignupTypeDto>? Types = null);
+    // SIGN2a (Mahesh, 19 Dec 2026): a type of business a new shop can choose, with the price its tier pays.
+    public record SignupTypeDto(string Key, string Name, string Description, string Tier, decimal Monthly, decimal Yearly);
+    public record ChangeTypeRequest(string? OutletType);
+    public record SignupRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPhone, string? OwnerPassword, string? Website, string? OutletType = null);
     public record RecordPaymentRequest(string? Plan, decimal? Amount, string? Reference);
     public record SetSubscriptionRequest(string? Plan, DateOnly? PaidUntil, int? GraceDays, bool? AutoSuspend, string? PriceTier);
     public record TenantPaymentDto(int Id, string Plan, decimal Amount, string? Reference, DateOnly PeriodFrom, DateOnly PeriodTo, DateTime RecordedAt, string? RecordedBy,
@@ -107,8 +111,10 @@ namespace POSSystem.Platform
         public static string TierOf(Tenant t)
         {
             if (t.PriceTier == Full || t.PriceTier == Shop) return t.PriceTier!;
-            return t.OutletType == null || Array.IndexOf(FullTypes, t.OutletType) >= 0 ? Full : Shop;
+            return TierOfType(t.OutletType);
         }
+
+        public static string TierOfType(string? type) => type == null || Array.IndexOf(FullTypes, type) >= 0 ? Full : Shop;
 
         public static decimal Price(IConfiguration config, string tier, string plan)
         {
@@ -119,6 +125,14 @@ namespace POSSystem.Platform
             var fallback = shop ? (yearly ? 3000m : 300m) : (yearly ? 5000m : 500m);
             return decimal.TryParse(config[key], System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : fallback;
         }
+
+        // SIGN2a: every type of business (custom is not one) with its tier's price, for the signup page and the owner's change.
+        public static IReadOnlyList<SignupTypeDto> Types(IConfiguration config) =>
+            OutletTypes.All.Select(t =>
+            {
+                var tier = TierOfType(t.Key);
+                return new SignupTypeDto(t.Key, t.Name, t.Description, tier, Price(config, tier, "monthly"), Price(config, tier, "yearly"));
+            }).ToList();
 
         public static IReadOnlyList<PlanTierDto> All(IConfiguration config) =>
             Tiers.Select(t => new PlanTierDto(t, Price(config, t, "monthly"), Price(config, t, "yearly"))).ToList();
@@ -157,6 +171,9 @@ namespace POSSystem.Platform
         // made-up emails. Numbers are compared by their last 10 digits, so spaces and +91 do not matter.
         public const string MobileTakenMessage = "This mobile number already has a business. Sign in, or call support to add another business.";
 
+        public const string ChooseTypeMessage = "Choose your type of business.";
+        public const string OpenOrdersMessage = "Close or cancel your open orders first, then change the type of business.";
+
         public static string MobileDigits(string? phone)
         {
             var digits = new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());
@@ -171,7 +188,7 @@ namespace POSSystem.Platform
                     var launch = await LaunchOffer.SummaryAsync(db, config);
                     return Results.Ok(new PlansDto(Subscription.TrialDays, SignupOpen(config),
                         SubscriptionPricing.All(config), SubscriptionPricing.Price(config, SubscriptionPricing.Full, "monthly"),
-                        SubscriptionPricing.Price(config, SubscriptionPricing.Full, "yearly"), launch.Left > 0 ? launch : null));
+                        SubscriptionPricing.Price(config, SubscriptionPricing.Full, "yearly"), launch.Left > 0 ? launch : null, SubscriptionPricing.Types(config)));
                 })
                 .AllowAnonymous().WithTags("Subscriptions").WithName("GetPlans").WithSummary("Trial length, prices and the launch offer shown on the signup page");
 
@@ -181,8 +198,9 @@ namespace POSSystem.Platform
                 if (!SignupOpen(config)) return Results.NotFound();
                 if (!string.IsNullOrEmpty(req.Website)) return Results.Ok(new { }); // filled only by bots
                 var create = new CreateTenantRequest(req.RestaurantName, string.IsNullOrWhiteSpace(req.OutletName) ? "Main" : req.OutletName,
-                    req.OwnerName, req.OwnerEmail, req.OwnerPassword);
+                    req.OwnerName, req.OwnerEmail, req.OwnerPassword, string.IsNullOrWhiteSpace(req.OutletType) ? null : req.OutletType.Trim());
                 var errors = await PlatformEndpoints.ValidateAsync(create, users);
+                if (errors.ContainsKey("outlettype")) errors["outlettype"] = new[] { ChooseTypeMessage };
                 var phone = req.OwnerPhone?.Trim() ?? string.Empty;
                 if (!Mobile.IsMatch(phone)) errors["ownerphone"] = new[] { "Enter a 10-digit mobile number." };
                 else
@@ -201,7 +219,7 @@ namespace POSSystem.Platform
                 await db.SaveChangesAsync();
                 var offer = await LaunchOffer.GrantAsync(db, config, tenant);
 
-                var text = $"New signup: {tenant.Name} – {req.OwnerName?.Trim()}, {req.OwnerEmail?.Trim()}, {phone}. Trial until {tenant.PaidUntil:dd MMM yyyy}."
+                var text = $"New signup: {tenant.Name} ({OutletTypes.Find(tenant.OutletType)?.Name}) – {req.OwnerName?.Trim()}, {req.OwnerEmail?.Trim()}, {phone}. Trial until {tenant.PaidUntil:dd MMM yyyy}."
                     + (offer ? $" Launch offer until {tenant.LaunchOfferUntil:dd MMM yyyy}." : string.Empty);
                 _ = Task.Run(() => telegram.SendAsync(text));
                 return Results.Ok(new { trialUntil = tenant.PaidUntil, launchOfferUntil = tenant.LaunchOfferUntil });
@@ -221,9 +239,40 @@ namespace POSSystem.Platform
                     Subscription.GraceOf(tenant, grace), LaunchOffer.PriceOf(config, tenant, "monthly"), LaunchOffer.PriceOf(config, tenant, "yearly"),
                     tier, Subscription.StopsOn(tenant, grace), !string.IsNullOrWhiteSpace(settings?.UpiId), settings?.UpiName, pending,
                     tenant.LaunchOfferUntil, SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly"),
-                    tenant.LaunchOfferUntil != null && await LaunchOffer.IsPayerAsync(db, tenant.Id)));
+                    tenant.LaunchOfferUntil != null && await LaunchOffer.IsPayerAsync(db, tenant.Id), tenant.OutletType));
             }).RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Subscriptions")
               .WithName("GetSubscription").WithSummary("This restaurant's plan, paid-up date and state");
+
+            // SIGN2a: the owner changes the type of business. The features and settings of the new type start at once; its price
+            // applies from the next payment. The data of the business stays as it is.
+            app.MapPost("/api/subscription/type", async (ChangeTypeRequest req, AppDbContext db, IConfiguration config, IOtpSender telegram) =>
+            {
+                if (string.Equals(config["Licence:Required"], "true", StringComparison.OrdinalIgnoreCase)) return Results.NotFound(); // shop PC: from its licence
+                IResult Bad(string message) => Results.ValidationProblem(new Dictionary<string, string[]> { ["outlettype"] = new[] { message } });
+                var type = OutletTypes.Find(req.OutletType?.Trim());
+                if (type == null) return Bad(ChooseTypeMessage);
+                var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == db.CurrentTenantId);
+                if (tenant == null) return Results.NotFound();
+                if (tenant.OutletType == type.Key) return Bad("Your business already has this type.");
+                var change = new UpdateFeaturesRequest(type.Key, null);
+                var errors = PlatformEndpoints.ValidateFeatures(change, tenant.Plan, config);
+                if (errors.Count > 0) return Results.ValidationProblem(errors);
+                if (await PlatformEndpoints.HasOpenOrdersAsync(db, tenant.Id))
+                    return Results.Json(new { message = OpenOrdersMessage, code = "open-orders" }, statusCode: StatusCodes.Status409Conflict);
+
+                var before = OutletTypes.Find(tenant.OutletType)?.Name ?? "Custom";
+                var oldPrice = SubscriptionPricing.Price(config, SubscriptionPricing.TierOf(tenant), "monthly");
+                foreach (var outlet in await db.Outlets.IgnoreQueryFilters().Where(o => o.TenantId == tenant.Id).ToListAsync())
+                    outlet.Settings = OutletTypes.ApplyPreset(type.Key, outlet.GetSettings()).ToJson();
+                await PlatformEndpoints.UpdateFeaturesAsync(tenant, change, db);
+
+                var tier = SubscriptionPricing.TierOf(tenant);
+                var monthly = SubscriptionPricing.Price(config, tier, "monthly");
+                var text = $"{tenant.Name} (#{tenant.Id}) changed its type of business from {before} to {type.Name}. Price from the next payment: Rs {monthly:0} a month (was Rs {oldPrice:0}).";
+                _ = Task.Run(() => telegram.SendAsync(text));
+                return Results.Ok(new { outletType = tenant.OutletType, tier, monthly, yearly = SubscriptionPricing.Price(config, tier, "yearly") });
+            }).RequireAuthorization(p => p.RequireRole("admin")).WithTags("Subscriptions")
+              .WithName("ChangeBusinessType").WithSummary("The owner changes the type of business: features now, price from the next payment");
 
             var platform = app.MapGroup("/api/platform/tenants/{id:int}").RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole)).WithTags("Platform");
 
