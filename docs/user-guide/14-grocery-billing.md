@@ -61,6 +61,12 @@ On a computer the counter fills the screen like a till, with these keys along th
 
 A phone shows the simple one-column counter without the keys.
 
+### Scan from anywhere
+
+A scan goes on the bill even when the cursor is in a quantity box or nowhere. While the payment window or another window is open, the scan is not added and the counter says so. Finish or close the window, then scan the item once more, and it goes on the bill.
+
+In the payment window, tap the note the customer gives (for ₹592: ₹600 or ₹1000) and the change shows at once.
+
 ## Hold a bill
 
 A customer forgot something? Press **Hold bill** and serve the next customer. Press **Held bills** to open it again
