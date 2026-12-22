@@ -48,7 +48,8 @@ async function find(page: Page, number: number | string | null) {
 }
 async function found(page: Page, number: number | null) {
   await find(page, number);
-  await expect(page.getByTestId('retail-return-bill')).toContainText(`Bill ${number},`);
+  // GAP02b: the bill line shows the printed number, like INV/26-27/5.
+  await expect(page.getByTestId('retail-return-bill')).toContainText(new RegExp(`Bill [A-Z0-9]{1,3}/\\d{2}-\\d{2}/${number},`));
 }
 async function fillReturn(page: Page, qty: Record<string, string>, reason: string, refund = 'Cash') {
   for (const [name, value] of Object.entries(qty)) await qtyBox(page, name).fill(value);
@@ -79,7 +80,7 @@ test('GRET-02 find a paid cash bill by its number', async ({ page }) => {
   await page.getByRole('button', { name: 'Take a return' }).click();
   await expect(page.getByRole('heading', { name: 'Take a return' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to returns' })).toBeVisible();
-  await expect(page.getByText('The bill number is printed at the top of the receipt.')).toBeVisible();
+  await expect(page.getByText('The bill number is printed at the top of the receipt. For a bill from last year, type the year too, like 25-26/5.')).toBeVisible();
   await found(page, r1.number);
   await expect(page.getByTestId('retail-return-bill')).toContainText('total ₹302.00');
   await expect(page.locator('thead th')).toHaveText(['Product', 'Sold', 'Already back', 'Came back now']);
@@ -100,16 +101,25 @@ test('GRET-02 find a paid cash bill by its number', async ({ page }) => {
 
 test('GRET-03 bill number checks (neg)', async ({ page }) => {
   const shop = await groceryShop('GE2E Ret');
-  await bill(shop, 'R1');
+  const r1 = await bill(shop, 'R1');
   await openReturns(page, shop.email);
-  for (const typed of ['abc', '', '12a', '1234567890']) {
+  for (const typed of ['abc', '', '12a', '1234567890', '25-27/1', 'ABCD/26-27/1']) {
     await find(page, typed);
-    await expect(page.getByText('Type the bill number in digits.')).toBeVisible();
+    await expect(page.getByText('Type the bill number as on the receipt, like 5 or 26-27/5.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save return' })).toHaveCount(0);
   }
   await find(page, '99999');
   await expect(page.getByText('No paid grocery bill has this number at this shop.')).toBeVisible();
   await expect(page.locator('table')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save return' })).toHaveCount(0);
+
+  // GAP02b: the whole printed number finds the bill; the same count with last year's year finds nothing.
+  expect(r1.billNo).toMatch(/^INV\/\d{2}-\d{2}\/\d+$/);
+  await find(page, r1.billNo ?? '');
+  await expect(page.getByTestId('retail-return-bill')).toContainText(`Bill ${r1.billNo},`);
+  const year = r1.year ?? 0;
+  await find(page, `${String((year - 1) % 100).padStart(2, '0')}-${String(year % 100).padStart(2, '0')}/${r1.number}`);
+  await expect(page.getByText('No paid grocery bill has this number at this shop.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save return' })).toHaveCount(0);
 });
 

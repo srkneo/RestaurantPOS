@@ -48,7 +48,8 @@ async function find(page: Page, number: number | string | null) {
 }
 async function found(page: Page, number: number | null) {
   await find(page, number);
-  await expect(page.getByTestId('retail-return-bill')).toContainText(`Bill ${number},`);
+  // GAP02b: the bill line shows the printed number, like INV/26-27/5.
+  await expect(page.getByTestId('retail-return-bill')).toContainText(new RegExp(`Bill [A-Z0-9]{1,3}/\\d{2}-\\d{2}/${number},`));
 }
 async function fillReturn(page: Page, qty: Record<string, string>, reason: string, refund = 'Cash') {
   for (const [name, value] of Object.entries(qty)) await qtyBox(page, name).fill(value);

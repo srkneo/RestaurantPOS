@@ -136,7 +136,7 @@ test('GRPT-03 sales of the day add up', SMOKE, async ({ page, browser }) => {
   await openCounter(page, cashier.email, cashier.password);
   for (const code of ['8901000000057', '8901000000057', '8901000000026']) await scan(page, code); // Detergent x2, Butter
   const receipt = await payOnScreen(page, { cash: 500 }, 'Give back ₹184.00');
-  const a = Number(/Bill no\. (\d+)/.exec((await receipt.textContent()) ?? '')?.[1]);
+  const a = Number(/Bill no\. INV\/\d{2}-\d{2}\/(\d+)/.exec((await receipt.textContent()) ?? '')?.[1]);
   await workedDay(shop, a);
   const owner = await (await browser.newContext()).newPage();
   await ownerReports(owner, shop);
@@ -332,9 +332,8 @@ test('GRPT-15 role access (neg)', async ({ browser }) => {
   const [manager, cashier] = [await staffOf(shop, 'manager'), await staffOf(shop, 'cashier')];
   const mgr = await (await browser.newContext()).newPage();
   await signIn(mgr, manager.email, manager.password);
-  await mgr.waitForLoadState('networkidle');
-  const menu = mgr.getByRole('button', { name: 'Reports' });
-  if (await menu.count()) await menu.click();
+  // The menu shows once the features are loaded, so wait for it.
+  await mgr.getByRole('button', { name: 'Reports' }).click();
   await mgr.getByRole('link', { name: 'Grocery reports' }).click();
   await expect(mgr.getByRole('heading', { name: 'Grocery reports' })).toBeVisible();
   for (const name of ['Sales', 'Money in', 'GST', 'Stock value now']) await expect(region(mgr, name)).toBeVisible();
