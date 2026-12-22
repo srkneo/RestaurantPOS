@@ -6,13 +6,15 @@ import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import '../components/OrderHistory.css';
+import RetailScaleSettings from './RetailScaleSettings';
+import { pluOf } from './retailScale';
 
 // RTL02 (Mahesh, 15 Dec 2026): the grocery product master. The owner adds products with their barcodes (scan each one),
 // MRP, selling price, HSN and GST. The server checks every rule; this page checks only what it can say before sending.
 export const UNITS = ['piece', 'kg', 'litre', 'pack'];
 export const GST_RATES = [0, 0.25, 1.5, 3, 5, 12, 18, 28, 40];
 
-const BLANK = { name: '', localName: '', shortCode: '', hsn: '', gstRate: '5', mrp: '', sellingPrice: '', costPrice: '', unit: 'piece', barcodes: '', isActive: true };
+const BLANK = { name: '', localName: '', shortCode: '', plu: '', hsn: '', gstRate: '5', mrp: '', sellingPrice: '', costPrice: '', unit: 'piece', barcodes: '', isActive: true };
 
 // One code per line (a scanner ends each scan with Enter) or separated by commas; upper case, no repeats.
 export function barcodeList(text) {
@@ -37,12 +39,16 @@ export function productBody(form) {
     return { error: 'retail.products.numbersOnly' };
   }
   if (sellingPrice > mrp) return { error: 'retail.products.priceOverMrp' };
+  // P6-04b: the PLU the weighing scale knows the item by, 1 to 99999 or not set.
+  const plu = pluOf(form.plu);
+  if (plu.error) return { error: plu.error };
   const text = (value) => (String(value ?? '').trim() === '' ? null : String(value).trim());
   return {
     body: {
       name: form.name.trim(),
       localName: text(form.localName),
       shortCode: text(form.shortCode),
+      plu: plu.plu,
       hsn: text(form.hsn),
       gstRate: gstRate ?? 0,
       mrp,
@@ -56,7 +62,7 @@ export function productBody(form) {
 }
 
 const formOf = (p) => ({
-  name: p.name, localName: p.localName ?? '', shortCode: p.shortCode ?? '', hsn: p.hsn ?? '', gstRate: String(p.gstRate),
+  name: p.name, localName: p.localName ?? '', shortCode: p.shortCode ?? '', plu: p.plu == null ? '' : String(p.plu), hsn: p.hsn ?? '', gstRate: String(p.gstRate),
   mrp: String(p.mrp), sellingPrice: String(p.sellingPrice), costPrice: p.costPrice == null ? '' : String(p.costPrice),
   unit: p.unit, barcodes: (p.barcodes ?? []).join('\n'), isActive: p.isActive,
 });
@@ -205,6 +211,7 @@ export default function RetailProductsPage() {
 
       {loadState === 'ready' && (
         <>
+          <RetailScaleSettings />
           <form className="d-flex gap-2 mb-3" role="search" onSubmit={search}>
             <input
               type="search"
@@ -242,7 +249,7 @@ export default function RetailProductsPage() {
                         {p.localName && <div className="pos-hint mb-0">{p.localName}</div>}
                       </td>
                       <td data-label={t('retail.products.colCodes')}>
-                        {[p.shortCode, p.barcodes[0]].filter(Boolean).join(' · ')}
+                        {[p.shortCode, p.plu != null && t('retail.products.pluShort', { plu: p.plu }), p.barcodes[0]].filter(Boolean).join(' · ')}
                         {p.barcodes.length > 1 && ` ${t('retail.products.moreCodes', { count: p.barcodes.length - 1 })}`}
                       </td>
                       <td data-label={t('retail.products.colMrp')}>{formatMoney(p.mrp)}</td>
@@ -321,6 +328,11 @@ export default function RetailProductsPage() {
           <div className="col-md-4">
             <Field id="rp-short" label={t('retail.products.shortCode')} hint={t('retail.products.shortHint')}>
               <input id="rp-short" className="form-control" value={form.shortCode} onChange={setField('shortCode')} maxLength={20} />
+            </Field>
+          </div>
+          <div className="col-md-4">
+            <Field id="rp-plu" label={t('retail.products.plu')} hint={t('retail.products.pluHint')}>
+              <input id="rp-plu" className="form-control" inputMode="numeric" value={form.plu} onChange={setField('plu')} maxLength={5} />
             </Field>
           </div>
           <div className="col-md-4">

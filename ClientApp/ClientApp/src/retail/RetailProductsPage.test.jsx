@@ -51,10 +51,21 @@ describe('grocery product form helpers', () => {
   it('builds the body with numbers and empty boxes as not set', () => {
     expect(productBody(FORM)).toEqual({
       body: {
-        name: 'Sugar 1 kg', localName: null, shortCode: 'sug1', hsn: '1701', gstRate: 5, mrp: 55, sellingPrice: 52, costPrice: null,
+        name: 'Sugar 1 kg', localName: null, shortCode: 'sug1', plu: null, hsn: '1701', gstRate: 5, mrp: 55, sellingPrice: 52, costPrice: null,
         unit: 'pack', isActive: true, barcodes: ['8906174001015', 'OWN-9'],
       },
     });
+  });
+
+  it('sends the PLU the weighing scale uses (P6-04b)', () => {
+    expect(productBody({ ...FORM, plu: ' 101 ' }).body.plu).toBe(101);
+    expect(productBody({ ...FORM, plu: '' }).body.plu).toBeNull();
+  });
+
+  it('refuses a PLU that is not 1 to 99999 (negative)', () => {
+    expect(productBody({ ...FORM, plu: '0' })).toEqual({ error: 'retail.products.pluBad' });
+    expect(productBody({ ...FORM, plu: '123456' })).toEqual({ error: 'retail.products.pluBad' });
+    expect(productBody({ ...FORM, plu: 'TOM' })).toEqual({ error: 'retail.products.pluBad' });
   });
 
   it('refuses a price above the MRP and words in price boxes (negative)', () => {
@@ -92,7 +103,8 @@ describe('Grocery products page', () => {
     fireEvent.change(box, { target: { value: '8901234567890' } });
     fireEvent.submit(box.closest('form'));
     expect(await screen.findByText('No product matches 8901234567890.')).toBeInTheDocument();
-    expect(calls[1].url).toBe('/api/retail/products?all=true&q=8901234567890');
+    // P6-04b: the page also reads the scale label settings, so only the product reads are counted.
+    expect(calls.filter((c) => c.key === 'GET /api/retail/products')[1].url).toBe('/api/retail/products?all=true&q=8901234567890');
   });
 
   it('shows the empty message before the first product', async () => {
