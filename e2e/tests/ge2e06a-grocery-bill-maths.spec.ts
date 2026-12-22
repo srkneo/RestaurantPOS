@@ -114,8 +114,9 @@ test('GBIL-01 bill E1: three GST rates, no discount', { tag: '@grocery-smoke' },
   await billE1(page);
   // Newest on top; Salt scanned twice is one line.
   const rows = page.locator('tr[data-testid^="retail-line-"]');
-  await expect(rows).toHaveText([/^Biscuits 250 g/, /^Butter 100 g/, /^Salt 1 kg/]);
-  await expect(rows.locator('td:nth-child(5)')).toHaveText(['₹90.00', '₹56.00', '₹50.00']);
+  // GROCUI2: each row starts with its line number and the item code.
+  await expect(rows).toHaveText([/^38901000000033Biscuits 250 g/, /^28901000000026Butter 100 g/, /^18901000000019Salt 1 kg/]);
+  await expect(rows.locator('td:nth-of-type(5)')).toHaveText(['₹90.00', '₹56.00', '₹50.00']);
   await expect(rows.nth(2).locator('td').nth(2)).toHaveText('₹28.00');
   await expect(rows.nth(2).locator('td').nth(3)).toHaveText('₹25.00');
   await expect(panel(page, 'Items')).toHaveText('3');
