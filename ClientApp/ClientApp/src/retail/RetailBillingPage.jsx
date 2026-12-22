@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import { useAuth } from '../AuthContext';
 import StateMessage from '../ui/StateMessage';
 import FormDialog from '../ui/FormDialog';
-import { send } from '../ui/forms';
+import { send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
 import RetailKeyBar from './RetailKeyBar';
@@ -16,14 +17,19 @@ import {
   addLine, addProblem, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
 } from './retailBill';
 import { offersByProduct, withOffers } from './retailOffers';
+import { billVoid, lineVoid, pinOf } from './retailVoids';
 import './retail.css';
 
 // RTL04 (Mahesh, 15 Dec 2026): the grocery counter. The cashier scans (a USB or Bluetooth scanner types the code and
 // presses Enter), types a short code, or types a name; "2*code" or "0.750*code" sets the quantity. The same product
 // again adds to its line. Payment is cash and/or UPI only. A bill can be held while the next customer is served.
+const KEEPERS = ['admin', 'manager'];
+
 export default function RetailBillingPage() {
   const t = useT();
   const { showToast } = useToast();
+  const auth = useAuth();
+  const keeper = (auth?.user?.roles ?? []).some((r) => KEEPERS.includes(r));
   const scanRef = useRef(null);
   const [state, setState] = useState('loading');
   const [blocked, setBlocked] = useState('');
@@ -58,12 +64,21 @@ export default function RetailBillingPage() {
   const [holdName, setHoldName] = useState('');
   // P6-01b: { shiftsRequired, shift } of the signed-in cashier (null when it could not be read: the counter works as before).
   const [shiftInfo, setShiftInfo] = useState(null);
+  // P6-02b: the counter settings (voidPinRequired: taking things off a bill needs a manager PIN from a cashier), and the
+  // PIN window: { kind: 'line' | 'bill' | 'held', productId, heldId, title } while it is open.
+  const [counterSettings, setCounterSettings] = useState(null);
+  const [approval, setApproval] = useState(null);
+  const [pin, setPin] = useState('');
+  const [reason, setReason] = useState('');
+  const [approvalError, setApprovalError] = useState('');
 
   const discount = discounts.find((d) => String(d.id) === discountId) ?? null;
   const priced = withOffers(lines, offers);
   const totals = billTotals(priced, discount);
   const toPay = payTotal ?? totals.total;
   const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
+  const voidPin = Boolean(counterSettings?.voidPinRequired);
+  const askPin = voidPin && !keeper;
 
   const refreshHeld = useCallback(async () => {
     const res = await fetch('/api/retail/sales/held').catch(() => null);
@@ -91,6 +106,8 @@ export default function RetailBillingPage() {
       setOffers(offerRes?.ok ? offersByProduct(await offerRes.json()) : {});
       const shiftRes = await fetch('/api/retail/shifts/current').catch(() => null);
       setShiftInfo(shiftRes?.ok ? await shiftRes.json().catch(() => null) : null);
+      const settingsRes = await fetch('/api/retail/settings').catch(() => null);
+      setCounterSettings(settingsRes?.ok ? await settingsRes.json().catch(() => null) : null);
       await refreshHeld();
       setState('ready');
       focusScan();
@@ -202,9 +219,46 @@ export default function RetailBillingPage() {
     setLines((current) => current.map((l) => (l.productId === productId ? { ...l, quantity } : l)));
   };
 
-  const remove = (productId) => {
+  const dropLine = (productId) => {
     setLines((current) => current.filter((l) => l.productId !== productId));
     focusScan();
+  };
+
+  // P6-02b (Mahesh, 15 Dec 2026): when the owner asks for it, taking something off the bill is written down on the server;
+  // a cashier types a manager PIN first. Answers { data } or { error } with the message to show.
+  const takeOff = async (payload) => {
+    const res = await send('/api/retail/voids', 'POST', payload).catch(() => null);
+    const data = res ? await res.json().catch(() => null) : null;
+    if (res?.ok) return { data };
+    return { error: (data && data.message) || t(res ? 'common.error' : 'pos.networkError') };
+  };
+
+  const openApproval = (next) => {
+    setPin('');
+    setReason('');
+    setApprovalError('');
+    setApproval(next);
+  };
+
+  const closeApproval = () => {
+    setApproval(null);
+    focusScan();
+  };
+
+  const remove = async (productId) => {
+    const line = priced.find((l) => l.productId === productId);
+    if (voidPin && line) {
+      if (askPin) {
+        openApproval({ kind: 'line', productId, title: t('retail.voids.lineTitle', { name: line.name }) });
+        return;
+      }
+      const done = await takeOff(lineVoid(line));
+      if (done.error) {
+        setMessage(done.error);
+        return;
+      }
+    }
+    dropLine(productId);
   };
 
   const clearBill = () => {
@@ -214,6 +268,22 @@ export default function RetailBillingPage() {
     setHoldName('');
     setMessage('');
     focusScan();
+  };
+
+  // P6-02b: the Clear button. With the PIN rule on, clearing a bill with items is written down like a removed item.
+  const clearPressed = async () => {
+    if (voidPin && lines.length > 0) {
+      if (askPin) {
+        openApproval({ kind: 'bill', title: t('retail.voids.billTitle') });
+        return;
+      }
+      const done = await takeOff(billVoid(lines, totals.total));
+      if (done.error) {
+        setMessage(done.error);
+        return;
+      }
+    }
+    clearBill();
   };
 
   const body = (extra) => ({ lines: requestLines(lines), discountId: discount ? discount.id : null, heldSaleId, ...extra });
@@ -280,6 +350,12 @@ export default function RetailBillingPage() {
   };
 
   const removeHeld = async (id) => {
+    if (askPin) {
+      const held = heldList?.find((h) => h.id === id);
+      setHeldList(null);
+      openApproval({ kind: 'held', heldId: id, title: t('retail.voids.heldTitle', { name: held?.holdName ?? '' }) });
+      return;
+    }
     const res = await send(`/api/retail/sales/${id}`, 'DELETE').catch(() => null);
     if (!res?.ok) {
       // GAP03b: the server's reason (for example the bill was paid at another counter), or the network message.
@@ -290,6 +366,52 @@ export default function RetailBillingPage() {
     }
     const list = await refreshHeld();
     setHeldList(list ?? []);
+  };
+
+  // P6-02b: the PIN window's Allow. A wrong PIN keeps the window open with the server's message.
+  const approve = async () => {
+    const typed = pinOf(pin);
+    if (!typed) {
+      setApprovalError(t('retail.voids.pinFormat'));
+      return;
+    }
+    setBusy(true);
+    setApprovalError('');
+    try {
+      if (approval.kind === 'held') {
+        const res = await fetch(`/api/retail/sales/${approval.heldId}`, { method: 'DELETE', headers: { 'X-Manager-Pin': typed } }).catch(() => null);
+        if (!res?.ok) {
+          const data = res ? await res.json().catch(() => null) : null;
+          const text = (data && data.message) || t(!res ? 'pos.networkError' : res.status === 404 ? 'retail.billing.heldGone' : 'common.error');
+          if (res?.status === 403 || res?.status === 429 || !res) {
+            setApprovalError(text);
+            return;
+          }
+          setMessage(text);
+        } else {
+          showToast(t('retail.voids.heldRemoved'));
+        }
+        setApproval(null);
+        setHeldList((await refreshHeld()) ?? []);
+        return;
+      }
+      const line = approval.kind === 'line' ? priced.find((l) => l.productId === approval.productId) : null;
+      if (approval.kind === 'line' && !line) {
+        closeApproval();
+        return;
+      }
+      const done = await takeOff(line ? lineVoid(line, typed, reason) : billVoid(lines, totals.total, typed, reason));
+      if (done.error) {
+        setApprovalError(done.error);
+        return;
+      }
+      if (line) dropLine(line.productId);
+      else clearBill();
+      showToast(t('retail.voids.allowedBy', { name: done.data?.approvedBy ?? '' }));
+      setApproval(null);
+    } finally {
+      setBusy(false);
+    }
   };
 
   // GAP01b: before the pay window opens, the server prices the bill: the window asks for the server's total, and lines
@@ -412,7 +534,7 @@ export default function RetailBillingPage() {
     hold: () => hold(),
     held: () => openHeld(),
     reprint: () => print(),
-    clear: () => clearBill(),
+    clear: () => clearPressed(),
     remove: () => remove(currentLine.productId),
     up: () => markLine(-1),
     down: () => markLine(1),
@@ -673,6 +795,27 @@ export default function RetailBillingPage() {
               </li>
             ))}
           </ul>
+        )}
+      </FormDialog>
+
+      <FormDialog
+        open={approval !== null}
+        title={approval?.title ?? ''}
+        submitLabel={t('retail.voids.allow')}
+        busy={busy}
+        error={approvalError || null}
+        onCancel={closeApproval}
+        onSubmit={approve}
+      >
+        <p className="pos-hint">{t('retail.voids.why')}</p>
+        <Field id="retail-void-pin" label={t('retail.voids.pin')}>
+          <input id="retail-void-pin" type="password" className="form-control" inputMode="numeric" autoComplete="off" maxLength={6}
+            value={pin} onChange={(e) => setPin(e.target.value)} />
+        </Field>
+        {approval?.kind !== 'held' && (
+          <Field id="retail-void-reason" label={t('retail.voids.reason')}>
+            <input id="retail-void-reason" className="form-control" maxLength={100} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
         )}
       </FormDialog>
     </main>

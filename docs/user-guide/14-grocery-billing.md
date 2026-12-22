@@ -247,3 +247,22 @@ The owner or manager sees **All shifts at this shop (last 7 days)** with each sh
 **Report**, and can **Close** a shift a cashier left open by counting the drawer. Tick **Cashiers must open a shift
 before taking payment** to stop bills being paid without an open shift (holding a bill still works). The setting is per
 shop.
+
+## Manager PIN for taking things off a bill
+
+On **Grocery billing > Shifts** the owner or manager can tick **A cashier needs a manager PIN to take an item off, clear a
+bill or remove a held bill**. It is off at first and is set per shop.
+
+With it ticked, when a cashier presses **×** on an item, **Clear bill**, or **Delete** on a held bill, a window asks for
+the **Manager PIN**. The manager types their 4 to 6 digit PIN (set under **Staff**) and can add a reason, then presses
+**Allow**. The counter shows "Done. Allowed by ..." with the manager's name. A wrong PIN shows "Wrong manager PIN." and
+nothing is taken off. After 5 wrong PINs, PINs are locked for 15 minutes for the whole business.
+
+Changing a quantity to a smaller number needs no PIN. A manager or the owner working the counter is never asked; what they
+take off is still written down.
+
+**Grocery reports** then shows two more parts for the days picked:
+
+- **By cashier**: bills, amount billed, discounts, returns and items taken off for each person. Bills from before this
+  feature show as "Not known (older bills)".
+- **Taken off at the counter**: the time, the cashier, what was taken off, the amount, who allowed it and the reason.

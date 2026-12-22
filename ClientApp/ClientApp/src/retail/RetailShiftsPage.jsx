@@ -38,11 +38,15 @@ export default function RetailShiftsPage() {
   const [closeError, setCloseError] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [settingBusy, setSettingBusy] = useState(false);
+  // P6-02b: a cashier needs a manager PIN to take things off a bill (owner or manager decides).
+  const [voidRule, setVoidRule] = useState(false);
 
   const loadRows = useCallback(async () => {
     if (!keeper) return;
     const res = await fetch('/api/retail/shifts').catch(() => null);
     if (res?.ok) setRows(await res.json());
+    const settingsRes = await fetch('/api/retail/settings').catch(() => null);
+    if (settingsRes?.ok) setVoidRule(Boolean((await settingsRes.json().catch(() => null))?.voidPinRequired));
   }, [keeper]);
 
   const load = useCallback(async () => {
@@ -185,6 +189,21 @@ export default function RetailShiftsPage() {
     }
   };
 
+  const saveVoidRule = async (value) => {
+    setSettingBusy(true);
+    try {
+      const res = await send('/api/retail/settings', 'PUT', { voidPinRequired: value });
+      if (!res.ok) throw new Error('save');
+      const saved = await res.json();
+      setVoidRule(Boolean(saved.voidPinRequired));
+      showToast(t(saved.voidPinRequired ? 'retail.voids.ruleOn' : 'retail.voids.ruleOff'));
+    } catch {
+      showToast(t('common.error'));
+    } finally {
+      setSettingBusy(false);
+    }
+  };
+
   if (state !== 'ready') {
     return (
       <main className="pos-page">
@@ -243,6 +262,11 @@ export default function RetailShiftsPage() {
             <input id="retail-shift-required" type="checkbox" className="form-check-input" checked={required} disabled={settingBusy}
               onChange={(e) => saveRequired(e.target.checked)} />
             <label htmlFor="retail-shift-required" className="form-check-label">{t('retail.shifts.requiredLabel')}</label>
+          </div>
+          <div className="form-check mb-3">
+            <input id="retail-void-rule" type="checkbox" className="form-check-input" checked={voidRule} disabled={settingBusy}
+              onChange={(e) => saveVoidRule(e.target.checked)} />
+            <label htmlFor="retail-void-rule" className="form-check-label">{t('retail.voids.ruleLabel')}</label>
           </div>
           {rows.length === 0 ? (
             <StateMessage kind="empty" message={t('retail.shifts.noRows')} />
