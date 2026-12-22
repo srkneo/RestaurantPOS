@@ -642,6 +642,8 @@
   "retail.till.reprint": "Print last bill",
   "retail.till.remove": "Remove item",
   "retail.till.clearAgain": "Press F10 again to clear the whole bill.",
+  "retail.till.scanWait": "That scan was not added. Finish or close this window first, then scan the item again.",
+  "retail.till.cashGiven": "Customer gives",
   "retail.billing.notFound": "Nothing found for {code}.",
   "retail.billing.heldAs": "Bill held as {name}.",
   "retail.billing.finishFirst": "Finish or hold the current bill first.",
