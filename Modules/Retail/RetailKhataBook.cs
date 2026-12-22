@@ -162,7 +162,7 @@ namespace POSSystem.Retail
                 return Results.Ok(ToDto(customer, balance));
             }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("UpdateRetailCustomer").WithSummary("Change a khata customer or stop their khata");
 
-            group.MapPost("/customers/{id:int}/payments", async (int id, RetailKhataPaymentRequest req, AppDbContext db) =>
+            group.MapPost("/customers/{id:int}/payments", async (int id, RetailKhataPaymentRequest req, AppDbContext db, System.Security.Claims.ClaimsPrincipal user) =>
             {
                 var customer = await db.RetailCustomers.FirstOrDefaultAsync(c => c.Id == id);
                 if (customer == null) return Results.NotFound();
@@ -174,7 +174,9 @@ namespace POSSystem.Retail
                 if (amount > balance) return Problem($"{customer.Name} owes ₹{Math.Max(0m, balance):0.00}. Take at most that.");
                 var note = Clean(req.Note);
                 if (note is { Length: > 100 }) return Problem("Keep the note to 100 letters.");
-                db.RetailKhataEntries.Add(new RetailKhataEntry { RetailCustomerId = id, Kind = RetailKhataEntry.Payment, Amount = amount, Mode = mode, Note = note });
+                // P6-01a (Mahesh, 15 Dec 2026): the payment counts in the shift of whoever took it.
+                var shiftId = (await RetailShifts.OpenShiftAsync(db, user))?.Id;
+                db.RetailKhataEntries.Add(new RetailKhataEntry { RetailCustomerId = id, Kind = RetailKhataEntry.Payment, Amount = amount, Mode = mode, Note = note, RetailShiftId = shiftId });
                 await db.SaveChangesAsync();
                 return Results.Ok(ToDto(customer, balance - amount));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("PayRetailKhata").WithSummary("Take a khata payment in cash or UPI");

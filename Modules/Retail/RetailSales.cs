@@ -74,7 +74,7 @@ namespace POSSystem.Retail
                 return Results.Ok(RetailPricing.ToDto(sale));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("QuoteRetailSale").WithSummary("Price a grocery bill without saving it");
 
-            sales.MapPost("", async (RetailSaleRequest req, AppDbContext db) =>
+            sales.MapPost("", async (RetailSaleRequest req, AppDbContext db, System.Security.Claims.ClaimsPrincipal user) =>
             {
                 var (items, discount, problem) = await ReadAsync(db, req);
                 if (problem != null) return Problem(problem);
@@ -125,6 +125,11 @@ namespace POSSystem.Retail
                     return Results.Ok(RetailPricing.ToDto(sale));
                 }
 
+                // P6-01a (Mahesh, 15 Dec 2026): the bill counts in the cashier's open shift; when the owner asks for shifts,
+                // no shift means no payment (holding a bill needs none).
+                var shift = await RetailShifts.OpenShiftAsync(db, user);
+                if (shift == null && (await RetailSettingsStore.GetAsync(db)).ShiftsRequired)
+                    return Problem("Open your shift before taking payment.");
                 var cash = req.Cash ?? 0m;
                 var upi = req.Upi ?? 0m;
                 var khata = req.Khata ?? 0m;
@@ -150,6 +155,7 @@ namespace POSSystem.Retail
                 sale.Change = sale.Cash + sale.Upi + sale.Khata - sale.Total;
                 sale.Status = RetailSale.Paid;
                 sale.PaidAt = DateTime.UtcNow;
+                sale.RetailShiftId = shift?.Id;
                 // RTL07a: the paid lines leave this outlet's stock, saved with the bill.
                 RetailStock.AddSaleMoves(db, sale);
                 if (customer != null) RetailKhataBook.AddBill(db, customer, sale);
