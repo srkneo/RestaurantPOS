@@ -125,7 +125,13 @@ namespace POSSystem.Retail
 
                 var key = SupplierKey(supplier);
                 const string duplicate = "This supplier's bill is already entered. Open it from the purchase list.";
-                if (await db.RetailPurchases.AnyAsync(p => p.SupplierKey == key && p.BillNo == billNo)) return Results.Conflict(new { message = duplicate });
+                // GAP03a: the bill number matches in any capitals (st/1001 is ST/1001), and a bill entered at another outlet says so,
+                // because this outlet's purchase list doesn't show it.
+                var upper = billNo.ToUpperInvariant();
+                var enteredAt = await db.RetailPurchases.Where(p => p.SupplierKey == key && p.BillNo.ToUpper() == upper)
+                    .Select(p => (int?)p.OutletId).FirstOrDefaultAsync();
+                if (enteredAt is { } at)
+                    return Results.Conflict(new { message = at == db.CurrentOutletId ? duplicate : "This supplier's bill is already entered at another shop of this business." });
 
                 var purchase = new RetailPurchase { Supplier = supplier, SupplierKey = key, BillNo = billNo, BillDate = billDate, Note = note };
                 foreach (var line in lines)
