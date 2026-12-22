@@ -18,6 +18,8 @@ import {
 } from './retailBill';
 import { offersByProduct, withOffers } from './retailOffers';
 import { billVoid, lineVoid, pinOf } from './retailVoids';
+import { billMessage, idleMessage, openDisplayChannel, paidMessage, payMessage } from './customerDisplay';
+import RetailEBill from './RetailEBill';
 import './retail.css';
 
 // RTL04 (Mahesh, 15 Dec 2026): the grocery counter. The cashier scans (a USB or Bluetooth scanner types the code and
@@ -71,6 +73,11 @@ export default function RetailBillingPage() {
   const [pin, setPin] = useState('');
   const [reason, setReason] = useState('');
   const [approvalError, setApprovalError] = useState('');
+  // P6-03b: the customer screen (another window on this computer) follows the bill; the last message is sent again when
+  // that window opens. ebillPhone: a khata customer's number, filled in under the paid bill for the e-bill.
+  const displayRef = useRef(null);
+  const lastShownRef = useRef(null);
+  const [ebillPhone, setEbillPhone] = useState('');
 
   const discount = discounts.find((d) => String(d.id) === discountId) ?? null;
   const priced = withOffers(lines, offers);
@@ -78,6 +85,35 @@ export default function RetailBillingPage() {
   const toPay = payTotal ?? totals.total;
   const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
   const voidPin = Boolean(counterSettings?.voidPinRequired);
+  const shopName = store?.shopName || store?.outletName || '';
+  let shown;
+  if (payOpen) shown = payMessage(shopName, toPay, upi, Boolean(store?.upiReady));
+  else if (lines.length > 0) shown = billMessage(priced, totals, shopName);
+  else if (receipt) shown = paidMessage(shopName, receipt);
+  else shown = idleMessage(shopName);
+  const shownKey = JSON.stringify(shown);
+
+  useEffect(() => {
+    const channel = openDisplayChannel((message) => {
+      if (message?.type === 'hello' && lastShownRef.current) channel?.send(lastShownRef.current);
+    });
+    displayRef.current = channel;
+    return () => {
+      displayRef.current = null;
+      channel?.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    const message = JSON.parse(shownKey);
+    lastShownRef.current = message;
+    displayRef.current?.send(message);
+  }, [shownKey]);
+
+  const openDisplay = () => {
+    window.open('/retail/display', 'retail-customer-display', 'popup=yes,width=1024,height=768');
+    focusScan();
+  };
   const askPin = voidPin && !keeper;
 
   const refreshHeld = useCallback(async () => {
@@ -482,6 +518,7 @@ export default function RetailBillingPage() {
       }
       setPayOpen(false);
       setPayTotal(null);
+      setEbillPhone(khataCustomer?.phone ?? '');
       setReceipt(data);
       clearBill();
       refreshHeld();
@@ -592,6 +629,7 @@ export default function RetailBillingPage() {
         <h1 className="mb-0">{t('retail.billing.title')}</h1>
         <RetailTillInfo />
         {heldSaleId && <span className="badge text-bg-warning">{t('retail.billing.resumed')}</span>}
+        <button type="button" className="btn btn-outline-secondary btn-sm px-3 ms-auto" onClick={openDisplay}>{t('retail.display.open')}</button>
       </div>
 
       {receipt && (
@@ -602,6 +640,7 @@ export default function RetailBillingPage() {
             <button type="button" className="btn btn-outline-secondary px-3 ms-auto" onClick={print}>{t('retail.billing.print')}</button>
             <button type="button" className="btn btn-primary px-3" onClick={newBill}>{t('retail.billing.newBill')}</button>
           </div>
+          <RetailEBill key={receipt.id ?? receipt.number} bill={receipt} store={store} phone={ebillPhone} />
           <RetailReceipt bill={receipt} store={store} />
         </section>
       )}
