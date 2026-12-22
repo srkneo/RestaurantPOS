@@ -102,6 +102,7 @@ export const MODULES = [
       { path: '/retail/reports', roles: MENU_ROLES, label: 'nav.retailReports', load: () => import('../retail/RetailReportsPage') },
       { path: '/retail/labels', roles: MENU_ROLES, label: 'nav.retailLabels', load: () => import('../retail/RetailLabelsPage') },
       { path: '/retail/offers', roles: MENU_ROLES, label: 'nav.retailOffers', load: () => import('../retail/RetailOffersPage') },
+      { path: '/retail/shifts', roles: POS_ROLES, label: 'nav.retailShifts', load: () => import('../retail/RetailShiftsPage') },
     ],
   },
 ];

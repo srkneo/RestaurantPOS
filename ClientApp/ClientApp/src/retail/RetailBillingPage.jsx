@@ -4,7 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import FormDialog from '../ui/FormDialog';
 import { send } from '../ui/forms';
-import { formatMoney } from '../ui/format';
+import { formatMoney, parseServerDate } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
 import RetailKeyBar from './RetailKeyBar';
 import RetailScanBox from './RetailScanBox';
@@ -56,6 +56,8 @@ export default function RetailBillingPage() {
   const [payTotal, setPayTotal] = useState(null);
   const [priceNote, setPriceNote] = useState('');
   const [holdName, setHoldName] = useState('');
+  // P6-01b: { shiftsRequired, shift } of the signed-in cashier (null when it could not be read: the counter works as before).
+  const [shiftInfo, setShiftInfo] = useState(null);
 
   const discount = discounts.find((d) => String(d.id) === discountId) ?? null;
   const priced = withOffers(lines, offers);
@@ -87,6 +89,8 @@ export default function RetailBillingPage() {
       setStore(await storeRes.json());
       const offerRes = await fetch('/api/retail/offers').catch(() => null);
       setOffers(offerRes?.ok ? offersByProduct(await offerRes.json()) : {});
+      const shiftRes = await fetch('/api/retail/shifts/current').catch(() => null);
+      setShiftInfo(shiftRes?.ok ? await shiftRes.json().catch(() => null) : null);
       await refreshHeld();
       setState('ready');
       focusScan();
@@ -478,6 +482,19 @@ export default function RetailBillingPage() {
           </div>
           <RetailReceipt bill={receipt} store={store} />
         </section>
+      )}
+
+      {shiftInfo?.shift && (
+        <p className="pos-hint mb-2" data-testid="retail-shift-bar">
+          {t('retail.shifts.openSince', { time: parseServerDate(shiftInfo.shift.openedAt)?.toLocaleTimeString('en-IN', { timeStyle: 'short' }) ?? '' })}{' '}
+          <a href="/retail/shifts">{t('retail.shifts.toShift')}</a>
+        </p>
+      )}
+      {shiftInfo?.shiftsRequired && !shiftInfo.shift && (
+        <div className="alert alert-warning py-2" data-testid="retail-shift-needed">
+          {t('retail.shifts.neededAtCounter')}{' '}
+          <a href="/retail/shifts">{t('retail.shifts.open')}</a>
+        </div>
       )}
 
       <div className="retail-counter">
