@@ -266,3 +266,19 @@ take off is still written down.
 - **By cashier**: bills, amount billed, discounts, returns and items taken off for each person. Bills from before this
   feature show as "Not known (older bills)".
 - **Taken off at the counter**: the time, the cashier, what was taken off, the amount, who allowed it and the reason.
+
+## Customer screen and e-bill
+
+A second screen facing the customer can show the bill as you scan. Plug a second monitor or a TV into the counter
+computer, press **Customer screen** at the top of **Grocery billing**, and drag the new window onto that screen. Press
+**Full screen** on it. It works in Chrome or Edge on the same computer as the counter; no setup and no internet needed.
+
+The screen shows "Welcome" when no bill is open. As you scan, it shows each item with its amount (the newest one
+highlighted), the total and "You save ₹... on MRP". When you press **Take payment** it shows the amount to pay. If you
+have saved your UPI ID under **Billing settings** and type an amount in **UPI**, it also shows a QR code for exactly that
+amount, which the customer scans with any UPI app. After **Save bill** it says "Thank you!" with the bill number and, for
+cash, the change. After 20 seconds it goes back to "Welcome".
+
+Under the printed bill there is a box **Customer mobile for the e-bill**. Type a 10-digit mobile number and press
+**Send on WhatsApp** or **Send by SMS**: WhatsApp or the SMS app on the counter computer or phone opens with the bill
+written out, and you press send there. For a khata bill the customer's number is filled in. The number is not saved.
