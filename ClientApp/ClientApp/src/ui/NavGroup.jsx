@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
+import { removeNavGroup, setNavGroup } from './navRegistry';
 import { capabilityFor, isFoodPage, isGroceryOnly, useCapabilities } from '../CapabilityContext';
 
 // One heading of the main menu that opens a short list of pages. With only one page for this user it is a plain link,
@@ -14,6 +15,33 @@ export default function NavGroup({ label, items: allItems, icon }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const id = useId();
+  // KEY3 (22 Dec 2026): "Go to" (Ctrl+K) offers what is in the menu now.
+  useEffect(() => { setNavGroup(id, { label, items }); });
+  useEffect(() => () => removeNavGroup(id), [id]);
+
+  // KEY3: Down opens the list and goes to its first page, the arrows move in it, Esc closes it and stays on the heading.
+  const links = () => [...(ref.current?.querySelectorAll('.pos-nav-menu a') ?? [])];
+  const onMenuKey = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step) {
+      e.preventDefault();
+      const go = () => {
+        const list = links();
+        const at = list.indexOf(document.activeElement);
+        (at < 0 ? list[step > 0 ? 0 : list.length - 1] : list[(at + step + list.length) % list.length])?.focus();
+      };
+      if (open) go();
+      else {
+        setOpen(true);
+        setTimeout(go, 0);
+      }
+    } else if (e.key === 'Escape' && open) {
+      setOpen(false);
+      ref.current?.querySelector('button')?.focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') setOpen(false);
+  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -32,7 +60,7 @@ export default function NavGroup({ label, items: allItems, icon }) {
 
   const active = items.some((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
   return (
-    <div className="pos-nav-group" ref={ref}>
+    <div className="pos-nav-group" ref={ref} onKeyDown={onMenuKey}>
       <button type="button" className={`pos-nav-toggle${active ? ' active' : ''}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {icon && <Icon name={icon} />}{label} <Icon name="chevron-down" className="pos-nav-chevron" />
       </button>

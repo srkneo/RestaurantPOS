@@ -26,7 +26,19 @@ export default function RowMenu({ label, children }) {
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    // KEY3 (22 Dec 2026): the arrow keys move in the open list; Esc closes it and stays on its button.
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        if (ref.current?.contains(document.activeElement)) button.current?.focus();
+      } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && ref.current?.contains(document.activeElement)) {
+        const list = [...menu.current.querySelectorAll('button:not([disabled]), a[href]')];
+        const at = list.indexOf(document.activeElement);
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        (at < 0 ? list[step > 0 ? 0 : list.length - 1] : list[(at + step + list.length) % list.length])?.focus();
+        e.preventDefault();
+      }
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', measure, true);

@@ -205,7 +205,8 @@ describe('KEY1b windows', () => {
       <I18nProvider><FormDialog open title="Edit" submitLabel="Save" onSubmit={onSubmit} onCancel={onCancel}><textarea aria-label="Note" /></FormDialog></I18nProvider>,
     );
     const form = screen.getByRole('dialog', { name: 'Edit' });
-    expect(form).toHaveFocus();
+    // KEY3: the cursor starts in the first box of the window.
+    expect(screen.getByLabelText('Note')).toHaveFocus();
     press('Enter', form);
     expect(onSubmit).toHaveBeenCalledTimes(1);
     press('Enter', screen.getByLabelText('Note'));

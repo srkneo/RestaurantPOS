@@ -2,7 +2,7 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBan, faBookOpen, faBuilding, faCalendarDays, faCartShopping, faCashRegister, faChair, faChartLine, faChevronDown, faChevronLeft, faChevronRight, faCircleCheck, faCircleQuestion, faEye, faGear, faGift, faHeadset,
-  faKey, faPen, faPenToSquare, faPeopleGroup, faPlus, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTags, faTicket, faTrashCan, faTriangleExclamation, faUserGroup, faUserXmark, faUtensils, faXmark,
+  faKey, faMagnifyingGlass, faPen, faPenToSquare, faPeopleGroup, faPlus, faPrint, faReceipt, faRightFromBracket, faRightLeft, faRotateLeft, faStar, faTags, faTicket, faTrashCan, faTriangleExclamation, faUserGroup, faUserXmark, faUtensils, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Font Awesome Free icons (icons CC BY 4.0, code MIT), listed on the About page. Only the icons named here are bundled.
@@ -27,6 +27,8 @@ const ICONS = {
   gift: faGift,
   headset: faHeadset,
   key: faKey,
+  // KEY3 (22 Dec 2026): Go to a page.
+  'magnifying-glass': faMagnifyingGlass,
   pen: faPen,
   'pen-to-square': faPenToSquare,
   'people-group': faPeopleGroup,
