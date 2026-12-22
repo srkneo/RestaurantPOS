@@ -16,7 +16,9 @@ test('RTL08c owner takes a return from a paid bill and the stock comes back', as
   await page.getByRole('button', { name: 'Take a return' }).click({ timeout: 5000 });
   await page.getByLabel('Bill number').fill(String(bill.number));
   await page.getByRole('button', { name: 'Find bill' }).click();
-  await expect(page.getByTestId('retail-return-bill')).toContainText(`Bill ${bill.number}`, { timeout: 5000 });
+  // GAP02b: the bill line shows the printed number, like INV/26-27/5.
+  expect(bill.billNo).toMatch(/^[A-Z0-9]{1,3}\/\d{2}-\d{2}\/\d+$/);
+  await expect(page.getByTestId('retail-return-bill')).toContainText(`Bill ${bill.billNo},`, { timeout: 5000 });
   // A cash bill has no UPI or khata to give back.
   await expect(page.getByLabel('UPI', { exact: true })).toHaveCount(0);
   await page.getByLabel(`Quantity of ${name} that came back`).fill('4');

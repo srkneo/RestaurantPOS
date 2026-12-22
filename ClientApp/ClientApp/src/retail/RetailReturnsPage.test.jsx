@@ -5,7 +5,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
-import RetailReturnsPage, { refundsFor, lineBack, returnBody } from './RetailReturnsPage';
+import RetailReturnsPage, { refundsFor, lineBack, returnBody, readBillNumber, billUrl } from './RetailReturnsPage';
 
 // RTL08c (Mahesh, 15 Dec 2026): the owner takes goods back from a paid grocery bill on the screen.
 afterEach(() => {
@@ -65,6 +65,24 @@ describe('return helpers', () => {
   });
 });
 
+// GAP02b (Mahesh, 15 Dec 2026): bill numbers like INV/26-27/5 start again every April.
+describe('bill numbers with a year', () => {
+  it('reads the count alone, the year and count, or the whole printed number', () => {
+    expect(readBillNumber('5')).toEqual({ number: 5, year: null });
+    expect(readBillNumber(' 26-27/5 ')).toEqual({ number: 5, year: 2026 });
+    expect(readBillNumber('INV/25-26/123')).toEqual({ number: 123, year: 2025 });
+    expect(readBillNumber('grc/99-00/7')).toEqual({ number: 7, year: 2099 });
+    expect(billUrl(5, null)).toBe('/api/retail/returns/bill/5');
+    expect(billUrl(5, 2025)).toBe('/api/retail/returns/bill/5?year=2025');
+  });
+
+  it('refuses words, 0, years that do not follow each other and too many digits (negative)', () => {
+    for (const typed of ['', 'abc', '12a', '0', '26-28/5', '26-27/', 'ABCD/26-27/5', '2026-27/5', '1234567890', '26/27/5', null, undefined]) {
+      expect(readBillNumber(typed)).toBeNull();
+    }
+  });
+});
+
 describe('RetailReturnsPage', () => {
   it('lists returns with how the money went back', async () => {
     mockApi({ 'GET /api/retail/returns': () => [200, [ROW]] });
@@ -112,6 +130,37 @@ describe('RetailReturnsPage', () => {
     expect(await screen.findByTestId('retail-return-6')).toBeInTheDocument();
   });
 
+  it('finds last year\'s bill by its printed number and sends the year with the return', async () => {
+    const old = { ...BILL, number: 7, billNo: 'INV/25-26/7', year: 2025 };
+    const calls = mockApi({
+      'GET /api/retail/returns': () => [200, []],
+      'GET /api/retail/returns/bill/7': (url) => (url.endsWith('?year=2025') ? [200, old] : [404, { message: 'No paid grocery bill has this number at this shop.' }]),
+      'POST /api/retail/returns/bill/7': (_, body) => [201, { id: 9, saleNumber: 7, amount: 36, refund: body.refund, reason: body.reason, lines: [] }],
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Take a return' }));
+    expect(screen.getByText('The bill number is printed at the top of the receipt. For a bill from last year, type the year too, like 25-26/5.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Bill number'), { target: { value: 'INV/25-26/7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Find bill' }));
+    expect(await screen.findByTestId('retail-return-bill')).toHaveTextContent('Bill INV/25-26/7');
+    expect(calls.find((c) => c.key === 'GET /api/retail/returns/bill/7').url).toBe('/api/retail/returns/bill/7?year=2025');
+    fireEvent.change(screen.getByLabelText('Quantity of Lifebuoy Soap that came back'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Damaged' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save return' }));
+    expect(await screen.findByText('Bill 7: give ₹36.00 back in cash.')).toBeInTheDocument();
+    expect(calls.find((c) => c.key === 'POST /api/retail/returns/bill/7').url).toBe('/api/retail/returns/bill/7?year=2025');
+  });
+
+  it('asks again when the year is typed wrong, without asking the server (negative)', async () => {
+    const calls = mockApi({ 'GET /api/retail/returns': () => [200, []] });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Take a return' }));
+    fireEvent.change(screen.getByLabelText('Bill number'), { target: { value: '25-27/7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Find bill' }));
+    expect(screen.getByText('Type the bill number as on the receipt, like 5 or 26-27/5.')).toHaveAttribute('role', 'status');
+    expect(calls.filter((c) => c.key.includes('/bill/'))).toHaveLength(0);
+  });
+
   it('checks before sending and shows the server message (negative)', async () => {
     const calls = mockApi({
       'GET /api/retail/returns': () => [200, []],
@@ -142,7 +191,7 @@ describe('RetailReturnsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Take a return' }));
     fireEvent.change(screen.getByLabelText('Bill number'), { target: { value: 'abc' } });
     fireEvent.click(screen.getByRole('button', { name: 'Find bill' }));
-    expect(screen.getByText('Type the bill number in digits.')).toHaveAttribute('role', 'status');
+    expect(screen.getByText('Type the bill number as on the receipt, like 5 or 26-27/5.')).toHaveAttribute('role', 'status');
     expect(calls.filter((c) => c.key.includes('/bill/'))).toHaveLength(0);
     fireEvent.change(screen.getByLabelText('Bill number'), { target: { value: '99' } });
     fireEvent.click(screen.getByRole('button', { name: 'Find bill' }));

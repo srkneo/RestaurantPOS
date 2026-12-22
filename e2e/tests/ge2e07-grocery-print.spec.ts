@@ -46,9 +46,10 @@ const hsnTable = (r: Locator, name = 'GST by HSN code') => r.getByRole('table', 
 const hsnRows = (r: Locator, name?: string) => cells(hsnTable(r, name).locator('tbody tr'));
 const totals = (r: Locator) => r.locator('.retail-receipt-totals > div').evaluateAll((divs) =>
   divs.map((d) => [d.querySelector('dt')?.textContent?.trim() ?? '', d.querySelector('dd')?.textContent?.trim() ?? '']));
-// "Bill no. 7 · 15 Dec 2026, 6:30 pm" (en-IN date in every language).
+// "Bill no. INV/26-27/7 · 15 Dec 2026, 6:30 pm" (en-IN date in every language).
 const DATE = String.raw`\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2}[\s ](am|pm)`;
-const billLine = (prefix: string) => new RegExp(`^${prefix} (\\d+) · ${DATE}$`);
+// GAP02b: the number carries the outlet's prefix and the financial year, like INV/26-27/7; group 1 is the count.
+const billLine = (prefix: string) => new RegExp(`^${prefix} INV/\\d{2}-\\d{2}/(\\d+) · ${DATE}$`);
 
 async function cashierCounter(page: Page, shop: Shop) {
   const cashier = await staffOf(shop, 'cashier');
