@@ -1979,6 +1979,48 @@ Expected: **Billed** +₹60.00, **Customers saved on MRP** +₹30.00, **Cash in 
 
 ---
 
+## 14a. Cashier shifts (GSHF)
+
+Role: Cashier unless said. Products as in section 0 (Rice 5 kg ₹420, Salt 1 kg ₹25). Route /retail/shifts (**Grocery billing ▾ → Shifts**).
+
+**GSHF-01 Open, bill, X report, close matching**
+1. As the cashier open **Shifts**. Expected: "You have no open shift."
+2. **Cash in the drawer now (₹)** 1000, press **Open shift**. Expected: toast "Shift opened."; the **X report (shift open)** shows Opening cash ₹1000.00.
+3. On **Grocery billing** the bar reads "Your shift is open since ...". Bill Rice 5 kg, cash 500 (change 80). Bill Salt 1 kg x 2 by UPI 50.
+4. Back on **Shifts**. Expected: **Bills** 2, **Cash expected** ₹1420.00, **Taken by UPI** ₹50.00.
+5. Press **Close shift**; type ₹500 2, ₹100 4, ₹20 1. Expected line: "Counted ₹1420.00 · Expected ₹1420.00 · Matches". Press **Close shift**.
+Expected: "Your shift is closed. Here is its Z report."; **Z report (shift closed)** with Cash counted ₹1420.00 and Matches ₹0.00. **Print Z report** prints one receipt-width page.
+
+**GSHF-02 Shift needed before payment (owner setting)**
+1. As owner on **Shifts** tick **Cashiers must open a shift before taking payment**. Expected toast "Cashiers now open a shift before billing."
+2. As a cashier with no open shift open **Grocery billing**. Expected warning "Open your shift before taking payment." with link **Open shift**.
+3. Try to save a paid bill. Expected: refused "Open your shift before taking payment." **Hold** still works.
+4. Open a shift, pay the bill. Expected: saved; the X report counts it.
+Negative: the cashier doesn't see the tick box; another shop of the same business is not affected.
+
+**GSHF-03 Short drawer needs a note**
+1. Open a shift with 500, no bills. **Close shift**, type ₹100 4, ₹50 1, ₹20 2. Expected: "Counted ₹490.00 · Expected ₹500.00 · Short ₹10.00".
+2. Press **Close shift** with no note. Expected: "The cash does not match. Write a note for the manager."
+3. Type 1.5 in ₹10. Expected line: "Type a whole number of ₹10 pieces (0 to 10000)." Clear it.
+4. **Note for the manager** "Gave ₹10 extra change", **Close shift**. Expected: Z report shows Short ₹10.00 and the note.
+5. As owner, **All shifts** row shows Short ₹10.00 in red; **Report** opens the Z report.
+
+**GSHF-04 Manager closes a shift left open**
+1. Cashier opens a shift with 200 and bills Salt x 4 cash 100, then signs out without closing.
+2. As manager, the row shows **Open**. Press **Close**, type ₹100 3. Expected: "Counted ₹300.00 · Expected ₹300.00 · Matches"; after **Close shift** toast "Shift of ... closed." and the row shows Matches ₹0.00.
+3. Cashier signs in: no open shift.
+
+**GSHF-05 Money in and out of the drawer**
+As manager: open with 300, bill Salt x 4 cash 100, return 1 Salt for cash, bill Salt x 2 on Ramesh Patel's khata, take ₹20 cash khata payment from Ramesh. Expected X report: Cash given back ₹25.00, Khata paid in cash ₹20.00, Put on khata ₹50.00, Cash expected ₹395.00.
+
+**GSHF-06 Negatives**
+- Opening cash empty, -1, 10.555 or 100001: refused with a message; nothing opens.
+- Open a second shift while one is open: "Your shift is already open."
+- A cashier can't see other cashiers' shifts or reports ("You can see only your own shifts.").
+- Close a shift that is already closed: "This shift is already closed."
+
+---
+
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
 
 Tick each on the release candidate, desktop and phone:
@@ -2006,6 +2048,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GRPT-03 to GRPT-06 the day's sales, money in, GST by HSN and the CSV match the bills
 - [ ] GLBL-02, GLBL-09 a printed shelf label scans at the counter
 - [ ] GOFR-12 Buy 2 get 1 free; GOFR-14 offer comes off before the bill discount (₹177)
+- [ ] GSHF-01 open a shift, bill, close with a matching count; GSHF-03 a short drawer needs a note
 - [ ] GBIL-24, GPRD-21 Other Kirana sees none of Test Kirana's products or bills
 - [ ] GCTR-31 counter works on a phone
 

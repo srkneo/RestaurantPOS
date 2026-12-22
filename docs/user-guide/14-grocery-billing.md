@@ -225,3 +225,25 @@ Open **Menu & stock > Shelf labels** (owner or manager) to print price labels fo
 Each label shows the selling price in large letters, the MRP and what the customer saves, "per kg" or "per litre" for
 loose goods, and the product's barcode so it can be scanned off the shelf. After you change a price, print its label
 again.
+
+## Cashier shifts
+
+A shift is one cashier's time at the counter, from opening the drawer to counting it at the end. Open
+**Grocery billing > Shifts**.
+
+1. At the start, type the cash in the drawer under **Cash in the drawer now (₹)** (0 if none) and press **Open shift**.
+   The counter then shows "Your shift is open since ..." above the bill.
+2. During the shift, **Shifts** shows the **X report**: bills, sales, cash, UPI, khata, returns and the **Cash expected**
+   in the drawer. Press **Print X report** to print it.
+3. At the end, press **Close shift** and type how many of each note and coin are in the drawer (₹500 down to ₹1; a ₹20 or
+   ₹10 note and coin go in the same box). The line under the boxes shows the cash counted, the cash expected and whether
+   it **Matches**, is **Short** or has **Extra**. When it doesn't match, write a **Note for the manager**. Press
+   **Close shift** and the **Z report** shows; press **Print Z report** to print it.
+
+Cash expected = opening cash + cash from bills (less change given) + khata paid in cash − cash given back on returns.
+UPI and khata amounts are shown but are not in the drawer.
+
+The owner or manager sees **All shifts at this shop (last 7 days)** with each shift's difference, can open any shift's
+**Report**, and can **Close** a shift a cashier left open by counting the drawer. Tick **Cashiers must open a shift
+before taking payment** to stop bills being paid without an open shift (holding a bill still works). The setting is per
+shop.
