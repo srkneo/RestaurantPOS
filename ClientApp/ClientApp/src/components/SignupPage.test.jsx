@@ -8,6 +8,13 @@ import { AuthProvider } from '../AuthContext';
 import { I18nProvider } from '../i18n/I18nContext';
 import SignupPage from './SignupPage';
 
+const TYPES = [
+  { key: 'restaurant', name: 'Restaurant', tier: 'full', monthly: 500, yearly: 5000 },
+  { key: 'grocery', name: 'Grocery store or supermarket', tier: 'full', monthly: 500, yearly: 5000 },
+  { key: 'tea-stall', name: 'Tea and coffee stall', tier: 'shop', monthly: 300, yearly: 3000 },
+  { key: 'new-type', name: 'Added later', tier: 'shop', monthly: 300, yearly: 3000 },
+];
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -60,5 +67,33 @@ describe('Signup', () => {
     await screen.findByText(/30 days free/);
     fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
     expect(await screen.findByText('Enter a 10-digit mobile number.')).toBeInTheDocument();
+  });
+
+  // SIGN2b
+  it('needs a type of business: shows the prices, refuses without one (neg), and sends the chosen type', async () => {
+    const calls = [];
+    vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+      calls.push({ url, body: options?.body ? JSON.parse(options.body) : null });
+      if (url === '/api/signup/plans') return { ok: true, status: 200, json: async () => ({ trialDays: 30, monthly: 500, yearly: 5000, signupOpen: true, types: TYPES }) };
+      if (url === '/api/signup') return { ok: false, status: 400, json: async () => ({ errors: { ownerphone: ['Enter a 10-digit mobile number.'] } }) };
+      return { ok: false, status: 401, json: async () => null };
+    }));
+    renderPage();
+    const group = await screen.findByRole('group', { name: 'What kind of business?' });
+    expect(group).toHaveTextContent('Full restaurant · ₹500 a month');
+    expect(group).toHaveTextContent('Shops and counters · ₹300 a month');
+    expect(screen.getByRole('button', { name: 'Added later' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose your type of business.');
+    expect(calls.some((c) => c.url === '/api/signup')).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tea and coffee stall' }));
+    expect(screen.getByRole('button', { name: 'Tea and coffee stall' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Restaurant' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Start free trial' }));
+    await screen.findByText('Enter a 10-digit mobile number.');
+    expect(calls.find((c) => c.url === '/api/signup').body.outletType).toBe('tea-stall');
   });
 });

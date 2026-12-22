@@ -6,6 +6,7 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import { parseServerDate } from '../ui/format';
 import { send, readErrors } from '../ui/forms';
 import { loadAbout } from '../about/about';
+import BusinessTypeCard from './BusinessTypeCard';
 
 const rupees = (value) => '₹' + Number(value ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 const formatDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -151,6 +152,8 @@ export default function SubscriptionPage() {
                   </p>
                 )}
               </section>
+
+              {sub.outletType && <BusinessTypeCard outletType={sub.outletType} onChanged={load} />}
 
               {!sub.upiReady ? (
                 <section className="pos-card p-3">
