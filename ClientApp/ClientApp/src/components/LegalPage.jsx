@@ -20,7 +20,9 @@ export default function LegalPage({ kind }) {
         {doc.sections.map(([heading, paragraphs]) => (
           <section key={heading} className="mb-3">
             <h2 className="h5">{heading}</h2>
-            {paragraphs.map((text) => <p key={text}>{text}</p>)}
+            {paragraphs.map((text) => (Array.isArray(text)
+              ? <ul key={text[0]}>{text.map((point) => <li key={point}>{point}</li>)}</ul>
+              : <p key={text}>{text}</p>))}
           </section>
         ))}
         <p className="d-flex gap-3">
