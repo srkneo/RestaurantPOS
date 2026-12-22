@@ -2048,6 +2048,32 @@ As owner open **Grocery reports** for today. Expected: **By cashier** has one ro
 
 ---
 
+## 14c. Customer screen and e-bill (GDSP)
+
+Role: Cashier. Use Chrome or Edge. Route /retail/billing and /retail/display. The owner has saved UPI ID testkirana@okaxis under **Billing settings**.
+
+**GDSP-01 The screen follows the bill**
+1. Press **Customer screen**. Expected: a new window with "Welcome" and the shop name, no menu bar.
+2. Scan Salt 1 kg. Expected on the screen: Salt 1 kg ₹25.00 highlighted, total ₹25.00, "You save ₹3.00 on MRP".
+3. Press **Take payment**, type 25 in **UPI**. Expected: "Amount to pay" ₹25.00 and a QR code; scanning it in a UPI app shows the shop's UPI name and ₹25.00 (do not pay).
+4. Press **Save bill**. Expected: "Thank you!" and "Paid ₹25.00 · Bill INV/26-27/..."; after 20 seconds "Welcome" again.
+
+**GDSP-02 Late screen and cash**
+1. Scan Salt twice, then open the customer screen. Expected: it shows the two items and ₹50.00 straight away.
+2. Pay ₹100 cash. Expected: no QR code; after **Save bill** "Your change: ₹50.00".
+
+**GDSP-03 E-bill**
+1. After a bill, type 12345 in **Customer mobile for the e-bill**. Expected: "Type a 10-digit mobile number." and no send links.
+2. Type 98250 11111. Expected: **Send on WhatsApp** opens WhatsApp to +91 98250 11111 with the shop name, bill number, items, total, "Paid: Cash ₹25.00".
+3. A khata bill for Ramesh Patel fills in 9876500001.
+
+**GDSP-04 Negatives**
+- With no UPI ID saved, the screen shows the amount to pay and no QR code; /api/retail/store/upi-qr.svg says "Add your UPI ID under Billing settings first."
+- An amount of 0 or 2.555 for the QR is refused with a message.
+- In a browser with no BroadcastChannel, the screen says "This browser can't follow the counter. Open the customer screen in Chrome or Edge on the counter computer."
+
+---
+
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
 
 Tick each on the release candidate, desktop and phone:
@@ -2077,6 +2103,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GOFR-12 Buy 2 get 1 free; GOFR-14 offer comes off before the bill discount (₹177)
 - [ ] GSHF-01 open a shift, bill, close with a matching count; GSHF-03 a short drawer needs a note
 - [ ] GVOD-01 rule on: a wrong PIN keeps the item, 1234 takes it off and the report shows who allowed it
+- [ ] GDSP-01 customer screen follows the bill, shows the UPI QR and says thank you; GDSP-03 e-bill WhatsApp link
 - [ ] GBIL-24, GPRD-21 Other Kirana sees none of Test Kirana's products or bills
 - [ ] GCTR-31 counter works on a phone
 
