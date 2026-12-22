@@ -16,7 +16,7 @@ test('KDS4 a waiter order shows type, KOT number, timer and the waiter name on t
 
   const waiterPage = await pageAs(browser, waiter.email, waiter.password);
   const placed = await ok(await waiterPage.request.post('/api/orders', {
-    data: { orderType: 'Takeaway', customerName: `Kds4 Guest ${id}`, items: [{ menuItemId: dish.id, quantity: 1 }] },
+    data: { orderType: 'Takeaway', customerName: `Kds4LongGuestName${id}`, items: [{ menuItemId: dish.id, quantity: 1 }] },
   }));
   const token = String(placed.tokenNumber);
 
@@ -27,6 +27,10 @@ test('KDS4 a waiter order shows type, KOT number, timer and the waiter name on t
   await expect(card).toBeVisible({ timeout: 10_000 });
   await expect(card.getByText(`By Kds4 Kiran ${id}`)).toBeVisible();
   await expect(card.getByText(`KOT ${token}-1`, { exact: true })).toBeVisible();
+  // GAP03b: with a long name the labels still stay inside the ticket.
+  const box = (await card.boundingBox())!;
+  const tags = (await card.locator('.kds-tags').boundingBox())!;
+  expect(tags.x + tags.width).toBeLessThanOrEqual(box.x + box.width);
   await expect(card.getByText('Takeaway', { exact: true })).toBeVisible();
   await expect(card.getByText(/^(New|Late|Very late), \d\d+:\d\d$/)).toBeVisible();
   await expect(kitchen.getByText(/^Late: \d+\+ min$/)).toBeVisible();

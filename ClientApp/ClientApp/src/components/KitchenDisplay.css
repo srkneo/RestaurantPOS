@@ -20,9 +20,11 @@
 .kds-ticket:focus { outline: 3px solid #5FD9A6; outline-offset: 4px; box-shadow: 0 0 0 7px rgba(95, 217, 166, 0.35); }
 .kds-waiting { border-top-color: #FF9F43; }
 .kds-late { border-top-color: #FF4D4D; }
-.kds-ticket-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+/* GAP03b: a long name or time never runs over the edge of the ticket; the labels go under the name when both don't fit. */
+.kds-ticket-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.kds-ticket-head > :first-child { flex: 1 1 110px; min-width: 0; }
 .kds-token { font-family: var(--pos-font-display); font-size: 52px; font-weight: 700; line-height: 1; }
-.kds-table { margin-top: 8px; font-size: 20px; font-weight: 600; color: #B4C0BA; }
+.kds-table { margin-top: 8px; font-size: 20px; font-weight: 600; color: #B4C0BA; overflow-wrap: anywhere; }
 .kds-stage { padding: 8px 14px; border-radius: 10px; white-space: nowrap; font-size: 18px; font-weight: 700; background: var(--pos-new-bg); color: var(--pos-new-text); }
 .kds-waiting .kds-stage { background: #FF9F43; color: #2A1600; }
 .kds-late .kds-stage { background: #FF4D4D; color: #FFFFFF; }
@@ -49,7 +51,7 @@
 .kds-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 20px; font-size: 16px; }
 .kds-legend-late { padding: 4px 10px; border-radius: 8px; background: #FF9F43; color: #2A1600; font-weight: 700; }
 .kds-legend-very-late { padding: 4px 10px; border-radius: 8px; background: #FF4D4D; color: #FFFFFF; font-weight: 700; }
-.kds-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.kds-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; }
 .kds-cooking { padding: 6px 12px; border-radius: 10px; background: #26332E; color: #5FD9A6; font-size: 16px; font-weight: 700; }
 .kds-items li { display: flex; flex-direction: column; }
 .kds-note { font-size: 18px; font-weight: 600; font-style: italic; color: #F2C14E; }
