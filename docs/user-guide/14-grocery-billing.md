@@ -282,3 +282,19 @@ cash, the change. After 20 seconds it goes back to "Welcome".
 Under the printed bill there is a box **Customer mobile for the e-bill**. Type a 10-digit mobile number and press
 **Send on WhatsApp** or **Send by SMS**: WhatsApp or the SMS app on the counter computer or phone opens with the bill
 written out, and you press send there. For a khata bill the customer's number is filled in. The number is not saved.
+
+## PLU codes and weighing scale labels
+
+Loose items such as vegetables, sugar or dal can carry a **PLU (scale code)**, a number from 1 to 99999. Type it in the
+product form on **Grocery products** (each PLU once per business). At the counter the cashier can type the PLU like a
+short code.
+
+If your weighing scale prints barcode labels, open **Weighing scale labels** on **Grocery products**, tick **Read barcodes
+printed by the weighing scale**, pick what the labels start with (20 to 29, as set on the scale) and what comes after the
+PLU (**Weight in grams** or **Price in paise**), and press **Save scale settings**. The example line shows a label for PLU
+101 so you can compare it with one printed by your scale.
+
+The cashier then scans the label: the item comes on the bill with the kg on the label, and two labels of the same item add
+up. Only products sold by kg can come from a label. With price labels the bill uses today's price per kg, so it can differ
+from the label by a paisa or two. A label with a wrong last digit, an unknown PLU or a product not sold by kg shows the
+reason and adds nothing.

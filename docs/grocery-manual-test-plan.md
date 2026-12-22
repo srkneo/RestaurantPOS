@@ -2074,6 +2074,28 @@ Role: Cashier. Use Chrome or Edge. Route /retail/billing and /retail/display. Th
 
 ---
 
+## 14d. PLU codes and weighing scale labels (GSCL)
+
+Role: Owner, then Cashier. Route /retail/products and /retail/billing. Sugar loose is sold by kg at ₹44.
+
+**GSCL-01 PLU and weight labels**
+1. As owner edit Sugar loose, type 101 in **PLU (scale code)**, **Save product**. Expected: the row shows "SUG1 · PLU 101".
+2. Open **Weighing scale labels**, tick **Read barcodes printed by the weighing scale**, start 21, **Weight in grams**. Expected example "Example: 2100101007507 is PLU 101 with 750 g." **Save scale settings** shows "Scale label settings saved."
+3. As cashier scan (or type) 2100101007507. Expected: Sugar loose 0.75 kg, total ₹33.00. Scan a 1250 g label of PLU 101: quantity 2. Type 101: quantity 3, total ₹132.00.
+
+**GSCL-02 Price labels**
+Set start 26 and **Price in paise**. A label for PLU 101 with 03300 gives 0.75 kg and ₹33.00. Expected note on the settings: the bill can differ from the label by a paisa or two.
+
+**GSCL-03 Negatives**
+- With labels off, a label shows "Nothing found for ...".
+- Unknown PLU: "No product has PLU 404. Add the PLU to the product under Grocery products."
+- A PLU on a piece product (Butter): "Butter 100 g is sold by piece, not by kg, so it can't come from a scale label."
+- Change the last digit of a label: "This scale label's barcode is damaged. Check the last digit, or type the PLU and the weight."
+- The same PLU on two products: "PLU 101 is already used by Sugar loose."; PLU 0 or 123456 is refused.
+- A cashier can't change the scale settings (403); starts outside 20 to 29 are refused.
+
+---
+
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
 
 Tick each on the release candidate, desktop and phone:
@@ -2104,6 +2126,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GSHF-01 open a shift, bill, close with a matching count; GSHF-03 a short drawer needs a note
 - [ ] GVOD-01 rule on: a wrong PIN keeps the item, 1234 takes it off and the report shows who allowed it
 - [ ] GDSP-01 customer screen follows the bill, shows the UPI QR and says thank you; GDSP-03 e-bill WhatsApp link
+- [ ] GSCL-01 a scale label for PLU 101 puts 0.75 kg of Sugar loose on the bill
 - [ ] GBIL-24, GPRD-21 Other Kirana sees none of Test Kirana's products or bills
 - [ ] GCTR-31 counter works on a phone
 
