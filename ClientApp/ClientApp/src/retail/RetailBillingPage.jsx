@@ -9,6 +9,8 @@ import RetailReceipt from './RetailReceipt';
 import RetailKeyBar from './RetailKeyBar';
 import RetailTillInfo from './RetailTillInfo';
 import { counterKey, moveLine } from './retailKeys';
+import { watchScanner } from './retailScanner';
+import RetailCashNotes from './RetailCashNotes';
 import {
   addLine, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
 } from './retailBill';
@@ -143,9 +145,14 @@ export default function RetailBillingPage() {
     focusScan();
   };
 
-  const onScan = async (e) => {
+  const onScan = (e) => {
     e.preventDefault();
-    const { quantity, code } = parseScan(scan);
+    return lookUp(scan);
+  };
+
+  // GROCUI3: also called for a scan made while the cursor was somewhere else on the page.
+  const lookUp = async (text) => {
+    const { quantity, code } = parseScan(text);
     if (!code) return;
     setScan('');
     setMessage('');
@@ -352,6 +359,21 @@ export default function RetailBillingPage() {
     setReceipt(null);
     focusScan();
   };
+
+  // GROCUI3: a scan reaches the bill wherever the cursor is. While a window is open (or a bill is being saved) nothing is
+  // added and the cashier is told, so a barcode never becomes the cash amount.
+  const scanAway = (code) => {
+    if (!busy && document.querySelector('[aria-modal="true"]') === null) {
+      lookUp(code);
+      return;
+    }
+    if (payOpen && !busy) setPayError(t('retail.till.scanWait'));
+    else showToast(t('retail.till.scanWait'), 'error');
+  };
+  const scanAwayRef = useRef(null);
+  scanAwayRef.current = state === 'ready' ? scanAway : null;
+  useEffect(() => watchScanner(window, { skip: (box) => box === scanRef.current, onScan: (code) => scanAwayRef.current?.(code) }), []);
+  const giveCash = (amount) => { setCash(String(amount)); setUpi(''); setKhata(''); setPayError(''); };
 
   // GROCUI2 (22 Dec 2026): everything the key bar and the keys can do.
   const currentLine = lines.find((l) => l.productId === currentId) ?? lines[0] ?? null;
@@ -592,6 +614,7 @@ export default function RetailBillingPage() {
             <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(toPay)); setCash(''); }}>{t('retail.billing.allUpi')}</button>
           </div>
         </div>
+        <RetailCashNotes total={toPay} onPick={giveCash} />
         {khataCustomers.length > 0 && (
           <div className="row g-3 mt-0">
             <div className="col-6">

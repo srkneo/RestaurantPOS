@@ -642,6 +642,8 @@
   "retail.till.reprint": "છેલ્લું બિલ પ્રિન્ટ કરો",
   "retail.till.remove": "વસ્તુ કાઢો",
   "retail.till.clearAgain": "આખું બિલ સાફ કરવા F10 ફરી દબાવો.",
+  "retail.till.scanWait": "આ સ્કેન ઉમેરાયું નથી. પહેલાં આ વિન્ડો પૂરી કરો અથવા બંધ કરો, પછી વસ્તુ ફરી સ્કેન કરો.",
+  "retail.till.cashGiven": "આપેલી રોકડ",
   "retail.billing.notFound": "{code} માટે કંઈ મળ્યું નહીં.",
   "retail.billing.heldAs": "બિલ {name} નામે રોક્યું.",
   "retail.billing.finishFirst": "પહેલાં ચાલુ બિલ પૂરું કરો અથવા રોકો.",

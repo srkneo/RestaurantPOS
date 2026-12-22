@@ -642,6 +642,8 @@
   "retail.till.reprint": "पिछला बिल प्रिंट करें",
   "retail.till.remove": "आइटम हटाएं",
   "retail.till.clearAgain": "पूरा बिल साफ़ करने के लिए F10 फिर दबाएं।",
+  "retail.till.scanWait": "यह स्कैन नहीं जुड़ा। पहले यह विंडो पूरी करें या बंद करें, फिर सामान दोबारा स्कैन करें।",
+  "retail.till.cashGiven": "दिया गया कैश",
   "retail.billing.notFound": "{code} के लिए कुछ नहीं मिला।",
   "retail.billing.heldAs": "बिल {name} नाम से रोका गया।",
   "retail.billing.finishFirst": "पहले चालू बिल पूरा करें या रोकें।",
