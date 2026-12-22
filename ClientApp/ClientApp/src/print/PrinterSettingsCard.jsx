@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
 import { getPrinter, setPrinter } from './printerSetting';
 import { availableRoutes, printDocument } from './directPrint';
@@ -13,6 +14,7 @@ import { listPaired, preferAppRoute } from './routes/app';
 
 export default function PrinterSettingsCard() {
   const t = useT();
+  const groceryOnly = useGroceryOnly();
   const { showToast } = useToast();
   const [setting, setSetting] = useState(() => { preferAppRoute(); return getPrinter(); });
   const [, setShopPcSeen] = useState(0);
@@ -184,11 +186,11 @@ export default function PrinterSettingsCard() {
               onChange={(e) => setSetting(setPrinter({ autoPrintBill: e.target.checked }))} />
             <label htmlFor="printer-auto-bill" className="form-check-label">{t('printer.autoBill')}</label>
           </div>
-          <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+          {!groceryOnly && <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
             <input id="printer-auto-kot" type="checkbox" className="form-check-input mt-0" checked={setting.autoPrintKot === true}
               onChange={(e) => setSetting(setPrinter({ autoPrintKot: e.target.checked }))} />
             <label htmlFor="printer-auto-kot" className="form-check-label">{t('printer.autoKot')}</label>
-          </div>
+          </div>}
         </div>
       )}
       <p className="pos-hint mb-0">{t('printer.deviceOnly')}</p>

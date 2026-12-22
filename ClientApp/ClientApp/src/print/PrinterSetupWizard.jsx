@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
 import DialogHeader from '../ui/DialogHeader';
 import { availableRoutes, printDocument } from './directPrint';
@@ -33,6 +34,7 @@ function tipsFor(t, choice, route) {
 
 export default function PrinterSetupWizard({ open, onClose }) {
   const t = useT();
+  const groceryOnly = useGroceryOnly();
   const { showToast } = useToast();
   const before = useRef(null);
   const device = useMemo(() => detectDevice(), [open]);
@@ -257,11 +259,11 @@ export default function PrinterSetupWizard({ open, onClose }) {
                     onChange={(e) => { setAutoBill(e.target.checked); setPrinter({ autoPrintBill: e.target.checked }); }} />
                   <label htmlFor="setup-auto-bill" className="form-check-label">{tr(t, 'printer.autoBill', 'Print the bill as soon as it is paid')}</label>
                 </div>
-                <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+                {!groceryOnly && <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
                   <input id="setup-auto-kot" type="checkbox" className="form-check-input mt-0" checked={autoKot}
                     onChange={(e) => { setAutoKot(e.target.checked); setPrinter({ autoPrintKot: e.target.checked }); }} />
                   <label htmlFor="setup-auto-kot" className="form-check-label">{tr(t, 'printer.autoKot', 'Print the KOT as soon as the order is placed')}</label>
-                </div>
+                </div>}
                 <p className="pos-hint mb-0">{tr(t, 'printer.autoLater', 'You can change these later on the Printer card.')}</p>
               </div>
             )}

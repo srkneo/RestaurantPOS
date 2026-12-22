@@ -88,8 +88,9 @@ describe('Grocery billing page', () => {
     expect(await screen.findByTestId('retail-line-3')).toHaveTextContent('ખાંડ');
     expect(screen.getByLabelText('Quantity of Sugar loose')).toHaveValue(0.5);
     await scan('sugar');
-    const group = await screen.findByRole('group', { name: 'Which product?' });
-    fireEvent.click(within(group).getByRole('button', { name: /Sugar 1 kg pack/ }));
+    const list = await screen.findByRole('listbox', { name: 'Which product?' });
+    expect(screen.getByLabelText('Scan barcode or type code or name')).toHaveValue('sugar');
+    fireEvent.click(within(list).getByRole('option', { name: /Sugar 1 kg pack/ }));
     expect(await screen.findByTestId('retail-line-4')).toBeInTheDocument();
   });
 

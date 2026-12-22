@@ -4,6 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, Field } from '../ui/forms';
 import { outletTypeName } from './outletTypeName';
+import { useGroceryOnly } from '../CapabilityContext';
 import { SETTINGS_SECTION_CAPABILITIES, useCapabilities } from '../CapabilityContext';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
@@ -40,6 +41,8 @@ export default function SettingsPage() {
     // FIX7: the first token belongs to token numbers; without them the section is only the business day.
     const { has } = useCapabilities();
     const tokensOn = has(SETTINGS_SECTION_CAPABILITIES.tokens);
+    // GROCUI6 (22 Dec 2026): order types, dishes and charges mean nothing in a grocery-only store; their saved values stay as they are.
+    const groceryOnly = useGroceryOnly();
 
     // Common time zones for the outlets we sell to, India first. A saved zone that is not listed is still shown.
     const TIME_ZONES = [
@@ -174,9 +177,10 @@ export default function SettingsPage() {
                         <p className="mb-0 fw-semibold" role="status">
                             {outletType ? t('settings.outletType', { name: outletTypeName(t, outletType.outletType, outletType.name) }) : t('settings.outletTypeUnknown')}
                         </p>
-                        <p className="pos-hint mb-0">{t('settings.outletTypeHint')}</p>
+                        <p className="pos-hint mb-0">{t(groceryOnly ? 'settings.outletTypeHintShop' : 'settings.outletTypeHint')}</p>
                     </section>
                     <form className="pos-card p-3 d-flex flex-column gap-3" noValidate onSubmit={save}>
+                        {!groceryOnly && (<>
                         <h2 className="h5 mb-0">{t('settings.orderTypes')}</h2>
                         {checkbox('dineInEnabled', 'set-dinein', 'settings.dineInEnabled')}
                         {checkbox('takeawayEnabled', 'set-takeaway', 'settings.takeawayEnabled')}
@@ -215,6 +219,7 @@ export default function SettingsPage() {
                                 <div className="form-text">{t('settings.payFirstHint')}</div>
                             </div>
                         )}
+                        </>)}
                         {checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
                         <h2 className="h5 mb-0">{t(tokensOn ? 'settings.tokens' : 'settings.businessDay')}</h2>
                         {tokensOn && (
@@ -309,6 +314,7 @@ export default function SettingsPage() {
                                 onChange={text('businessDayStartHour')}
                             />
                         </Field>
+                        {!groceryOnly && (<>
                         <Field
                             id="set-maxqty"
                             label={t('settings.maxItemQuantity')}
@@ -417,6 +423,7 @@ export default function SettingsPage() {
                                 onChange={(e) => setQuickLitreText(e.target.value)}
                             />
                         </Field>
+                        </>)}
                         <Field
                             id="set-zone"
                             label={t('settings.timeZone')}

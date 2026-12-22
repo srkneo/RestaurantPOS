@@ -1,16 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { formatMoney, parseServerDate } from '../ui/format';
 import './OrderHistory.css';
 
 export const EXPENSE_CATEGORIES = ['Vegetables', 'Groceries', 'Milk', 'Gas', 'Salary', 'Rent', 'Electricity', 'Repairs', 'Other'];
+// GROCUI6 (22 Dec 2026): what a kitchen buys; a grocery-only store enters goods as supplier bills.
+const KITCHEN_CATEGORIES = ['Vegetables', 'Groceries', 'Milk', 'Gas'];
 const blank = { category: 'Vegetables', amount: '', paidFrom: 'Till', note: '' };
 
 // Money spent today (milk, vegetables, gas...). Paid from the till comes out of the shift's expected cash.
 export default function ExpensesPage() {
   const t = useT();
+  const groceryOnly = useGroceryOnly();
+  const categories = groceryOnly ? EXPENSE_CATEGORIES.filter((c) => !KITCHEN_CATEGORIES.includes(c)) : EXPENSE_CATEGORIES;
   const { showToast } = useToast();
   const [data, setData] = useState(null);
   const [loadState, setLoadState] = useState('loading');
@@ -46,7 +51,7 @@ export default function ExpensesPage() {
       const res = await fetch('/api/expenses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category: form.category, amount, paidFrom: form.paidFrom, note: form.note.trim() || null }),
+        body: JSON.stringify({ category: categories.includes(form.category) ? form.category : categories[0], amount, paidFrom: form.paidFrom, note: form.note.trim() || null }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -69,8 +74,8 @@ export default function ExpensesPage() {
       <form className="pos-card p-3 d-flex flex-wrap align-items-end gap-2 mb-3" onSubmit={save}>
         <div>
           <label htmlFor="expense-category" className="form-label">{t('expenses.category')}</label>
-          <select id="expense-category" className="form-select" value={form.category} onChange={set('category')}>
-            {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{t(`expenses.cat.${c}`)}</option>)}
+          <select id="expense-category" className="form-select" value={categories.includes(form.category) ? form.category : categories[0]} onChange={set('category')}>
+            {categories.map((c) => <option key={c} value={c}>{t(`expenses.cat.${c}`)}</option>)}
           </select>
         </div>
         <div>

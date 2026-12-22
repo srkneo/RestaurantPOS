@@ -70,5 +70,8 @@ export function navKeyTarget(e, roles, has, groceryOnly = false) {
   if (!entry.roles.some((r) => (roles ?? []).includes(r))) return null;
   if (entry.capability && !has(entry.capability)) return null;
   if (groceryOnly && entry.to === '/pos') return COUNTER_ROLES.some((r) => roles.includes(r)) ? '/retail/billing' : null;
+  // GROCUI6: Alt+R opens the grocery reports; Alt+O has no page in a grocery-only store.
+  if (groceryOnly && entry.to === '/admin/reports') return '/retail/reports';
+  if (groceryOnly && entry.to === '/orders') return null;
   return entry.to;
 }

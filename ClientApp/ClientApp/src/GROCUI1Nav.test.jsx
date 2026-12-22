@@ -41,7 +41,7 @@ describe('GROCUI1 grocery-only navigation', () => {
     const nav = await screen.findByRole('navigation', { name: 'Main' }, { timeout: 5000 });
     expect(await within(nav).findByRole('button', { name: 'Grocery billing' }, { timeout: 5000 })).toBeInTheDocument();
     expect(within(nav).queryByRole('link', { name: 'POS' })).not.toBeInTheDocument();
-    fireEvent.click(within(nav).getByRole('button', { name: 'Menu & stock' }));
+    fireEvent.click(within(nav).getByRole('button', { name: 'Products & stock' }));
     expect(within(nav).queryByRole('link', { name: 'Menu' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Grocery products' })).toBeInTheDocument();
   });
@@ -93,6 +93,8 @@ describe('GROCUI1 grocery-only navigation', () => {
     expect(navKeyTarget(altP, ['cashier'], has, true)).toBe('/retail/billing');
     expect(navKeyTarget(altP, ['admin'], has, false)).toBe('/pos');
     expect(navKeyTarget(altP, ['waiter'], has, true)).toBeNull();
-    expect(navKeyTarget({ altKey: true, code: 'KeyO', key: 'o' }, ['cashier'], has, true)).toBe('/orders');
+    expect(navKeyTarget({ altKey: true, code: 'KeyO', key: 'o' }, ['cashier'], has, true)).toBeNull();
+    expect(navKeyTarget({ altKey: true, code: 'KeyR', key: 'r' }, ['admin'], has, true)).toBe('/retail/reports');
+    expect(navKeyTarget({ altKey: true, code: 'KeyO', key: 'o' }, ['cashier'], has, false)).toBe('/orders');
   });
 });
