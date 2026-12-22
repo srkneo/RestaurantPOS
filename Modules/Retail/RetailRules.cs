@@ -46,7 +46,9 @@ namespace POSSystem.Retail
             if (hsn != null && (!(hsn.Length is 4 or 6 or 8) || !hsn.All(char.IsAsciiDigit)))
                 return "The HSN code must be 4, 6 or 8 digits.";
             if (!GstRates.Contains(gstRate)) return "Choose a GST rate: 0, 0.25, 1.5, 3, 5, 12, 18, 28 or 40%.";
-            if (mrp <= 0 || mrp > 1_000_000m) return "Enter the MRP (more than 0).";
+            if (mrp <= 0) return "Enter the MRP (more than 0).";
+            // GAP03a: its own message above the limit (it said "more than 0" before).
+            if (mrp > 1_000_000m) return "The MRP can be at most ₹10,00,000.";
             if (sellingPrice <= 0) return "Enter the selling price (more than 0).";
             if (sellingPrice > mrp) return "The selling price cannot be more than the MRP.";
             if (costPrice is < 0) return "The cost price cannot be below 0.";

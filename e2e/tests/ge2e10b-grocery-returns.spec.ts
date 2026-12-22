@@ -169,7 +169,7 @@ test('GRET-17 wrong refund or lines sent straight to the server (API, neg)', asy
   const before = await stockOf(shop.api, salt);
   const good = { lines: [{ position: 1, quantity: 1 }], refund: 'cash', reason: 'Damaged' };
   const cases: Array<[Record<string, unknown>, string]> = [
-    [{ refund: 'card' }, 'Choose how the money goes back: cash or UPI.'],
+    [{ refund: 'card' }, 'Choose how the money goes back: cash, UPI or khata.'],
     [{ refund: 'upi' }, 'This bill was not paid by UPI, so give the money back in cash.'],
     [{ refund: 'khata' }, 'This bill was not on khata, so give the money back in cash.'],
     [{ lines: [{ position: 9, quantity: 1 }] }, 'Line 9: this line is not on the bill.'],
@@ -230,7 +230,10 @@ test('GRET-20 a cashier cannot take returns (neg)', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Take a return' })).toHaveCount(0);
   const api = await apiAs(cashier.email, cashier.password);
   expect((await api.get('/api/retail/returns')).status()).toBe(403);
-  expect((await giveBackRes(api, r1.number, [[1, 1]])).status()).toBe(403);
+  const refused = await giveBackRes(api, r1.number, [[1, 1]]);
+  expect(refused.status()).toBe(403);
+  // GAP03b (Mahesh, 15 Dec 2026): the 403 says why.
+  expect((await refused.json()).message).toBe('Only the owner or manager can take returns.');
   await api.dispose();
   expect(await returnsOf(shop.api)).toHaveLength(0);
 });

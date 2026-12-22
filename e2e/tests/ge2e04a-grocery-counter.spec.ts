@@ -212,7 +212,7 @@ test('GCTR-11 wrong star quantities add no line; above 9999 the save is refused 
   const user = await staffOf(own, 'cashier');
   await openCounter(page, user.email, user.password);
   const cases: Array<[string, string]> = [
-    ['1.5*8901000000019', 'Salt 1 kg is sold in whole pieces.'],
+    ['1.5*8901000000019', 'Salt 1 kg is sold in whole packs.'],
     ['0*8901000000019', 'Nothing found for 0*8901000000019.'],
     ['10000*8901000000019', 'Check the quantity of Salt 1 kg.'],
     ['0.0005*sugar', 'Nothing found for 0.0005*sugar.'],
@@ -225,16 +225,17 @@ test('GCTR-11 wrong star quantities add no line; above 9999 the save is refused 
   }
   await expectEmptyBill(page);
 
-  // Step 6: 9999 is allowed, one more scan takes the line to 10000 on screen, but the server refuses the save.
+  // Step 6: 9999 is allowed. GAP03b: one more scan is refused on the screen and the line stays at 9999.
   await scan(page, '9999*8901000000019');
   await expectLine(page, own.p.salt, '9999', 249975);
   await scan(page, '8901000000019');
-  await expect(qtyOf(page, 'Salt 1 kg')).toHaveValue('10000');
-  // GAP01b: Take payment asks the server first, so the pay window stays shut with the same message.
-  await btn(page, 'Take payment').click();
-  await expect(warning(page, 'Enter a quantity of Salt 1 kg between 0 and 9999.')).toBeVisible();
-  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
-  await expect(page.getByTestId('retail-receipt')).toHaveCount(0);
+  await expect(warning(page, 'Check the quantity of Salt 1 kg.')).toBeVisible();
+  await expect(qtyOf(page, 'Salt 1 kg')).toHaveValue('9999');
+  await expect(rows(page)).toHaveCount(1);
+  // The server still refuses more than 9999 when it is sent straight to it (API, neg).
+  const over = await own.api.post('/api/retail/sales', { data: { lines: [{ productId: own.p.salt.id, quantity: 10000 }], cash: 250000 } });
+  expect(over.status()).toBe(400);
+  expect((await over.json()).message).toBe('Enter a quantity of Salt 1 kg between 0 and 9999.');
   // No bill was saved: the next bill of this business is still bill 1.
   expect((await sell(own.api, [[own.p.salt, 1]])).number).toBe(1);
 });
@@ -251,9 +252,10 @@ test('GCTR-12 changing the quantity on a line updates the amount, round off and 
   await scan(page, 'sugar');
   await qtyOf(page, 'Sugar loose').fill('0.333');
   await expect(row(page, shop.p.sugar).locator('td').nth(4)).toHaveText(rs(14.65));
-  await expect(side(page, 'Round off')).toHaveText(rs(0.35));
-  await expect(total(page)).toHaveText(rs(15));
-  await expect(saving(page)).toHaveCount(0);
+  // GAP03b: ₹14.65 at MRP rounds down to ₹14, never above the MRP total.
+  await expect(side(page, 'Round off')).toHaveText(/^(-₹0\.65|₹-0\.65)$/);
+  await expect(total(page)).toHaveText(rs(14));
+  await expect(saving(page)).toHaveText('Customer saves ₹0.65');
 });
 
 test('GCTR-13 wrong line quantities are refused and the line keeps its last good quantity (neg)', async ({ page }) => {
@@ -263,7 +265,7 @@ test('GCTR-13 wrong line quantities are refused and the line keeps its last good
   await expect(total(page)).toHaveText(rs(69));
   const salt = qtyOf(page, 'Salt 1 kg');
   const cases: Array<[Locator, string, string]> = [
-    [salt, '1.5', 'Salt 1 kg is sold in whole pieces.'],
+    [salt, '1.5', 'Salt 1 kg is sold in whole packs.'],
     [salt, '0', 'Check the quantity of Salt 1 kg.'],
     [salt, '', 'Check the quantity of Salt 1 kg.'],
     [salt, '10000', 'Check the quantity of Salt 1 kg.'],

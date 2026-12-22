@@ -280,7 +280,13 @@ test('GSTK-11 checks on damage (neg)', async ({ page }) => {
 
 test('GSTK-12 damage more than in stock (edge)', async ({ page }) => {
   const shop = await start(page);
-  await act(page, 'Damage of', shop.p.biscuits, '1', 'Torn pack', 'Biscuits 250 g: 1 Pack taken out as damaged.');
+  // GAP03b (Mahesh, 15 Dec 2026): the dialog warns before stock goes below 0, and still saves.
+  const dialog = await openDialog(page, 'Damage of', shop.p.biscuits);
+  await qtyBox(dialog).fill('1');
+  await expect(dialog.getByTestId('retail-damage-more')).toHaveText('This is more than the 0 Pack in stock, so stock will go below 0. Save only if the count was wrong.');
+  await save(dialog, '1', 'Torn pack');
+  await expect(dialog).toBeHidden();
+  await toast(page, 'Biscuits 250 g: 1 Pack taken out as damaged.');
   await expectRow(page, shop.p.biscuits, '-1 Pack', { value: '₹0.00' });
   await expect(stockCell(page, shop.p.biscuits)).toHaveClass(/text-danger/);
 });

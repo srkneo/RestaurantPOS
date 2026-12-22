@@ -145,7 +145,7 @@ namespace RestaurantPOS.Tests
             Assert.Equal("Line 1: this line is listed twice.", await Refused(await owner.PostAsync(url, Json(Back("cash", "Damaged", new { position = 1, quantity = 1m }, new { position = 1, quantity = 1m })))));
             Assert.Equal("Pick at least one product to return.", await Refused(await owner.PostAsync(url, Json(Back("cash", "Damaged")))));
             Assert.Equal("Say why the goods came back, for example damaged or wrong item.", await Refused(await owner.PostAsync(url, Json(Back("cash", " ", new { position = 1, quantity = 1m })))));
-            Assert.Equal("Choose how the money goes back: cash or UPI.", await Refused(await owner.PostAsync(url, Json(Back("card", "Damaged", new { position = 1, quantity = 1m })))));
+            Assert.Equal("Choose how the money goes back: cash, UPI or khata.", await Refused(await owner.PostAsync(url, Json(Back("card", "Damaged", new { position = 1, quantity = 1m })))));
             Assert.Equal("This bill was not paid by UPI, so give the money back in cash.", await Refused(await owner.PostAsync(url, Json(Back("upi", "Damaged", new { position = 1, quantity = 1m })))));
             Assert.Equal(-3m, await OnHand(owner, soap));
             Assert.Empty((await Read(await owner.GetAsync("/api/retail/returns"))).EnumerateArray());

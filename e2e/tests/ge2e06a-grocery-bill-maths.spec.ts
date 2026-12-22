@@ -18,7 +18,8 @@ const E: Record<string, Example> = {
   E2: { total: 554, roundOff: 0.15, discount: 29.15, mrpTotal: 623, saving: 69, hsn: [['1006', 5, 380, 9.5, 9.5], ['1701', 5, 29.86, 0.75, 0.74], ['3402', 18, 104.66, 9.42, 9.42]] },
   E3: { total: 1368, roundOff: 0, discount: 152, mrpTotal: 1630, saving: 262, hsn: [['1006', 5, 1080, 27, 27], ['3402', 18, 198.31, 17.85, 17.84]] },
   E4: { total: 1470, roundOff: 0, discount: 50, mrpTotal: 1630, saving: 160, hsn: [['1006', 5, 1160.52, 29.02, 29.01], ['3402', 18, 213.09, 19.18, 19.18]] },
-  E5: { total: 17, roundOff: 0.5, discount: 0, mrpTotal: 16.5, saving: 0, hsn: [['1701', 5, 15.71, 0.4, 0.39]] },
+  // GAP03b (Mahesh, 15 Dec 2026): rounding up never goes above the MRP total, so ₹16.50 at MRP is ₹16.
+  E5: { total: 16, roundOff: -0.5, discount: 0, mrpTotal: 16.5, saving: 0.5, hsn: [['1701', 5, 15.71, 0.4, 0.39]] },
   E6: { total: 54, roundOff: -0.3, discount: 0, mrpTotal: 54.3, saving: 0.3, hsn: [['1701', 5, 51.71, 1.3, 1.29]] },
   E7: { total: 445, roundOff: 0, discount: 0, mrpTotal: 478, saving: 33, hsn: [['1006', 5, 400, 10, 10], ['2501', 5, 23.81, 0.6, 0.59]] },
   E8: { total: 194, roundOff: -0.4, discount: 21.6, mrpTotal: 228, saving: 34, hsn: [['0405', 12, 45, 2.7, 2.7], ['1905', 18, 22.88, 2.06, 2.06], ['3402', 18, 99.15, 8.93, 8.92]] },
@@ -169,12 +170,12 @@ test('GBIL-03 discount with no limit (E3) and one stopped at its largest amount 
   expectExample(await quote(api, cart(shop).E3, { discountId: shop.d.staff.id }), E.E3);
 });
 
-test('GBIL-04 round off: half a rupee up (E5), small amount down (E6, E8)', async ({ page }) => {
+test('GBIL-04 round off: half a rupee down when up would pass the MRP (E5), small amount down (E6, E8)', async ({ page }) => {
   const { shop, api } = await counter(page);
   await add(page, '0.375*Sugar loose', 'Sugar loose', '0.375');
-  await expect(panel(page, 'Round off')).toHaveText('₹0.50');
-  await expect(total(page)).toHaveText('₹17.00');
-  await expect(page.getByTestId('retail-saving')).toHaveCount(0);
+  await expect(panel(page, 'Round off')).toHaveText(/^(-₹0\.50|₹-0\.50)$/);
+  await expect(total(page)).toHaveText('₹16.00');
+  await expect(page.getByTestId('retail-saving')).toHaveText('Customer saves ₹0.50');
   await page.getByRole('button', { name: 'Clear bill' }).click();
   await add(page, '1.234*Sugar loose', 'Sugar loose', '1.234');
   await expect(panel(page, 'Round off')).toHaveText(/^(-₹0\.30|₹-0\.30)$/);
@@ -229,7 +230,7 @@ test('GBIL-06 no price above MRP; "Customer saves" only when below MRP (neg)', {
 test('GBIL-07 quantity rules on the counter (neg)', async ({ page }) => {
   await counter(page);
   await scan(page, `1.5*${B.salt}`);
-  await expect(alert(page)).toHaveText('Salt 1 kg is sold in whole pieces.');
+  await expect(alert(page)).toHaveText('Salt 1 kg is sold in whole packs.');
   await expect(qtyOf(page, 'Salt 1 kg')).toHaveCount(0);
   await add(page, 'SUG1', 'Sugar loose', '1');
   const sugar = qtyOf(page, 'Sugar loose');
@@ -242,7 +243,7 @@ test('GBIL-07 quantity rules on the counter (neg)', async ({ page }) => {
   await expect(sugar).toHaveValue('1');
   await add(page, B.salt, 'Salt 1 kg', '1');
   await qtyOf(page, 'Salt 1 kg').fill('2.5');
-  await expect(alert(page)).toHaveText('Salt 1 kg is sold in whole pieces.');
+  await expect(alert(page)).toHaveText('Salt 1 kg is sold in whole packs.');
   await expect(qtyOf(page, 'Salt 1 kg')).toHaveValue('1');
   for (const text of [`0*${B.salt}`, `*${B.salt}`]) {
     await scan(page, text);
@@ -251,18 +252,17 @@ test('GBIL-07 quantity rules on the counter (neg)', async ({ page }) => {
   await expect(total(page)).toHaveText('₹69.00');
 });
 
-test('GBIL-08 a quantity above 9999 is stopped by the server (neg)', async ({ page }) => {
+test('GBIL-08 a quantity above 9999 is stopped on the screen and by the server (neg)', async ({ page }) => {
   const { shop, api } = await counter(page);
   await add(page, `9999*${B.salt}`, 'Salt 1 kg', '9999');
-  await add(page, B.salt, 'Salt 1 kg', '10000');
+  // GAP03b (Mahesh, 15 Dec 2026): one more scan is refused on the screen and the line stays at 9999.
+  await scan(page, B.salt);
+  await expect(alert(page)).toHaveText('Check the quantity of Salt 1 kg.');
+  await expect(qtyOf(page, 'Salt 1 kg')).toHaveValue('9999');
+  // The server still refuses 10000 when it is sent straight to it, held or paid (API, neg).
   const message = 'Enter a quantity of Salt 1 kg between 0 and 9999.';
-  await page.getByRole('button', { name: 'Hold bill' }).click();
-  await expect(alert(page)).toHaveText(message);
-  await expect(page.getByRole('button', { name: 'Held bills (0)' })).toBeVisible();
-  // GAP01b: Take payment asks the server first, so the pay window stays shut with the same message.
-  await page.getByRole('button', { name: 'Take payment' }).click();
-  await expect(alert(page)).toHaveText(message);
-  await expect(page.getByRole('dialog', { name: /^Take ₹/ })).toHaveCount(0);
+  await expectRefused(await saleRes(api, [[shop.p.salt, 10000]], { hold: true }), 400, message);
+  await expectRefused(await saleRes(api, [[shop.p.salt, 10000]], { cash: 250000 }), 400, message);
   await page.getByRole('button', { name: 'Clear bill' }).click();
   expect(await ok(await api.get('/api/retail/sales/held'))).toEqual([]);
   expect(await nextNumber(api, shop)).toBe(1);

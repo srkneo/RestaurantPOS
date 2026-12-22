@@ -271,7 +271,7 @@ test('GPRD-13 price rules checked by the server (neg)', async ({ page }) => {
   await refused(page, { mrp: -5, price: -10 }, 'Enter the MRP (more than 0).');
   await refused(page, { mrp: 50, price: 0 }, 'Enter the selling price (more than 0).');
   await refused(page, { mrp: 50, price: 45, cost: -1 }, 'The cost price cannot be below 0.');
-  // Above the upper limit of Rs 10,00,000 the same MRP message is used.
-  await refused(page, { mrp: 1000001, price: 100, cost: '' }, 'Enter the MRP (more than 0).');
+  // GAP03b (Mahesh, 15 Dec 2026): above the upper limit of Rs 10,00,000 the message names the limit.
+  await refused(page, { mrp: 1000001, price: 100, cost: '' }, 'The MRP can be at most ₹10,00,000.');
   expect(await allProducts(shop.api)).toEqual([]);
 });

@@ -38,8 +38,10 @@ Open **Grocery billing** at the top (cashier, manager or owner). The cursor wait
 - **Type** a short code or a barcode and press Enter. Type a name (English, Gujarati or Hindi) when there is no code: if
   more than one product matches, pick the right one from the buttons.
 - **Quantity**: type `3*code` for 3 packs, or `0.750*SUG` for 750 grams of loose sugar. You can also change the quantity
-  on the line. Packs and pieces take whole numbers only; kg and litre take up to 3 decimals.
+  on the line. Packs and pieces take whole numbers only; kg and litre take up to 3 decimals. A line can have at most
+  9999; a scan that would take it higher is refused and the line stays as it was.
 - The right side shows the MRP total, the amount to pay (rounded to the rupee) and how much the customer saves on MRP.
+  Half a rupee rounds up, except when that would make the bill more than the MRP total: then it rounds down.
 - **Shop discount**: pick one of the discounts the owner has set up. Cashiers cannot type their own discount.
 
 ### Keys at the counter
@@ -136,7 +138,8 @@ Open **Menu & stock > Grocery stock** (owner or manager). Every paid grocery bil
 supplier bill brings them in. The top shows what your stock is worth at cost price.
 
 - **Count**: type what you counted on the shelf. The stock becomes that number, and the difference is kept as a stock count.
-- **Damage**: type how many are damaged or expired and say why. They leave the stock.
+- **Damage**: type how many are damaged or expired and say why. They leave the stock. If you type more than the stock,
+  the window warns that stock will go below 0; save only if the stock count was wrong.
 - **Reorder level**: the product shows **Low** at or below this number. Leave it empty for no alert. Tick **Only low stock**
   to see what to order.
 - **Moves**: every sale, supplier bill, count and damage behind the stock, newest first, and who made it.

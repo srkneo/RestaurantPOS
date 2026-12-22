@@ -69,8 +69,8 @@ namespace POSSystem.Retail
                 });
             }
             var payable = gross - discountAmount;
-            var rounded = decimal.Round(payable, 0, MidpointRounding.AwayFromZero);
             sale.MrpTotal = sale.Lines.Sum(l => Money(l.Mrp * l.Quantity));
+            var rounded = RoundBill(payable, sale.MrpTotal);
             sale.Gross = gross;
             sale.DiscountName = discountAmount > 0 ? discount!.Name : null;
             // GAP01a: the discount picked, kept even when it takes nothing off yet, so a held bill opens with it.
@@ -79,6 +79,14 @@ namespace POSSystem.Retail
             sale.RoundOff = rounded - payable;
             sale.Total = rounded;
             sale.Saving = Math.Max(0m, sale.MrpTotal - rounded);
+        }
+
+        // The bill is rounded to the rupee, half a rupee up. GAP03a (Mahesh, 15 Dec 2026): rounding up never makes the bill
+        // more than the MRP total, so then it rounds down (0.375 kg sugar at MRP 44: ₹16.50 is ₹16, not ₹17).
+        public static decimal RoundBill(decimal payable, decimal mrpTotal)
+        {
+            var rounded = decimal.Round(payable, 0, MidpointRounding.AwayFromZero);
+            return rounded > payable && rounded > mrpTotal ? decimal.Floor(payable) : rounded;
         }
 
         public static IReadOnlyList<RetailHsnRowDto> HsnRows(IEnumerable<RetailSaleLine> lines) =>

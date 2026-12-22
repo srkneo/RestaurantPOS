@@ -18,7 +18,8 @@ const E: Record<string, Example> = {
   E2: { total: 554, roundOff: 0.15, discount: 29.15, mrpTotal: 623, saving: 69, hsn: [['1006', 5, 380, 9.5, 9.5], ['1701', 5, 29.86, 0.75, 0.74], ['3402', 18, 104.66, 9.42, 9.42]] },
   E3: { total: 1368, roundOff: 0, discount: 152, mrpTotal: 1630, saving: 262, hsn: [['1006', 5, 1080, 27, 27], ['3402', 18, 198.31, 17.85, 17.84]] },
   E4: { total: 1470, roundOff: 0, discount: 50, mrpTotal: 1630, saving: 160, hsn: [['1006', 5, 1160.52, 29.02, 29.01], ['3402', 18, 213.09, 19.18, 19.18]] },
-  E5: { total: 17, roundOff: 0.5, discount: 0, mrpTotal: 16.5, saving: 0, hsn: [['1701', 5, 15.71, 0.4, 0.39]] },
+  // GAP03b (Mahesh, 15 Dec 2026): rounding up never goes above the MRP total, so ₹16.50 at MRP is ₹16.
+  E5: { total: 16, roundOff: -0.5, discount: 0, mrpTotal: 16.5, saving: 0.5, hsn: [['1701', 5, 15.71, 0.4, 0.39]] },
   E6: { total: 54, roundOff: -0.3, discount: 0, mrpTotal: 54.3, saving: 0.3, hsn: [['1701', 5, 51.71, 1.3, 1.29]] },
   E7: { total: 445, roundOff: 0, discount: 0, mrpTotal: 478, saving: 33, hsn: [['1006', 5, 400, 10, 10], ['2501', 5, 23.81, 0.6, 0.59]] },
   E8: { total: 194, roundOff: -0.4, discount: 21.6, mrpTotal: 228, saving: 34, hsn: [['0405', 12, 45, 2.7, 2.7], ['1905', 18, 22.88, 2.06, 2.06], ['3402', 18, 99.15, 8.93, 8.92]] },

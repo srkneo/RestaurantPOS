@@ -84,7 +84,7 @@ async function productNamed(api: APIRequestContext, name: string): Promise<Produ
 // The list row of a product (by its id, so "Biscuits 250 g" never matches "Biscuits 250 g promo").
 const rowOf = async (page: Page, api: APIRequestContext, name: string) => page.getByTestId(`retail-product-${(await productNamed(api, name)).id}`);
 
-test('GPRD-14 price boundaries save, MRP rounded to 2 places half to even', async ({ page }) => {
+test('GPRD-14 price boundaries save, MRP rounded to 2 places half up', async ({ page }) => {
   const shop = await groceryShop('GE2E Prd', { products: [], store: false });
   await openProducts(page, shop.email);
   await addOnScreen(page, { name: 'Edge item', mrp: 50, price: 50, cost: 0 });
@@ -100,9 +100,10 @@ test('GPRD-14 price boundaries save, MRP rounded to 2 places half to even', asyn
   await edit({ mrp: 1000000, price: 999999.99 });
   await expect(row).toContainText('₹1000000.00');
   await expect(row).toContainText('₹999999.99 / Piece');
+  // GAP03b (Mahesh, 15 Dec 2026): half a paisa rounds up, as on a printed MRP.
   await edit({ mrp: 28.125, price: 25 });
-  await expect(row.locator('td').nth(2)).toHaveText('₹28.12');
-  expect((await productNamed(shop.api, 'Edge item')).mrp).toBe(28.12);
+  await expect(row.locator('td').nth(2)).toHaveText('₹28.13');
+  expect((await productNamed(shop.api, 'Edge item')).mrp).toBe(28.13);
 });
 
 test('GPRD-15 name checks (neg)', async ({ page }) => {
