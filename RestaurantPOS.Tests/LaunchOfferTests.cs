@@ -19,7 +19,7 @@ using Xunit;
 
 namespace RestaurantPOS.Tests
 {
-    // LCH1a: the first N self-signups get Rs 300 a month for one year after the trial; the price shows on the
+    // LCH1a: the first N self-signups that start paying (SIGN1b) get Rs 300 a month for one year after the trial; the price shows on the
     // subscription page, the UPI link and the claim; it never goes above the normal price; Mahesh sees who has it.
     public class LaunchOfferTests : IClassFixture<WebApplicationFactory<Program>>
     {
@@ -104,42 +104,99 @@ namespace RestaurantPOS.Tests
 
         private static DateOnly DayOf(JsonElement e, string property) => DateOnly.Parse(e.GetProperty(property).GetString()!);
 
+        private static async Task<JsonElement> LaunchOfAsync(WebApplicationFactory<Program> f) =>
+            (await Read(await f.CreateClient().GetAsync("/api/signup/plans"))).GetProperty("launch");
+
+        private static async Task ClaimAsync(HttpClient owner) =>
+            Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync("/api/subscription/claim", Json(new { plan = "monthly" }))).StatusCode);
+
+        // SIGN1b: signups take no place; only a payment does.
         [Fact]
-        public async Task Only_the_first_places_get_the_offer_and_the_signup_page_counts_down()
+        public async Task Signups_that_never_pay_take_no_place_and_all_see_the_offer()
         {
             using var f = Build(("LaunchOffer:Places", "2"));
-            var anon = f.CreateClient();
-            var plans = await Read(await anon.GetAsync("/api/signup/plans"));
-            Assert.Equal(2, plans.GetProperty("launch").GetProperty("left").GetInt32());
-            Assert.Equal(300m, plans.GetProperty("launch").GetProperty("monthly").GetDecimal());
-            Assert.Equal(3600m, plans.GetProperty("launch").GetProperty("yearly").GetDecimal());
+            var launch = await LaunchOfAsync(f);
+            Assert.Equal(300m, launch.GetProperty("monthly").GetDecimal());
+            Assert.Equal(3600m, launch.GetProperty("yearly").GetDecimal());
+            for (var i = 0; i < 3; i++)
+            {
+                var (answer, owner, _) = await SignupAsync(f);
+                Assert.Equal(DayOf(answer, "trialUntil").AddYears(1), DayOf(answer, "launchOfferUntil"));
+                var sub = await Read(await owner.GetAsync("/api/subscription"));
+                Assert.Equal(300m, sub.GetProperty("monthly").GetDecimal());
+                Assert.False(sub.GetProperty("launchOfferKept").GetBoolean());
+                Assert.Equal(2, (await LaunchOfAsync(f)).GetProperty("left").GetInt32());
+            }
 
-            var (first, _, firstName) = await SignupAsync(f);
-            Assert.Equal(DayOf(first, "trialUntil").AddYears(1), DayOf(first, "launchOfferUntil"));
-            Assert.Equal(1, (await Read(await anon.GetAsync("/api/signup/plans"))).GetProperty("launch").GetProperty("left").GetInt32());
-
-            var (second, _, secondName) = await SignupAsync(f);
-            Assert.NotEqual(JsonValueKind.Null, second.GetProperty("launchOfferUntil").ValueKind);
-            Assert.Equal(JsonValueKind.Null, (await Read(await anon.GetAsync("/api/signup/plans"))).GetProperty("launch").ValueKind);
-
-            // Every place is taken: the third gets the normal price.
-            var (third, thirdOwner, _) = await SignupAsync(f);
-            Assert.Equal(JsonValueKind.Null, third.GetProperty("launchOfferUntil").ValueKind);
-            var sub = await Read(await thirdOwner.GetAsync("/api/subscription"));
-            Assert.Equal(500m, sub.GetProperty("monthly").GetDecimal());
-            Assert.Equal(JsonValueKind.Null, sub.GetProperty("launchOfferUntil").ValueKind);
-
-            // Mahesh sees places taken and who has the offer; a business owner may not.
             var platform = await SignedIn(f, PlatformEmail, PlatformPassword);
             var status = await Read(await platform.GetAsync("/api/platform/launch-offer"));
-            Assert.Equal(2, status.GetProperty("places").GetInt32());
+            Assert.Equal(0, status.GetProperty("taken").GetInt32());
+            Assert.Equal(2, status.GetProperty("left").GetInt32());
+            Assert.Equal(3, status.GetProperty("businesses").GetArrayLength());
+            Assert.All(status.GetProperty("businesses").EnumerateArray(), b => Assert.False(b.GetProperty("paid").GetBoolean()));
+        }
+
+        [Fact]
+        public async Task The_last_place_paid_closes_the_offer_for_those_who_have_not_paid()
+        {
+            using var f = Build(("LaunchOffer:Places", "2"));
+            var platform = await SignedIn(f, PlatformEmail, PlatformPassword);
+            await SetUpiAsync(platform);
+            var (_, first, firstName) = await SignupAsync(f);
+            var (_, second, secondName) = await SignupAsync(f);
+            var (_, third, _) = await SignupAsync(f);
+
+            // One pays by UPI claim: one place left, nobody loses anything.
+            await ClaimAsync(first);
+            Assert.Equal(1, (await LaunchOfAsync(f)).GetProperty("left").GetInt32());
+            Assert.Equal(300m, (await Read(await third.GetAsync("/api/subscription"))).GetProperty("monthly").GetDecimal());
+
+            // The platform owner records the second payment by hand: every place is taken.
+            var secondId = await IdOfAsync(platform, secondName);
+            Assert.Equal(HttpStatusCode.OK, (await platform.PostAsync($"/api/platform/tenants/{secondId}/payments", Json(new { plan = "monthly" }))).StatusCode);
+            Assert.Equal(JsonValueKind.Null, (await LaunchOfAsync(f)).ValueKind);
+            foreach (var owner in new[] { first, second })
+            {
+                var kept = await Read(await owner.GetAsync("/api/subscription"));
+                Assert.Equal(300m, kept.GetProperty("monthly").GetDecimal());
+                Assert.True(kept.GetProperty("launchOfferKept").GetBoolean());
+            }
+
+            // The third had the offer but did not pay: the normal price now. So does a new signup.
+            var lost = await Read(await third.GetAsync("/api/subscription"));
+            Assert.Equal(500m, lost.GetProperty("monthly").GetDecimal());
+            Assert.Equal(5000m, lost.GetProperty("yearly").GetDecimal());
+            Assert.Equal(JsonValueKind.Null, lost.GetProperty("launchOfferUntil").ValueKind);
+            var (late, lateOwner, _) = await SignupAsync(f);
+            Assert.Equal(JsonValueKind.Null, late.GetProperty("launchOfferUntil").ValueKind);
+
+            // Mahesh sees who has it; a business owner may not.
+            var status = await Read(await platform.GetAsync("/api/platform/launch-offer"));
             Assert.Equal(2, status.GetProperty("taken").GetInt32());
             Assert.Equal(0, status.GetProperty("left").GetInt32());
-            var names = status.GetProperty("businesses").EnumerateArray().Select(b => b.GetProperty("name").GetString()).ToList();
-            Assert.Equal(new[] { firstName, secondName }, names);
-            Assert.All(status.GetProperty("businesses").EnumerateArray(), b => Assert.True(b.GetProperty("running").GetBoolean()));
-            Assert.Equal(HttpStatusCode.Forbidden, (await thirdOwner.GetAsync("/api/platform/launch-offer")).StatusCode);
-            Assert.Equal(HttpStatusCode.Unauthorized, (await anon.GetAsync("/api/platform/launch-offer")).StatusCode);
+            Assert.Equal(new[] { firstName, secondName }, status.GetProperty("businesses").EnumerateArray().Select(b => b.GetProperty("name").GetString()!).ToArray());
+            Assert.All(status.GetProperty("businesses").EnumerateArray(), b => Assert.True(b.GetProperty("paid").GetBoolean() && b.GetProperty("running").GetBoolean()));
+            Assert.Equal(HttpStatusCode.Forbidden, (await lateOwner.GetAsync("/api/platform/launch-offer")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await f.CreateClient().GetAsync("/api/platform/launch-offer")).StatusCode);
+        }
+
+        [Fact]
+        public async Task A_rejected_payment_frees_its_place()
+        {
+            using var f = Build(("LaunchOffer:Places", "1"));
+            var platform = await SignedIn(f, PlatformEmail, PlatformPassword);
+            await SetUpiAsync(platform);
+            var (_, owner, name) = await SignupAsync(f);
+            await ClaimAsync(owner);
+            Assert.Equal(JsonValueKind.Null, (await LaunchOfAsync(f)).ValueKind);
+
+            var id = await IdOfAsync(platform, name);
+            var payment = (await Read(await platform.GetAsync($"/api/platform/tenants/{id}/payments"))).EnumerateArray().First().GetProperty("id").GetInt32();
+            Assert.Equal(HttpStatusCode.OK, (await platform.PostAsync($"/api/platform/tenants/{id}/payments/{payment}/reject", null)).StatusCode);
+            Assert.Equal(1, (await LaunchOfAsync(f)).GetProperty("left").GetInt32());
+            Assert.False((await Read(await owner.GetAsync("/api/subscription"))).GetProperty("launchOfferKept").GetBoolean());
+            var (next, _, _) = await SignupAsync(f);
+            Assert.NotEqual(JsonValueKind.Null, next.GetProperty("launchOfferUntil").ValueKind);
         }
 
         [Fact]

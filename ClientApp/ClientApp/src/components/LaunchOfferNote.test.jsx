@@ -25,7 +25,7 @@ describe('LCH1b launch offer note', () => {
     show(<LaunchOfferNote launch={LAUNCH} />);
     const note = screen.getByRole('note');
     expect(note).toHaveTextContent('Launch offer');
-    expect(note).toHaveTextContent('first 10 businesses');
+    expect(note).toHaveTextContent('first 10 businesses that start paying');
     expect(note).toHaveTextContent('₹300 a month');
     expect(note).toHaveTextContent('7 places left');
   });

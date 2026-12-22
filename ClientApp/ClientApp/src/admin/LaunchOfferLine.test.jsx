@@ -11,8 +11,8 @@ import PlatformPage from './PlatformPage';
 const STATUS = {
   places: 10, taken: 2, left: 8, monthly: 300, yearly: 3600,
   businesses: [
-    { id: 4, name: 'Shree Tea Stall', until: '2027-12-14', running: true },
-    { id: 9, name: 'Old Cafe', until: '2026-01-01', running: false },
+    { id: 4, name: 'Shree Tea Stall', until: '2027-12-14', running: true, paid: true },
+    { id: 9, name: 'Old Cafe', until: '2026-01-01', running: false, paid: false },
   ],
 };
 
@@ -30,10 +30,10 @@ describe('LCH1b launch offer line on /platform', () => {
   it('shows places taken and who has the offer', async () => {
     stub({ ok: true, status: 200, json: async () => STATUS });
     render(<I18nProvider><LaunchOfferLine /></I18nProvider>);
-    expect(await screen.findByText('2 of 10 places taken, 8 left.', { exact: false }, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByText('2 of 10 paid, 8 places left.', { exact: false }, { timeout: 5000 })).toBeInTheDocument();
     fireEvent.click(screen.getByText('Who has it'));
-    expect(screen.getByText('Shree Tea Stall, until 14 Dec 2027')).toBeInTheDocument();
-    expect(screen.getByText('Old Cafe, ended 1 Jan 2026')).toBeInTheDocument();
+    expect(screen.getByText('Shree Tea Stall, until 14 Dec 2027 · Paid')).toBeInTheDocument();
+    expect(screen.getByText('Old Cafe, ended 1 Jan 2026 · Not paid yet')).toBeInTheDocument();
   });
 
   it('shows nothing when the server refuses, answers something else, or the offer is closed and unused', async () => {

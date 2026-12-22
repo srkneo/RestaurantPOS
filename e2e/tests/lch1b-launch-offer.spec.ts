@@ -14,6 +14,7 @@ test('LCH1b a self-signup gets the launch offer and the platform owner sees it',
 
   await page.goto('/pricing');
   await expect(page.getByRole('note')).toContainText('Launch offer');
+  await expect(page.getByRole('note')).toContainText('businesses that start paying');
   await expect(page.getByRole('note')).toContainText('places left');
 
   const anon = await request.newContext({ baseURL: BASE_URL });
@@ -31,6 +32,7 @@ test('LCH1b a self-signup gets the launch offer and the platform owner sees it',
   const owner = await pageAs(browser, ownerEmail, OWNER_PASSWORD);
   await owner.goto('/admin/subscription');
   await expect(owner.getByTestId('launch-offer')).toContainText(`Launch offer price until ${formatDay(until)}`);
+  await expect(owner.getByTestId('launch-offer')).toContainText('Your first payment keeps this price for you.');
 
   // A business owner may not read the platform's launch offer list.
   expect((await owner.request.get('/api/platform/launch-offer')).status()).toBe(403);
@@ -38,7 +40,7 @@ test('LCH1b a self-signup gets the launch offer and the platform owner sees it',
   const platform = await pageAs(browser, PLATFORM_EMAIL, PLATFORM_PASSWORD);
   await platform.goto('/platform');
   const line = platform.getByRole('region', { name: 'Launch offer' });
-  await expect(line).toContainText('places taken');
+  await expect(line).toContainText('places left');
   await line.getByText('Who has it').click();
-  await expect(line.getByText(`${bizName}, until ${formatDay(until)}`)).toBeVisible();
+  await expect(line.getByText(`${bizName}, until ${formatDay(until)} · Not paid yet`)).toBeVisible();
 });
