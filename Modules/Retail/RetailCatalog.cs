@@ -130,7 +130,7 @@ namespace POSSystem.Retail
                 item.GstRate = gst;
                 if (mrp is { } m)
                 {
-                    item.LastMrp = decimal.Round(m, 2);
+                    item.LastMrp = decimal.Round(m, 2, MidpointRounding.AwayFromZero);
                     item.MrpSeenOn = DateOnly.FromDateTime(s.CreatedAt);
                 }
                 item.UpdatedAt = DateTime.UtcNow;

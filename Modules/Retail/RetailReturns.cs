@@ -79,8 +79,13 @@ namespace POSSystem.Retail
 
         public static IEndpointRouteBuilder MapRetailReturnEndpoints(this IEndpointRouteBuilder app)
         {
+            // GAP03a: a cashier gets a 403 that says why, which the Returns screen shows.
             var group = app.MapGroup("/api/retail/returns").WithTags("Retail").RequireCapability(Capabilities.Retail)
-                .RequireAuthorization(p => p.RequireRole(Keepers));
+                .RequireAuthorization()
+                .AddEndpointFilter(async (context, next) =>
+                    Keepers.Any(context.HttpContext.User.IsInRole)
+                        ? await next(context)
+                        : Results.Json(new { message = "Only the owner or manager can take returns." }, statusCode: StatusCodes.Status403Forbidden));
 
             group.MapGet("", async (AppDbContext db) =>
             {
@@ -108,7 +113,7 @@ namespace POSSystem.Retail
                 if (reason.Length > 80) return Problem("Keep the reason to 80 letters.");
                 var refund = req.Refund?.Trim().ToLowerInvariant();
                 if (refund == RetailReturn.Khata && sale.Khata <= 0) return Problem("This bill was not on khata, so give the money back in cash.");
-                if (refund != RetailReturn.Cash && refund != RetailReturn.Upi && refund != RetailReturn.Khata) return Problem("Choose how the money goes back: cash or UPI.");
+                if (refund != RetailReturn.Cash && refund != RetailReturn.Upi && refund != RetailReturn.Khata) return Problem("Choose how the money goes back: cash, UPI or khata.");
                 if (refund == RetailReturn.Upi && sale.Upi <= 0) return Problem("This bill was not paid by UPI, so give the money back in cash.");
                 var lines = req.Lines ?? new List<RetailReturnLineRequest>();
                 if (lines.Count == 0) return Problem("Pick at least one product to return.");

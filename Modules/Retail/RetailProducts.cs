@@ -72,9 +72,10 @@ namespace POSSystem.Retail
             product.ShortCode = shortCode;
             product.Hsn = hsn;
             product.GstRate = req.GstRate;
-            product.Mrp = decimal.Round(req.Mrp, 2);
-            product.SellingPrice = decimal.Round(req.SellingPrice, 2);
-            product.CostPrice = req.CostPrice is { } cost ? decimal.Round(cost, 2) : null;
+            // GAP03a: prices round half up, as bills do (28.125 is 28.13).
+            product.Mrp = RetailPricing.Money(req.Mrp);
+            product.SellingPrice = RetailPricing.Money(req.SellingPrice);
+            product.CostPrice = req.CostPrice is { } cost ? RetailPricing.Money(cost) : null;
             product.Unit = unit;
             product.IsActive = req.IsActive ?? true;
             product.UpdatedAt = DateTime.UtcNow;
@@ -94,11 +95,12 @@ namespace POSSystem.Retail
         {
             var group = app.MapGroup("/api/retail/products").WithTags("Retail").RequireCapability(Capabilities.Retail);
 
-            // Search by name (English or the local name as typed), short code or barcode. all=true also lists switched-off products.
+            // Search by name (English or the local name as typed), short code or barcode. all=true also lists switched-off products,
+            // for the owner or manager only (GAP03a): a cashier always gets the products on sale.
             group.MapGet("", async (string? q, bool? all, int? page, AppDbContext db, ClaimsPrincipal user) =>
             {
                 var query = db.RetailProducts.AsNoTracking().Include(p => p.Barcodes).AsQueryable();
-                if (all != true) query = query.Where(p => p.IsActive);
+                if (!(all == true && SeesCost(user))) query = query.Where(p => p.IsActive);
                 var text = q?.Trim() ?? string.Empty;
                 if (text.Length > 0)
                 {
