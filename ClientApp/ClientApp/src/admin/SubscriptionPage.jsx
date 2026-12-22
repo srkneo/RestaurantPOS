@@ -147,6 +147,7 @@ export default function SubscriptionPage() {
                     {launchRunning(sub.launchOfferUntil)
                       ? t('subPage.launchOffer', { date: formatDate(sub.launchOfferUntil), monthly: rupees(sub.regularMonthly ?? sub.monthly), yearly: rupees(sub.regularYearly ?? sub.yearly) })
                       : t('subPage.launchOfferEnded', { date: formatDate(sub.launchOfferUntil) })}
+                    {launchRunning(sub.launchOfferUntil) && sub.launchOfferKept === false && <>{' '}{t('subPage.launchOfferKeep')}</>}
                   </p>
                 )}
               </section>

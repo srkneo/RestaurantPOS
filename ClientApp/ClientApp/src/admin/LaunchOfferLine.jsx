@@ -31,7 +31,8 @@ export default function LaunchOfferLine() {
           <ul className="mb-0 mt-1">
             {status.businesses.map((b) => (
               <li key={b.id}>
-                {t(b.running ? 'platform.launchUntil' : 'platform.launchEnded', { name: b.name, date: formatDate(b.until) })}
+                {t(b.running ? 'platform.launchUntil' : 'platform.launchEnded', { name: b.name, date: formatDate(b.until) })}{' · '}
+                {t(b.paid ? 'platform.launchPaid' : 'platform.launchNotPaid')}
               </li>
             ))}
           </ul>

@@ -47,6 +47,16 @@ describe('LCH1b launch offer on the subscription page', () => {
     expect(screen.getByRole('img', { name: /₹300/ })).toBeInTheDocument();
   });
 
+  it('SIGN1b says the first payment keeps the price until the business has paid, and not after', async () => {
+    mockApi({ ...SUB, launchOfferKept: false });
+    show();
+    expect(await screen.findByTestId('launch-offer', {}, { timeout: 5000 })).toHaveTextContent('Your first payment keeps this price for you.');
+    cleanup();
+    mockApi({ ...SUB, launchOfferKept: true });
+    show();
+    expect(await screen.findByTestId('launch-offer', {}, { timeout: 5000 })).not.toHaveTextContent('first payment');
+  });
+
   it('says the offer ended once its last day is past', async () => {
     mockApi({ ...SUB, launchOfferUntil: '2020-03-01', monthly: 500, yearly: 5000 });
     show();
