@@ -262,11 +262,11 @@ Expected: 1 shows "The selling price cannot be more than the MRP."; 2-5 show "En
 **GPRD-13 Price rules checked by the server (neg)**
 In **Add product** with name "Test item":
 1. MRP 0, price 0. 2. MRP -5, price -10. 3. MRP 50, price 0. 4. MRP 50, price 45, cost -1. 5. MRP 1000001, price 100.
-Expected: 1 and 2 "Enter the MRP (more than 0)."; 3 "Enter the selling price (more than 0)."; 4 "The cost price cannot be below 0."; 5 "Enter the MRP (more than 0)." (upper limit Rs 10,00,000 uses the same message). Nothing saved.
+Expected: 1 and 2 "Enter the MRP (more than 0)."; 3 "Enter the selling price (more than 0)."; 4 "The cost price cannot be below 0."; 5 "The MRP can be at most ₹10,00,000." (GAP03a). Nothing saved.
 
 **GPRD-14 Price boundaries (pass)**
 1. Add "Edge item" MRP 50, price 50, cost 0. 2. Edit it: MRP 1000000, price 999999.99. 3. Edit it: MRP 28.125, price 25.
-Expected: all save. Step 1 shows no saving line; step 3 MRP is stored rounded to 2 places (₹28.12, round half to even).
+Expected: all save. Step 1 shows no saving line; step 3 MRP is stored rounded to 2 places, half up (₹28.13, GAP03a).
 
 **GPRD-15 Name checks (neg)**
 1. Leave **Product name** empty (or type only spaces) and save. 2. Paste 250 characters into **Product name** and **Name in Gujarati or Hindi**.
@@ -511,20 +511,20 @@ Pre: empty bill.
 4. Type 0.0005*sugar, Enter.
 5. Type -2*8901000000019, Enter.
 6. Type 9999*8901000000019, Enter, then scan 8901000000019 once more, press **Take payment** → **All cash** → **Save bill**.
-Expected: 1 shows "Salt 1 kg is sold in whole pieces." 2 shows "Nothing found for 0*8901000000019." 3 shows "Check the quantity of Salt 1 kg." 4 shows "Nothing found for 0.0005*sugar." 5 shows "Nothing found for -2*8901000000019." Cases 1-5 add no line. In 6 the line reaches **Qty** 10000 on screen, but saving is refused in the payment window with "Enter a quantity of Salt 1 kg between 0 and 9999." and no bill is saved.
+Expected: 1 shows "Salt 1 kg is sold in whole packs." 2 shows "Nothing found for 0*8901000000019." 3 shows "Check the quantity of Salt 1 kg." 4 shows "Nothing found for 0.0005*sugar." 5 shows "Nothing found for -2*8901000000019." Cases 1-5 add no line. In 6 the second scan is refused with "Check the quantity of Salt 1 kg." and the line stays at **Qty** 9999 (GAP03b); a bill of 10000 sent straight to the server is refused with "Enter a quantity of Salt 1 kg between 0 and 9999." and no bill is saved.
 
 **GCTR-12 Change the quantity on a line**
 Pre: empty bill.
 1. Scan P1. In **Qty** of the Salt line (field "Quantity of Salt 1 kg") select the 1 and type 4.
 2. Press **Clear bill**. Type sugar, Enter. In the Sugar line's **Qty** type 0.333.
-Expected: step 1: **Amount** ₹100.00, **To pay** ₹100.00, "Customer saves ₹12.00". Step 2: Sugar **Amount** ₹14.65, a **Round off** row ₹0.35, **To pay** ₹15.00 (rounded to the rupee). No "Customer saves" line.
+Expected: step 1: **Amount** ₹100.00, **To pay** ₹100.00, "Customer saves ₹12.00". Step 2: Sugar **Amount** ₹14.65, a **Round off** row minus ₹0.65, **To pay** ₹14.00 (rounding up would pass the MRP total, so it rounds down, GAP03a), "Customer saves ₹0.65".
 
 **GCTR-13 Checks on the line quantity (neg)**
 Pre: bill with P1 (Qty 1) and Sugar loose (Qty 1).
 1. In the Salt **Qty** type 1.5.
 2. Type 0. 3. Clear the field. 4. Type 10000. 5. Type -2.
 6. In the Sugar **Qty** type 0.3333.
-Expected: 1 shows "Salt 1 kg is sold in whole pieces." 2-5 show "Check the quantity of Salt 1 kg." 6 shows "Use at most 3 decimals for Sugar loose." Each time the line keeps its last good quantity and the totals do not change.
+Expected: 1 shows "Salt 1 kg is sold in whole packs." 2-5 show "Check the quantity of Salt 1 kg." 6 shows "Use at most 3 decimals for Sugar loose." Each time the line keeps its last good quantity and the totals do not change.
 
 **GCTR-14 Remove a line**
 Pre: bill P1 + P2 (₹81.00).
@@ -760,7 +760,7 @@ Scan in the order listed. Taxable, CGST and SGST are the sums of the HSN rows on
 | E2 | Regular GST, Gujarat | P6 ×1, P4 ×1, P5 0.750 kg (gross 583.00) | Senior citizen 5% = 29.15 | 514.52 | 19.67 | 19.66 | +0.15 | 554 |
 | E3 | Regular GST, Gujarat | P6 ×3, P4 ×2 (gross 1520.00) | Staff 10% = 152.00 | 1278.31 | 44.85 | 44.84 | 0.00 | 1368 |
 | E4 | Regular GST, Gujarat | P6 ×3, P4 ×2 (gross 1520.00) | Senior citizen 5% = 76.00, capped to 50.00 | 1373.61 | 48.20 | 48.19 | 0.00 | 1470 |
-| E5 | Regular GST, Gujarat | P5 0.375 kg (gross 16.50) | none | 15.71 | 0.40 | 0.39 | +0.50 | 17 |
+| E5 | Regular GST, Gujarat | P5 0.375 kg (gross 16.50) | none | 15.71 | 0.40 | 0.39 | -0.50 | 16 |
 | E6 | Regular GST, Gujarat | P5 1.234 kg (gross 54.30) | none | 51.71 | 1.30 | 1.29 | -0.30 | 54 |
 | E7 | Regular GST, Gujarat | P1 ×1, P6 ×1 (gross 445.00) | none | 423.81 | 10.60 | 10.59 | 0.00 | 445 |
 | E8 | Regular GST, Gujarat | P2 ×1, P3 ×1, P4 ×1 (gross 216.00) | Staff 10% = 21.60 | 167.03 | 13.69 | 13.68 | -0.40 | 194 |
@@ -803,7 +803,7 @@ Expected: Step 1: **Discount** -₹152.00, **To pay** ₹1,368.00 (thousands sep
 1. Type 0.375*Sugar loose, Enter. Note the panel. Press **Clear bill**.
 2. Type 1.234*Sugar loose, Enter. Note the panel. Press **Clear bill**.
 3. Scan 8901000000026, 8901000000033, 8901000000057, pick "Staff (10% off)". Pay **All cash**.
-Expected: Step 1: amount ₹16.50, **Round off** ₹0.50, **To pay** ₹17.00, no "Customer saves" line (MRP total ₹16.50 is below the bill; see spec gaps). Step 2: amount ₹54.30, **Round off** shows minus ₹0.30, **To pay** ₹54.00, "Customer saves ₹0.30". Step 3: **Discount** -₹21.60, **Round off** minus ₹0.40, **To pay** ₹194.00; saved bill total ₹194.00 with HSN rows as E8. A bill whose amount is already whole rupees shows no **Round off** row.
+Expected: Step 1: amount ₹16.50, **Round off** minus ₹0.50, **To pay** ₹16.00, "Customer saves ₹0.50" (rounding up never takes the bill above the MRP total, GAP03a). Step 2: amount ₹54.30, **Round off** shows minus ₹0.30, **To pay** ₹54.00, "Customer saves ₹0.30". Step 3: **Discount** -₹21.60, **Round off** minus ₹0.40, **To pay** ₹194.00; saved bill total ₹194.00 with HSN rows as E8. A bill whose amount is already whole rupees shows no **Round off** row.
 
 **GBIL-05 HSN-wise GST: same rate, different HSN codes; product without HSN (E7)**
 Pre: Owner adds a test product "Papad local", GST 5%, no HSN, MRP 20, sale 20, unit pack.
@@ -824,13 +824,12 @@ Expected: Step 1 refused with "The selling price cannot be more than the MRP."; 
 3. In **Quantity of Sugar loose** type 0. Then type 10000.
 4. In **Quantity of Salt 1 kg** (after adding Salt) type 2.5.
 5. Type 0*8901000000019 and Enter. Type *8901000000019 and Enter.
-Expected: 1: "Salt 1 kg is sold in whole pieces." and nothing added. 2: "Use at most 3 decimals for Sugar loose." 3: "Check the quantity of Sugar loose." both times. 4: "Salt 1 kg is sold in whole pieces." In 2-4 the line keeps its last good quantity. 5: no star rule applies, so the text is looked up as a code: "Nothing found for 0*8901000000019." and "Nothing found for *8901000000019." Bill total unchanged.
+Expected: 1: "Salt 1 kg is sold in whole packs." and nothing added. 2: "Use at most 3 decimals for Sugar loose." 3: "Check the quantity of Sugar loose." both times. 4: "Salt 1 kg is sold in whole packs." In 2-4 the line keeps its last good quantity. 5: no star rule applies, so the text is looked up as a code: "Nothing found for 0*8901000000019." and "Nothing found for *8901000000019." Bill total unchanged.
 
-**GBIL-08 Quantity above 9999 is stopped by the server (neg)**
-1. Type 9999*8901000000019 and Enter. Scan 8901000000019 once more (line shows 10000).
-2. Press **Hold bill**.
-3. Press **Take payment**, **All cash**, **Save bill**.
-Expected: 2: alert "Enter a quantity of Salt 1 kg between 0 and 9999." and nothing held. 3: same message in the payment dialog; no bill saved, no number used. Press **Clear bill** to finish.
+**GBIL-08 Quantity above 9999 is stopped on the screen and by the server (neg)**
+1. Type 9999*8901000000019 and Enter. Scan 8901000000019 once more.
+2. API: POST /api/retail/sales with Salt 1 kg quantity 10000, once with hold true and once with cash 250000.
+Expected: 1: alert "Check the quantity of Salt 1 kg." and the line stays at 9999 (GAP03b). 2: both refused (400) with "Enter a quantity of Salt 1 kg between 0 and 9999."; nothing held, no bill saved, no number used. Press **Clear bill** to finish.
 
 **GBIL-09 Bill numbers**
 Role: Cashier, then Owner. Pre: a business with no paid grocery bills yet (or note the last number L and read 1, 2, 3 as L+1...).
@@ -1091,7 +1090,7 @@ Expected: each refused, dialog stays open, nothing saved, stock unchanged: 1. "T
 **GSTK-12 Damage more than in stock (edge)**
 Pre: Biscuits 250 g at 0 Pack (GSTK-08).
 1. Press **Damage** on Biscuits 250 g, type 1, Reason "Torn pack", **Save**.
-Expected: Accepted (no stock check). Toast "Biscuits 250 g: 1 Pack taken out as damaged."; row "-1 Pack" in red, ₹0.00.
+Expected: Before saving, the dialog warns "This is more than the 0 Pack in stock, so stock will go below 0. Save only if the count was wrong." (GAP03b). Accepted (the server does not check stock). Toast "Biscuits 250 g: 1 Pack taken out as damaged."; row "-1 Pack" in red, ₹0.00.
 
 **GSTK-13 Set a reorder level and see Low stock**
 Pre: GSTK-03 done (Butter 24, Rice 3).
@@ -1436,7 +1435,7 @@ Expected: 1 "Only ₹70.00 of this bill is on khata and not yet taken off. Give 
 **GRET-17 Wrong refund or lines sent straight to the server (API, neg)**
 Role: Owner, using an API client on `POST /api/retail/returns/bill/{number}` for bill R1 (cash only).
 1. refund "card". 2. refund "upi". 3. refund "khata". 4. line position 9. 5. position 1 listed twice. 6. position 1 with no quantity. 7. reason " ". 8. reason of 81 letters. 9. no lines.
-Expected: each refused (400) with: 1 "Choose how the money goes back: cash or UPI." 2 "This bill was not paid by UPI, so give the money back in cash." 3 "This bill was not on khata, so give the money back in cash." 4 "Line 9: this line is not on the bill." 5 "Line 1: this line is listed twice." 6 "Line 1: type the quantity that came back." 7 "Say why the goods came back, for example damaged or wrong item." 8 "Keep the reason to 80 letters." 9 "Pick at least one product to return." Nothing saved, stock unchanged.
+Expected: each refused (400) with: 1 "Choose how the money goes back: cash, UPI or khata." 2 "This bill was not paid by UPI, so give the money back in cash." 3 "This bill was not on khata, so give the money back in cash." 4 "Line 9: this line is not on the bill." 5 "Line 1: this line is listed twice." 6 "Line 1: type the quantity that came back." 7 "Say why the goods came back, for example damaged or wrong item." 8 "Keep the reason to 80 letters." 9 "Pick at least one product to return." Nothing saved, stock unchanged.
 
 **GRET-18 Back to returns saves nothing**
 1. **Take a return**, find R4, type Butter 1 and a reason.
@@ -1921,7 +1920,7 @@ Expected:
 | 6 | save ₹60.00 | ₹120.00 |
 | 7 | save ₹60.00 | ₹150.00 |
 
-Bill total equals the line. A part piece (2.5) is refused: "Biscuits 250 g is sold in whole pieces."
+Bill total equals the line. A part piece (2.5) is refused: "Biscuits 250 g is sold in whole packs."
 
 **GOFR-13 Price for many at the counter, maths**
 Role: Cashier. Pre: only "3 for ₹70" on Salt 1 kg. Reload **Grocery billing**.
@@ -2017,20 +2016,20 @@ These came up while writing the tests. Decide each one, then fix the task file o
 
 ### Money and maths
 
-- RTL03 and RTL04b: the counter keeps the prices, discount percent and offers it loaded, but the server charges today's figures. After a price, discount or offer change (or when a held bill is opened later), the screen's **Take ₹X** and **Give back** can be wrong, and the server answers "₹X more is needed to pay this bill." (GBIL-14, GBIL-17, GCTR-30, GOFR-18).
-- RTL04b user guide says a held bill opens "at today's prices", but the screen shows the old held prices.
-- RTL03: a held bill does not keep its discount. The held list shows the discounted total, but on opening it is back to **No discount** (GBIL-16, GDSC-13).
-- RTL03: rounding up can make the bill more than MRP (0.375 kg sugar is ₹16.50, the bill is ₹17), and rounding down is counted in "You saved".
+- RTL03 and RTL04b: the counter keeps the prices, discount percent and offers it loaded, but the server charges today's figures. After a price, discount or offer change (or when a held bill is opened later), the screen's **Take ₹X** and **Give back** can be wrong, and the server answers "₹X more is needed to pay this bill." (GBIL-14, GBIL-17, GCTR-30, GOFR-18). Fixed by GAP01b.
+- RTL04b user guide says a held bill opens "at today's prices", but the screen shows the old held prices. Fixed by GAP01b.
+- RTL03: a held bill does not keep its discount. The held list shows the discounted total, but on opening it is back to **No discount** (GBIL-16, GDSC-13). Fixed by GAP01a.
+- RTL03: rounding up can make the bill more than MRP (0.375 kg sugar is ₹16.50, the bill is ₹17), and rounding down is counted in "You saved". Fixed by GAP03a and GAP03b (rounding up never passes the MRP total, so ₹16.50 is ₹16; rounding down still counts in "You saved", which is now true).
 - RTL08a: a refund is the line's share after the discount. The bill's round-off is never given back. Not stated whether that is intended.
 - RTL08c: the amount shown before saving a return can differ by 1 paisa from what is given back on the last of a line (GRET-10: ₹12.23 shown, ₹12.24 given).
 - RTL09a: the GST CSV total leaves out the bill round-off, so it differs from Net sales (by ₹0.30 for the GOFR-14 bill).
 - RTL07a and RTL07b: stock is valued at the latest cost price for all units, not an average, so one new supplier bill revalues all old stock. A product with no cost price shows ₹0.00 with no warning.
-- RTL01: prices round half to even (28.125 becomes 28.12) while bills round half up.
+- RTL01: prices round half to even (28.125 becomes 28.12) while bills round half up. Fixed by GAP03a (half up).
 
 ### Bills, numbers and printing
 
-- RTL03: bill numbers run 1, 2, 3 for the whole business. They don't restart each financial year and there is no series per outlet.
-- RTL03: held-bill names are "Held bill" plus the count of held bills, so two held bills can get the same name after a delete. The counter can't name a held bill, though the server accepts a name. The RTL04b unit test expects "Bill 1".
+- RTL03: bill numbers run 1, 2, 3 for the whole business. They don't restart each financial year and there is no series per outlet. Fixed by GAP02a and GAP02b (per outlet, from 1 each April, printed as INV/26-27/5).
+- RTL03: held-bill names are "Held bill" plus the count of held bills, so two held bills can get the same name after a delete. The counter can't name a held bill, though the server accepts a name. The RTL04b unit test expects "Bill 1". Fixed by GAP01a.
 - RTL04a: the bill always says "Tax invoice", even with no GSTIN or for a Composition business. No place of supply, no total-tax line, no totals row on the HSN table.
 - RTL03: prices always include GST. No setting for prices without GST, no IGST, no check of the GST type.
 - RTL04a: the bill is fixed at 72 mm; there is no 58 or 80 mm choice.
@@ -2045,17 +2044,17 @@ These came up while writing the tests. Decide each one, then fix the task file o
 - RTL04b and later screens: a shop without grocery billing saw "This feature is not in your plan..." on /retail pages instead of "Grocery billing is not switched on for this shop." Fixed by FIX01.
 - RTL07a and RTL07c: the stock moves list showed the user id in **By**. Fixed by FIX03 (name, or email when there is no name).
 - RTL05b: shop-code barcodes starting 20 to 29 pass the EAN-13 check and get sent to the shared catalog. A rejection only applies to one shop; another can suggest the same barcode again.
-- RTL01: an MRP above ₹10,00,000 shows "Enter the MRP (more than 0).", which is misleading. RTL01 and RTL05b word the same rules differently.
-- RTL01: `all=true` isn't limited by role, so a cashier can list switched-off products through the API.
-- RTL04b: a scan of the same item again only checks the quantity added, so a line can pass 9999 on screen and only the server refuses it.
+- RTL01: an MRP above ₹10,00,000 shows "Enter the MRP (more than 0).", which is misleading. RTL01 and RTL05b word the same rules differently. Fixed by GAP03a ("The MRP can be at most ₹10,00,000.").
+- RTL01: `all=true` isn't limited by role, so a cashier can list switched-off products through the API. Fixed by GAP03a (owner and manager only).
+- RTL04b: a scan of the same item again only checks the quantity added, so a line can pass 9999 on screen and only the server refuses it. Fixed by GAP03b.
 - RTL04b: removing a line, clearing the bill and deleting a held bill happen with no confirmation. No shortcut keys for Pay, Hold or Held bills.
-- RTL04b: deleting a held bill shows a general error, not the server's message. The message "{name} is sold in whole pieces." also shows for packs.
-- RTL07b: the duplicate supplier-bill check covers the whole business, but the list is per outlet, so "Open it from the purchase list" can point to a bill not in that outlet's list. The bill number match is case-sensitive ("st/1001" and "ST/1001" both save).
+- RTL04b: deleting a held bill shows a general error, not the server's message. The message "{name} is sold in whole pieces." also shows for packs. Fixed by GAP03b (server message; "whole packs" for packs).
+- RTL07b: the duplicate supplier-bill check covers the whole business, but the list is per outlet, so "Open it from the purchase list" can point to a bill not in that outlet's list. The bill number match is case-sensitive ("st/1001" and "ST/1001" both save). Fixed by GAP03a (any case and spaces; at another outlet the message says so).
 - RTL07b and RTL07d: the screen refuses tomorrow's date by the device clock; the server allows one day ahead in UTC. Some messages differ in capitals between screen and server.
-- RTL07a: damage can be more than the stock, so stock goes below 0 with no warning. A count equal to the stock saves no move. A switched-off product drops out of the stock list even with stock left.
-- RTL08a and RTL08b: the message "Choose how the money goes back: cash or UPI." doesn't mention khata.
-- RTL08c: a cashier on a return gets a plain 403, but the unit test expects "Only the owner or manager can take returns."
-- RTL08e: if the khata customer list fails to load, khata quietly disappears from the pay dialog for that bill.
+- RTL07a: damage can be more than the stock, so stock goes below 0 with no warning. A count equal to the stock saves no move. A switched-off product drops out of the stock list even with stock left. Fixed by GAP03b for the warning; a count equal to the stock and switched-off products with stock are unchanged.
+- RTL08a and RTL08b: the message "Choose how the money goes back: cash or UPI." doesn't mention khata. Fixed by GAP03a.
+- RTL08c: a cashier on a return gets a plain 403, but the unit test expects "Only the owner or manager can take returns." Fixed by GAP03a.
+- RTL08e: if the khata customer list fails to load, khata quietly disappears from the pay dialog for that bill. Fixed by GAP03b (the pay window says so).
 - RTL11b: three offer messages on the screen differ from the server's.
 - RTL10: a label row keeps the price it had when added; after a price change it must be removed and added again. The user guide puts Shelf labels under Menu & stock, but the router puts it next to Returns.
 - RTL11a: offers belong to the whole business, but the Postgres test inserts an outlet id.
