@@ -676,6 +676,14 @@ Expected: cashier: Alt+R does nothing; Alt+K only with the kitchen screen featur
 1. F1 → untick **Show shortcut hints on this device**.
 Expected: small key hints (*Place order F8*) disappear on this device only. On by default on a PC, off on phones.
 
+**KEY-08 A whole day without the mouse (KEY3)**
+Put the mouse away. 1. Sign in with Tab and Enter. 2. Ctrl+K, type `products` (or `menu`), Enter. 3. Alt+N, fill the boxes with Tab, Ctrl+S. 4. Down to the list, Edit a row with Enter, Esc. 5. Alt+M, arrows, Enter on another page. 6. Make a bill and take the cash. 7. Ctrl+K, `sign out`, Enter.
+Expected: every step works. You always see where you are (green outline). After a window closes the cursor is back on the button that opened it.
+
+**KEY-09 Page keys that must do nothing (neg)**
+1. Type `/`, `?` and `k` in a search box. 2. Ctrl+K while a window is open. 3. Ctrl+S on a window with an empty name. 4. Ctrl+K as cashier, type `staff`.
+Expected: 1 they are typed. 2 nothing opens. 3 the same message as the Save button, nothing saved, no browser *Save page* window. 4 "No page has this name."
+
 ---
 
 ## 9. Bill and bill maths (BILL)
