@@ -2,6 +2,16 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.0.1 (22 Dec 2026): Safer scanning and a full-screen grocery counter
+
+- **A scan never becomes a cash amount.** While the payment window is open a scan is not added, and the counter says so. Everywhere else on the counter a scan goes on the bill, even when the cursor is in another box.
+- **Full-screen grocery counter** on computers: the item table with item codes, a large total, the change to give back beside it, and keys for every step (F2 pay, F3 quantity, F4 hold, F7 discount, F8 held bills, F9 print, F10 clear).
+- **Cash buttons** in the payment window: tap the amount the customer gives and see the change.
+- **The printed grocery bill** starts at the top left corner of the paper and fits it: each item has its name on one row and quantity, MRP, rate and amount under it, so the amount is no longer cut off.
+- **Grocery stores** no longer show the restaurant POS and Menu links.
+- **Bill numbers** start again each financial year (like INV/26-27/5), and returns find a bill by the short or the full number.
+- **Held bills** can have a name, keep their discount and open at today's prices.
+
 ## v3.0.0 (21 Dec 2026): Grocery and supermarket billing
 
 - **New business type: Grocery store or supermarket** (₹500 a month or ₹5,000 a year). It opens on its own scan-first counter.
