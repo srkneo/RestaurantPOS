@@ -42,6 +42,25 @@ Open **Grocery billing** at the top (cashier, manager or owner). The cursor wait
 - The right side shows the MRP total, the amount to pay (rounded to the rupee) and how much the customer saves on MRP.
 - **Shop discount**: pick one of the discounts the owner has set up. Cashiers cannot type their own discount.
 
+### Keys at the counter
+
+On a computer the counter fills the screen like a till, with these keys along the bottom. Each one is also a button.
+
+| Key | What it does |
+|---|---|
+| F2 | Take payment |
+| F3 | Change the quantity of the marked line; press Enter to go back to the scan box |
+| F4 | Hold bill |
+| F7 | Pick a shop discount |
+| F8 | Held bills |
+| F9 | Print the last bill again |
+| F10, twice | Clear the whole bill |
+| Up and Down | Mark another line (the last scanned item is marked) |
+| Delete | Take the marked line off the bill, when the scan box is empty |
+| Esc | Go back to the scan box |
+
+A phone shows the simple one-column counter without the keys.
+
 ## Hold a bill
 
 A customer forgot something? Press **Hold bill** and serve the next customer. Press **Held bills** to open it again

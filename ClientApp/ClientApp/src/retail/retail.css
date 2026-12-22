@@ -11,6 +11,60 @@
 .retail-side dl > div { display: flex; justify-content: space-between; gap: 0.5rem; }
 .retail-side dd { margin: 0; }
 
+/* GROCUI2 (22 Dec 2026): the counter as a till. The table is always on screen; line number, code, a marked current line,
+   and the key bar. On a wide screen the till fills the window and only the table scrolls; a phone keeps one column. */
+.retail-lines tbody th { font-weight: 400; }
+.retail-line-no { width: 3rem; color: var(--pos-muted); }
+.retail-line-code { width: 9rem; color: var(--pos-muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.retail-lines-empty td { padding: 2.5rem 1rem; text-align: center; color: var(--pos-muted); }
+.retail-lines tr.retail-line-current { --bs-table-bg: #e3f2ec; }
+.retail-till-info { color: var(--pos-muted); min-width: 0; overflow-wrap: anywhere; text-align: end; }
+.retail-change { font-size: 1.25rem; font-weight: 700; }
+.retail-keybar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.retail-keybar .btn { flex: 1 1 7rem; min-height: 48px; }
+.retail-key { margin-left: 0.5rem; padding: 0 0.35rem; font-size: 0.75em; border: 1px solid currentColor; border-radius: 0.25rem; opacity: 0.8; background: transparent; color: inherit; }
+.retail-keybar .retail-key { margin: 0 0.5rem 0 0; }
+@media (max-width: 900px) {
+  .retail-key, .retail-keybar-till, .retail-line-no, .retail-line-code { display: none; }
+}
+@media screen and (min-width: 901px) {
+  body:has(.retail-till) #root { display: flex; flex-direction: column; height: 100vh; }
+  body:has(.retail-till) #root > :not(.retail-till) { flex-shrink: 0; }
+  body:has(.retail-till) footer { display: none; }
+  .pos-page.retail-till {
+    display: grid; gap: 0.75rem; width: 100%; max-width: none; flex: 1 1 0; min-height: 28rem; padding: 0.75rem 1rem;
+    grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "head head" "note note" "lines side" "lines last" "keys keys";
+  }
+  .pos-page.retail-till > * { grid-area: note; margin: 0 !important; }
+  .pos-page.retail-till > .pos-page-head { grid-area: head; }
+  .pos-page.retail-till > .pos-page-head h1 { font-size: 1.25rem; }
+  .pos-page.retail-till > .retail-last { grid-area: last; max-height: 9.5rem; overflow: auto; padding: 0.75rem 1rem !important; }
+  .retail-till .retail-last .btn { min-height: 40px; padding: 0.25rem 0.75rem !important; }
+  .pos-page.retail-till > .retail-keybar { grid-area: keys; }
+  .pos-page.retail-till > .retail-counter { display: contents; }
+  .retail-till .retail-counter > section { grid-area: lines; min-height: 0; display: flex; flex-direction: column; }
+  .retail-till .retail-lines-box { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .retail-till .retail-lines thead th { position: sticky; top: 0; z-index: 1; }
+  .retail-till .retail-lines tbody tr { scroll-margin-top: 3rem; }
+  .retail-till .retail-side { grid-area: side; position: static; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+  .retail-till .retail-side > * { flex-shrink: 0; }
+  .retail-till .retail-to-pay, .retail-till .retail-total, .retail-till .retail-saving { order: -1; }
+  .retail-till .retail-total { font-size: 3.25rem; }
+  .retail-till .retail-side dl { border-top: 1px solid var(--pos-border); padding-top: 0.5rem; }
+  .retail-till .retail-side .form-select, .retail-till .retail-side .form-control { margin-bottom: 0.5rem !important; }
+  .retail-till .retail-pay { position: sticky; bottom: -1rem; margin: auto 0 -1rem; padding: 0.5rem 0 1rem; background: var(--pos-surface); }
+}
+/* A mouse needs less room than a finger, so more items fit on the screen. */
+@media screen and (min-width: 901px) and (pointer: fine) {
+  .retail-till .retail-lines > tbody > tr > * { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  .retail-till .retail-lines .retail-qty, .retail-till .retail-lines .btn { min-height: 36px; height: 36px; padding-top: 0; padding-bottom: 0; }
+}
+/* The printed bill starts at the top left corner of the paper, not where its card is on the screen. */
+@media print {
+  body.retail-printing .retail-last { position: static; }
+}
+
 .retail-receipt { font-family: 'Courier New', monospace; font-size: 12px; width: 72mm; max-width: 100%; color: #000; background: #fff; padding: 2mm; }
 .retail-receipt-head { text-align: center; margin-bottom: 2mm; }
 .retail-receipt-shop { font-size: 16px; font-weight: 700; }

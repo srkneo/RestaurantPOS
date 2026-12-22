@@ -33,6 +33,8 @@ export function addLine(lines, product, quantity = 1) {
   }
   return [{
     productId: product.id, name: product.name, localName: product.localName ?? null, unit: product.unit,
+    // GROCUI2: the code column of the till: the shop's short code, else the first barcode.
+    code: product.shortCode || product.barcodes?.[0],
     mrp: Number(product.mrp), price: Number(product.sellingPrice), quantity: qty3(quantity),
   }, ...lines];
 }
