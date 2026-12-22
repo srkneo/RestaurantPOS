@@ -72,6 +72,15 @@
 .retail-receipt-table { width: 100%; border-collapse: collapse; margin: 1mm 0; }
 .retail-receipt-table th { border-bottom: 1px dashed #000; font-weight: 700; text-align: left; }
 .retail-receipt-table .num { text-align: right; white-space: nowrap; }
+/* GROCUI4 (22 Dec 2026): the wide cells of the app's tables pushed the Amount column off the paper. The bill has its own
+   small cells, and each item is two rows: its name, then quantity, MRP, rate and amount across the paper. */
+.retail-receipt .retail-receipt-table th, .retail-receipt .retail-receipt-table td { padding: 0.5mm 0 0 1mm; border: 0; color: #000; font-size: inherit; vertical-align: top; overflow-wrap: anywhere; }
+.retail-receipt .retail-receipt-table tr > :first-child { padding-left: 0; }
+.retail-receipt .retail-receipt-table thead { border-bottom: 1px dashed #000; }
+.retail-receipt-items thead, .retail-receipt-items tbody { display: block; }
+.retail-receipt-items tr { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr 1.3fr; }
+.retail-receipt-items tr > :first-child { grid-column: 1 / -1; }
+.retail-receipt-hsn { font-size: 0.85em; }
 .retail-receipt-local { font-size: 11px; }
 .retail-receipt-offer { font-size: 11px; font-style: italic; }
 .retail-offer-tag { font-size: 0.8rem; font-weight: 600; color: var(--bs-success, #1e7d43); }
