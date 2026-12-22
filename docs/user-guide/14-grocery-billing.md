@@ -30,13 +30,21 @@ Open **Menu & stock > Grocery products** (owner or manager).
 
 Search by name, Gujarati name, short code or barcode: scan a pack into the search box to find it at once.
 
+A store that only sells groceries sees only grocery pages: no menu, food orders, kitchen or table settings. A bakery or cafe
+that also has grocery billing keeps both.
+
+In a store that sells groceries only, the menu group **Menu & stock** is called **Products & stock**, and the menu, the
+settings and the set-up show nothing of the restaurant part (menu, orders, tables, kitchen).
+
 ## Billing at the counter
 
 Open **Grocery billing** at the top (cashier, manager or owner). The cursor waits in the scan box.
 
 - **Scan** a pack: it goes on the bill. Scan the same pack again and its quantity goes up by one.
-- **Type** a short code or a barcode and press Enter. Type a name (English, Gujarati or Hindi) when there is no code: if
-  more than one product matches, pick the right one from the buttons.
+- **Type** a short code or a barcode and press Enter.
+- **Type a name** (English, Gujarati or Hindi), for example `amul`: every matching product opens in a list under the box,
+  with its price and MRP. **Up** and **Down** mark one, **Enter** puts it on the bill, **Esc** closes the list; or click it.
+  `2*amul` adds two of the one you pick.
 - **Quantity**: type `3*code` for 3 packs, or `0.750*SUG` for 750 grams of loose sugar. You can also change the quantity
   on the line. Packs and pieces take whole numbers only; kg and litre take up to 3 decimals. A line can have at most
   9999; a scan that would take it higher is refused and the line stays as it was.

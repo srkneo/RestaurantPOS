@@ -7,6 +7,7 @@ import { send } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
 import RetailKeyBar from './RetailKeyBar';
+import RetailScanBox from './RetailScanBox';
 import RetailTillInfo from './RetailTillInfo';
 import { counterKey, moveLine } from './retailKeys';
 import { watchScanner } from './retailScanner';
@@ -35,7 +36,6 @@ export default function RetailBillingPage() {
   // GROCUI2: the line the keys work on (F3, Delete); the last scanned one until the arrow keys pick another.
   const [currentId, setCurrentId] = useState(null);
   const [message, setMessage] = useState('');
-  const [choices, setChoices] = useState(null);
   const [heldCount, setHeldCount] = useState(0);
   const [heldList, setHeldList] = useState(null);
   const [payOpen, setPayOpen] = useState(false);
@@ -142,8 +142,13 @@ export default function RetailBillingPage() {
     }
     setCurrentId(product.id);
     setLines((current) => addLine(current, product, quantity));
-    setChoices(null);
     focusScan();
+  };
+
+  // GROCUI5 (22 Dec 2026): a product picked from the list under the scan box.
+  const pickFound = (product, quantity) => {
+    setMessage('');
+    add(product, quantity);
   };
 
   const onScan = (e) => {
@@ -157,7 +162,6 @@ export default function RetailBillingPage() {
     if (!code) return;
     setScan('');
     setMessage('');
-    setChoices(null);
     try {
       const res = await fetch(`/api/retail/products/code/${encodeURIComponent(code)}`);
       if (res.ok) {
@@ -168,7 +172,11 @@ export default function RetailBillingPage() {
       const found = await fetch(`/api/retail/products?q=${encodeURIComponent(code)}`);
       const list = found.ok ? await found.json() : [];
       if (list.length === 1) add(list[0], quantity);
-      else if (list.length > 1) setChoices({ list, quantity });
+      else if (list.length > 1) {
+        // Enter came before the list: the text goes back in the box, and the list opens under it.
+        setScan((now) => (now === '' ? text : now));
+        focusScan();
+      }
       else {
         setMessage(t('retail.billing.notFound', { code }));
         focusScan();
@@ -201,7 +209,6 @@ export default function RetailBillingPage() {
     setHeldSaleId(null);
     setHoldName('');
     setMessage('');
-    setChoices(null);
     focusScan();
   };
 
@@ -476,31 +483,11 @@ export default function RetailBillingPage() {
       <div className="retail-counter">
         <section aria-label={t('retail.billing.linesTitle')}>
           <form className="retail-scan d-flex gap-2 mb-2" onSubmit={onScan}>
-            <input
-              ref={scanRef}
-              className="form-control"
-              aria-label={t('retail.billing.scan')}
-              placeholder={t('retail.billing.scan')}
-              value={scan}
-              onChange={(e) => setScan(e.target.value)}
-              autoComplete="off"
-            />
+            <RetailScanBox inputRef={scanRef} value={scan} onChange={setScan} onPick={pickFound} />
             <button type="submit" className="btn btn-outline-secondary px-3">{t('retail.billing.add')}</button>
           </form>
           <p className="pos-hint">{t('retail.billing.scanHint')}</p>
           {message && <div className="alert alert-warning py-2" role="alert">{message}</div>}
-          {choices && (
-            <div className="pos-card p-2 mb-2" role="group" aria-label={t('retail.billing.pick')}>
-              <div className="mb-1">{t('retail.billing.pick')}</div>
-              <div className="d-flex flex-wrap gap-2">
-                {choices.list.map((p) => (
-                  <button key={p.id} type="button" className="btn btn-outline-primary btn-sm px-3" onClick={() => add(p, choices.quantity)}>
-                    {p.name} · {formatMoney(p.sellingPrice)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* GROCUI2: the table is always there. Line number and code are header cells of the row; the figures are its cells. */}
           <div className="pos-card table-responsive retail-lines-box">

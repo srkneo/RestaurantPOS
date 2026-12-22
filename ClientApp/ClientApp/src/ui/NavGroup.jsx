@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
-import { capabilityFor, useCapabilities } from '../CapabilityContext';
+import { capabilityFor, isFoodPage, isGroceryOnly, useCapabilities } from '../CapabilityContext';
 
 // One heading of the main menu that opens a short list of pages. With only one page for this user it is a plain link,
 // and with none it is not shown. Closes on a click outside, on Escape and when a page is chosen.
 export default function NavGroup({ label, items: allItems, icon }) {
   // C8: pages of a capability the business does not have are left out of the menu.
-  const { has } = useCapabilities();
-  const items = allItems.filter((i) => has(capabilityFor(i.to)));
+  const capabilities = useCapabilities();
+  // GROCUI6: a grocery-only store has no food pages.
+  const groceryOnly = isGroceryOnly(capabilities);
+  const items = allItems.filter((i) => capabilities.has(capabilityFor(i.to)) && !(groceryOnly && isFoodPage(i.to)));
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);

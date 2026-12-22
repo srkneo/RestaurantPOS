@@ -353,8 +353,9 @@ test('GBIL-12 the cashier can use only the owner\'s discounts', async ({ page })
   const { shop, api } = await counter(page);
   await expect(options(page)).toHaveText(['No discount', 'Senior citizen (5% off)', 'Staff (10% off)']);
   // GAP01b: the counter has two text boxes, the scan box and the held bill's name.
-  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(2);
-  await expect(page.getByRole('main').getByRole('textbox', { name: 'Scan barcode or type code or name' })).toHaveCount(1);
+  // GROCUI5: the scan box opens a list of matching products, so for a screen reader it is a combobox.
+  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(1);
+  await expect(page.getByRole('main').getByRole('combobox', { name: 'Scan barcode or type code or name' })).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('textbox', { name: 'Name for held bill (optional)' })).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('textbox', { name: /discount|%|amount/i })).toHaveCount(0);
   await expectRefused(await api.post('/api/retail/discounts', { data: { name: 'My own 50%', percent: 50 } }), 403);

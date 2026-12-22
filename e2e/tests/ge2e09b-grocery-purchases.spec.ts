@@ -4,7 +4,7 @@ import { apiAs, expectRefused, newBusiness } from './support/biz';
 import { addPurchase, changeProduct, groceryShop, stockOf, staffOf, type Product } from './support/grocery';
 
 // GE2E09 (Mahesh, 15 Dec 2026): grocery test plan section 9 (GPUR-01 to GPUR-25).
-// Supplier bills: Menu & stock > Supplier bills (/retail/purchases), owner and manager only (RTL07b server, RTL07d screen).
+// Supplier bills: Products & stock > Supplier bills (/retail/purchases), owner and manager only (RTL07b server, RTL07d screen).
 // Each test makes its own grocery shop; groceryShop({ stock: true }) is the plan's "GPUR-01 saved" state (bill ST/1001).
 
 const SHREE = 'Shree Traders';
@@ -229,7 +229,7 @@ test('GPUR-22 a manager enters a bill; a cashier cannot (neg)', async ({ page, b
   const { rice } = shop.p;
   const manager = await staffOf(shop, 'manager');
   await signIn(page, manager.email, manager.password);
-  await mainNav(page).getByRole('button', { name: 'Menu & stock', exact: true }).click();
+  await mainNav(page).getByRole('button', { name: 'Products & stock', exact: true }).click();
   await mainNav(page).getByRole('link', { name: 'Supplier bills', exact: true }).click();
   await newBill(page, SHREE, 'ST/1007');
   await add(page, '8901000000064');
@@ -243,7 +243,7 @@ test('GPUR-22 a manager enters a bill; a cashier cannot (neg)', async ({ page, b
   const till = await (await browser.newContext()).newPage();
   await signIn(till, cashier.email, cashier.password);
   await expect(mainNav(till)).toBeVisible();
-  const group = mainNav(till).getByRole('button', { name: 'Menu & stock', exact: true });
+  const group = mainNav(till).getByRole('button', { name: 'Products & stock', exact: true });
   if (await group.count()) await group.click();
   await expect(mainNav(till).getByRole('link', { name: 'Supplier bills', exact: true })).toHaveCount(0);
   await till.goto('/retail/purchases');

@@ -295,10 +295,10 @@ test('GOFR-09 the server checks offers like the screen (API, neg)', async () => 
 test('GOFR-10 owner and manager change offers; cashiers only see the ones that are on', async ({ page, browser }) => {
   const shop = await groceryShop('GE2E Ofr', { products: ['salt', 'biscuits'] });
   await b2g1(shop, { isActive: false });
-  // 1: the manager adds and changes an offer from Menu & stock ▾ → Offers.
+  // 1: the manager adds and changes an offer from Products & stock ▾ → Offers.
   const manager = await staffOf(shop, 'manager');
   await signIn(page, manager.email, manager.password);
-  await page.getByRole('button', { name: 'Menu & stock' }).click();
+  await page.getByRole('button', { name: 'Products & stock' }).click();
   await page.getByRole('link', { name: 'Offers', exact: true }).click();
   await expect(heading(page)).toBeVisible({ timeout: 10_000 });
   await page.getByRole('button', { name: 'Add offer' }).click();
@@ -312,7 +312,7 @@ test('GOFR-10 owner and manager change offers; cashiers only see the ones that a
   // 2: no menu item and no page for a cashier.
   const till = await (await browser.newContext()).newPage();
   const cashier = await counterAsCashier(till, shop);
-  const group = till.getByRole('button', { name: 'Menu & stock' });
+  const group = till.getByRole('button', { name: 'Products & stock' });
   if (await group.count()) await group.click();
   await expect(till.getByRole('link', { name: 'Offers', exact: true })).toHaveCount(0);
   await till.goto('/retail/offers');

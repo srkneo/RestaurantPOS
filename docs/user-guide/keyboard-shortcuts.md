@@ -70,7 +70,7 @@ In the WhatsApp number, void and reprint PIN boxes **Enter** presses their own b
 
 | Key | Does |
 |---|---|
-| **Alt+P** | POS |
+| **Alt+P** | POS (the grocery counter in a store that only sells groceries) |
 | **Alt+O** | Orders |
 | **Alt+K** | Kitchen screen (only with the kitchen screen feature) |
 | **Alt+R** | Reports (manager and owner) |

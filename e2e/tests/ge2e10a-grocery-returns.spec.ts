@@ -4,7 +4,7 @@ import { apiAs, expectRefused } from './support/biz';
 import { groceryShop, sell, stockOf, staffOf, type Bill, type Shop } from './support/grocery';
 
 // GE2E10 (Mahesh, 15 Dec 2026): grocery test plan section 10 (GRET-01 to GRET-21).
-// Returns: Menu & stock > Returns (/retail/returns), owner and manager only (RTL08a server, RTL08b khata, RTL08c screen).
+// Returns: Products & stock > Returns (/retail/returns), owner and manager only (RTL08a server, RTL08b khata, RTL08c screen).
 // The plan's bills R1 to R6 are made through the API in a fresh shop per test; lines keep the plan's order (position 1, 2, 3).
 
 type BillKey = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6';
@@ -65,7 +65,7 @@ async function expectRefusedOnScreen(page: Page, text: string) {
 test('GRET-01 Returns screen with nothing returned yet', async ({ page }) => {
   const shop = await groceryShop('GE2E Ret');
   await signIn(page, shop.email, OWNER_PASSWORD);
-  await mainNav(page).getByRole('button', { name: 'Menu & stock', exact: true }).click();
+  await mainNav(page).getByRole('button', { name: 'Products & stock', exact: true }).click();
   await mainNav(page).getByRole('link', { name: 'Returns', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Returns', exact: true })).toBeVisible();
   await expect(page.getByText('Goods a customer brought back from a paid bill. Stock comes back in.')).toBeVisible();

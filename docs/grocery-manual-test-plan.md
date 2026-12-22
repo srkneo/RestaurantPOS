@@ -493,9 +493,9 @@ Expected: "Rice 5 kg" is added at once with **Qty** 1, ₹420.00. No pick list a
 **GCTR-09 Search by name, several matches**
 Pre: empty bill.
 1. Type 1 kg and press Enter.
-2. Look at the panel that appears, then press the "Detergent 1 kg" button.
-3. Type 2*1 kg, press Enter and press the "Salt 1 kg" button.
-Expected: step 1 shows a panel "Which product?" with buttons "Salt 1 kg · ₹25.00" and "Detergent 1 kg · ₹130.00"; nothing is added yet. Step 2 adds "Detergent 1 kg" **Qty** 1, ₹130.00, and the panel closes. Step 3 adds "Salt 1 kg" with **Qty** 2, ₹50.00. **To pay** ₹180.00.
+2. Look at the list under the box, then click "Detergent 1 kg".
+3. Type 2*1 kg, wait for the list, press Down until "Salt 1 kg" is marked and press Enter.
+Expected: step 1 shows a list "Which product?" with "Salt 1 kg · ₹25.00" and "Detergent 1 kg · ₹130.00"; nothing is added yet. Step 2 adds "Detergent 1 kg" **Qty** 1, ₹130.00, and the list closes. Step 3 adds "Salt 1 kg" with **Qty** 2, ₹50.00. **To pay** ₹180.00.
 
 **GCTR-10 Unknown barcode (neg)**
 Pre: bill with P1 only (₹25.00).

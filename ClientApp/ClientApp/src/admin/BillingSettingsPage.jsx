@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import { useGroceryOnly } from '../CapabilityContext';
 import StateMessage from '../ui/StateMessage';
 import DiscountLimitCard from './DiscountLimitCard';
 import ApprovalRulesCard from './ApprovalRulesCard';
@@ -16,6 +17,8 @@ const TAX_MODES = ['None', 'Regular', 'Composition'];
 
 export default function BillingSettingsPage() {
     const t = useT();
+    // GROCUI6 (22 Dec 2026): the grocery bill has its own rules (MRP with GST in it, no KOT, no waived change), so a grocery-only store sees only what its bill uses.
+    const groceryOnly = useGroceryOnly();
     const { showToast } = useToast();
 
     const [form, setForm] = useState(null);
@@ -125,7 +128,7 @@ export default function BillingSettingsPage() {
                             ))}
                         </select>
                     </Field>
-                    <div className="pos-check">
+                    {!groceryOnly && <div className="pos-check">
                         <input
                             id="billing-inclusive"
                             type="checkbox"
@@ -136,8 +139,8 @@ export default function BillingSettingsPage() {
                         <label htmlFor="billing-inclusive" className="mb-0 fw-semibold">
                             {t('billing.pricesIncludeTax')}
                         </label>
-                    </div>
-                    {form.taxMode === 'Regular' && (
+                    </div>}
+                    {!groceryOnly && form.taxMode === 'Regular' && (
                         <div>
                             <div className="pos-check">
                                 <input
@@ -215,7 +218,7 @@ export default function BillingSettingsPage() {
                     </Field>
                     <Field
                         id="billing-lang"
-                        label={t('billing.printLanguage')}
+                        label={t(groceryOnly ? 'billing.printLanguageShop' : 'billing.printLanguage')}
                         error={errors.printlanguage}
                     >
                         <select
@@ -230,7 +233,7 @@ export default function BillingSettingsPage() {
                         </select>
                     </Field>
                     {/* BILL1b2: logo and WhatsApp bill QR on printed bills (off by default). */}
-                    {form.logoOnBill != null && (
+                    {!groceryOnly && form.logoOnBill != null && (
                         <div>
                             <div className="pos-check">
                                 <input
@@ -248,7 +251,7 @@ export default function BillingSettingsPage() {
                             <div id="billing-logo-hint" className="pos-hint mb-0">{t('billing.logoOnBillHint')}</div>
                         </div>
                     )}
-                    {form.billQrOnBill != null && (
+                    {!groceryOnly && form.billQrOnBill != null && (
                         <div>
                             <div className="pos-check">
                                 <input
@@ -267,7 +270,7 @@ export default function BillingSettingsPage() {
                         </div>
                     )}
                     {/* PRN7b: off by default: direct prints are plain English text with QR codes drawn by the printer. */}
-                    {form.picturesOnBill != null && (
+                    {!groceryOnly && form.picturesOnBill != null && (
                         <div>
                             <div className="pos-check">
                                 <input
@@ -285,7 +288,7 @@ export default function BillingSettingsPage() {
                             <div id="billing-pictures-hint" className="pos-hint mb-0">{t('billing.picturesOnBillHint')}</div>
                         </div>
                     )}
-                    {form.smallChangeLimit !== '' && form.smallChangeLimit != null && (
+                    {!groceryOnly && form.smallChangeLimit !== '' && form.smallChangeLimit != null && (
                         <Field id="billing-small-change" label={t('billing.smallChange')} hint={t('billing.smallChangeHint')} error={errors.smallchangelimit}>
                             <input id="billing-small-change" type="number" min={0} max={20} step={1} className="form-control"
                                 value={form.smallChangeLimit} onChange={setField('smallChangeLimit')} />
@@ -307,10 +310,10 @@ export default function BillingSettingsPage() {
                     </div>
                 </form>
             )}
-            {loadState === 'ready' && <DiscountLimitCard />}
-            {loadState === 'ready' && <ApprovalRulesCard />}
-            {loadState === 'ready' && <DueSettingsCard />}
-            {loadState === 'ready' && <AdvanceSettingsCard />}
+            {loadState === 'ready' && !groceryOnly && <DiscountLimitCard />}
+            {loadState === 'ready' && !groceryOnly && <ApprovalRulesCard />}
+            {loadState === 'ready' && !groceryOnly && <DueSettingsCard />}
+            {loadState === 'ready' && !groceryOnly && <AdvanceSettingsCard />}
             <PrinterSettingsCard />
             <ConfirmDialog open={askTax} title={t('confirm.taxTitle')} message={t('confirm.taxText')} confirmLabel={t('confirm.taxYes')}
                 onCancel={() => setAskTax(false)} onConfirm={doSave} />

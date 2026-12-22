@@ -3,6 +3,21 @@
 .retail-counter { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
 @media (max-width: 900px) { .retail-counter { grid-template-columns: minmax(0, 1fr); } }
 .retail-scan input { font-size: 1.25rem; letter-spacing: 0.02em; }
+/* GROCUI5 (22 Dec 2026): the products that match the typed name, in a list under the scan box. */
+.retail-suggest-box { position: relative; flex: 1 1 auto; min-width: 0; }
+.retail-suggest { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; background: var(--pos-surface); border: 1px solid var(--pos-border); border-radius: 0.6rem; box-shadow: 0 12px 28px rgb(0 0 0 / 18%); overflow: hidden; }
+.retail-suggest ul { list-style: none; margin: 0; padding: 0; max-height: min(55vh, 26rem); overflow-y: auto; }
+.retail-suggest li { display: flex; align-items: center; gap: 1rem; min-height: 48px; padding: 0.35rem 0.9rem; border-bottom: 1px solid var(--pos-border); cursor: pointer; }
+.retail-suggest li:last-child { border-bottom: 0; }
+.retail-suggest li.active { background: #e3f2ec; box-shadow: inset 4px 0 0 var(--pos-primary, #117a55); }
+.retail-suggest-name { flex: 1 1 auto; min-width: 0; font-size: 1.05rem; }
+.retail-suggest-name small { display: block; color: var(--pos-muted); }
+.retail-suggest-code { color: var(--pos-muted); font-size: 0.9rem; white-space: nowrap; }
+.retail-suggest-price { white-space: nowrap; text-align: right; min-width: 6rem; }
+.retail-suggest-price s { color: var(--pos-muted); font-size: 0.85rem; margin-right: 0.5rem; }
+.retail-suggest-note, .retail-suggest-keys { padding: 0.4rem 0.9rem; color: var(--pos-muted); font-size: 0.85rem; background: var(--pos-surface); }
+.retail-suggest-keys { border-top: 1px solid var(--pos-border); }
+@media (max-width: 900px) { .retail-suggest-code, .retail-suggest-keys { display: none; } }
 .retail-lines td.num, .retail-lines th.num { text-align: right; white-space: nowrap; }
 .retail-lines .retail-qty { width: 6.5rem; text-align: right; }
 .retail-side { position: sticky; top: 1rem; }

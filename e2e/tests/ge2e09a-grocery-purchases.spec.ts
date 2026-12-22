@@ -4,7 +4,7 @@ import { apiAs, expectRefused, newBusiness } from './support/biz';
 import { addPurchase, changeProduct, groceryShop, stockOf, staffOf, type Product } from './support/grocery';
 
 // GE2E09 (Mahesh, 15 Dec 2026): grocery test plan section 9 (GPUR-01 to GPUR-25).
-// Supplier bills: Menu & stock > Supplier bills (/retail/purchases), owner and manager only (RTL07b server, RTL07d screen).
+// Supplier bills: Products & stock > Supplier bills (/retail/purchases), owner and manager only (RTL07b server, RTL07d screen).
 // Each test makes its own grocery shop; groceryShop({ stock: true }) is the plan's "GPUR-01 saved" state (bill ST/1001).
 
 const SHREE = 'Shree Traders';
@@ -61,7 +61,7 @@ test('GPUR-01 enter the opening supplier bill by scanning', { tag: '@grocery-smo
   const shop = await groceryShop('GE2E Pur');
   const { salt, butter, detergent, rice } = shop.p;
   await signIn(page, shop.email, OWNER_PASSWORD);
-  await mainNav(page).getByRole('button', { name: 'Menu & stock', exact: true }).click();
+  await mainNav(page).getByRole('button', { name: 'Products & stock', exact: true }).click();
   await mainNav(page).getByRole('link', { name: 'Supplier bills', exact: true }).click();
   await expect(page.getByText('No supplier bills yet. Enter one when goods arrive.')).toBeVisible();
 

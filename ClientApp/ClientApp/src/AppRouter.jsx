@@ -5,7 +5,7 @@ import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
 import { ToastProvider } from './ui/ToastContext';
 import RequireRole from './components/RequireRole';
 import RequireCapability from './components/RequireCapability';
-import { CapabilityProvider, isGroceryOnly, useCapabilities } from './CapabilityContext';
+import { CapabilityProvider, isFoodPage, isGroceryOnly, useCapabilities } from './CapabilityContext';
 import { isTvApp } from './ui/tvApp';
 import POSMenu from './components/POSMenu';
 import OrderHistory from './components/OrderHistory';
@@ -87,6 +87,15 @@ export function HomeRedirect() {
   return <FrontPage />;
 }
 
+// GROCUI6 (22 Dec 2026): a grocery-only store that opens the address of a food page (an old bookmark) gets its own counter.
+export function GroceryGuard() {
+  const { user } = useAuth();
+  const capabilities = useCapabilities();
+  const { pathname } = useLocation();
+  const seller = (user?.roles ?? []).some((r) => POS_ROLES.includes(r));
+  return seller && isFoodPage(pathname) && isGroceryOnly(capabilities) ? <Navigate to="/retail/billing" replace /> : null;
+}
+
 function AppHeader() {
   const { user, logout } = useAuth();
   const t = useT();
@@ -109,7 +118,7 @@ function AppHeader() {
         {/* RTL04 (Mahesh, 15 Dec 2026): the grocery counter, only for a shop with grocery billing switched on. */}
         <NavGroup label={t('nav.retailBilling')} icon="cash-register" items={[navItem('/retail/billing', can, t), navItem('/retail/khata', can, t)].filter(Boolean)} />
         {/* Grouped so the menu fits on one line; a group with a single page for this user shows as a plain link. */}
-        <NavGroup label={t('nav.group.orders')} icon="receipt" items={[
+        <NavGroup label={t(groceryOnly ? 'nav.group.shop' : 'nav.group.orders')} icon="receipt" items={[
           can(POS_ROLES) && { to: '/orders', label: t('nav.orders') },
           navItem('/reservations', can, t),
           navItem('/customers', can, t),
@@ -122,7 +131,7 @@ function AppHeader() {
           navItem('/kitchen', can, t),
           navItem('/tokens', can, t),
         ].filter(Boolean)} />
-        <NavGroup label={t('nav.group.menu')} icon="book-open" items={[
+        <NavGroup label={t(groceryOnly ? 'nav.group.products' : 'nav.group.menu')} icon={groceryOnly ? 'tags' : 'book-open'} items={[
           !groceryOnly && can(MENU_ROLES) && { to: '/admin/menu', label: t('nav.menu') },
           navItem('/stock', can, t),
           navItem('/admin/tables', can, t),
@@ -177,7 +186,9 @@ function Layout() {
     <>
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}
       {!pathname.startsWith('/print') && !guest && <GlobalKeys />}
-      {!hideHeader && <AppHeader />}
+      {/* GROCUI6: the Printer page (/printer) is not a printout: it keeps the menu, so there is a way out of it. */}
+      {(!hideHeader || pathname === '/printer') && <AppHeader />}
+      <GroceryGuard />
       <ErrorBoundary>
       <Routes>
         <Route path="/login" element={<Login />} />

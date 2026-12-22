@@ -57,3 +57,14 @@ export const useCapabilities = () => useContext(CapabilityContext);
 export function isGroceryOnly({ keys, has }) {
   return keys !== null && has('retail') && !has('tables') && !has('stock');
 }
+
+// GROCUI6 (22 Dec 2026): the pages of the food part (menu, orders, kitchen tickets, the food till and its reports). A grocery-only
+// store has its own pages for all of these, so these are not in its menu and their addresses open the grocery counter.
+export const FOOD_PAGES = ['/pos', '/orders', '/kots', '/day-close', '/reports/day', '/admin/reports', '/admin/analysis', '/admin/menu'];
+
+export function isFoodPage(path) {
+  return FOOD_PAGES.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
+// True for a grocery-only store: screens leave out what only food businesses use.
+export const useGroceryOnly = () => isGroceryOnly(useCapabilities());

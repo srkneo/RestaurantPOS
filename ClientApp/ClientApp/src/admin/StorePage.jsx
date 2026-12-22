@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import ReviewLinkCard from './ReviewLinkCard';
@@ -11,6 +12,7 @@ import './StaffPage.css';
 
 export default function StorePage() {
     const t = useT();
+    const groceryOnly = useGroceryOnly();
     const { showToast } = useToast();
 
     const FIELDS = [
@@ -200,8 +202,9 @@ export default function StorePage() {
                         <p className="pos-hint mb-0">{t('store.logoHint')}</p>
                         {errors.logo && <div className="invalid-feedback d-block">{errors.logo}</div>}
                     </section>
-                    <ReviewLinkCard />
-                    <FeedbackSettingCard />
+                    {/* GROCUI6: the review QR prints on food bills only. */}
+                    {!groceryOnly && <ReviewLinkCard />}
+                    {!groceryOnly && <FeedbackSettingCard />}
                 </>
             )}
             <ConfirmDialog open={askLogo} danger title={t('confirm.logoTitle')} message={t('confirm.logoText')} confirmLabel={t('confirm.logoYes')}

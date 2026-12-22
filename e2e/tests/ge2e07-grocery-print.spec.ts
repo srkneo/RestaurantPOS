@@ -223,7 +223,7 @@ test('GPRT-08 Print bill prints only the bill at 72 mm; other pages print normal
   await expect(page.getByRole('region', { name: 'Last bill' })).toHaveCount(0);
 
   // 3. Another page prints normally: nothing is hidden there.
-  await page.goto('/orders');
+  await page.goto('/expenses');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('body')).not.toHaveClass(/retail-printing/);
   await expect(page.getByRole('heading').first()).toBeVisible();

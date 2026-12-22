@@ -7,9 +7,11 @@ import '../components/OrderHistory.css';
 import './StaffPage.css';
 import StaffPinDialog from './StaffPinDialog';
 import ConfirmDialog from '../ui/ConfirmDialog';
-import { useCapabilities } from '../CapabilityContext';
+import { useCapabilities, useGroceryOnly } from '../CapabilityContext';
 
 const ROLES = ['admin', 'manager', 'cashier', 'waiter', 'kitchen'];
+// GROCUI6 (22 Dec 2026): a grocery-only store has no captain and no kitchen (one it already has keeps the role).
+const FOOD_ROLES = ['waiter', 'kitchen'];
 const NEW_STAFF = { displayName: '', email: '', role: 'cashier', password: '', isDevice: false };
 
 // Turns a ValidationProblem response into { field: message }.
@@ -42,6 +44,7 @@ function Field({ id, label, error, hint, children }) {
 
 export default function StaffPage() {
   const t = useT();
+  const groceryOnly = useGroceryOnly();
   const { showToast } = useToast();
   const [staff, setStaff] = useState([]);
   const [loadState, setLoadState] = useState('loading');
@@ -218,7 +221,7 @@ export default function StaffPage() {
   const roleSelect = (disabled) => (
     <Field id="staff-role" label={t('staff.role')} error={errors.role}>
       <select id="staff-role" className={`form-select${errors.role ? ' is-invalid' : ''}`} value={form.role} onChange={set('role')} disabled={disabled}>
-        {ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+        {ROLES.filter((r) => !groceryOnly || !FOOD_ROLES.includes(r) || r === form.role).map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
       </select>
     </Field>
   );
@@ -315,13 +318,13 @@ export default function StaffPage() {
           <input id="staff-email" type="email" autoComplete="off" className={`form-control${errors.email ? ' is-invalid' : ''}`}
             value={form.email} onChange={set('email')} />
         </Field>
-        <div>
+        {!groceryOnly && <div>
           <div className="pos-check">
             <input id="staff-device" type="checkbox" className="form-check-input" checked={!!form.isDevice} onChange={set('isDevice')} />
             <label htmlFor="staff-device" className="mb-0 fw-semibold">{t('staff.device')}</label>
           </div>
           <p className="pos-hint">{t('staff.deviceHint')}</p>
-        </div>
+        </div>}
         {roleSelect(!!form.isDevice)}
         {passwordField(t('staff.password'))}
       </FormDialog>

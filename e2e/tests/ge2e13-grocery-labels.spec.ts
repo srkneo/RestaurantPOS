@@ -35,9 +35,9 @@ async function openLabels(page: Page, email = shop.email, password = OWNER_PASSW
   await expect(page.getByRole('heading', { name: 'Shelf price labels' })).toBeVisible({ timeout: 10_000 });
 }
 
-// Menu & stock ▾ → Shelf labels.
+// Products & stock ▾ → Shelf labels.
 async function openFromMenu(page: Page) {
-  await page.getByRole('button', { name: 'Menu & stock' }).click();
+  await page.getByRole('button', { name: 'Products & stock' }).click();
   await page.getByRole('link', { name: 'Shelf labels', exact: true }).click();
   await expect(page).toHaveURL(/\/retail\/labels$/);
   await expect(page.getByRole('heading', { name: 'Shelf price labels' })).toBeVisible({ timeout: 10_000 });
@@ -93,7 +93,7 @@ async function readBars(bars: Locator): Promise<string> {
   return PARITY.indexOf(parity) + digits;
 }
 
-test('GLBL-01 the labels screen opens from Menu & stock, empty, with the small size and printing off', async ({ page }) => {
+test('GLBL-01 the labels screen opens from Products & stock, empty, with the small size and printing off', async ({ page }) => {
   await signIn(page, shop.email, OWNER_PASSWORD);
   await openFromMenu(page);
   await expect(page.getByText('Find products, say how many labels each needs, pick a size and print. Prices come from the product list.')).toBeVisible();
@@ -363,7 +363,7 @@ test('GLBL-15 manager prints labels; a cashier has no Shelf labels (neg)', async
   const cashier = await staffOf(shop, 'cashier');
   const till = await (await browser.newContext()).newPage();
   await openCounter(till, cashier.email, cashier.password);
-  const group = till.getByRole('button', { name: 'Menu & stock' });
+  const group = till.getByRole('button', { name: 'Products & stock' });
   if (await group.count()) await group.click();
   await expect(till.getByRole('link', { name: 'Shelf labels' })).toHaveCount(0);
   await till.goto('/retail/labels');
