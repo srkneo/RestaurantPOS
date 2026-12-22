@@ -9,10 +9,11 @@ using POSSystem.Platform;
 
 namespace POSSystem.Retail
 {
-    public record RetailSettingsDto(bool ShiftsRequired);
+    // P6-02a (Mahesh, 15 Dec 2026): VoidPinRequired, a cashier needs a manager PIN to take items off a bill.
+    public record RetailSettingsDto(bool ShiftsRequired, bool VoidPinRequired);
 
     // Fields left out keep their value, so a later setting never resets an earlier one.
-    public record RetailSettingsRequest(bool? ShiftsRequired);
+    public record RetailSettingsRequest(bool? ShiftsRequired, bool? VoidPinRequired);
 
     // P6-01a (Mahesh, 15 Dec 2026): the grocery counter's settings for this outlet. Everyone at the counter can read them;
     // only the owner or manager changes them.
@@ -29,7 +30,7 @@ namespace POSSystem.Retail
             return await (tracked ? query : query.AsNoTracking()).FirstOrDefaultAsync() ?? new RetailSetting();
         }
 
-        public static RetailSettingsDto ToDto(RetailSetting s) => new(s.ShiftsRequired);
+        public static RetailSettingsDto ToDto(RetailSetting s) => new(s.ShiftsRequired, s.VoidPinRequired);
 
         public static IEndpointRouteBuilder MapRetailSettingsEndpoints(this IEndpointRouteBuilder app)
         {
@@ -43,6 +44,7 @@ namespace POSSystem.Retail
                 var settings = await GetAsync(db, tracked: true);
                 if (settings.Id == 0) db.RetailSettings.Add(settings);
                 if (req.ShiftsRequired is { } shifts) settings.ShiftsRequired = shifts;
+                if (req.VoidPinRequired is { } pin) settings.VoidPinRequired = pin;
                 await db.SaveChangesAsync();
                 return Results.Ok(ToDto(settings));
             }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("SaveRetailSettings").WithSummary("Change the grocery counter's settings");

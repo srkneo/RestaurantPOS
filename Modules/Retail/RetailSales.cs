@@ -156,6 +156,8 @@ namespace POSSystem.Retail
                 sale.Status = RetailSale.Paid;
                 sale.PaidAt = DateTime.UtcNow;
                 sale.RetailShiftId = shift?.Id;
+                sale.PaidBy = RetailShifts.Who(user);
+                sale.PaidByName = RetailShifts.NameOf(user);
                 // RTL07a: the paid lines leave this outlet's stock, saved with the bill.
                 RetailStock.AddSaleMoves(db, sale);
                 if (customer != null) RetailKhataBook.AddBill(db, customer, sale);
@@ -196,11 +198,17 @@ namespace POSSystem.Retail
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("GetRetailSale").WithSummary("One grocery bill, as paid or held");
 
             // Only a held bill can be removed; a paid bill stays (goods come back through RetailReturns, RTL08a).
-            sales.MapDelete("/{id:int}", async (int id, AppDbContext db) =>
+            // P6-02a (Mahesh, 15 Dec 2026): the removal is written down (RetailVoids); when the owner asks for it, a cashier
+            // sends a manager PIN in the X-Manager-Pin header.
+            sales.MapDelete("/{id:int}", async (int id, AppDbContext db, HttpRequest request, Microsoft.AspNetCore.Identity.UserManager<POSSystem.Models.AppUser> users,
+                Microsoft.Extensions.Caching.Memory.IMemoryCache cache, System.Security.Claims.ClaimsPrincipal user) =>
             {
                 var sale = await db.RetailSales.Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == id);
                 if (sale == null) return Results.NotFound();
                 if (sale.Status != RetailSale.Held) return Results.Conflict(new { message = "A paid bill cannot be removed." });
+                var (approvedBy, refused) = await RetailVoids.AllowAsync(db, users, cache, user, request.Headers[RetailApprovals.PinHeader].ToString());
+                if (refused != null) return refused;
+                await RetailVoids.RecordAsync(db, user, RetailVoid.HeldBill, sale.HoldName, 0m, sale.Total, sale.Lines.Count, null, approvedBy, saleId: sale.Id);
                 db.RetailSales.Remove(sale);
                 await db.SaveChangesAsync();
                 return Results.NoContent();
