@@ -126,6 +126,8 @@ New cloud businesses start with a **30-day free trial**; after that your plan co
 
 **Launch offer:** the first 10 businesses that sign up by themselves and start paying get every feature for **₹300 a month** for one year after the free trial (₹3,600 for a year paid at once, when the whole year is inside the offer). After that year the normal price of your plan applies. Your **Subscription** page shows the offer price and its last day. Your first payment keeps the offer price for you: once 10 businesses have paid, a business that has not paid yet moves to the normal price.
 
+**Type of business:** on the signup page choose what kind of business you have (restaurant, cafe, bakery, tea stall, grocery store and more). It sets your menus and your price. To change it later, open **Admin ▾ → Subscription > Change type of business** (owner only). The menus change at once and your bills, products and staff stay; the price of the new type applies from your next payment. Close or cancel open orders first.
+
 1. Open **Admin ▾ → Subscription** (owner and manager only; hidden on Shop PC installs). If you have the launch offer, a green line shows the offer price's last day and the normal price after it.
 2. Choose **Monthly** or **Yearly** to see the UPI QR code with your exact tier amount.
 3. Scan the QR code with any UPI app (or tap **Pay with UPI app** on a phone) and pay.
