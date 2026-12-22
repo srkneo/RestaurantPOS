@@ -23,6 +23,8 @@ namespace POSSystem.Data
                 b.Property(x => x.CostPrice).HasPrecision(12, 2);
                 b.HasIndex(x => new { x.TenantId, x.Name });
                 b.HasIndex(x => new { x.TenantId, x.ShortCode }).IsUnique().HasFilter("\"ShortCode\" IS NOT NULL");
+                // P6-04a: one product per PLU in a business.
+                b.HasIndex(x => new { x.TenantId, x.Plu }).IsUnique().HasFilter("\"Plu\" IS NOT NULL");
                 b.HasMany(x => x.Barcodes).WithOne().HasForeignKey(x => x.RetailProductId).OnDelete(DeleteBehavior.Cascade);
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
             });

@@ -3917,6 +3917,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<int>("OutletId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("Plu")
+                        .HasColumnType("integer");
+
                     b.Property<decimal?>("ReorderLevel")
                         .HasPrecision(12, 3)
                         .HasColumnType("numeric(12,3)");
@@ -3946,6 +3949,10 @@ namespace RestaurantPOS.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TenantId", "Name");
+
+                    b.HasIndex("TenantId", "Plu")
+                        .IsUnique()
+                        .HasFilter("\"Plu\" IS NOT NULL");
 
                     b.HasIndex("TenantId", "ShortCode")
                         .IsUnique()
@@ -4433,6 +4440,17 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<int>("OutletId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("ScaleLabels")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ScalePrefix")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("ScaleValue")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
 
                     b.Property<bool>("ShiftsRequired")
                         .HasColumnType("boolean");
