@@ -104,7 +104,7 @@ namespace POSSystem.Retail
                 return Results.Ok(ReturnableBill(sale, await ReturnsOf(db, sale.Id)));
             }).WithName("GetRetailBillForReturn").WithSummary("A paid grocery bill with what can still be returned");
 
-            group.MapPost("/bill/{number:int}", async (int number, int? year, RetailReturnRequest req, AppDbContext db) =>
+            group.MapPost("/bill/{number:int}", async (int number, int? year, RetailReturnRequest req, AppDbContext db, System.Security.Claims.ClaimsPrincipal user) =>
             {
                 var sale = await FindBill(db, number, year, tracked: true);
                 if (sale == null) return Results.NotFound(new { message = "No paid grocery bill has this number at this shop." });
@@ -163,6 +163,8 @@ namespace POSSystem.Retail
                         return Problem($"The customer owes only ₹{Math.Max(0m, owes):0.00} on khata now. Give the rest in cash.");
                 }
 
+                // P6-01a (Mahesh, 15 Dec 2026): the money leaves the drawer of whoever gives it back, when they have a shift open.
+                back.RetailShiftId = (await RetailShifts.OpenShiftAsync(db, user))?.Id;
                 db.RetailReturns.Add(back);
                 // RTL08b: for a khata bill the money can come off the khata instead of going back in hand.
                 if (refund == RetailReturn.Khata) RetailKhataBook.AddReturn(db, sale, back);

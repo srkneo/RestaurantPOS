@@ -34,5 +34,7 @@ namespace POSSystem.Retail
         // Set when a bill is paid on khata, so the bill and its khata line are saved together.
         public RetailSale? Sale { get; set; }
         [MaxLength(100)] public string? Note { get; set; }
+        // P6-01a (Mahesh, 15 Dec 2026): the shift a payment was taken in (cash goes into that drawer).
+        public int? RetailShiftId { get; set; }
     }
 }

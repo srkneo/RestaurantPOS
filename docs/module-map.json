@@ -327,7 +327,9 @@
       "/api/retail/returns",
       "/api/retail/khata",
       "/api/retail/reports",
-      "/api/retail/offers"
+      "/api/retail/offers",
+      "/api/retail/shifts",
+      "/api/retail/settings"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
