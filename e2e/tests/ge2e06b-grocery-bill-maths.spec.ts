@@ -341,8 +341,12 @@ test('GBIL-23 who can bill: manager and owner yes, waiter no; cashier cannot cha
   }
   const waiter = await addStaff(shop.api, 'waiter', `${shop.name} waiter`);
   const wp = await pageAs(browser, waiter.email, waiter.password);
-  await expect(wp.getByRole('navigation', { name: 'Main' })).toBeVisible();
-  await expect(wp.getByRole('link', { name: 'Grocery billing' })).toHaveCount(0);
+  // A waiter has nothing to do in a grocery-only store: no POS link (GROCUI1) and no counter, so the menu is empty.
+  const waiterCaps = wp.waitForResponse((r) => r.url().includes('/api/me/capabilities'));
+  await wp.goto('/help');
+  await waiterCaps;
+  await expect(wp.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
+  await expect(wp.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(0);
   await wp.context().close();
   const waiterApi = await apiAs(waiter.email, waiter.password);
   await expectRefused(await saleRes(waiterApi, [[shop.p.salt, 1]], { cash: 25 }), 403);

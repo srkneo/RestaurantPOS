@@ -5,7 +5,7 @@ import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
 import { ToastProvider } from './ui/ToastContext';
 import RequireRole from './components/RequireRole';
 import RequireCapability from './components/RequireCapability';
-import { CapabilityProvider, useCapabilities } from './CapabilityContext';
+import { CapabilityProvider, isGroceryOnly, useCapabilities } from './CapabilityContext';
 import { isTvApp } from './ui/tvApp';
 import POSMenu from './components/POSMenu';
 import OrderHistory from './components/OrderHistory';
@@ -76,7 +76,7 @@ export function HomeRedirect() {
     const kitchenOnly = user.roles.length === 1 && user.roles[0] === 'kitchen';
     // RTL06 (Mahesh, 15 Dec 2026): a grocery store (grocery billing on, no tables) opens the grocery counter.
     if (capabilities.loading) return null;
-    const grocery = capabilities.keys !== null && capabilities.has('retail') && !capabilities.has('tables');
+    const grocery = isGroceryOnly(capabilities);
     if (grocery && user.roles.some((r) => POS_ROLES.includes(r))) return <Navigate to="/retail/billing" replace />;
     return <Navigate to={kitchenOnly ? '/kitchen' : '/pos'} replace />;
   }
@@ -90,17 +90,20 @@ export function HomeRedirect() {
 function AppHeader() {
   const { user, logout } = useAuth();
   const t = useT();
+  const capabilities = useCapabilities();
   // FIX11: Licence is in the Admin menu only on a shop PC (the hook runs before the early return below).
   const licenceRequired = useLicenceRequired();
   if (!user) return null;
   const can = (roles) => roles.some((r) => user.roles.includes(r));
   const mainRole = ROLE_ORDER.find((r) => user.roles.includes(r));
+  // GROCUI1 (22 Dec 2026): a grocery-only store does not show the restaurant POS or Menu links.
+  const groceryOnly = isGroceryOnly(capabilities);
   return (
     <>
     <header className="pos-header">
       <StoreBrand />
       <nav className="pos-nav" aria-label="Main">
-        {can(CAPTAIN_ROLES) && <NavLink to="/pos"><Icon name="cash-register" className="me-1" />{t('nav.pos')}</NavLink>}
+        {!groceryOnly && can(CAPTAIN_ROLES) && <NavLink to="/pos"><Icon name="cash-register" className="me-1" />{t('nav.pos')}</NavLink>}
         {/* TBL1 (Mahesh, 13 Dec 2026): Table view, only for a business with tables (NavGroup leaves it out otherwise). */}
         <NavGroup label={t('nav.tableView')} icon="chair" items={[navItem('/tables', can, t)].filter(Boolean)} />
         {/* RTL04 (Mahesh, 15 Dec 2026): the grocery counter, only for a shop with grocery billing switched on. */}
@@ -120,7 +123,7 @@ function AppHeader() {
           navItem('/tokens', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.menu')} icon="book-open" items={[
-          can(MENU_ROLES) && { to: '/admin/menu', label: t('nav.menu') },
+          !groceryOnly && can(MENU_ROLES) && { to: '/admin/menu', label: t('nav.menu') },
           navItem('/stock', can, t),
           navItem('/admin/tables', can, t),
           navItem('/admin/offers', can, t),
