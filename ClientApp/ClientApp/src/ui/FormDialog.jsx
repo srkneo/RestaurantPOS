@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useT } from '../i18n/I18nContext';
 import DialogHeader from './DialogHeader';
+import { focusBack } from './focusBack';
 import '../components/posKeys.css';
 
 // Dialog with a form: fields as children, Save and Cancel buttons. Escape cancels.
@@ -9,14 +10,21 @@ import '../components/posKeys.css';
 // KEY1b (Mahesh, 11 Dec): the form takes the keyboard focus when it opens (unless a field already has it), Tab moves
 // between its fields, and Enter outside a field presses the main button (inside a field the browser already does that;
 // a button keeps its own Enter, a text area takes a new line). A switched-off main button ignores Enter too.
+const FIRST_BOX = ['input:not([type="checkbox"]):not([type="radio"]):not([type="file"])', 'select', 'textarea'].map((s) => `${s}:not([disabled]):not([readonly])`).join(', ');
+
 export default function FormDialog({ open, title, submitLabel, busy = false, error, onCancel, onSubmit, children, size = 'normal', hideCancel = false, submitDisabled = false }) {
   const t = useT();
   const formRef = useRef(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const form = formRef.current;
-    if (form && !form.contains(document.activeElement)) form.focus();
+    if (!form) return undefined;
+    // KEY3 (22 Dec 2026): the cursor starts in the first box, so typing can begin at once, and goes back to the button that
+    // opened the window when it closes.
+    const back = focusBack();
+    if (!form.contains(document.activeElement)) (form.querySelector(FIRST_BOX) ?? form).focus();
+    return back;
   }, [open]);
 
   useEffect(() => {

@@ -297,3 +297,12 @@ form.pos-card, details.pos-card { padding: 24px; }
   }
   .pos-cards-table td.pos-cards-actions-cell::before { display: none; }
 }
+
+/* KEY3 (22 Dec 2026): Go to a page (Ctrl+K). */
+main:focus { outline: none; }
+.pos-goto { width: min(34rem, 100%); }
+.pos-goto-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.pos-goto-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; padding: 0.25rem 0.75rem; border-radius: 0.5rem; cursor: pointer; }
+.pos-goto-list li.active { background: var(--pos-accent); color: #fff; }
+.pos-goto-list small { color: var(--pos-muted); }
+.pos-goto-list li.active small { color: inherit; }

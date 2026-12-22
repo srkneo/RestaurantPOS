@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useT } from '../i18n/I18nContext';
 import DialogHeader from './DialogHeader';
+import { focusBack } from './focusBack';
 
 // Ask before delete, void or cancel. Escape or a click outside cancels.
 export default function ConfirmDialog({ open, title, message, confirmLabel, danger = false, onConfirm, onCancel }) {
@@ -9,7 +10,13 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, dang
 
   useEffect(() => {
     if (!open) return undefined;
+    const back = focusBack();
     cancelRef.current?.focus();
+    return back;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') onCancel?.();
     };

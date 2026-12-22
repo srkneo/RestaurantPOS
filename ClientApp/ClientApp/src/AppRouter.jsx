@@ -161,6 +161,7 @@ function AppHeader() {
       <div className="pos-user">
         {mainRole && <span className="pos-role" title={user.email}>{t(`role.${mainRole}`)}</span>}
         <NavLink to="/about" className="btn btn-outline-secondary btn-sm px-2" title={t('about.title')} aria-label={t('about.title')}><Icon name="circle-question" /></NavLink>
+        <button type="button" className="btn btn-outline-secondary btn-sm px-2" title={t('pageKeys.gotoButton')} aria-label={t('pageKeys.gotoButton')} onClick={() => window.dispatchEvent(new Event('pos-goto'))}><Icon name="magnifying-glass" /></button>
         <LanguageSwitch />
         <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={logout}><Icon name="right-from-bracket" className="me-1" />{t('nav.signOut')}</button>
       </div>

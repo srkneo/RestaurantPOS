@@ -77,6 +77,23 @@ In the WhatsApp number, void and reprint PIN boxes **Enter** presses their own b
 
 A key opens only a page that your role and your business's features allow; otherwise nothing happens.
 
+## Every page (no mouse needed)
+
+| Key | Does |
+|---|---|
+| **Ctrl+K** | **Go to**: type a part of a page's name (`stock`, `khata`, `expenses`), **Up** / **Down** mark one, **Enter** opens it. The list has only the pages in your menu, and *Sign out* |
+| **Alt+M** | the menu on top. **Left** / **Right** move between the headings, **Down** opens one and moves in it, **Enter** opens the page, **Esc** closes it |
+| **Alt+N** | the main button of the page: *Add product*, *Add staff*, *New order*; on a page with the form on it, the first box |
+| **/** | the search box of the page |
+| **Ctrl+S** | Save of the open window or form (never the browser's *Save page*) |
+| **Up** / **Down** | in a list: the same button in the next or last row (Edit, Edit, Edit) |
+| **Tab** / **Shift+Tab**, **Enter** or **Space** | next / previous button or box; press it. The one you are on has a green outline |
+| **Esc** | close the window or list; the cursor goes back to where it was |
+| **F1** or **?** | the list of keys of this page |
+
+On the POS and the kitchen screen **Ctrl+K** and **Alt+M** work too; the other keys there are their own (above). The Windows
+apps have the same keys.
+
 ## Show shortcut hints
 
 Buttons on the POS show their key in small text (for example *Place order F8*). Turn this on or off for each device with **Show shortcut hints on this device** in the F1 window: it is on by default on a PC with a mouse and off on phones and tablets.
@@ -93,3 +110,4 @@ The same list is in the app under **? → Help → Keyboard shortcuts**, in Engl
 | **+ / -** quantity · **Delete** remove · **N** note | **Enter** record payment | **Alt+R** Reports |
 | **F8** place order · **F9** order + print bill | **P** print · **W** WhatsApp | **Esc** close any window |
 | **F10** bill · **F1** help | **Esc** close | **Enter** main button |
+| **Ctrl+K** go to a page | **Ctrl+S** save | **Alt+N** add new · **Alt+M** menu |

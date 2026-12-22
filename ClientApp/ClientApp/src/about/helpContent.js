@@ -52,6 +52,7 @@ export const HELP = {
       'Bill window: C Cash, U UPI, digits fill Cash received, Enter Record payment, P Print, W WhatsApp, D discount (before the bill is made), Esc closes.',
       'Orders: arrow keys move between orders, Enter or B opens the bill, H marks Food delivered / Handed over.',
       'Anywhere: Alt+P POS, Alt+O Orders, Alt+K Kitchen screen, Alt+R Reports (only the pages you can open). On a laptop the F-keys may need Fn; Ctrl+Enter, Ctrl+Shift+Enter and Ctrl+B do the same as F8, F9 and F10.',
+      'Every page: Ctrl+K opens Go to (type a page name, Enter), Alt+M the menu, Alt+N the Add button, / the search box, Ctrl+S saves, arrows move in a list, Esc closes, F1 shows the keys.',
     ] },
   ],
   gu: [
@@ -106,6 +107,7 @@ export const HELP = {
       'બિલ વિન્ડો: C રોકડ, U UPI, આંકડા લખો તો મળેલી રોકડમાં જાય, Enter ચુકવણી નોંધે, P છાપો, W WhatsApp, D ડિસ્કાઉન્ટ (બિલ બને તે પહેલાં), Esc બંધ.',
       'ઓર્ડર પેજ: તીરથી ઓર્ડર બદલો, Enter અથવા B બિલ ખોલે, H પીરસ્યું / સોંપ્યું.',
       'ગમે ત્યાં: Alt+P POS, Alt+O ઓર્ડર, Alt+K રસોડાની સ્ક્રીન, Alt+R રિપોર્ટ (ફક્ત તમે ખોલી શકો તે પેજ). લેપટોપ પર F-કી માટે Fn દબાવવું પડે; Ctrl+Enter, Ctrl+Shift+Enter અને Ctrl+B એ F8, F9 અને F10 જેવું જ કામ કરે.',
+      'દરેક પેજ પર: Ctrl+K થી પેજ પર જાઓ (નામ લખો, Enter), Alt+M મેનુ, Alt+N ઉમેરો બટન, / શોધવાનું ખાનું, Ctrl+S સેવ, તીરથી યાદીમાં ફરો, Esc બંધ, F1 કીની યાદી.',
     ] },
   ],
   hi: [
@@ -161,6 +163,7 @@ export const HELP = {
       'बिल विंडो: C नकद, U UPI, अंक लिखें तो मिली नकद में जाएँ, Enter भुगतान दर्ज करे, P छापें, W WhatsApp, D छूट (बिल बनने से पहले), Esc बंद।',
       'ऑर्डर पेज: तीर से ऑर्डर बदलें, Enter या B बिल खोले, H परोसा / सौंपा।',
       'कहीं भी: Alt+P POS, Alt+O ऑर्डर, Alt+K किचन स्क्रीन, Alt+R रिपोर्ट (सिर्फ़ वे पेज जो आप खोल सकते हैं)। लैपटॉप पर F-कुंजी के लिए Fn दबाना पड़ सकता है; Ctrl+Enter, Ctrl+Shift+Enter और Ctrl+B वही करते हैं जो F8, F9 और F10।',
+      'हर पेज पर: Ctrl+K से पेज पर जाएँ (नाम लिखें, Enter), Alt+M मेनू, Alt+N जोड़ें बटन, / खोज बॉक्स, Ctrl+S सेव, तीर से सूची में चलें, Esc बंद, F1 कुंजियों की सूची।',
     ] },
   ],
 };
