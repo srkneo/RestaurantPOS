@@ -308,30 +308,28 @@ test('GTYP-14 the pricing page full plan names grocery stores, in English, Gujar
   }
 });
 
-test('GTYP-15 self-signup cannot make a grocery store (neg)', async ({ page }) => {
-  // The sign-up form has no outlet type to choose.
+test('GTYP-15 a self-signup can choose a grocery store (SIGN2), an unknown type is refused (neg)', async ({ page }) => {
   await page.goto('/signup');
   await expect(page.getByLabel('Business name')).toBeVisible();
-  await expect(page.getByLabel(/outlet type/i)).toHaveCount(0);
-  await expect(page.getByText(GROCERY)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Grocery store or supermarket', exact: true })).toBeVisible();
 
-  // API: an outletType sent with the sign-up is ignored; the new business is a restaurant.
   const id = uid();
   const email = `ge2e-typ-signup-${id}@e2e.local`;
+  const signup = { restaurantName: `GE2E Typ Signup ${id}`, ownerName: 'Kiran Patel', ownerEmail: email, ownerPhone: `8${String(Date.now()).slice(-9)}`, ownerPassword: OWNER_PASSWORD };
   const anon = await request.newContext({ baseURL: BASE_URL });
   try {
-    await ok(await anon.post('/api/signup', {
-      data: { restaurantName: `GE2E Typ Signup ${id}`, ownerName: 'Kiran Patel', ownerEmail: email, ownerPhone: '9825012345', ownerPassword: OWNER_PASSWORD, outletType: 'grocery' },
-    }));
+    expect((await anon.post('/api/signup', { data: { ...signup, outletType: 'custom' } })).status()).toBe(400);
+    await ok(await anon.post('/api/signup', { data: { ...signup, outletType: 'grocery' } }));
   } finally {
     await anon.dispose();
   }
   const owner = await apiAs(email, OWNER_PASSWORD);
   try {
-    expect((await ok(await owner.get('/api/admin/settings/outlet-type'))).outletType).toBe('restaurant');
+    expect((await ok(await owner.get('/api/admin/settings/outlet-type'))).outletType).toBe('grocery');
     const caps: string[] = (await ok(await owner.get('/api/me/capabilities'))).capabilities;
-    expect(caps).not.toContain('retail');
-    await expectRefused(await owner.get('/api/retail/products'), 403);
+    expect(caps).toContain('retail');
+    expect(caps).not.toContain('tables');
+    await ok(await owner.get('/api/retail/products'));
   } finally {
     await owner.dispose();
   }
