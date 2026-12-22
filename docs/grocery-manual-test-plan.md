@@ -2019,6 +2019,33 @@ As manager: open with 300, bill Salt x 4 cash 100, return 1 Salt for cash, bill 
 - A cashier can't see other cashiers' shifts or reports ("You can see only your own shifts.").
 - Close a shift that is already closed: "This shift is already closed."
 
+## 14b. Manager PIN for taking things off (GVOD)
+
+Role: Cashier unless said. A manager with PIN 1234 exists (**Staff**). Route /retail/billing and /retail/shifts.
+
+**GVOD-01 Rule on: a cashier needs the PIN to take an item off**
+1. As owner on **Shifts** tick **A cashier needs a manager PIN to take an item off, clear a bill or remove a held bill**. Expected toast "Cashiers now need a manager PIN to take things off a bill."
+2. As the cashier scan Salt 1 kg and Butter 100 g. Press **×** on Butter. Expected window "Manager PIN to take off Butter 100 g".
+3. Type 9999, press **Allow**. Expected: "Wrong manager PIN."; Butter stays on the bill.
+4. Type 1234 and reason "Customer changed mind", **Allow**. Expected: toast "Done. Allowed by <manager name>."; Butter is gone, Salt stays.
+
+**GVOD-02 Clear bill and held bills**
+1. Scan Salt, press **Clear bill**. Expected window "Manager PIN to clear this bill"; 1234 clears it.
+2. Hold a bill as "Aunty". Open **Held bills**, press **Delete**. Expected window "Manager PIN to remove held bill Aunty" (no reason box); 1234 gives "Held bill removed."
+
+**GVOD-03 Rule off, and managers**
+1. With the rule off, a cashier's **×** takes the item off at once; nothing shows in the report list.
+2. With the rule on, a manager signed in at the counter takes an item off with no window; the report list shows it with the manager as **Allowed by**.
+
+**GVOD-04 Reports**
+As owner open **Grocery reports** for today. Expected: **By cashier** has one row per cashier with bills, billed amount, discounts, returns and **Taken off** like "1 · ₹56.00"; **Taken off at the counter** lists each removal with time, cashier, "Butter 100 g × 1", amount, allowed by and reason. Bills from before this change show as "Not known (older bills)".
+
+**GVOD-05 Negatives**
+- Five wrong PINs in a row: the sixth try, even with 1234, says "Too many wrong PINs. Wait 15 minutes and try again." (every counter of the business).
+- PIN of 3 digits or with letters: "Type the 4 to 6 digit PIN." and nothing is sent.
+- A cashier doesn't see the tick box and can't open the removal list or the by-cashier report (403).
+- Lowering a quantity from 3 to 2 asks no PIN.
+
 ---
 
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
@@ -2049,6 +2076,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GLBL-02, GLBL-09 a printed shelf label scans at the counter
 - [ ] GOFR-12 Buy 2 get 1 free; GOFR-14 offer comes off before the bill discount (₹177)
 - [ ] GSHF-01 open a shift, bill, close with a matching count; GSHF-03 a short drawer needs a note
+- [ ] GVOD-01 rule on: a wrong PIN keeps the item, 1234 takes it off and the report shows who allowed it
 - [ ] GBIL-24, GPRD-21 Other Kirana sees none of Test Kirana's products or bills
 - [ ] GCTR-31 counter works on a phone
 
