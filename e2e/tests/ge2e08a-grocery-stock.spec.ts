@@ -118,8 +118,8 @@ const SALT_MOVES = [['Sale', '-3', ''], ['Supplier bill', '+50', '']];
 test('GSTK-01 stock list after the first supplier bill', async ({ page }) => {
   const shop = await afterGpur01();
   await signIn(page, shop.email, OWNER_PASSWORD);
-  const nav = page.getByRole('navigation', { name: 'Main' }); // Menu & stock ▾ → Grocery stock
-  await nav.getByRole('button', { name: 'Menu & stock' }).click();
+  const nav = page.getByRole('navigation', { name: 'Main' }); // Products & stock ▾ → Grocery stock
+  await nav.getByRole('button', { name: 'Products & stock' }).click();
   await nav.getByRole('link', { name: 'Grocery stock' }).click();
   await expect(page).toHaveURL(/\/retail\/stock$/);
   await expect(page.getByRole('heading', { name: 'Grocery stock' })).toBeVisible();

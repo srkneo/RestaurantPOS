@@ -4,7 +4,7 @@ import { apiAs, expectRefused } from './support/biz';
 import { groceryShop, sell, stockOf, staffOf, type Bill, type Shop } from './support/grocery';
 
 // GE2E10 (Mahesh, 15 Dec 2026): grocery test plan section 10 (GRET-01 to GRET-21).
-// Returns: Menu & stock > Returns (/retail/returns), owner and manager only (RTL08a server, RTL08b khata, RTL08c screen).
+// Returns: Products & stock > Returns (/retail/returns), owner and manager only (RTL08a server, RTL08b khata, RTL08c screen).
 // The plan's bills R1 to R6 are made through the API in a fresh shop per test; lines keep the plan's order (position 1, 2, 3).
 
 type BillKey = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6';
@@ -206,7 +206,7 @@ test('GRET-19 a manager can take a return', async ({ page }) => {
   const sale = await sell(shop.api, [[shop.p.butter, 1]]);
   const manager = await staffOf(shop, 'manager');
   await signIn(page, manager.email, manager.password);
-  await mainNav(page).getByRole('button', { name: 'Menu & stock', exact: true }).click();
+  await mainNav(page).getByRole('button', { name: 'Products & stock', exact: true }).click();
   await mainNav(page).getByRole('link', { name: 'Returns', exact: true }).click();
   await found(page, sale.number);
   await fillReturn(page, { 'Butter 100 g': '1' }, 'Damaged');
@@ -222,7 +222,7 @@ test('GRET-20 a cashier cannot take returns (neg)', async ({ page }) => {
   const cashier = await staffOf(shop, 'cashier');
   await signIn(page, cashier.email, cashier.password);
   await expect(mainNav(page)).toBeVisible();
-  const group = mainNav(page).getByRole('button', { name: 'Menu & stock', exact: true });
+  const group = mainNav(page).getByRole('button', { name: 'Products & stock', exact: true });
   if (await group.count()) await group.click();
   await expect(mainNav(page).getByRole('link', { name: 'Returns', exact: true })).toHaveCount(0);
   await page.goto('/retail/returns');

@@ -172,22 +172,22 @@ test('GCTR-08 a name search with one match adds it at once, ignoring capitals', 
   await counter(page);
   await scan(page, 'RICE');
   await expectLine(page, shop.p.rice, '1', 420);
-  await expect(page.getByRole('group', { name: 'Which product?' })).toHaveCount(0);
+  await expect(page.getByRole('listbox', { name: 'Which product?' })).toHaveCount(0);
 });
 
 test('GCTR-09 a name search with several matches asks which product', async ({ page }) => {
   await counter(page);
   await scan(page, '1 kg');
-  const pick = page.getByRole('group', { name: 'Which product?' });
+  const pick = page.getByRole('listbox', { name: 'Which product?' });
   await expect(pick).toBeVisible();
-  await expect(pick.getByRole('button', { name: 'Salt 1 kg · ₹25.00', exact: true })).toBeVisible();
-  await expect(pick.getByRole('button', { name: 'Detergent 1 kg · ₹130.00', exact: true })).toBeVisible();
+  await expect(pick.getByRole('option', { name: 'Salt 1 kg · ₹25.00', exact: true })).toBeVisible();
+  await expect(pick.getByRole('option', { name: 'Detergent 1 kg · ₹130.00', exact: true })).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
-  await pick.getByRole('button', { name: 'Detergent 1 kg · ₹130.00', exact: true }).click();
+  await pick.getByRole('option', { name: 'Detergent 1 kg · ₹130.00', exact: true }).click();
   await expectLine(page, shop.p.detergent, '1', 130);
   await expect(pick).toHaveCount(0);
   await scan(page, '2*1 kg');
-  await pick.getByRole('button', { name: 'Salt 1 kg · ₹25.00', exact: true }).click();
+  await pick.getByRole('option', { name: 'Salt 1 kg · ₹25.00', exact: true }).click();
   await expectLine(page, shop.p.salt, '2', 50);
   await expect(total(page)).toHaveText(rs(180));
 });

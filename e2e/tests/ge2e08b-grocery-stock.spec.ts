@@ -227,7 +227,7 @@ test('GSTK-20 a cashier cannot see or change stock (neg)', async ({ page }) => {
   const cashier = await cashierOf(shop);
   await signIn(page, cashier.email, cashier.password);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  const group = nav.getByRole('button', { name: 'Menu & stock' });
+  const group = nav.getByRole('button', { name: 'Products & stock' });
   if (await group.count()) await group.click();
   await expect(nav.getByRole('link', { name: 'Grocery stock' })).toHaveCount(0);
   await page.goto('/retail/stock');

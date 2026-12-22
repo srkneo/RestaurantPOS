@@ -333,7 +333,10 @@ test('GRPT-15 role access (neg)', async ({ browser }) => {
   const mgr = await (await browser.newContext()).newPage();
   await signIn(mgr, manager.email, manager.password);
   // The menu shows once the features are loaded, so wait for it.
-  await mgr.getByRole('button', { name: 'Reports' }).click();
+  // With one report page the menu shows it as a plain link.
+  const reports = mgr.getByRole('button', { name: 'Reports', exact: true });
+  await expect(reports.or(mgr.getByRole('link', { name: 'Grocery reports' })).first()).toBeVisible();
+  if (await reports.count()) await reports.click();
   await mgr.getByRole('link', { name: 'Grocery reports' }).click();
   await expect(mgr.getByRole('heading', { name: 'Grocery reports' })).toBeVisible();
   for (const name of ['Sales', 'Money in', 'GST', 'Stock value now']) await expect(region(mgr, name)).toBeVisible();

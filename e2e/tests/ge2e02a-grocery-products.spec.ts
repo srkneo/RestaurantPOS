@@ -3,7 +3,7 @@ import { ok, signIn, OWNER_PASSWORD } from './support/pos';
 import { groceryShop, changeProduct, scan, qtyOf, VALID_FREE, type Product, type Shop } from './support/grocery';
 
 // GE2E02 (Mahesh, 15 Dec 2026): grocery test plan section 2 (GPRD-01 to GPRD-13; GPRD-14 to GPRD-26 in ge2e02b).
-// Screen: Menu & stock > Grocery products (/retail/products, RTL02 + RTL05c). Server rules: RTL01.
+// Screen: Products & stock > Grocery products (/retail/products, RTL02 + RTL05c). Server rules: RTL01.
 
 type Form = { name?: string; local?: string; short?: string; hsn?: string; gst?: string; mrp?: string | number; price?: string | number;
   cost?: string | number; unit?: string; codes?: string; onSale?: boolean };
@@ -17,9 +17,9 @@ async function openProducts(page: Page, email: string, password = OWNER_PASSWORD
   await page.goto('/retail/products');
   await expect(page.getByRole('heading', { name: 'Grocery products', level: 1 })).toBeVisible({ timeout: 10_000 });
 }
-// Menu & stock > Grocery products.
+// Products & stock > Grocery products.
 async function viaMenu(page: Page) {
-  await page.getByRole('button', { name: 'Menu & stock' }).click();
+  await page.getByRole('button', { name: 'Products & stock' }).click();
   await page.getByRole('link', { name: 'Grocery products', exact: true }).click();
   await expect(page).toHaveURL(/\/retail\/products$/);
 }

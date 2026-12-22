@@ -212,10 +212,9 @@ test('GTYP-09 pay later (Dues) and advance orders start off for a grocery store 
   expect(await menuEntries(page)).not.toContain('Dues');
   await page.goto('/dues');
   await expect(page.getByText(OFF)).toBeVisible();
-  // Orders page: no Orders / Advance orders switch.
+  // GROCUI6: a grocery store has no food orders page; its address opens the counter.
   await page.goto('/orders');
-  await expect(page.getByRole('heading', { name: 'Orders', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Advance orders', exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/retail\/billing$/);
 });
 
 test('GTYP-10 no outlet type turns on pay later or advance orders', { tag: '@grocery-smoke' }, async () => {

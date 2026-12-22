@@ -65,7 +65,7 @@ async function refused(res: APIResponse, status: number, message?: string) {
   if (message !== undefined) expect(await errorOf(res)).toBe(message);
 }
 
-// Menu & stock > Grocery products > Add product, as the shop owner. Returns the scan box.
+// Products & stock > Grocery products > Add product, as the shop owner. Returns the scan box.
 async function openAdd(page: Page, shop: Shop) {
   await signIn(page, shop.email, OWNER_PASSWORD);
   await page.goto('/retail/products');

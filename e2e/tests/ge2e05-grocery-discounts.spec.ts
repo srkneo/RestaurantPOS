@@ -6,7 +6,7 @@ import {
 } from './support/grocery';
 
 // GE2E05 (Mahesh, 15 Dec 2026): grocery test plan section 5 (GDSC-01 to GDSC-13).
-// Screen: Menu & stock > Grocery discounts (/retail/discounts, RTL05a) and the Shop discount picker on the counter (RTL04b).
+// Screen: Products & stock > Grocery discounts (/retail/discounts, RTL05a) and the Shop discount picker on the counter (RTL04b).
 // Discounts of this section: Senior citizen 5% (largest ₹50), Damaged pack 10% (no limit), Regular customer 7.5% (largest ₹20).
 
 const SALT = '8901000000019';
@@ -55,8 +55,8 @@ const panel = (page: Page, label: string) =>
 test('GDSC-01 the discount list starts empty with its hint and Add discount', async ({ page }) => {
   const shop = await dscShop(true);
   await signIn(page, shop.email, OWNER_PASSWORD);
-  // Menu & stock > Grocery discounts.
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Menu & stock' }).click();
+  // Products & stock > Grocery discounts.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Products & stock' }).click();
   await page.getByRole('link', { name: 'Grocery discounts' }).click();
   await expect(page).toHaveURL(/\/retail\/discounts$/);
   await expect(page.getByRole('heading', { name: 'Grocery discounts' })).toBeVisible();
@@ -198,7 +198,7 @@ test('GDSC-08 managers manage discounts; cashiers, other shops and non-grocery s
 
   // 2: the cashier has no menu item, and the address does not open the screen.
   const csh = await pageAs(browser, cashier.email, cashier.password);
-  const menu = csh.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Menu & stock' });
+  const menu = csh.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Products & stock' });
   if (await menu.count()) await menu.click();
   await expect(csh.getByRole('link', { name: 'Grocery discounts' })).toHaveCount(0);
   await csh.goto('/retail/discounts');
@@ -271,8 +271,9 @@ test('GDSC-11 the cashier can only pick, never type, a discount', { tag: '@groce
   await expect(picker(page).locator('option')).toHaveText(['No discount', 'Senior citizen (5% off)', 'Regular customer (7.5% off)', 'Damaged pack (10% off)']);
   // The only text box on the counter is the scan box; the payment window has only Cash and UPI.
   // GAP01b: the counter has two text boxes, the scan box and the held bill's name.
-  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(2);
-  await expect(page.getByRole('main').getByRole('textbox', { name: 'Scan barcode or type code or name' })).toHaveCount(1);
+  // GROCUI5: the scan box opens a list of matching products, so for a screen reader it is a combobox.
+  await expect(page.getByRole('main').getByRole('textbox')).toHaveCount(1);
+  await expect(page.getByRole('main').getByRole('combobox', { name: 'Scan barcode or type code or name' })).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('textbox', { name: 'Name for held bill (optional)' })).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('textbox', { name: /discount|%|amount/i })).toHaveCount(0);
   await page.getByRole('button', { name: 'Take payment' }).click();
