@@ -51,3 +51,9 @@ export function CapabilityProvider({ children }) {
 }
 
 export const useCapabilities = () => useContext(CapabilityContext);
+
+// GROCUI1 (22 Dec 2026): a store that only sells groceries. Every food type has tables or menu stock ('stock'), so a bakery,
+// dairy or cloud kitchen with grocery billing added keeps its POS and Menu. Features not loaded (keys null) = not grocery-only.
+export function isGroceryOnly({ keys, has }) {
+  return keys !== null && has('retail') && !has('tables') && !has('stock');
+}

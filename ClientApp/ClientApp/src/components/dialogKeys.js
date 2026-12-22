@@ -59,12 +59,16 @@ const NAV_KEYS = [
   { code: 'KeyR', to: '/admin/reports', roles: ['manager', 'admin'] },
 ];
 
-export function navKeyTarget(e, roles, has) {
+// GROCUI1: in a grocery-only store Alt+P opens the grocery counter (cashier, manager, owner), not the restaurant POS.
+const COUNTER_ROLES = ['cashier', 'manager', 'admin'];
+
+export function navKeyTarget(e, roles, has, groceryOnly = false) {
   if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null;
   const letter = /^Key([A-Z])$/.exec(e.code ?? '')?.[1] ?? String(e.key ?? '').toUpperCase();
   const entry = NAV_KEYS.find((n) => n.code === `Key${letter}`);
   if (!entry) return null;
   if (!entry.roles.some((r) => (roles ?? []).includes(r))) return null;
   if (entry.capability && !has(entry.capability)) return null;
+  if (groceryOnly && entry.to === '/pos') return COUNTER_ROLES.some((r) => roles.includes(r)) ? '/retail/billing' : null;
   return entry.to;
 }
