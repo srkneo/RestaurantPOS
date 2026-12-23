@@ -107,6 +107,8 @@ export const MODULES = [
       // P6-05b: the owner's price rules by product, category or brand.
       { path: '/retail/price-rules', roles: MENU_ROLES, label: 'nav.retailPriceRules', load: () => import('../retail/RetailPriceRulesPage') },
       { path: '/retail/shifts', roles: POS_ROLES, label: 'nav.retailShifts', load: () => import('../retail/RetailShiftsPage') },
+      // P7-02b: stock take with a handheld scanner; cashiers count, the owner or manager posts.
+      { path: '/retail/stock-take', roles: POS_ROLES, label: 'nav.retailStockTake', load: () => import('../retail/RetailStockTakePage') },
       // P6-03b: the customer screen, opened from the counter in a second window (no menu, header or footer).
       { path: '/retail/display', roles: POS_ROLES, label: 'nav.retailDisplay', load: () => import('../retail/RetailCustomerDisplay') },
     ],
