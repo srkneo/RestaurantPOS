@@ -1077,8 +1077,8 @@ Expected: each refused in the dialog's alert, dialog stays open, stock and moves
 
 **GSTK-10 Take damaged goods out with a reason**
 Pre: after GPUR-01 (Detergent 10 Pack); Sugar loose at 11.250 Kg (GSTK-08).
-1. Press **Damage** on Detergent 1 kg. Dialog **Damage of Detergent 1 kg**, boxes **Damaged quantity (Pack)** and **Reason** with hint "For example expired or broken pack."
-2. Type 2, Reason "Broken pack", **Save**.
+1. Press **Damage** on Detergent 1 kg. Dialog **Damage of Detergent 1 kg**, boxes **Damaged quantity (Pack)** and **Reason** with hint "For example expired or broken pack.", and **Kind of loss** (P7-03b) showing Other until a reason is typed.
+2. Type 2, Reason "Broken pack" (Kind of loss turns to Damaged), **Save**.
 3. Press **Damage** on Sugar loose, type 0.25, Reason "Wet bag", **Save**.
 4. Open **Moves** of Detergent 1 kg.
 Expected: 2. Toast "Detergent 1 kg: 2 Pack taken out as damaged."; row "8 Pack", ₹880.00. 3. Toast "Sugar loose: 0.250 Kg taken out as damaged."; row "11.000 Kg". 4. Newest move "Damage", "-2" in red, **Note** "Broken pack".
@@ -2222,6 +2222,31 @@ products nobody counted to 0** ticked: Salt 0, Rice 5, Butter 24.
 - After **Cancel stock take**, scanning: "Stock take 1 was cancelled. Start a new one to count again."; stock unchanged.
 - A cashier gets 403 on start, post, cancel and the list; Other Kirana gets 404 on Test Kirana's take.
 
+## 14i. Wastage (GWST)
+
+Role: Owner and Manager; Cashier for the negatives. Routes /retail/wastage and /retail/stock. Test Kirana after GPUR-01
+(Salt 50 at cost 20, Butter 24 at 48, Detergent 10 at 110, Rice 5 at 380).
+
+**GWST-01 Write off by barcode and see it by kind**
+On **Wastage**: "Nothing was written off on these days." **Write off goods**, type DET1, **Find**: Detergent 1 kg. Type 2
+and Reason "Leaking": Kind of loss turns to Damaged. **Save**: "Detergent 1 kg: 2 Pack written off (Damaged)."; stock 8.
+On **Grocery stock**, **Damage** Butter 3, pick Kind of loss Expired, leave Reason empty, **Save**. Back on Wastage:
+"Written off at cost: ₹364.00, entries: 2"; Damaged ₹220.00 (60%), Expired ₹144.00 (40%); each row shows the kind,
+reason and who. Pick **Expired** and **Show**: ₹144.00, 1 entry. **Download CSV** opens in Excel with a Total row.
+
+**GWST-02 Cost of the day**
+Write off 1 Rice as Lost or stolen (value ₹380.00). Change Rice's cost price to 400 on Grocery products. Wastage still
+shows ₹380.00. Rice's **Moves** show the damage of -1.
+
+**GWST-03 Negatives**
+- Kind of loss Other with no reason: "Say why, for example expired or broken pack." (the server says "Say what happened
+  when the reason is Other."); nothing saved.
+- **Write off goods** with no product found: "Find the product first."; an unknown code: "No product has this barcode or
+  short code."; 1.5 Pack: "Pieces and packs are counted in whole numbers."
+- To before From: "The end date is before the start date."; more than 92 days: "Pick at most 92 days."
+- The API refuses an unknown kind: "Pick a reason: expired, damaged, lost, own use or other."
+- A cashier has no Wastage menu and gets 403 on /api/retail/wastage and on a damage; the manager can do it all.
+
 ## 14f2. Import own products from Excel or CSV (GIMP)
 
 Role: Owner, then Cashier. Route /retail/products.
@@ -2268,6 +2293,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GPUR-01 supplier bill brings stock in and sets the cost price; GPUR-15 same bill twice is refused
 - [ ] GPO-01 an order from low stock opens in WhatsApp; GPO-02 two deliveries bring stock in and close the order
 - [ ] GTK-01 a handheld scanner counts without touching the screen and posting sets the stock; GTK-02 cashier counts blind
+- [ ] GWST-01 write off by barcode, the kind follows the reason, totals by kind match; GWST-02 value stays at the day's cost
 - [ ] GRET-04 part return brings stock back; GRET-06 nothing comes back twice; GRET-12 UPI refund up to the UPI paid
 - [ ] GKHT-08 rest of a bill on khata; GKHT-09 credit limit refusal; GKHT-13 khata payment in cash
 - [ ] GRPT-03 to GRPT-06 the day's sales, money in, GST by HSN and the CSV match the bills

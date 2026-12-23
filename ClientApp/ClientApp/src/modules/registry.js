@@ -96,6 +96,8 @@ export const MODULES = [
       { path: '/retail/billing', roles: POS_ROLES, label: 'nav.retailBilling', load: () => import('../retail/RetailBillingPage') },
       { path: '/retail/discounts', roles: MENU_ROLES, label: 'nav.retailDiscounts', load: () => import('../retail/RetailDiscountsPage') },
       { path: '/retail/stock', roles: MENU_ROLES, label: 'nav.retailStock', load: () => import('../retail/RetailStockPage') },
+      // P7-03b: wastage, the goods written off by reason with their value at cost.
+      { path: '/retail/wastage', roles: MENU_ROLES, label: 'nav.retailWastage', load: () => import('../retail/RetailWastagePage') },
       { path: '/retail/purchases', roles: MENU_ROLES, label: 'nav.retailPurchases', load: () => import('../retail/RetailPurchasesPage') },
       // P7-01b: purchase orders, shared with the supplier and received as supplier bills.
       { path: '/retail/purchase-orders', roles: MENU_ROLES, label: 'nav.retailPurchaseOrders', load: () => import('../retail/RetailPurchaseOrdersPage') },
