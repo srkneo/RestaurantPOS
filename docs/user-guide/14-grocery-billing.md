@@ -340,3 +340,19 @@ To check many prices at once, use the **Price sheet for Excel**:
 
 Every row is checked first. If one row is wrong, nothing is changed and the screen lists the rows to fix, for example
 "Row 3: The selling price cannot be more than the MRP." Only owners and managers see this panel.
+
+## Import your own product list from Excel or CSV
+
+Do you have a product list already, for example from the software you used before? On **Grocery products**, open **Import
+products from Excel or CSV**:
+1. **Download a sample file** shows the columns: Name, Local name, Barcode, Short code, Category, Brand, Unit, HSN, GST %,
+   MRP, Selling price, Cost price, Stock, On sale. Only the name and one price are needed; the order does not matter, and
+   common other names work too (Item name, EAN code, UOM, Sale rate, Closing stock).
+2. Save your list as an **Excel workbook (.xlsx)** and press **Choose Excel or CSV file**. A CSV works too, but Excel
+   shortens long barcodes in a CSV (8.90E+12); such a row is refused.
+3. The screen shows how many products are new, which columns it used and the first few products. Nothing is added yet.
+   Press **Add ... products**.
+
+Up to 5000 products at a time. Products your shop already has (the same name, short code or barcode) stay as they are.
+A stock number becomes the opening stock of this store. If one row is wrong, nothing is added and the screen names the
+rows to fix. Only owners and managers see this panel. To change prices of products you already have, use the price sheet.

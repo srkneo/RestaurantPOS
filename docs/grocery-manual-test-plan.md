@@ -2159,6 +2159,26 @@ updated 0, kept 0, rejected 0." In a shop's product form, scan one of the import
 ends "Product data from Open Food Facts (openfoodfacts.org), ODbL licence." Upload the same file again: every row is
 updated, none added. A shop owner gets 403 on POST /api/catalog/import.
 
+## 14f2. Import own products from Excel or CSV (GIMP)
+
+Role: Owner, then Cashier. Route /retail/products.
+
+**GIMP-01 Excel list**
+Open **Import products from Excel or CSV**, download the sample, open it in Excel, add 3 products of your own (one with a
+barcode and stock 10), save as **.xlsx** and choose the file. Expected: "... 5 new products", the columns used and the
+first products; the product list has not changed yet. **Add 5 products**: toast "5 products added."; they are in the list
+and on Grocery stock with their stock, and the barcode scans at the counter.
+
+**GIMP-02 Same file again**
+Expected "5 are already in your shop and stay as they are." and no Add button. Prices changed in the file change nothing.
+
+**GIMP-03 Wrong files (neg)**
+A row with MRP "ten", a row with selling price above the MRP, a file without headings, an old .xls file, a photo. Expected:
+nothing is added; the message names the rows ("Row 3: The MRP must be a number.") or says what to do.
+
+**GIMP-04 Cashier (neg)**
+Expected: no Grocery products page and 403 on /api/retail/products/import.
+
 ---
 
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
