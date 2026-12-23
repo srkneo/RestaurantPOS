@@ -316,3 +316,23 @@ The counter and the bill always use the lowest price: the product's own selling 
 than the MRP. A rule that would not make the price lower does nothing for that product. Offers such as "3 for ₹70" work
 on the lowered price. **Grocery products** shows "Today ₹... (rule name)" under each product a rule lowers. The bill does
 not keep the rule's name, only the price charged.
+
+## Starter products and the price sheet
+
+New store? You don't have to type every product. On **Grocery products**, open **Starter products**, tick the groups you
+sell (for example **Dal and pulses** or **Masala and spices**) and press **Add products**. About 270 common products come
+in, each with its English and Gujarati name, brand, pack size, unit, HSN, GST and a sample MRP. Products your store
+already has (same name) are skipped. Loose items such as "Toor dal loose" are sold by the kg.
+
+The new products come in **switched off**, so the counter can't sell them yet. The sample MRP, HSN and GST are a starting
+point: check them against the pack and your supplier bill, then put the product on sale. Barcodes are not filled in;
+scan the pack in the product form to add one.
+
+To check many prices at once, use the **Price sheet for Excel**:
+1. Press **Download products not on sale** (or **Download all products**).
+2. Open the file in Excel. Change **MRP**, **Selling price** and **Cost price**, and write **yes** in **On sale** for the
+   products to sell. Don't change the **Id** column.
+3. Save it as CSV and press **Upload filled sheet**.
+
+Every row is checked first. If one row is wrong, nothing is changed and the screen lists the rows to fix, for example
+"Row 3: The selling price cannot be more than the MRP." Only owners and managers see this panel.
