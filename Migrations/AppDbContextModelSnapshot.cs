@@ -4847,6 +4847,131 @@ namespace RestaurantPOS.Migrations
                     b.ToTable("RetailStockMoves", "retail");
                 });
 
+            modelBuilder.Entity("POSSystem.Retail.RetailStockTake", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ExtraValue")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("PostedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PostedBy")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("Products")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ShortValue")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Zeroed")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OutletId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_RetailStockTakes_OneOpen")
+                        .HasFilter("\"Status\" = 'open'");
+
+                    b.HasIndex("TenantId", "OutletId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("RetailStockTakes", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailStockTakeCount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Before")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<int>("RetailProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RetailStockTakeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RetailProductId");
+
+                    b.HasIndex("RetailStockTakeId", "RetailProductId");
+
+                    b.ToTable("RetailStockTakeCounts", "retail");
+                });
+
             modelBuilder.Entity("POSSystem.Retail.RetailVoid", b =>
                 {
                     b.Property<int>("Id")
@@ -5365,6 +5490,21 @@ namespace RestaurantPOS.Migrations
                     b.Navigation("Sale");
                 });
 
+            modelBuilder.Entity("POSSystem.Retail.RetailStockTakeCount", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailProduct", null)
+                        .WithMany()
+                        .HasForeignKey("RetailProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POSSystem.Retail.RetailStockTake", null)
+                        .WithMany("Counts")
+                        .HasForeignKey("RetailStockTakeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("POSSystem.Billing.AdvanceOrder", b =>
                 {
                     b.Navigation("Payments");
@@ -5410,6 +5550,11 @@ namespace RestaurantPOS.Migrations
             modelBuilder.Entity("POSSystem.Retail.RetailSale", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailStockTake", b =>
+                {
+                    b.Navigation("Counts");
                 });
 #pragma warning restore 612, 618
         }

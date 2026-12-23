@@ -176,6 +176,7 @@ namespace POSSystem.Data
             ConfigureRetailShifts(modelBuilder);
             ConfigureRetailPriceRules(modelBuilder);
             ConfigureRetailPurchaseOrders(modelBuilder);
+            ConfigureRetailStockTakes(modelBuilder);
             ConfigureSecurityEvents(modelBuilder);
             ConfigureIntegrations(modelBuilder);
             ConfigureMenuCards(modelBuilder);
