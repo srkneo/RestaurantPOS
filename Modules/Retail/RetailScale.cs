@@ -70,6 +70,8 @@ namespace POSSystem.Retail
                 if (product.Unit != "kg") return Problem($"{product.Name} is sold by {product.Unit}, not by kg, so it can't come from a scale label.");
                 if (label.Value == 0) return Problem("This scale label shows no weight or price.");
 
+                // P6-05a: the owner's price rule that lowers this product's price today, if any.
+                var rule = (await RetailPriceRules.ForAsync(db, new[] { product })).GetValueOrDefault(product.Id);
                 decimal quantity;
                 decimal? labelAmount = null;
                 if (ValueOf(settings) == Weight)
@@ -80,11 +82,12 @@ namespace POSSystem.Retail
                 {
                     labelAmount = label.Value / 100m;
                     // The bill prices the kg at today's price, so the line can differ from the label by a paisa or two.
-                    quantity = Math.Round(labelAmount.Value / product.SellingPrice, 3, MidpointRounding.AwayFromZero);
+                    // P6-05a: today's price includes the owner's price rules.
+                    quantity = Math.Round(labelAmount.Value / (rule?.Price ?? product.SellingPrice), 3, MidpointRounding.AwayFromZero);
                     if (quantity <= 0) return Problem($"The price on this label is too small for {product.Name}.");
                 }
                 var withCost = user.IsInRole("admin") || user.IsInRole("manager");
-                return Results.Ok(new RetailScaleDto(RetailProductEndpoints.ToDto(product, withCost), quantity, labelAmount));
+                return Results.Ok(new RetailScaleDto(RetailProductEndpoints.ToDto(product, withCost, rule), quantity, labelAmount));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("GetRetailScaleLabel").WithSummary("The product and kg for a weighing scale's barcode");
 
             return app;

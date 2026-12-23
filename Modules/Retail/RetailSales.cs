@@ -51,6 +51,8 @@ namespace POSSystem.Retail
                 if (decimal.Round(line.Quantity, 3) != line.Quantity) return (null, null, $"The quantity of {product.Name} can have at most 3 decimals.");
                 items.Add(new RetailPricedItem(product, line.Quantity));
             }
+            // P6-05a (Mahesh, 15 Dec 2026): today's prices from the owner's price rules.
+            items = await RetailPriceRules.ApplyAsync(db, items);
             RetailDiscount? discount = null;
             if (req.DiscountId is { } discountId)
             {
