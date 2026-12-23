@@ -66,6 +66,10 @@ On a computer the counter fills the screen like a till, with these keys along th
 | F9 | Print the last bill again |
 | F10, twice | Clear the whole bill |
 | Up and Down | Mark another line (the last scanned item is marked) |
+| Right and Left, or + and - on the number pad | One more or one less of the marked line, when the scan box is empty (loose items go by 250 g or 250 ml) |
+| In the product list: Right and Left | How many of the marked product Enter puts on the bill |
+| In the pay window: Shift+C or Shift+U | The whole bill in cash or by UPI, and saved |
+| In the held bills: Up, Down and Enter | Mark a bill and open it |
 | Delete | Take the marked line off the bill, when the scan box is empty |
 | Esc | Go back to the scan box |
 
