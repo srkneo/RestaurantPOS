@@ -4,7 +4,11 @@ using System.Linq;
 
 namespace POSSystem.Retail
 {
-    public record RetailPricedItem(RetailProduct Product, decimal Quantity);
+    // P6-05a: RulePrice is today's price from an owner's price rule (RetailPriceRules), when one lowers the selling price.
+    public record RetailPricedItem(RetailProduct Product, decimal Quantity, decimal? RulePrice = null, string? RuleName = null)
+    {
+        public decimal Price => RulePrice ?? Product.SellingPrice;
+    }
 
     public record RetailBillLineDto(int ProductId, string Name, string? LocalName, string? Hsn, decimal GstRate, string Unit, decimal Quantity,
         decimal Mrp, decimal Price, decimal Total, decimal Saving, string? OfferName = null, decimal OfferSaving = 0m);
@@ -36,8 +40,9 @@ namespace POSSystem.Retail
             IReadOnlyDictionary<int, RetailOffer>? offers = null)
         {
             var offerOf = items.Select(i => offers != null && offers.TryGetValue(i.Product.Id, out var o) ? o : null).ToList();
-            var savings = items.Select((i, n) => RetailOffers.SavingOf(offerOf[n], i.Product.SellingPrice, i.Quantity)).ToList();
-            var totals = items.Select((i, n) => Money(i.Product.SellingPrice * i.Quantity) - savings[n]).ToList();
+            // P6-05a: lines are priced at today's price (an owner's price rule can lower the selling price).
+            var savings = items.Select((i, n) => RetailOffers.SavingOf(offerOf[n], i.Price, i.Quantity)).ToList();
+            var totals = items.Select((i, n) => Money(i.Price * i.Quantity) - savings[n]).ToList();
             var gross = totals.Sum();
             var discountAmount = DiscountOf(gross, discount);
             var left = discountAmount;
@@ -60,7 +65,7 @@ namespace POSSystem.Retail
                     Unit = product.Unit,
                     Quantity = items[i].Quantity,
                     Mrp = product.Mrp,
-                    Price = product.SellingPrice,
+                    Price = items[i].Price,
                     Total = totals[i],
                     OfferName = savings[i] > 0 ? offerOf[i]!.Name : null,
                     OfferSaving = savings[i],

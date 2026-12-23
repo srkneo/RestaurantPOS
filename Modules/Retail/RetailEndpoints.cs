@@ -21,6 +21,7 @@ namespace POSSystem.Retail
             app.MapRetailSettingsEndpoints();
             app.MapRetailVoidEndpoints();
             app.MapRetailScaleEndpoints();
+            app.MapRetailPriceRuleEndpoints();
             return app;
         }
     }
