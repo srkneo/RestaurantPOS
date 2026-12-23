@@ -154,6 +154,24 @@ supplier bill brings them in. The top shows what your stock is worth at cost pri
 
 Kg and litre take up to 3 decimals; pieces and packs are whole numbers. Stock below 0 shows in red: count that product.
 
+## Stock take
+
+Count the whole shop, or one category, in one go. Open **Grocery billing > Stock take**. The owner or manager types a
+category (or leaves it empty for every product) and presses **Start stock take**. Only one stock take is open at a time.
+
+Everyone can then count, on a computer with a handheld scanner or on a phone:
+1. Scan the pack. The scanner presses Enter for you, and each scan adds 1.
+2. For many of the same, type the quantity first, then scan. For a loose item, type the kg (for example 0.750), or scan
+   its weighing scale label.
+3. **Undo** takes your last scan back. **Change** on a line types the full count, which replaces what was scanned.
+
+Cashiers see only what they counted. The owner or manager also sees the stock, the difference and its value at cost, and
+**Show products not counted**. Press **Refresh** to see what others have scanned.
+
+Nothing changes stock until **Post stock take**. Posting makes each counted product's stock what you counted; sales made
+after a shelf was counted still come off. Tick **Set the products nobody counted to 0** only when you counted every
+shelf. **Cancel stock take** throws the counts away. Earlier stock takes are listed with the value short and extra.
+
 ## Supplier bills
 
 When goods arrive, open **Menu & stock > Supplier bills** (owner or manager) and press **Enter supplier bill**.
