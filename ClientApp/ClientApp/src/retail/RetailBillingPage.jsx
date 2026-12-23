@@ -20,6 +20,7 @@ import { offersByProduct, withOffers } from './retailOffers';
 import { billVoid, lineVoid, pinOf } from './retailVoids';
 import { billMessage, idleMessage, openDisplayChannel, paidMessage, payMessage } from './customerDisplay';
 import RetailEBill from './RetailEBill';
+import { isScaleCode } from './retailScale';
 import './retail.css';
 
 // RTL04 (Mahesh, 15 Dec 2026): the grocery counter. The cashier scans (a USB or Bluetooth scanner types the code and
@@ -231,6 +232,19 @@ export default function RetailBillingPage() {
         return;
       }
       if (res.status !== 404) throw new Error('scan');
+      // P6-04b (Mahesh, 15 Dec 2026): a weighing scale's label gives the product by its PLU and the kg to bill.
+      if (isScaleCode(code, counterSettings)) {
+        const scaleRes = await fetch(`/api/retail/products/scale/${encodeURIComponent(code.trim())}`);
+        const label = await scaleRes.json().catch(() => null);
+        if (scaleRes.ok && label?.product) {
+          add(label.product, Math.round(Number(label.quantity) * quantity * 1000) / 1000);
+          return;
+        }
+        setMessage((label && label.message) || t('retail.billing.notFound', { code }));
+        setScan('');
+        focusScan();
+        return;
+      }
       const found = await fetch(`/api/retail/products?q=${encodeURIComponent(code)}`);
       const list = found.ok ? await found.json() : [];
       if (list.length === 1) add(list[0], quantity);

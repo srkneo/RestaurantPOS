@@ -13,10 +13,10 @@ using POSSystem.Platform;
 namespace POSSystem.Retail
 {
     public record RetailProductRequest(string? Name, string? LocalName, string? ShortCode, string? Hsn, decimal GstRate, decimal Mrp,
-        decimal SellingPrice, decimal? CostPrice, string? Unit, bool? IsActive, List<string>? Barcodes);
+        decimal SellingPrice, decimal? CostPrice, string? Unit, bool? IsActive, List<string>? Barcodes, int? Plu = null);
 
     public record RetailProductDto(int Id, string Name, string? LocalName, string? ShortCode, string? Hsn, decimal GstRate, decimal Mrp,
-        decimal SellingPrice, decimal? CostPrice, string Unit, bool IsActive, IReadOnlyList<string> Barcodes, decimal Saving);
+        decimal SellingPrice, decimal? CostPrice, string Unit, bool IsActive, IReadOnlyList<string> Barcodes, decimal Saving, int? Plu = null);
 
     // RTL01: the grocery product master. Cashiers find products (scan, short code, name in English or Gujarati);
     // owners and managers add and change them. Needs Capabilities.Retail.
@@ -32,11 +32,15 @@ namespace POSSystem.Retail
 
         public static RetailProductDto ToDto(RetailProduct p, bool withCost) =>
             new(p.Id, p.Name, p.LocalName, p.ShortCode, p.Hsn, p.GstRate, p.Mrp, p.SellingPrice, withCost ? p.CostPrice : null,
-                p.Unit, p.IsActive, p.Barcodes.OrderBy(b => b.Id).Select(b => b.Code).ToList(), p.Mrp - p.SellingPrice);
+                p.Unit, p.IsActive, p.Barcodes.OrderBy(b => b.Id).Select(b => b.Code).ToList(), p.Mrp - p.SellingPrice, p.Plu);
 
         private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-        // The product that owns this barcode or short code (active products only), or null.
+        // P6-04a: a typed number of 1 to 5 digits read as a PLU, or null.
+        public static int? PluOf(string code) =>
+            code.Length is >= 1 and <= 5 && code.All(char.IsAsciiDigit) && int.Parse(code) is var plu && plu > 0 ? plu : null;
+
+        // The product that owns this barcode, short code or (P6-04a) PLU, in that order (active products only), or null.
         public static async Task<RetailProduct?> FindByCodeAsync(AppDbContext db, string? raw)
         {
             var code = RetailRules.NormalizeCode(raw);
@@ -44,8 +48,11 @@ namespace POSSystem.Retail
             var byBarcode = await db.RetailProducts.Include(p => p.Barcodes)
                 .Where(p => p.IsActive && p.Barcodes.Any(b => b.Code == code)).FirstOrDefaultAsync();
             if (byBarcode != null) return byBarcode;
-            return await db.RetailProducts.Include(p => p.Barcodes)
+            var byShortCode = await db.RetailProducts.Include(p => p.Barcodes)
                 .Where(p => p.IsActive && p.ShortCode == code).FirstOrDefaultAsync();
+            if (byShortCode != null || PluOf(code) is not { } plu) return byShortCode;
+            return await db.RetailProducts.Include(p => p.Barcodes)
+                .Where(p => p.IsActive && p.Plu == plu).FirstOrDefaultAsync();
         }
 
         private static async Task<IResult?> SaveAsync(AppDbContext db, RetailProduct product, RetailProductRequest req)
@@ -57,9 +64,15 @@ namespace POSSystem.Retail
             var codes = (req.Barcodes ?? new List<string>()).Select(RetailRules.NormalizeCode).Where(c => c.Length > 0).ToList();
             var problem = RetailRules.Check(name, Clean(req.LocalName), shortCode, hsn, req.GstRate, req.Mrp, req.SellingPrice, req.CostPrice, unit, codes);
             if (problem != null) return Problem(problem);
+            if (req.Plu is { } newPlu && (newPlu < 1 || newPlu > 99999)) return Problem("The PLU must be a number from 1 to 99999.");
 
             if (shortCode != null && await db.RetailProducts.AnyAsync(p => p.Id != product.Id && p.ShortCode == shortCode))
                 return Results.Conflict(new { message = $"Short code {shortCode} is already used by another product." });
+            if (req.Plu is { } plu)
+            {
+                var holder = await db.RetailProducts.Where(p => p.Id != product.Id && p.Plu == plu).Select(p => p.Name).FirstOrDefaultAsync();
+                if (holder != null) return Results.Conflict(new { message = $"PLU {plu} is already used by {holder}." });
+            }
             foreach (var code in codes)
             {
                 var other = await db.RetailBarcodes.Where(b => b.Code == code && b.RetailProductId != product.Id)
@@ -70,6 +83,7 @@ namespace POSSystem.Retail
             product.Name = name;
             product.LocalName = Clean(req.LocalName);
             product.ShortCode = shortCode;
+            product.Plu = req.Plu;
             product.Hsn = hsn;
             product.GstRate = req.GstRate;
             // GAP03a: prices round half up, as bills do (28.125 is 28.13).
@@ -106,16 +120,18 @@ namespace POSSystem.Retail
                 {
                     var lower = text.ToLowerInvariant();
                     var code = RetailRules.NormalizeCode(text);
+                    var plu = PluOf(code) ?? -1;
                     query = query.Where(p => p.Name.ToLower().Contains(lower)
                         || (p.LocalName != null && p.LocalName.Contains(text))
                         || p.ShortCode == code
+                        || p.Plu == plu
                         || p.Barcodes.Any(b => b.Code == code));
                 }
                 var skip = Math.Max(0, (page ?? 1) - 1) * PageSize;
                 var rows = await query.OrderBy(p => p.Name).ThenBy(p => p.Id).Skip(skip).Take(PageSize).ToListAsync();
                 var withCost = SeesCost(user);
                 return Results.Ok(rows.Select(p => ToDto(p, withCost)).ToList());
-            }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("SearchRetailProducts").WithSummary("Find grocery products by name, local name, short code or barcode");
+            }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("SearchRetailProducts").WithSummary("Find grocery products by name, local name, short code, PLU or barcode");
 
             // A scan or a typed short code: exactly one active product, or 404.
             group.MapGet("/code/{code}", async (string code, AppDbContext db, ClaimsPrincipal user) =>

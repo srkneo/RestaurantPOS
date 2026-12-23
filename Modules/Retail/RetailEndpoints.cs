@@ -20,6 +20,7 @@ namespace POSSystem.Retail
             app.MapRetailShiftEndpoints();
             app.MapRetailSettingsEndpoints();
             app.MapRetailVoidEndpoints();
+            app.MapRetailScaleEndpoints();
             return app;
         }
     }

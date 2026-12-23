@@ -35,6 +35,12 @@ namespace POSSystem.Retail
         // P6-02a (Mahesh, 15 Dec 2026): a cashier needs a manager PIN to take an item off a bill, clear a bill or remove a
         // held bill (off by default). The owner or manager never types a PIN for their own removals.
         public bool VoidPinRequired { get; set; }
+        // P6-04a (Mahesh, 15 Dec 2026): read barcodes printed by the weighing scale (off by default). ScalePrefix is the two
+        // digits such labels start with (20 to 29, empty means 21); ScaleValue says what the label carries after the PLU:
+        // "weight" in grams (empty means weight) or "price" in paise.
+        public bool ScaleLabels { get; set; }
+        [MaxLength(2)] public string? ScalePrefix { get; set; }
+        [MaxLength(10)] public string? ScaleValue { get; set; }
     }
 
     // P6-02a (Mahesh, 15 Dec 2026): something taken off at the counter before payment: one item off the bill ("line"), the

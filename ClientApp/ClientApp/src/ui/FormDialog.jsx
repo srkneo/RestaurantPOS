@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useT } from '../i18n/I18nContext';
 import DialogHeader from './DialogHeader';
 import { focusBack } from './focusBack';
@@ -16,7 +16,8 @@ export default function FormDialog({ open, title, submitLabel, busy = false, err
   const t = useT();
   const formRef = useRef(null);
 
-  useEffect(() => {
+  // Before the window is painted: with a normal effect the first key could come before the cursor and get lost.
+  useLayoutEffect(() => {
     if (!open) return undefined;
     const form = formRef.current;
     if (!form) return undefined;
