@@ -11,6 +11,7 @@ import RetailKeyBar from './RetailKeyBar';
 import RetailScanBox from './RetailScanBox';
 import RetailTillInfo from './RetailTillInfo';
 import { counterKey, moveLine } from './retailKeys';
+import { moveRow, stepQuantity } from './retailQuantity';
 import { watchScanner } from './retailScanner';
 import RetailCashNotes from './RetailCashNotes';
 import {
@@ -575,6 +576,50 @@ export default function RetailBillingPage() {
   const scanAwayRef = useRef(null);
   scanAwayRef.current = state === 'ready' ? scanAway : null;
   useEffect(() => watchScanner(window, { skip: (box) => box === scanRef.current, onScan: (code) => scanAwayRef.current?.(code) }), []);
+  // KEY4 (23 Dec 2026): Shift+C or Shift+U in the pay window: the whole bill in cash or by UPI, and saved, in one key (the same
+  // keys as on a restaurant bill). The amounts are set first; the bill is saved with them after the next draw.
+  const [payWhole, setPayWhole] = useState(false);
+  const payWholeRef = useRef(null);
+  payWholeRef.current = payOpen && !busy ? (kind) => {
+    giveCash(kind === 'c' ? toPay : '');
+    if (kind === 'u') setUpi(String(toPay));
+    setPayWhole(true);
+  } : null;
+  useEffect(() => {
+    const onKey = (e) => {
+      const kind = e.key?.toLowerCase();
+      if (!payWholeRef.current || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat || (kind !== 'c' && kind !== 'u')) return;
+      // In a box for words a capital C or U is a letter; an amount box never takes one.
+      const box = e.target.closest?.('input, select, textarea');
+      if (box && box.getAttribute('inputmode') !== 'decimal') return;
+      e.preventDefault();
+      payWholeRef.current(kind);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  useEffect(() => {
+    if (!payWhole) return;
+    setPayWhole(false);
+    if (payOpen) pay();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per press, with the amounts of that press
+  }, [payWhole]);
+
+  // KEY4: Up and Down go through the held bills, Enter opens the one that is marked.
+  const heldRef = useRef(null);
+  const heldButtons = () => [...(heldRef.current?.querySelectorAll('li') ?? [])].map((row) => row.querySelector('button')).filter(Boolean);
+  const heldOpen = heldList !== null && heldList.length > 0;
+  useEffect(() => {
+    if (heldOpen) heldButtons()[0]?.focus();
+  }, [heldOpen]);
+  const heldKeys = (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const rows = [...heldRef.current.querySelectorAll('li')];
+    const buttons = heldButtons();
+    buttons[moveRow(rows.findIndex((row) => row.contains(e.target)), buttons.length, e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+  };
+
   const giveCash = (amount) => { setCash(String(amount)); setUpi(''); setKhata(''); setPayError(''); };
 
   // GROCUI2 (22 Dec 2026): everything the key bar and the keys can do.
@@ -585,6 +630,12 @@ export default function RetailBillingPage() {
     setCurrentId(id);
     document.querySelector(`[data-testid="retail-line-${id}"]`)?.scrollIntoView?.({ block: 'nearest' });
   };
+  // KEY4: one more or one less of the marked line. The last one goes with Delete, which may need the manager PIN.
+  const stepLine = (step) => {
+    const next = stepQuantity(currentLine.unit, currentLine.quantity, step);
+    if (step < 0 && next >= currentLine.quantity) setMessage(t('retail.till.lastOne', { name: currentLine.name }));
+    else setQuantity(currentLine.productId, next);
+  };
   const counter = {
     pay: () => openPay(),
     hold: () => hold(),
@@ -594,6 +645,8 @@ export default function RetailBillingPage() {
     remove: () => remove(currentLine.productId),
     up: () => markLine(-1),
     down: () => markLine(1),
+    more: () => stepLine(1),
+    less: () => stepLine(-1),
     scan: () => focusScan(),
     discount: () => document.getElementById('retail-discount')?.focus(),
     quantity: () => {
@@ -832,6 +885,7 @@ export default function RetailBillingPage() {
         )}
         {khataFailed && <p className="text-warning-emphasis mt-2 mb-0" data-testid="retail-khata-failed">{t('retail.billing.khataNotLoaded')}</p>}
         <p className="mt-2 mb-0" data-testid="retail-pay-check">{checkText}</p>
+        <p className="retail-keys-hint mb-0">{t('retail.till.payKeys')}</p>
       </FormDialog>
 
       <FormDialog
@@ -844,7 +898,7 @@ export default function RetailBillingPage() {
       >
         {heldList && heldList.length === 0 && <StateMessage kind="empty" message={t('retail.billing.noHeld')} />}
         {heldList && heldList.length > 0 && (
-          <ul className="list-unstyled mb-0">
+          <ul className="list-unstyled mb-0" ref={heldRef} onKeyDown={heldKeys}>
             {heldList.map((h) => (
               <li key={h.id} className="d-flex align-items-center gap-2 py-1" data-testid={`retail-held-${h.id}`}>
                 <span className="me-auto">{t('retail.billing.heldLine', { name: h.holdName ?? '', count: h.lines, amount: formatMoney(h.total) })}</span>

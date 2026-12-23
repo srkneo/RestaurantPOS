@@ -18,6 +18,13 @@
 .retail-suggest-note, .retail-suggest-keys { padding: 0.4rem 0.9rem; color: var(--pos-muted); font-size: 0.85rem; background: var(--pos-surface); }
 .retail-suggest-keys { border-top: 1px solid var(--pos-border); }
 @media (max-width: 900px) { .retail-suggest-code, .retail-suggest-keys { display: none; } }
+/* KEY4 (23 Dec 2026): how many of the marked product go on the bill. */
+.retail-suggest-qty { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.retail-suggest-qty button { width: 34px; height: 34px; border: 1px solid var(--pos-border); border-radius: 0.5rem; background: var(--pos-surface); font-size: 0.85rem; line-height: 1; }
+.retail-suggest-qty b { min-width: 1.6rem; text-align: center; font-size: 1.1rem; }
+.retail-suggest-qty small { color: var(--pos-muted); }
+.retail-keys-hint { color: var(--pos-muted); font-size: 0.85rem; }
+@media (max-width: 900px), (pointer: coarse) { .retail-keys-hint, .retail-suggest-qty small { display: none; } }
 .retail-lines td.num, .retail-lines th.num { text-align: right; white-space: nowrap; }
 .retail-lines .retail-qty { width: 6.5rem; text-align: right; }
 .retail-side { position: sticky; top: 1rem; }

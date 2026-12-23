@@ -10,7 +10,7 @@ export const PAGE_KEYS = [
 ];
 export const COUNTER_LIST = [
   ['F2', 'retail.billing.pay'], ['F3', 'retail.till.quantity'], ['F4', 'retail.billing.hold'], ['F7', 'retail.till.discount'], ['F8', 'retail.billing.heldTitle'], ['F9', 'retail.till.reprint'],
-  ['F10, F10', 'retail.billing.clear'], ['Delete', 'retail.till.remove'], ['↑ ↓', 'pageKeys.counterLine'], ['Esc', 'pageKeys.counterScan'],
+  ['F10, F10', 'retail.billing.clear'], ['Delete', 'retail.till.remove'], ['↑ ↓', 'pageKeys.counterLine'], ['← →', 'pageKeys.counterQty'], ['Shift+C / Shift+U', 'pageKeys.counterPay'], ['Esc', 'pageKeys.counterScan'],
 ];
 
 // What a key press means, or null. windowOpen: a pop-up is open, then only Ctrl+S (its Save button) works.
