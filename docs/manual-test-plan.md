@@ -800,6 +800,10 @@ Expected: no setting adds a service charge; the total is items − discount + GS
 **BILL-20 Printed bill content**
 Expected: **Cashier** and, for dine-in, **Waiter** names; sizes and add-ons under the dish; long names wrap with Qty/Rate/Amount on the first line; **Total qty**; one **Paid by** line per payment or **Due**; **You saved** when discounted; loyalty points when a loyalty guest. A reprint shows the same names.
 
+**BILL-21 The items stay readable on a small laptop (BILLUI5)**
+1. On a laptop, or a browser window about 700 pixels high, open a bill with 3 dishes. 2. Tap **Split bill**, 3 people, **Show shares**.
+Expected: the 3 dishes with their amounts can be read in both steps; the window scrolls as a whole. It is never a thin strip with half a line.
+
 ---
 
 ## 10. Payments (PAY)
