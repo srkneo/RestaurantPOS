@@ -189,7 +189,9 @@ export default function RetailProductsPage() {
       if (res.ok) {
         const item = await res.json();
         setForm((f) => fillFromCatalog(f, item));
-        setLookupNote({ kind: 'found', text: item.mrpSeenOn ? t('retail.catalog.filledSeen', { date: item.mrpSeenOn }) : t('retail.catalog.filled') });
+        const filled = item.mrpSeenOn ? t('retail.catalog.filledSeen', { date: item.mrpSeenOn }) : t('retail.catalog.filled');
+        // P6-06c (Mahesh, 15 Dec 2026): rows from Open Food Facts name their source, as the ODbL licence asks.
+        setLookupNote({ kind: 'found', text: item.source === 'off' ? `${filled} ${t('retail.catalog.fromOff')}` : filled });
         setLookup('');
       } else if (res.status === 404) {
         setForm((f) => withBarcode(f, code));

@@ -59,6 +59,8 @@ function renderPos(withAuth = false) {
 }
 
 const posts = (calls, url) => calls.filter((c) => c.url === url && c.method === 'POST');
+// The menu is loaded again once the POS knows who is signed in; keys do nothing while it loads.
+const signedIn = (calls) => waitFor(() => expect(calls.filter((c) => c.url === '/api/menuitems').length).toBeGreaterThan(1), { timeout: 5000 });
 const press = (key, extra = {}, target = document.body) => fireEvent.keyDown(target, { key, ...extra });
 const pickedQty = () => document.querySelector('.pos-line-selected .pos-qty')?.textContent;
 const box = (id = 'box', tag = 'input') => {
@@ -277,6 +279,7 @@ describe('KEY1a on the POS screen', () => {
     const calls = stubApi({ roles: ['cashier'], settings: COUNTER });
     vi.stubGlobal('open', vi.fn());
     renderPos(true);
+    await signedIn(calls);
     fireEvent.click(await screen.findByRole('button', { name: 'Add Tea' }, { timeout: 5000 }));
     press('F9');
     await waitFor(() => expect(posts(calls, '/api/orders/21/bill')).toHaveLength(1), { timeout: 5000 });
@@ -288,6 +291,7 @@ describe('KEY1a on the POS screen', () => {
   it('a waiter without bill rights gets nothing from F9, Ctrl+Shift+Enter, F10 or Ctrl+B, and the help window leaves them out', async () => {
     const calls = stubApi({ roles: ['waiter'], settings: COUNTER });
     renderPos(true);
+    await signedIn(calls);
     fireEvent.click(await screen.findByRole('button', { name: 'Add Tea' }, { timeout: 5000 }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'KOT & bill' })).not.toBeInTheDocument(), { timeout: 5000 });
     press('F9');
