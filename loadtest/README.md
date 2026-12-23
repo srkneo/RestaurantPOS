@@ -55,3 +55,12 @@ The last passing number is how many restaurants one $12 server carries.
 
 ## 7. Afterwards
 Delete the test server to stop paying for it: `tofu apply -var staging_enabled=false`.
+
+## 8. A busy grocery shop (LOAD1)
+Many counters of one shop save bills at the same moment (test server only):
+```
+BASE_URL=<staging url> node loadtest/grocery-busy.mjs <owner email> <password> 8 25 12
+BASE_URL=<staging url> node loadtest/grocery-busy.mjs <owner email> <password> 4 5 300
+```
+Good: `refused` is empty, `repeated` and `gaps` are 0, and `p95` is under 800 ms. The second line makes bills of 300 lines.
+Tried on 22 Dec 2026 with 20,000 products, 100,000 old bills and 8 counters.

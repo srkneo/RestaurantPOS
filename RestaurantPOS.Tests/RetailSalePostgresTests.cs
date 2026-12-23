@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -94,6 +96,30 @@ namespace RestaurantPOS.Tests
             db.ChangeTracker.Clear();
             db.RetailSales.Add(new RetailSale { Number = 1, FinancialYear = year, Status = RetailSale.Paid, Total = 10m });
             await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        }
+
+        // LOAD1 (22 Dec 2026): eight counters of one shop press Save bill at the same moment, again and again.
+        [Fact]
+        public async Task Many_counters_at_once_all_get_their_bill_and_no_number_is_missed()
+        {
+            if (DockerMissing()) return;
+            using var factory = CreateFactory();
+            var counters = Enumerable.Range(0, 8).Select(_ => factory.CreateClient()).ToList();
+            foreach (var c in counters) Assert.Equal(HttpStatusCode.OK, (await c.PostAsJsonAsync("/api/auth/login", new { email = "admin@test.local", password = "Test-Passw0rd!" })).StatusCode);
+            var added = await counters[0].PostAsJsonAsync("/api/retail/products", new { name = "Sugar loose", hsn = "1701", gstRate = 5m, mrp = 52m, sellingPrice = 50m, unit = "kg" });
+            var productId = (await added.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("id").GetInt32();
+            var saved = await Task.WhenAll(counters.Select(async c =>
+            {
+                var numbers = new List<int>();
+                for (var n = 0; n < 5; n++)
+                {
+                    var paid = await c.PostAsJsonAsync("/api/retail/sales", new { lines = new[] { new { productId, quantity = 1m } }, cash = 50m });
+                    Assert.True(paid.IsSuccessStatusCode, await paid.Content.ReadAsStringAsync());
+                    numbers.Add((await paid.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("number").GetInt32());
+                }
+                return numbers;
+            }));
+            Assert.Equal(Enumerable.Range(1, 40), saved.SelectMany(n => n).OrderBy(n => n));
         }
     }
 }

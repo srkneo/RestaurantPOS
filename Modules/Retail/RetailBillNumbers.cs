@@ -24,6 +24,23 @@ namespace POSSystem.Retail
             return $"{p}/{YearText(year)}/{number}";
         }
 
+        // LOAD1 (22 Dec 2026): saves the paid bill with the next number of its outlet and year. Counters that save at the same
+        // moment wait for each other here (a few milliseconds, one outlet only), so with many counters none is refused and no
+        // number is missed or used twice.
+        public static async Task SaveAsync(AppDbContext db, RetailSale sale, string? prefix)
+        {
+            var (outlet, year) = (db.CurrentOutletId, sale.FinancialYear!.Value);
+            await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync() : null;
+            if (tx != null) await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({LockKey}, {outlet})");
+            sale.Number = (await db.RetailSales.Where(s => s.Number != null && s.OutletId == outlet && s.FinancialYear == year).MaxAsync(s => (int?)s.Number) ?? 0) + 1;
+            sale.BillNo = Text(prefix, year, sale.Number.Value);
+            await db.SaveChangesAsync();
+            if (tx != null) await tx.CommitAsync();
+        }
+
+        // Any number of our own; the second half of the lock is the outlet.
+        private const int LockKey = 7301;
+
         // This outlet's financial year today (by its business day, so a sale at 1 am on 1 April before the day starts is
         // still in March) and its bill prefix.
         public static async Task<(int Year, string Prefix)> TodayAsync(AppDbContext db)
