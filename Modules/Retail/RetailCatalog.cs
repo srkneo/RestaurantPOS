@@ -12,7 +12,7 @@ using POSSystem.Platform;
 namespace POSSystem.Retail
 {
     public record RetailCatalogItemDto(int Id, string Barcode, string Name, string? LocalName, string? Brand, string? PackSize,
-        string Unit, string? Category, string? Hsn, decimal GstRate, decimal? LastMrp, DateOnly? MrpSeenOn);
+        string Unit, string? Category, string? Hsn, decimal GstRate, decimal? LastMrp, DateOnly? MrpSeenOn, string Source);
 
     public record RetailCatalogSuggestionDto(int Id, int FromTenantId, string? FromShop, string Barcode, string Name, string? LocalName,
         string Unit, string? Hsn, decimal GstRate, decimal? Mrp, string Status, DateTime CreatedAt, bool InCatalog);
@@ -33,7 +33,7 @@ namespace POSSystem.Retail
         private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
         public static RetailCatalogItemDto ToDto(RetailCatalogItem c) =>
-            new(c.Id, c.Barcode, c.Name, c.LocalName, c.Brand, c.PackSize, c.Unit, c.Category, c.Hsn, c.GstRate, c.LastMrp, c.MrpSeenOn);
+            new(c.Id, c.Barcode, c.Name, c.LocalName, c.Brand, c.PackSize, c.Unit, c.Category, c.Hsn, c.GstRate, c.LastMrp, c.MrpSeenOn, c.Source);
 
         // Called after a shop saves a new product: each maker's barcode (valid EAN-13) not in the catalog and not already
         // waiting from this shop goes to the review list. Copies name, unit, HSN, GST and MRP; never the selling or cost price.
@@ -134,6 +134,8 @@ namespace POSSystem.Retail
                     item.MrpSeenOn = DateOnly.FromDateTime(s.CreatedAt);
                 }
                 item.UpdatedAt = DateTime.UtcNow;
+                // P6-06c: checked by the platform owner, so a later Open Food Facts import leaves it alone.
+                item.Source = RetailCatalogRules.FromShop;
 
                 // Other shops' suggestions for the same barcode are answered by this one.
                 var now = DateTime.UtcNow;
