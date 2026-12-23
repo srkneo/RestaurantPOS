@@ -117,7 +117,7 @@ function AppHeader() {
         {/* TBL1 (Mahesh, 13 Dec 2026): Table view, only for a business with tables (NavGroup leaves it out otherwise). */}
         <NavGroup label={t('nav.tableView')} icon="chair" items={[navItem('/tables', can, t)].filter(Boolean)} />
         {/* RTL04 (Mahesh, 15 Dec 2026): the grocery counter, only for a shop with grocery billing switched on. */}
-        <NavGroup label={t('nav.retailBilling')} icon="cash-register" items={[navItem('/retail/billing', can, t), navItem('/retail/khata', can, t), navItem('/retail/shifts', can, t)].filter(Boolean)} />
+        <NavGroup label={t('nav.retailBilling')} icon="cash-register" items={[navItem('/retail/billing', can, t), navItem('/retail/khata', can, t), navItem('/retail/shifts', can, t), navItem('/retail/stock-take', can, t)].filter(Boolean)} />
         {/* Grouped so the menu fits on one line; a group with a single page for this user shows as a plain link. */}
         <NavGroup label={t(groceryOnly ? 'nav.group.shop' : 'nav.group.orders')} icon="receipt" items={[
           can(POS_ROLES) && { to: '/orders', label: t('nav.orders') },

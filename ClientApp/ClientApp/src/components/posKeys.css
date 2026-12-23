@@ -1,6 +1,7 @@
 /* KEY1a: keyboard shortcuts on the POS (spec tasks/specs/KEY1-keyboard-shortcuts.md). Colours follow the green theme. */
 .pos-key-hint {
   display: inline-block;
+  align-self: center;
   margin-left: 6px;
   padding: 0 4px;
   border: 1px solid currentColor;

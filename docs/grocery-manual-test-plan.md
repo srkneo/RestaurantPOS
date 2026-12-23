@@ -2191,6 +2191,37 @@ An order with 3 of 10 received: **Close order** says "What came stays in stock. 
 **Close order** says "Nothing came on this order, so it will be cancelled."; status Cancelled. Closed orders can't be sent, changed or received:
 "This order is closed. Enter more goods as a new supplier bill."
 
+## 14h. Stock take (GTK)
+
+Role: Owner, Manager and Cashier, on a computer with a USB or Bluetooth handheld scanner and on a phone. Route
+/retail/stock-take. Test Kirana after GPUR-01 (Salt 50, Butter 24, Detergent 10, Rice 5).
+
+**GTK-01 Full stock take**
+**Start stock take** with no category: heading "Stock take 1", the cursor in the scan box. Scan Detergent three times
+with the handheld scanner: "Detergent 1 kg: +1, counted 3" after the third, without touching the screen. **Undo**:
+counted 2. Type 48, scan Salt; **Change** Salt to 49. The owner sees Salt stock 50, difference -1, value at cost. Stock
+is still 50 before posting. **Post stock take**: "Stock take 1 posted: 2 products, short ..."; Salt 49, Detergent 2,
+Butter and Rice unchanged; Salt's stock history shows a count of -1 with the note "Stock take 1".
+
+**GTK-02 Blind count and many devices**
+The manager starts a take. The cashier on a phone and the manager on the computer both scan Butter (10 each): counted 20.
+The cashier sees "20 piece" but no stock, difference or value columns and no Post or Cancel buttons. After a bill for 1
+Butter, the manager posts: Butter 19 (counted 20 minus the 1 sold after counting).
+
+**GTK-03 Category and uncounted products**
+Put Salt and Rice in category Staples. Start a take for "staples": the heading shows Staples and 2 not counted. Scanning
+Butter: "Butter 100 g is not in Staples, so it is not part of this stock take." Count Rice 5, post with **Set the 1
+products nobody counted to 0** ticked: Salt 0, Rice 5, Butter 24.
+
+**GTK-04 Negatives**
+- A second take while one is open: "Stock take 1 is still open. Post it or cancel it before starting another."
+- Post with nothing counted: "Count at least one product before posting."
+- Scan Sugar loose with no quantity: "Type the kg of Sugar loose you counted, for example 0.750." A quantity of 1.5 for
+  a pack: "Pieces and packs are counted in whole numbers."
+- An unknown barcode: "No product has this barcode or short code."
+- After **Cancel stock take**, scanning: "Stock take 1 was cancelled. Start a new one to count again."; stock unchanged.
+- A cashier gets 403 on start, post, cancel and the list; Other Kirana gets 404 on Test Kirana's take.
+
 ## 14f2. Import own products from Excel or CSV (GIMP)
 
 Role: Owner, then Cashier. Route /retail/products.
@@ -2236,6 +2267,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GSTK-13 low-stock badge at the reorder level
 - [ ] GPUR-01 supplier bill brings stock in and sets the cost price; GPUR-15 same bill twice is refused
 - [ ] GPO-01 an order from low stock opens in WhatsApp; GPO-02 two deliveries bring stock in and close the order
+- [ ] GTK-01 a handheld scanner counts without touching the screen and posting sets the stock; GTK-02 cashier counts blind
 - [ ] GRET-04 part return brings stock back; GRET-06 nothing comes back twice; GRET-12 UPI refund up to the UPI paid
 - [ ] GKHT-08 rest of a bill on khata; GKHT-09 credit limit refusal; GKHT-13 khata payment in cash
 - [ ] GRPT-03 to GRPT-06 the day's sales, money in, GST by HSN and the CSV match the bills
