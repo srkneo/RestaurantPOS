@@ -209,6 +209,9 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
   .pos-dialog-wide { width: min(100%, 1040px); }
 }
 .pos-dialog .table { margin-bottom: 0; }
+/* BILLUI5 (23 Dec 2026): a long window scrolls as a whole. Without this the browser squeezed the parts that can scroll
+   themselves: on a laptop the item lines of a bill shrank to a thin strip nobody could read. */
+.pos-dialog.d-flex.flex-column > * { flex-shrink: 0; }
 
 /* Cards that hold a form or text keep their fields away from the card edge; cards that hold a table stay edge to edge. */
 form.pos-card, details.pos-card { padding: 24px; }
