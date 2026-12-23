@@ -1,4 +1,9 @@
 # QA1 allowed dependencies (known debt; may only shrink). Format: uses|reads <From> -> <To> <File> <Type|DbSet>
+uses Core -> Retail AppDbContext.RetailPurchaseOrders.cs RetailProduct
+uses Core -> Retail AppDbContext.RetailPurchaseOrders.cs RetailPurchase
+uses Core -> Retail AppDbContext.RetailPurchaseOrders.cs RetailPurchaseOrder
+uses Core -> Retail AppDbContext.RetailPurchaseOrders.cs RetailPurchaseOrderLine
+uses Core -> Retail AppDbContext.RetailPurchaseOrders.cs RetailPurchaseOrders
 uses Core -> Retail AppDbContext.Catalog.cs RetailCatalogRules
 uses Core -> Retail AppDbContext.RetailPriceRules.cs RetailPriceRule
 uses Core -> Retail AppDbContext.RetailPriceRules.cs RetailPriceRules

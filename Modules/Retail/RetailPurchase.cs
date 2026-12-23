@@ -17,6 +17,8 @@ namespace POSSystem.Retail
         public DateTime BillDate { get; set; }
         [MaxLength(200)] public string? Note { get; set; }
         public decimal Total { get; set; }
+        // P7-01a (Mahesh, 15 Dec 2026): the purchase order this bill delivered, when it was received against one.
+        public int? RetailPurchaseOrderId { get; set; }
         public List<RetailPurchaseLine> Lines { get; set; } = new();
     }
 

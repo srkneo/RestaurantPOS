@@ -34,7 +34,7 @@ Grocery billing (RTL01 onwards) starts in its own schema, so it never needs a mo
 
 | Schema | Module | Tables |
 |---|---|---|
-| retail | Retail (grocery billing) | RetailProducts, RetailBarcodes, RetailSales, RetailSaleLines, RetailDiscounts, RetailStockMoves, RetailPurchases, RetailPurchaseLines, RetailReturns, RetailReturnLines, RetailCustomers, RetailKhataEntries, RetailOffers, RetailShifts, RetailSettings, RetailVoids, RetailPriceRules |
+| retail | Retail (grocery billing) | RetailProducts, RetailBarcodes, RetailSales, RetailSaleLines, RetailDiscounts, RetailStockMoves, RetailPurchases, RetailPurchaseLines, RetailReturns, RetailReturnLines, RetailCustomers, RetailKhataEntries, RetailOffers, RetailShifts, RetailSettings, RetailVoids, RetailPriceRules, RetailPurchaseOrders, RetailPurchaseOrderLines |
 | catalog | Retail (shared product catalog, RTL05b; platform-wide, no tenant id) | CatalogItems, CatalogSuggestions |
 
 ## Order of the moves (M4a to M4e)
