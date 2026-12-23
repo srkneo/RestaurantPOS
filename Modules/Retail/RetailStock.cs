@@ -15,12 +15,14 @@ namespace POSSystem.Retail
         bool Low, decimal? CostPrice, decimal StockValue);
 
     // FIX03: By is the person's display name, or their email when they have none; CreatedBy stays the user id.
+    // P7-03a: Reason and CostValue of a damage move (wastage).
     public record RetailStockMoveDto(int Id, string Kind, decimal Quantity, int? RetailSaleId, int? RetailPurchaseId, string? Note,
-        DateTime CreatedAt, string? CreatedBy, string? By = null);
+        DateTime CreatedAt, string? CreatedBy, string? By = null, string? Reason = null, decimal? CostValue = null);
 
     public record RetailStockCountRequest(decimal? Counted, string? Note);
 
-    public record RetailStockDamageRequest(decimal? Quantity, string? Note);
+    // P7-03a: Reason is one of RetailWastage.Reasons; with a reason the note is optional, except for other.
+    public record RetailStockDamageRequest(decimal? Quantity, string? Note, string? Reason = null);
 
     public record RetailReorderRequest(decimal? Level);
 
@@ -104,7 +106,7 @@ namespace POSSystem.Retail
                 var outlet = db.CurrentOutletId;
                 var moves = await db.RetailStockMoves.AsNoTracking().Where(m => m.RetailProductId == productId && m.OutletId == outlet)
                     .OrderByDescending(m => m.Id).Take(MovesShown)
-                    .Select(m => new RetailStockMoveDto(m.Id, m.Kind, m.Quantity, m.RetailSaleId, m.RetailPurchaseId, m.Note, m.CreatedAt, m.CreatedBy))
+                    .Select(m => new RetailStockMoveDto(m.Id, m.Kind, m.Quantity, m.RetailSaleId, m.RetailPurchaseId, m.Note, m.CreatedAt, m.CreatedBy, null, m.Reason, m.CostValue))
                     .ToListAsync();
                 // FIX03 (Mahesh, 15 Dec 2026): name the person behind each move. The ids come from this outlet's own moves.
                 var ids = moves.Where(m => !string.IsNullOrEmpty(m.CreatedBy)).Select(m => m.CreatedBy!).Distinct().ToList();
@@ -141,8 +143,16 @@ namespace POSSystem.Retail
                 var problem = CheckQuantity(quantity, product.Unit, allowZero: false);
                 if (problem != null) return Problem(problem);
                 var note = Clean(req.Note);
-                if (note == null) return Problem("Say why, for example expired or broken pack.");
-                db.RetailStockMoves.Add(new RetailStockMove { RetailProductId = productId, Kind = RetailStockMove.Damage, Quantity = -quantity, Note = Short(note) });
+                // P7-03a: a reason from the list; a note alone still works (old screens) and is reported as other.
+                var reason = Clean(req.Reason)?.ToLowerInvariant();
+                if (reason != null && !RetailWastage.Reasons.Contains(reason)) return Problem(RetailWastage.PickReason);
+                if (reason == null && note == null) return Problem("Say why, for example expired or broken pack.");
+                if (reason == RetailWastage.Other && note == null) return Problem("Say what happened when the reason is Other.");
+                db.RetailStockMoves.Add(new RetailStockMove
+                {
+                    RetailProductId = productId, Kind = RetailStockMove.Damage, Quantity = -quantity, Note = Short(note), Reason = reason ?? RetailWastage.Other,
+                    CostValue = product.CostPrice is { } cost ? decimal.Round(cost * quantity, 2) : null,
+                });
                 await db.SaveChangesAsync();
                 return await RowResult(db, product);
             }).WithName("DamageRetailStock").WithSummary("Take damaged or expired grocery stock out");

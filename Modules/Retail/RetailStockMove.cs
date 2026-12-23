@@ -26,5 +26,9 @@ namespace POSSystem.Retail
         // RTL07b: set when a supplier bill is entered, so the bill and its stock moves are saved together.
         public RetailPurchase? Purchase { get; set; }
         [MaxLength(80)] public string? Note { get; set; }
+        // P7-03a (Mahesh, 15 Dec 2026): for damage moves, why the goods left (RetailWastage.Reasons) and what they cost then,
+        // so the wastage report keeps the cost of the day even when the cost price changes later.
+        [MaxLength(10)] public string? Reason { get; set; }
+        public decimal? CostValue { get; set; }
     }
 }

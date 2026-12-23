@@ -333,7 +333,8 @@
       "/api/retail/settings",
       "/api/retail/voids",
       "/api/retail/purchase-orders",
-      "/api/retail/stock-takes"
+      "/api/retail/stock-takes",
+      "/api/retail/wastage"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
