@@ -150,8 +150,10 @@ Open **Menu & stock > Grocery stock** (owner or manager). Every paid grocery bil
 supplier bill brings them in. The top shows what your stock is worth at cost price.
 
 - **Count**: type what you counted on the shelf. The stock becomes that number, and the difference is kept as a stock count.
-- **Damage**: type how many are damaged or expired and say why. They leave the stock. If you type more than the stock,
-  the window warns that stock will go below 0; save only if the stock count was wrong.
+- **Damage**: type how many are damaged or expired and say why. Pick the **Kind of loss** (Expired, Damaged, Lost or
+  stolen, Own use, Other); it is picked from the reason you type, and with a picked kind the reason can stay empty (Other
+  always needs a reason). They leave the stock. If you type more than the stock, the window warns that stock will go
+  below 0; save only if the stock count was wrong.
 - **Reorder level**: the product shows **Low** at or below this number. Leave it empty for no alert. Tick **Only low stock**
   to see what to order.
 - **Moves**: every sale, supplier bill, count and damage behind the stock, newest first, and who made it.
@@ -175,6 +177,16 @@ Cashiers see only what they counted. The owner or manager also sees the stock, t
 Nothing changes stock until **Post stock take**. Posting makes each counted product's stock what you counted; sales made
 after a shelf was counted still come off. Tick **Set the products nobody counted to 0** only when you counted every
 shelf. **Cancel stock take** throws the counts away. Earlier stock takes are listed with the value short and extra.
+
+## Wastage
+
+Open **Menu & stock > Wastage** (owner or manager) to see what left the shop without a sale. Pick the days (today first)
+and, if you want, one kind of loss, then **Show**. You see the total at cost price, each kind of loss with its share,
+the products written off most, and every write-off with its reason and who made it. **Download CSV** opens in Excel.
+
+**Write off goods** takes goods out here: scan the barcode or type the short code, **Find**, type the quantity and the
+reason, check the kind of loss, and **Save**. The value is the cost price of that day, so a later change in cost price
+does not change old wastage.
 
 ## Supplier bills
 
