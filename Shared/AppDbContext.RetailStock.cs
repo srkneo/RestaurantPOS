@@ -15,6 +15,7 @@ namespace POSSystem.Data
             {
                 b.ToTable("RetailStockMoves", "retail");
                 b.Property(x => x.Quantity).HasPrecision(12, 3);
+                b.Property(x => x.CostValue).HasPrecision(14, 2);
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.RetailProductId });
                 b.HasIndex(x => x.RetailSaleId);
                 b.HasOne(x => x.Sale).WithMany().HasForeignKey(x => x.RetailSaleId).OnDelete(DeleteBehavior.Restrict);
