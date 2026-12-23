@@ -97,6 +97,8 @@ export const MODULES = [
       { path: '/retail/discounts', roles: MENU_ROLES, label: 'nav.retailDiscounts', load: () => import('../retail/RetailDiscountsPage') },
       { path: '/retail/stock', roles: MENU_ROLES, label: 'nav.retailStock', load: () => import('../retail/RetailStockPage') },
       { path: '/retail/purchases', roles: MENU_ROLES, label: 'nav.retailPurchases', load: () => import('../retail/RetailPurchasesPage') },
+      // P7-01b: purchase orders, shared with the supplier and received as supplier bills.
+      { path: '/retail/purchase-orders', roles: MENU_ROLES, label: 'nav.retailPurchaseOrders', load: () => import('../retail/RetailPurchaseOrdersPage') },
       { path: '/retail/returns', roles: MENU_ROLES, label: 'nav.retailReturns', load: () => import('../retail/RetailReturnsPage') },
       { path: '/retail/khata', roles: POS_ROLES, label: 'nav.retailKhata', load: () => import('../retail/RetailKhataPage') },
       { path: '/retail/reports', roles: MENU_ROLES, label: 'nav.retailReports', load: () => import('../retail/RetailReportsPage') },
