@@ -18,6 +18,8 @@ namespace POSSystem.Data
                 b.Property(x => x.LastMrp).HasPrecision(12, 2);
                 b.HasIndex(x => x.Barcode).IsUnique();
                 b.HasIndex(x => x.Name);
+                // P6-06c: rows that were there before the column came from the platform owner or approved shops.
+                b.Property(x => x.Source).HasMaxLength(10).HasDefaultValue(RetailCatalogRules.FromPlatform);
             });
             modelBuilder.Entity<RetailCatalogSuggestion>(b =>
             {

@@ -3564,6 +3564,13 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("platform");
+
                     b.Property<string>("Unit")
                         .IsRequired()
                         .HasMaxLength(10)
