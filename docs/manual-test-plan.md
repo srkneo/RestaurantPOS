@@ -684,6 +684,10 @@ Expected: every step works. You always see where you are (green outline). After 
 1. Type `/`, `?` and `k` in a search box. 2. Ctrl+K while a window is open. 3. Ctrl+S on a window with an empty name. 4. Ctrl+K as cashier, type `staff`.
 Expected: 1 they are typed. 2 nothing opens. 3 the same message as the Save button, nothing saved, no browser *Save page* window. 4 "No page has this name."
 
+**KEY-10 Grocery counter: quantity and payment with one key (KEY4)**
+1. Type `amul`, press Right twice, Enter. 2. With the scan box empty press Right, then Left. 3. Press Left until 1 is left, then once more. 4. F2, Shift+U. 5. Hold two bills, F8, Down, Enter.
+Expected: 1 the row shows 3 and the amount, and 3 are added. 2 one more, one less on the marked line. 3 it stays at 1 and says to press Delete. 4 the bill is saved as paid by UPI. 5 the second bill opens.
+
 ---
 
 ## 9. Bill and bill maths (BILL)
