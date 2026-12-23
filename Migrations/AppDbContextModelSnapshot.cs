@@ -4087,6 +4087,9 @@ namespace RestaurantPOS.Migrations
                     b.Property<int>("OutletId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RetailPurchaseOrderId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Supplier")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -4111,6 +4114,8 @@ namespace RestaurantPOS.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RetailPurchaseOrderId");
 
                     b.HasIndex("TenantId", "OutletId", "BillDate");
 
@@ -4175,6 +4180,134 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("RetailPurchaseId");
 
                     b.ToTable("RetailPurchaseLines", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailPurchaseOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly?>("ExpectedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Supplier")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SupplierKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SupplierPhone")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "OutletId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "OutletId", "Status");
+
+                    b.ToTable("RetailPurchaseOrders", "retail");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailPurchaseOrderLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("CostPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<decimal>("Received")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<int>("RetailProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RetailPurchaseOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RetailProductId");
+
+                    b.HasIndex("RetailPurchaseOrderId");
+
+                    b.ToTable("RetailPurchaseOrderLines", "retail");
                 });
 
             modelBuilder.Entity("POSSystem.Retail.RetailReturn", b =>
@@ -5130,6 +5263,14 @@ namespace RestaurantPOS.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("POSSystem.Retail.RetailPurchase", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailPurchaseOrder", null)
+                        .WithMany()
+                        .HasForeignKey("RetailPurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("POSSystem.Retail.RetailPurchaseLine", b =>
                 {
                     b.HasOne("POSSystem.Retail.RetailProduct", null)
@@ -5141,6 +5282,21 @@ namespace RestaurantPOS.Migrations
                     b.HasOne("POSSystem.Retail.RetailPurchase", null)
                         .WithMany("Lines")
                         .HasForeignKey("RetailPurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailPurchaseOrderLine", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailProduct", null)
+                        .WithMany()
+                        .HasForeignKey("RetailProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POSSystem.Retail.RetailPurchaseOrder", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("RetailPurchaseOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -5237,6 +5393,11 @@ namespace RestaurantPOS.Migrations
                 });
 
             modelBuilder.Entity("POSSystem.Retail.RetailPurchase", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailPurchaseOrder", b =>
                 {
                     b.Navigation("Lines");
                 });
