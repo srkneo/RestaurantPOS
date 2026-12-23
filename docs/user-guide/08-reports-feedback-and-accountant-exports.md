@@ -45,4 +45,6 @@ If a paid bill must be cancelled (e.g. refund), a manager makes a **credit note*
 
 ## Activity log
 
+For a change in the settings the log lists only what really changed, for example *UPI ID: old@upi → new@upi; Paper width: 80 → 58*.
+
 **Admin → Activity log** (owner only; managers, cashiers, waiters and kitchen staff do not see it) lists every change, newest first: **when**, **who** (the staff email, or *system*), **what** (for example *Changed · Menu item #5*) and the **details** (for example *Price: 18 → 20*). Use **Type** to show one kind of change only (menu items, tables, staff, cancellations, support ...). Rows of a **support session** are highlighted in yellow with a *Support* badge, so you always see what support did in your business. The page shows the latest 500 changes, 20 per page.

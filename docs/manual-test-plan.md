@@ -804,6 +804,10 @@ Expected: **Cashier** and, for dine-in, **Waiter** names; sizes and add-ons unde
 1. On a laptop, or a browser window about 700 pixels high, open a bill with 3 dishes. 2. Tap **Split bill**, 3 people, **Show shares**.
 Expected: the 3 dishes with their amounts can be read in both steps; the window scrolls as a whole. It is never a thin strip with half a line.
 
+**BILL-22 Settings changes in the activity log (ACT1)**
+1. As owner change the UPI ID and the paper size in Admin → Billing settings and save. 2. Open Admin → Activity log.
+Expected: the newest line says *UPI ID: old → new; Paper width: 80 → 58* and nothing else, never a block of code. The staff email is on one or two lines.
+
 ---
 
 ## 10. Payments (PAY)

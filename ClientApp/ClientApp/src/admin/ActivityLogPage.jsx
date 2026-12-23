@@ -72,7 +72,7 @@ export default function ActivityLogPage({ tenantId }) {
             <p className="pos-hint mb-0">{t('activity.noMatch')}</p>
           ) : (
             <div className="pos-card table-responsive pos-cards-wrap">
-              <table className="table table-sm align-middle pos-cards-table">
+              <table className="table table-sm align-middle pos-cards-table pos-activity">
                 <thead>
                   <tr>
                     <th>{t('activity.when')}</th>

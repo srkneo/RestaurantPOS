@@ -7,6 +7,33 @@ const show = (value) => {
   return String(value);
 };
 
+// ACT1 (24 Dec 2026): settings are kept as one JSON text, so a single changed switch was shown as two pages of code.
+// Only the settings that really changed are listed, in words: { "upiId": "a" } -> { "upiId": "b" } reads UPI ID: a → b.
+const parts = (value) => {
+  let data = value;
+  if (typeof data === 'string' && data.trim().startsWith('{')) {
+    try { data = JSON.parse(data); } catch { return null; }
+  }
+  return data !== null && typeof data === 'object' && !Array.isArray(data) ? data : null;
+};
+const settingName = (key) => typeName(key).replace(/\b(upi|gst|qr|kot|pin|id|url|mrp)\b/gi, (word) => word.toUpperCase());
+const inWords = (value) => {
+  if (value === true) return 'on';
+  if (value === false) return 'off';
+  return show(value);
+};
+const nothing = (value) => value === undefined || value === null || value === '' || value === false;
+
+function changedParts(before, after) {
+  const from = parts(before);
+  const to = parts(after);
+  if (!from || !to) return null;
+  return [...new Set([...Object.keys(from), ...Object.keys(to)])]
+    // A setting that did not exist before and is still off or empty was not changed by anyone.
+    .filter((key) => JSON.stringify(from[key]) !== JSON.stringify(to[key]) && !(nothing(from[key]) && nothing(to[key])))
+    .map((key) => (from[key] === undefined ? `${settingName(key)}: ${inWords(to[key])}` : `${settingName(key)}: ${inWords(from[key])} → ${inWords(to[key])}`));
+}
+
 export function describeDetails(details) {
   if (details === null || details === undefined || details === '') return '';
   let data;
@@ -17,8 +44,10 @@ export function describeDetails(details) {
   }
   if (data === null || typeof data !== 'object' || Array.isArray(data)) return show(data);
   if (data.changes && typeof data.changes === 'object' && !Array.isArray(data.changes)) {
-    return Object.entries(data.changes).map(([field, pair]) => {
+    return Object.entries(data.changes).flatMap(([field, pair]) => {
       const [before, after] = Array.isArray(pair) ? pair : [null, pair];
+      const inside = changedParts(before, after);
+      if (inside) return inside;
       if (before === null || before === undefined) return `${field}: ${show(after)}`;
       if (after === null || after === undefined) return `${field}: ${show(before)}`;
       return `${field}: ${show(before)} → ${show(after)}`;

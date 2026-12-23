@@ -21,6 +21,8 @@
 .pos-bill-summary > div:last-child strong { font-size: 24px; color: var(--pos-accent-dark); }
 .pos-bill-extras { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pos-bill-extras:empty { display: none; }
+/* ACT1: the words of a share may take two lines, so its three buttons stay together on one. */
+.pos-split-label { flex: 1 1 7.5rem; min-width: 0; }
 .pos-bill-extras > * { flex: 1 1 100%; }
 .pos-bill-extras > .btn, .pos-bill-extras > .badge, .pos-bill-extras > .pos-bill-buyer:not(:has(form, p)) { flex: 0 0 auto; }
 /* BILLUI2 (Mahesh, 19 Dec 2026): all extra buttons are the same small pill; Customer GST details had no inner space
