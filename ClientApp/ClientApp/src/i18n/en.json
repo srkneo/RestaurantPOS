@@ -804,6 +804,7 @@
   "retail.ebill.total": "Total {amount} ({count} items)",
   "retail.ebill.saved": "You saved {amount} on MRP",
   "retail.ebill.paid": "Paid: {parts}",
+  "retail.ebill.link": "See your bill: {link}",
   "retail.ebill.cash": "Cash {amount}",
   "retail.ebill.upi": "UPI {amount}",
   "retail.ebill.khata": "Khata {amount}",

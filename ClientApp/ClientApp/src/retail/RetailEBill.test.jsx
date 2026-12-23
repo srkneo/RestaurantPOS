@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import RetailEBill from './RetailEBill';
 
 // P6-03b (Mahesh, 15 Dec 2026): sending the paid bill by WhatsApp or SMS from the counter.
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const BILL = { billNo: 'INV/26-27/5', number: 5, paidAt: null, total: 50, discount: 0, saving: 6, cash: 50, change: 0, upi: 0, khata: 0, lines: [{ name: 'Salt 1 kg', quantity: 2, total: 50 }] };
 const STORE = { shopName: 'Shree Kirana' };
@@ -38,5 +41,25 @@ describe('E-bill', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Type a 10-digit mobile number.');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send by SMS' })).toBeDisabled();
+  });
+
+  it('EBILL1: puts the link of the paid bill in both messages', async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ token: 'tok-1' }) }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('location', new URL('https://vyompos.in/retail/billing'));
+    render(<I18nProvider initialLang="en"><RetailEBill bill={{ ...BILL, id: 31 }} store={STORE} phone="9825022222" /></I18nProvider>);
+    await waitFor(() => expect(decodeURIComponent(screen.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href'))).toContain('See your bill: https://vyompos.in/bill/shop/tok-1'));
+    expect(fetchMock).toHaveBeenCalledWith('/api/retail/sales/31/link');
+    const sms = decodeURIComponent(screen.getByRole('link', { name: 'Send by SMS' }).getAttribute('href'));
+    expect(sms).toContain('https://vyompos.in/bill/shop/tok-1');
+    expect(sms).not.toContain('Salt 1 kg');
+  });
+
+  it('EBILL1: without the link the items stay in the message (negative)', async () => {
+    const fetchMock = vi.fn(async () => { throw new TypeError('Failed to fetch'); });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<I18nProvider initialLang="en"><RetailEBill bill={{ ...BILL, id: 31 }} store={STORE} phone="9825022222" /></I18nProvider>);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(decodeURIComponent(screen.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href'))).toContain('Salt 1 kg × 2 = ₹50.00');
   });
 });

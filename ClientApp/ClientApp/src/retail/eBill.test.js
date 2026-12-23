@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { billText, mobileOf, smsLink, whatsappLink } from './eBill';
+import { billLink, billText, mobileOf, smsLink, whatsappLink } from './eBill';
 
 // P6-03b (Mahesh, 15 Dec 2026): the e-bill text and links.
 const words = {
@@ -11,6 +11,7 @@ const words = {
   'retail.ebill.saved': 'You saved {amount} on MRP',
   'retail.ebill.paid': 'Paid: {parts}',
   'retail.ebill.cash': 'Cash {amount}',
+  'retail.ebill.link': 'See your bill: {link}',
   'retail.ebill.upi': 'UPI {amount}',
   'retail.ebill.khata': 'Khata {amount}',
   'retail.ebill.thanks': 'Thank you for shopping with us.',
@@ -43,6 +44,23 @@ describe('eBill', () => {
       'Total ₹116.00 (2 items)', 'You saved ₹9.00 on MRP', 'Paid: Cash ₹116.00', 'GSTIN 24ABCDE1234F1Z5', '',
       'Thank you for shopping with us.',
     ].join('\n'));
+  });
+
+  it('EBILL1: with a link the message is short and the items are behind the link', () => {
+    const text = billText(BILL, { shopName: 'Shree Kirana', gstin: '24ABCDE1234F1Z5' }, t, 'https://vyompos.in/bill/shop/abc');
+    expect(text).toBe([
+      'Shree Kirana', 'Bill INV/26-27/5 ·', 'Total ₹116.00 (2 items)', 'You saved ₹9.00 on MRP', 'Paid: Cash ₹116.00', '',
+      'See your bill: https://vyompos.in/bill/shop/abc', '', 'Thank you for shopping with us.',
+    ].join('\n'));
+  });
+
+  it('EBILL1: gives a link only when a phone outside the shop can open it', () => {
+    const at = (address) => billLink('abc', new URL(address));
+    expect(at('https://vyompos.in/retail/billing')).toBe('https://vyompos.in/bill/shop/abc');
+    expect(at('https://pos.shop.co.in')).toBe('https://pos.shop.co.in/bill/shop/abc');
+    // Negative: this PC, the shop's own network, no safe address, no token yet.
+    for (const inside of ['http://localhost:8080', 'https://localhost', 'http://192.168.1.20', 'https://10.0.0.5', 'https://172.20.1.1', 'https://shop-pc', 'https://shop-pc.local', 'http://vyompos.in']) expect(at(inside)).toBeNull();
+    expect(billLink(null, new URL('https://vyompos.in'))).toBeNull();
   });
 
   it('cuts a long bill to 40 items and uses the shop footer', () => {
