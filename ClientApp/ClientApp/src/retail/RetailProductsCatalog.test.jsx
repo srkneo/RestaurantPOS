@@ -46,7 +46,7 @@ describe('filling a product from the shared list', () => {
   it('fills empty boxes, takes GST and unit, adds the barcode and never fills the selling price', () => {
     const filled = fillFromCatalog({ ...BLANK, barcodes: 'own-1' }, PARLE);
     expect(filled).toEqual({
-      ...BLANK, name: 'Parle-G Biscuits 100 g', localName: 'પારલે જી બિસ્કિટ', hsn: '1905', gstRate: '18', unit: 'pack', mrp: '10',
+      ...BLANK, name: 'Parle-G Biscuits 100 g', localName: 'પારલે જી બિસ્કિટ', category: 'Snacks', brand: 'Parle', hsn: '1905', gstRate: '18', unit: 'pack', mrp: '10',
       barcodes: 'OWN-1\n8901725200107',
     });
     expect(filled.sellingPrice).toBe('');

@@ -298,3 +298,21 @@ The cashier then scans the label: the item comes on the bill with the kg on the 
 up. Only products sold by kg can come from a label. With price labels the bill uses today's price per kg, so it can differ
 from the label by a paisa or two. A label with a wrong last digit, an unknown PLU or a product not sold by kg shows the
 reason and adds nothing.
+
+## Owner price rules
+
+Under **Price rules** (owner and manager only) you can lower prices without changing each product. Press **Add price
+rule**, give it a name such as "Soap week", and pick what it is for:
+- **One product**: find it by name or code and press **Pick**. Its new price can be **A fixed price** or **A percent off
+  the MRP**.
+- **A whole category** or **A whole brand**: type it as it is written on the products (fill **Category** and **Brand** in
+  the product form). These take a percent off the MRP.
+
+Leave **First day** and **Last day** empty for every day, or set them for a sale. The list shows each rule with how many
+products it lowers now and whether it is **Running today**, **Starts later**, **Ended** or **Off**. To stop a rule, change
+it and untick **Rule is on**; rules are never removed, so the record stays.
+
+The counter and the bill always use the lowest price: the product's own selling price or a running rule, and never more
+than the MRP. A rule that would not make the price lower does nothing for that product. Offers such as "3 for ₹70" work
+on the lowered price. **Grocery products** shows "Today ₹... (rule name)" under each product a rule lowers. The bill does
+not keep the rule's name, only the price charged.

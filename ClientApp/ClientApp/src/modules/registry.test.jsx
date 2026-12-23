@@ -100,6 +100,7 @@ describe('Module registry (M5)', () => {
       '/retail/reports': MENU_ROLES,
       '/retail/labels': MENU_ROLES,
       '/retail/offers': MENU_ROLES,
+      '/retail/price-rules': MENU_ROLES,
       '/retail/shifts': POS_ROLES,
       '/retail/display': POS_ROLES,
     });
