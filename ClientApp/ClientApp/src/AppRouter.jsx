@@ -142,6 +142,7 @@ function AppHeader() {
           navItem('/retail/offers', can, t),
           navItem('/retail/price-rules', can, t),
           navItem('/retail/stock', can, t),
+          navItem('/retail/wastage', can, t),
           navItem('/retail/purchase-orders', can, t),
           navItem('/retail/purchases', can, t),
           navItem('/retail/returns', can, t),

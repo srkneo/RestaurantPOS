@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import { WASTE_REASONS, guessReason, writeOffBody } from './retailWastage';
 
 // RTL07c (Mahesh, 15 Dec 2026): stock of the grocery products at this outlet. Paid bills take stock out and supplier
 // bills bring it in; the owner or manager counts the shelf, takes damaged goods out and sets the reorder level here.
@@ -46,7 +47,9 @@ export default function RetailStockPage() {
   const [text, setText] = useState('');
   const [filter, setFilter] = useState({ q: '', low: false });
   const [dialog, setDialog] = useState(null);
-  const [form, setForm] = useState({ qty: '', note: '' });
+  // P7-03b: reason is the kind of loss of a damage (expired, damaged, lost, own use, other); picked from the typed
+  // reason until the owner picks one (picked = true).
+  const [form, setForm] = useState({ qty: '', note: '', reason: 'other', picked: false });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [moves, setMoves] = useState(null);
@@ -81,7 +84,7 @@ export default function RetailStockPage() {
   const open = (mode, row) => {
     setError(null);
     setDialog({ mode, row });
-    setForm({ qty: mode === 'reorder' && row.reorderLevel != null ? formatQty(row.reorderLevel, row.unit) : '', note: '' });
+    setForm({ qty: mode === 'reorder' && row.reorderLevel != null ? formatQty(row.reorderLevel, row.unit) : '', note: '', reason: 'other', picked: false });
   };
 
   const openMoves = async (row) => {
@@ -103,13 +106,14 @@ export default function RetailStockPage() {
       return;
     }
     const note = form.note.trim();
-    if (mode === 'damage' && !note) {
-      setError(t('retail.stock.reasonNeeded'));
+    const writeOff = mode === 'damage' ? writeOffBody(result.value, form.reason, note) : null;
+    if (writeOff?.error) {
+      setError(t(writeOff.error));
       return;
     }
     const base = `/api/retail/stock/${row.productId}`;
     const [url, method, body] = mode === 'count' ? [`${base}/count`, 'POST', { counted: result.value, note: note || null }]
-      : mode === 'damage' ? [`${base}/damage`, 'POST', { quantity: result.value, note }]
+      : mode === 'damage' ? [`${base}/damage`, 'POST', writeOff.body]
         : [`${base}/reorder`, 'PUT', { level: result.value }];
     setBusy(true);
     try {
@@ -221,7 +225,17 @@ export default function RetailStockPage() {
             {dialog.mode !== 'reorder' && (
               <div className="col-12">
                 <Field id="retail-stock-note" label={t(dialog.mode === 'damage' ? 'retail.stock.reason' : 'retail.stock.note')} hint={dialog.mode === 'damage' ? t('retail.stock.reasonHint') : undefined}>
-                  <input id="retail-stock-note" className="form-control" maxLength={80} value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} />
+                  <input id="retail-stock-note" className="form-control" maxLength={80} value={form.note}
+                    onChange={(e) => { const note = e.target.value; setForm((f) => ({ ...f, note, reason: f.picked ? f.reason : guessReason(note) })); }} />
+                </Field>
+              </div>
+            )}
+            {dialog.mode === 'damage' && (
+              <div className="col-12">
+                <Field id="retail-stock-kind" label={t('retail.waste.kind')} hint={t('retail.waste.kindHint')}>
+                  <select id="retail-stock-kind" className="form-select" value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value, picked: true }))}>
+                    {WASTE_REASONS.map((r) => <option key={r} value={r}>{t(`retail.waste.reason.${r}`)}</option>)}
+                  </select>
                 </Field>
               </div>
             )}

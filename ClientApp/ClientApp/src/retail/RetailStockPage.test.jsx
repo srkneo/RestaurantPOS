@@ -118,9 +118,11 @@ describe('Grocery stock page', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Say why, for example expired or broken pack.'));
     expect(calls.some((c) => c.key === 'POST /api/retail/stock/5/damage')).toBe(false);
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Expired' } });
+    // P7-03b: the kind of loss follows the typed reason.
+    expect(screen.getByLabelText('Kind of loss')).toHaveValue('expired');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Rice 1kg: 2 Piece taken out as damaged.')).toBeInTheDocument();
-    expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 2, note: 'Expired' });
+    expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 2, reason: 'expired', note: 'Expired' });
   });
 
   // GAP03b (Mahesh, 15 Dec 2026): damage more than the stock warns, but still saves.
@@ -144,7 +146,27 @@ describe('Grocery stock page', () => {
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Flood' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Rice 1kg: 15 Piece taken out as damaged.')).toBeInTheDocument();
-    expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 15, note: 'Flood' });
+    expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 15, reason: 'damaged', note: 'Flood' });
+  });
+
+  // P7-03b (Mahesh, 15 Dec 2026): a picked kind of loss stays, and needs no typed reason unless it is Other.
+  it('keeps the kind of loss the owner picks and sends it without a note', async () => {
+    const calls = mockApi({
+      'GET /api/retail/stock': () => [200, [RICE]],
+      'POST /api/retail/stock/5/damage': (url, body) => [200, { ...RICE, onHand: 12 - body.quantity }],
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Damage of Rice 1kg' }, { timeout: 5000 }));
+    expect(screen.getByLabelText('Kind of loss')).toHaveValue('other');
+    expect(screen.getByRole('option', { name: 'Own use' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Damaged quantity (Piece)'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Kind of loss'), { target: { value: 'lost' } });
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Broken' } });
+    expect(screen.getByLabelText('Kind of loss')).toHaveValue('lost');
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Rice 1kg: 1 Piece taken out as damaged.')).toBeInTheDocument();
+    expect(calls.find((c) => c.key === 'POST /api/retail/stock/5/damage').body).toEqual({ quantity: 1, reason: 'lost', note: null });
   });
 
   it('clears the reorder level with an empty box and shows a server message (negative)', async () => {
