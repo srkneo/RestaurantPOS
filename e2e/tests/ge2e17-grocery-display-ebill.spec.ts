@@ -111,4 +111,23 @@ test.describe('Grocery customer screen and e-bill', () => {
     await dialog.getByRole('button', { name: 'Save bill' }).click();
     await expect(page.getByLabel('Customer mobile for the e-bill')).toHaveValue('9876500001', { timeout: 10_000 });
   });
+
+  test('GDSP-05 the customer opens the bill behind the link without signing in; a changed link opens nothing (EBILL1)', async ({ browser }) => {
+    const shop = await groceryShop('Link Kirana');
+    const cashier = await staffOf(shop, 'cashier');
+    const api = await apiAs(cashier.email, cashier.password);
+    const bill = await ok(await api.post('/api/retail/sales', { data: { lines: [{ productId: shop.p.salt.id, quantity: 2 }], cash: 50 } }));
+    const { token } = await ok(await api.get(`/api/retail/sales/${bill.id}/link`));
+
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(`/bill/shop/${token}`);
+    const receipt = guest.getByTestId('retail-receipt');
+    await expect(receipt).toContainText('Salt 1 kg');
+    await expect(receipt).toContainText(bill.billNo);
+    await expect(guest.locator('header.pos-header')).toHaveCount(0);
+
+    await guest.goto(`/bill/shop/${token.slice(0, -6)}AAAAAA`);
+    await expect(guest.getByText('This bill link does not work any more.')).toBeVisible();
+    await guest.context().close();
+  });
 });

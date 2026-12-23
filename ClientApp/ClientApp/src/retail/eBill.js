@@ -16,18 +16,27 @@ export function mobileOf(text) {
 
 const qty = (line) => String(Number(line.quantity));
 
-// The bill as a short message, in the counter's language (t from useT).
-export function billText(bill, store, t) {
+// EBILL1 (owner, 23 Dec 2026): the address of the bill for the customer's phone. A shop PC without its own address on the internet has none:
+// nobody outside the shop could open it.
+export function billLink(token, { protocol, hostname, origin } = window.location) {
+  const inside = !hostname.includes('.') || hostname.endsWith('.local') || /^(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(hostname);
+  return token && protocol === 'https:' && !inside ? `${origin}/bill/shop/${token}` : null;
+}
+
+// The bill as a short message, in the counter's language (t from useT). With a link the items are behind it, else they are in the message.
+export function billText(bill, store, t, link = null) {
   const rows = [];
   const shop = store?.shopName || store?.outletName || '';
   if (shop) rows.push(shop);
   const when = bill.paidAt ? new Date(bill.paidAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
   rows.push(t('retail.ebill.billLine', { number: bill.billNo ?? bill.number ?? '', time: when }).trim());
-  rows.push('');
   const lines = bill.lines ?? [];
-  lines.slice(0, MAX_ITEMS).forEach((line) => rows.push(t('retail.ebill.itemLine', { name: line.name, quantity: qty(line), amount: formatMoney(line.total) })));
-  if (lines.length > MAX_ITEMS) rows.push(t('retail.ebill.more', { count: lines.length - MAX_ITEMS }));
-  rows.push('');
+  if (!link) {
+    rows.push('');
+    lines.slice(0, MAX_ITEMS).forEach((line) => rows.push(t('retail.ebill.itemLine', { name: line.name, quantity: qty(line), amount: formatMoney(line.total) })));
+    if (lines.length > MAX_ITEMS) rows.push(t('retail.ebill.more', { count: lines.length - MAX_ITEMS }));
+    rows.push('');
+  }
   if (Number(bill.discount) > 0) rows.push(t('retail.ebill.discount', { amount: formatMoney(bill.discount) }));
   rows.push(t('retail.ebill.total', { amount: formatMoney(bill.total), count: lines.length }));
   if (Number(bill.saving) > 0) rows.push(t('retail.ebill.saved', { amount: formatMoney(bill.saving) }));
@@ -36,7 +45,8 @@ export function billText(bill, store, t) {
   if (Number(bill.upi) > 0) paid.push(t('retail.ebill.upi', { amount: formatMoney(bill.upi) }));
   if (Number(bill.khata) > 0) paid.push(t('retail.ebill.khata', { amount: formatMoney(bill.khata) }));
   if (paid.length) rows.push(t('retail.ebill.paid', { parts: paid.join(', ') }));
-  if (store?.gstin) rows.push(t('retail.receipt.gstin', { gstin: store.gstin }));
+  if (link) rows.push('', t('retail.ebill.link', { link }));
+  else if (store?.gstin) rows.push(t('retail.receipt.gstin', { gstin: store.gstin }));
   rows.push('');
   rows.push(store?.footer || t('retail.ebill.thanks'));
   return rows.join('\n');

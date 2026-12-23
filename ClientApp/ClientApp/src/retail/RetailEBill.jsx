@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
-import { billText, mobileOf, smsLink, whatsappLink } from './eBill';
+import { billLink, billText, mobileOf, smsLink, whatsappLink } from './eBill';
 
 // P6-03b (Mahesh, 15 Dec 2026): under the paid bill, the cashier types the customer's mobile number and sends the bill
 // from the counter's WhatsApp or phone. The number is not saved; a khata customer's number is filled in.
@@ -9,7 +9,18 @@ export default function RetailEBill({ bill, store, phone }) {
   const [typed, setTyped] = useState(phone ?? '');
   const mobile = mobileOf(typed);
   const showProblem = typed.trim() !== '' && !mobile;
-  const text = mobile ? billText(bill, store, t) : '';
+  const [token, setToken] = useState(null);
+  const id = bill?.id;
+  useEffect(() => {
+    if (!id) return undefined;
+    let alive = true;
+    fetch(`/api/retail/sales/${id}/link`).then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (alive) setToken(data?.token ?? null); })
+      // Without the internet the message has the items in it.
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [id]);
+  const text = mobile ? billText(bill, store, t, billLink(token)) : '';
 
   return (
     <div className="retail-ebill d-flex flex-wrap align-items-end gap-2 mb-2" data-testid="retail-ebill">

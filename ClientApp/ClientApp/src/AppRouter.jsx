@@ -25,6 +25,7 @@ import PlatformPage from './admin/PlatformPage';
 import StoreBrand from './ui/StoreBrand';
 import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage, PrintTestPage } from './print/PrintPages';
 import PublicBillPage from './print/PublicBillPage';
+import RetailPublicBillPage from './retail/RetailPublicBillPage';
 import PrinterSettingsPage from './print/PrinterSettingsPage';
 import DayClosePage from './components/DayClosePage';
 import DayReportPage from './admin/DayReportPage';
@@ -219,6 +220,7 @@ function Layout() {
         <Route path="/t/:token" element={<GuestOrderPage />} />
         <Route path="/feedback/:token" element={<FeedbackPage />} />
         <Route path="/bill/:token" element={<PublicBillPage />} />
+        <Route path="/bill/shop/:token" element={<RetailPublicBillPage />} />
         <Route path="/admin/store" element={<RequireRole roles={ADMIN_ROLES}><StorePage /></RequireRole>} />
         <Route path="/admin/setup" element={<RequireRole roles={ADMIN_ROLES}><SetupPage /></RequireRole>} />
         <Route path="/admin/settings" element={<RequireRole roles={ADMIN_ROLES}><SettingsPage /></RequireRole>} />

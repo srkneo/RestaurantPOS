@@ -2064,7 +2064,7 @@ Role: Cashier. Use Chrome or Edge. Route /retail/billing and /retail/display. Th
 
 **GDSP-03 E-bill**
 1. After a bill, type 12345 in **Customer mobile for the e-bill**. Expected: "Type a 10-digit mobile number." and no send links.
-2. Type 98250 11111. Expected: **Send on WhatsApp** opens WhatsApp to +91 98250 11111 with the shop name, bill number, items, total, "Paid: Cash ₹25.00".
+2. Type 98250 11111. Expected: **Send on WhatsApp** opens WhatsApp to +91 98250 11111 with the shop name, bill number, total, "Paid: Cash ₹25.00" and "See your bill:" with a link. Open the link on a phone that is not signed in: the whole bill shows. (On a shop PC or http address the message has the items and no link.)
 3. A khata bill for Ramesh Patel fills in 9876500001.
 
 **GDSP-04 Negatives**

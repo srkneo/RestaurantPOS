@@ -804,6 +804,7 @@
   "retail.ebill.total": "कुल {amount} ({count} सामान)",
   "retail.ebill.saved": "MRP पर आपने {amount} बचाए",
   "retail.ebill.paid": "भुगतान: {parts}",
+  "retail.ebill.link": "अपना बिल देखें: {link}",
   "retail.ebill.cash": "नकद {amount}",
   "retail.ebill.upi": "UPI {amount}",
   "retail.ebill.khata": "खाता {amount}",
