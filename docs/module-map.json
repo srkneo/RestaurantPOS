@@ -332,7 +332,8 @@
       "/api/retail/shifts",
       "/api/retail/settings",
       "/api/retail/voids",
-      "/api/retail/purchase-orders"
+      "/api/retail/purchase-orders",
+      "/api/retail/stock-takes"
     ],
     "files": [
       "Modules/Retail/RetailProduct.cs",
