@@ -167,6 +167,23 @@ The stock comes in, and each product takes the new cost price and MRP. If the ne
 the selling price comes down to the MRP. The same bill number from the same supplier can't be saved twice; press
 **Open** in the list to see a bill you saved.
 
+## Purchase orders
+
+Order goods before they come. Open **Menu & stock > Purchase orders** (owner or manager) and press **New order**.
+
+1. Type the supplier's name and, if you like, their mobile number, the delivery date and a note.
+2. Press **Add low-stock products** to fill the order from products at or below their reorder level. The quantity
+   brings each one to twice its reorder level, less what is in stock and what is already on order. Scan or type more
+   products and press **Add**.
+3. Press **Save draft**. The order gets a number, for example PO-1. You can still change a draft.
+4. Press **Send to supplier**. The order text appears, with **Open in WhatsApp**, **Send as SMS** and **Copy text**. The
+   app sends nothing by itself; your phone shares the text. After this the order can't be changed.
+
+When goods come, open the order and press **Goods received**. Type the supplier's bill number and date and the
+quantity that came of each product, then **Save supplier bill**. It is saved as a normal supplier bill, so stock, cost
+price and MRP come in the same way. If only part came, the order stays **Part received** until the rest comes. Press
+**Close order** when nothing more will come: a part order is closed, and an order with nothing received is cancelled.
+
 ## Returns
 
 When a customer brings goods back, open **Menu & stock > Returns** (owner or manager) and press **Take a return**.
