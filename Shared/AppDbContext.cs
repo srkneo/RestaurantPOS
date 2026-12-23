@@ -174,6 +174,7 @@ namespace POSSystem.Data
             ConfigureRetailKhata(modelBuilder);
             ConfigureRetailOffers(modelBuilder);
             ConfigureRetailShifts(modelBuilder);
+            ConfigureRetailPriceRules(modelBuilder);
             ConfigureSecurityEvents(modelBuilder);
             ConfigureIntegrations(modelBuilder);
             ConfigureMenuCards(modelBuilder);

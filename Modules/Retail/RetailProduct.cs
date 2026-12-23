@@ -17,6 +17,10 @@ namespace POSSystem.Retail
         // P6-04a (Mahesh, 15 Dec 2026): the PLU, a number from 1 to 99999 the weighing scale knows the item by. The cashier can
         // type it too. Unique in a business.
         public int? Plu { get; set; }
+        // P6-05a (Mahesh, 15 Dec 2026): the shelf group and the maker, as the owner types them ("Soap", "Lifebuoy"). Owner price
+        // rules can lower the price of a whole category or brand.
+        [MaxLength(60)] public string? Category { get; set; }
+        [MaxLength(100)] public string? Brand { get; set; }
         [MaxLength(8)] public string? Hsn { get; set; }
         // GST rate in percent, included in the selling price (shop prices in India include GST).
         public decimal GstRate { get; set; }
