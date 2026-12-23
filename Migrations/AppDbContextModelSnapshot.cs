@@ -3515,6 +3515,64 @@ namespace RestaurantPOS.Migrations
                     b.ToTable("RetailBarcodes", "retail");
                 });
 
+            modelBuilder.Entity("POSSystem.Retail.RetailBatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BatchNo")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("ExpiryDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("OutletId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<int>("RetailProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RetailPurchaseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("WrittenOff")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RetailProductId");
+
+                    b.HasIndex("RetailPurchaseId");
+
+                    b.HasIndex("TenantId", "OutletId", "RetailProductId", "ExpiryDate");
+
+                    b.ToTable("RetailBatches", "retail");
+                });
+
             modelBuilder.Entity("POSSystem.Retail.RetailCatalogItem", b =>
                 {
                     b.Property<int>("Id")
@@ -4133,6 +4191,10 @@ namespace RestaurantPOS.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BatchNo")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<decimal>("CostPrice")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -4142,6 +4204,9 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
+
+                    b.Property<DateOnly?>("ExpiryDate")
+                        .HasColumnType("date");
 
                     b.Property<decimal>("LineTotal")
                         .HasPrecision(14, 2)
@@ -5361,6 +5426,22 @@ namespace RestaurantPOS.Migrations
                         .HasForeignKey("RetailProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("POSSystem.Retail.RetailBatch", b =>
+                {
+                    b.HasOne("POSSystem.Retail.RetailProduct", null)
+                        .WithMany()
+                        .HasForeignKey("RetailProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("POSSystem.Retail.RetailPurchase", "Purchase")
+                        .WithMany()
+                        .HasForeignKey("RetailPurchaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Purchase");
                 });
 
             modelBuilder.Entity("POSSystem.Retail.RetailKhataEntry", b =>

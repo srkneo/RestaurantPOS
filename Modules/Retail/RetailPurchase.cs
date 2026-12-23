@@ -32,5 +32,9 @@ namespace POSSystem.Retail
         // The MRP printed on the bill or the pack; empty keeps the product's MRP.
         public decimal? Mrp { get; set; }
         public decimal LineTotal { get; set; }
+        // P7-04a (Mahesh, 15 Dec 2026): batch number and expiry date printed on the pack, when typed; the expiry makes a
+        // RetailBatch.
+        [MaxLength(40)] public string? BatchNo { get; set; }
+        public DateOnly? ExpiryDate { get; set; }
     }
 }

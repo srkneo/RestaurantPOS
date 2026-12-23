@@ -11,14 +11,17 @@ using POSSystem.Platform;
 
 namespace POSSystem.Retail
 {
-    public record RetailPurchaseLineRequest(int ProductId, decimal? Quantity, decimal? CostPrice, decimal? Mrp);
+    // P7-04a: BatchNo and ExpiryDate (yyyy-MM-dd) from the pack, both optional; an expiry date makes a batch.
+    public record RetailPurchaseLineRequest(int ProductId, decimal? Quantity, decimal? CostPrice, decimal? Mrp, string? BatchNo = null,
+        DateOnly? ExpiryDate = null);
 
     public record RetailPurchaseRequest(string? Supplier, string? BillNo, DateTime? BillDate, string? Note, List<RetailPurchaseLineRequest>? Lines);
 
     public record RetailPurchaseRowDto(int Id, string Supplier, string BillNo, DateTime BillDate, int LineCount, decimal Total,
         DateTime CreatedAt, string? CreatedBy);
 
-    public record RetailPurchaseLineDto(int ProductId, string Name, string Unit, decimal Quantity, decimal CostPrice, decimal? Mrp, decimal LineTotal);
+    public record RetailPurchaseLineDto(int ProductId, string Name, string Unit, decimal Quantity, decimal CostPrice, decimal? Mrp, decimal LineTotal,
+        string? BatchNo = null, DateOnly? ExpiryDate = null);
 
     public record RetailPurchaseDto(int Id, string Supplier, string BillNo, DateTime BillDate, string? Note, decimal Total,
         DateTime CreatedAt, string? CreatedBy, List<RetailPurchaseLineDto> Lines, int? OrderId = null);
@@ -57,7 +60,8 @@ namespace POSSystem.Retail
             var lines = purchase.Lines.OrderBy(l => l.Id).Select(l =>
             {
                 var product = products.GetValueOrDefault(l.RetailProductId);
-                return new RetailPurchaseLineDto(l.RetailProductId, product?.Name ?? "", product?.Unit ?? RetailRules.Piece, l.Quantity, l.CostPrice, l.Mrp, l.LineTotal);
+                return new RetailPurchaseLineDto(l.RetailProductId, product?.Name ?? "", product?.Unit ?? RetailRules.Piece, l.Quantity, l.CostPrice, l.Mrp, l.LineTotal,
+                    l.BatchNo, l.ExpiryDate);
             }).ToList();
             return new RetailPurchaseDto(purchase.Id, purchase.Supplier, purchase.BillNo, purchase.BillDate, purchase.Note, purchase.Total,
                 purchase.CreatedAt, purchase.CreatedBy, lines, purchase.RetailPurchaseOrderId);
@@ -100,6 +104,8 @@ namespace POSSystem.Retail
                 var price = CheckPrice(line.CostPrice, "cost price", required: true) ?? CheckPrice(line.Mrp, "MRP", required: false);
                 if (price != null) return (null, Problem(n + price));
                 if (line.CostPrice > (line.Mrp ?? product.Mrp)) return (null, Problem(n + "the cost price is more than the MRP. Check the bill."));
+                var batch = RetailBatches.CheckBatch(line.BatchNo, line.ExpiryDate, DateOnly.FromDateTime(billDate));
+                if (batch != null) return (null, Problem(n + batch));
             }
 
             var key = SupplierKey(supplier);
@@ -118,7 +124,14 @@ namespace POSSystem.Retail
                 var quantity = line.Quantity!.Value;
                 var cost = line.CostPrice!.Value;
                 var total = decimal.Round(quantity * cost, 2);
-                purchase.Lines.Add(new RetailPurchaseLine { RetailProductId = product.Id, Quantity = quantity, CostPrice = cost, Mrp = line.Mrp, LineTotal = total });
+                var batchNo = Clean(line.BatchNo);
+                purchase.Lines.Add(new RetailPurchaseLine
+                {
+                    RetailProductId = product.Id, Quantity = quantity, CostPrice = cost, Mrp = line.Mrp, LineTotal = total, BatchNo = batchNo, ExpiryDate = line.ExpiryDate,
+                });
+                // P7-04a: a line with an expiry date is a batch of this product.
+                if (line.ExpiryDate is { } expiry)
+                    db.RetailBatches.Add(new RetailBatch { RetailProductId = product.Id, BatchNo = batchNo, ExpiryDate = expiry, Quantity = quantity, Purchase = purchase });
                 db.RetailStockMoves.Add(new RetailStockMove { RetailProductId = product.Id, Kind = RetailStockMove.PurchaseKind, Quantity = quantity, Purchase = purchase });
                 product.CostPrice = cost;
                 if (line.Mrp is { } mrp)
