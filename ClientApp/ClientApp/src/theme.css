@@ -256,6 +256,11 @@ form.pos-card, details.pos-card { padding: 24px; }
 
 /* Stacked card tables on phones (UX5/UX6): keep tabular layout on desktop/tablet, convert to readable cards below 768px. */
 .pos-wrap-cell { overflow-wrap: anywhere; }
+/* ACT1: long details no longer squeeze who and what to one letter per line. */
+@media (min-width: 768px) {
+  .pos-activity td:nth-child(2) { min-width: 11rem; }
+  .pos-activity td:nth-child(3) { min-width: 9rem; }
+}
 @media (max-width: 767.98px) {
   .pos-card.pos-cards-wrap { background: transparent; border: 0; overflow-x: visible; }
   .pos-cards-table thead { display: none; }

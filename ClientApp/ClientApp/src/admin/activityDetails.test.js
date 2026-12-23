@@ -35,6 +35,27 @@ describe('activity details', () => {
     expect(describeDetails('42')).toBe('42');
   });
 
+  it('ACT1 lists only the settings that changed, in words', () => {
+    const before = { upiId: 'old@upi', dueEnabled: false, paperWidth: 80, qrOrderingEnabled: true, defaultMenuId: null };
+    const after = { paperWidth: 58, upiId: 'new@upi', dueEnabled: true, qrOrderingEnabled: true, defaultMenuId: null };
+    const row = JSON.stringify({ changes: { Settings: [JSON.stringify(before), JSON.stringify(after)] } });
+    expect(describeDetails(row)).toBe('UPI ID: old@upi → new@upi; Due enabled: off → on; Paper width: 80 → 58');
+    expect(describeDetails(JSON.stringify({ changes: { Settings: [before, after], Name: ['Tea', 'Chai'] } })))
+      .toBe('UPI ID: old@upi → new@upi; Due enabled: off → on; Paper width: 80 → 58; Name: Tea → Chai');
+  });
+
+  it('ACT1 a new setting is shown only when it is switched on or filled in', () => {
+    const row = (from, to) => describeDetails(JSON.stringify({ changes: { Settings: [JSON.stringify(from), JSON.stringify(to)] } }));
+    expect(row({ a: 1 }, { a: 1, askGuests: true, feedbackOnBill: false, googleReviewUrl: null })).toBe('Ask guests: on');
+    expect(row({ a: 1, googleReviewUrl: 'x' }, { a: 1 })).toBe('Google review URL: x → –');
+    expect(row({ b: 2, a: 1 }, { a: 1, b: 2 })).toBe('');
+  });
+
+  it('ACT1 negative: a text that only looks like code, and a first value, are shown as they are', () => {
+    expect(describeDetails('{"changes":{"Note":["{half","{other"]}}')).toBe('Note: {half → {other');
+    expect(describeDetails(JSON.stringify({ changes: { Settings: [null, '{"a":1}'] } }))).toBe('Settings: {"a":1}');
+  });
+
   it('turns type names into words', () => {
     expect(typeName('MenuItem')).toBe('Menu item');
     expect(typeName('KitchenOrder')).toBe('Kitchen order');

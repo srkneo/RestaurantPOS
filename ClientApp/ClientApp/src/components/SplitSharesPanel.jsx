@@ -137,7 +137,7 @@ export default function SplitSharesPanel({ bill, busy, onPaid, onConflict }) {
                 : t('split.share', { n: s.number, of: s.of, amount: formatMoney(s.amount) });
               return (
                 <li key={s.number} className="d-flex flex-wrap gap-2 align-items-center" data-testid={`split-share-${s.number}`} data-amount={s.amount}>
-                  <span className="flex-grow-1">{label}</span>
+                  <span className="pos-split-label">{label}</span>
                   {done ? <span className="badge text-bg-success">{t('split.paid')}</span> : (
                     <>
                       <button type="button" className="btn btn-outline-success btn-sm" data-testid={`split-cash-${s.number}`} disabled={disabled} onClick={() => pay(s, 'Cash')}>{t('split.cash')}</button>
