@@ -321,6 +321,7 @@
       "/api/retail/sales",
       "/api/retail/discounts",
       "/api/retail/store",
+      "/api/public/retail-bill",
       "/api/catalog",
       "/api/retail/stock",
       "/api/retail/purchases",

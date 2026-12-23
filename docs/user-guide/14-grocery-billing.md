@@ -280,8 +280,12 @@ amount, which the customer scans with any UPI app. After **Save bill** it says "
 cash, the change. After 20 seconds it goes back to "Welcome".
 
 Under the printed bill there is a box **Customer mobile for the e-bill**. Type a 10-digit mobile number and press
-**Send on WhatsApp** or **Send by SMS**: WhatsApp or the SMS app on the counter computer or phone opens with the bill
-written out, and you press send there. For a khata bill the customer's number is filled in. The number is not saved.
+**Send on WhatsApp** or **Send by SMS**: WhatsApp or the SMS app on the counter computer or phone opens with the message,
+and you press send there. For a khata bill the customer's number is filled in. The number is not saved.
+
+The message has the shop, the bill number, the total and a **link to the bill**. The customer taps it and sees the whole
+bill, with GST, without signing in, and can print it or save it as PDF. The link opens only that one bill. On a shop PC
+without internet the message has the items written out instead, because a phone outside the shop could not open the link.
 
 ## PLU codes and weighing scale labels
 

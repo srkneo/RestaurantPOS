@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -38,19 +39,23 @@ namespace POSSystem.Retail
             return null;
         }
 
+        // The shop details of the current store, for the counter and for the bill behind a link.
+        public static async Task<RetailStoreDto> ReadAsync(AppDbContext db)
+        {
+            var tenant = await db.Tenants.AsNoTracking().Where(x => x.Id == db.CurrentTenantId).Select(x => x.Name).FirstOrDefaultAsync();
+            var outlet = await db.Outlets.AsNoTracking()
+                .FirstOrDefaultAsync(o => o.Id == db.CurrentOutletId && o.TenantId == db.CurrentTenantId);
+            var upiReady = !string.IsNullOrWhiteSpace(outlet?.GetSettings().UpiId);
+            return new RetailStoreDto(tenant ?? string.Empty, outlet?.Name, outlet?.Address, outlet?.Phone, outlet?.Gstin,
+                outlet?.ReceiptHeader, outlet?.ReceiptFooter, upiReady);
+        }
+
         private static string Short(string text, int max) => text.Length <= max ? text : text[..max];
 
         public static IEndpointRouteBuilder MapRetailStoreEndpoints(this IEndpointRouteBuilder app)
         {
-            app.MapGet("/api/retail/store", async (AppDbContext db) =>
-            {
-                var tenant = await db.Tenants.AsNoTracking().Where(x => x.Id == db.CurrentTenantId).Select(x => x.Name).FirstOrDefaultAsync();
-                var outlet = await db.Outlets.AsNoTracking()
-                    .FirstOrDefaultAsync(o => o.Id == db.CurrentOutletId && o.TenantId == db.CurrentTenantId);
-                var upiReady = !string.IsNullOrWhiteSpace(outlet?.GetSettings().UpiId);
-                return Results.Ok(new RetailStoreDto(tenant ?? string.Empty, outlet?.Name, outlet?.Address, outlet?.Phone, outlet?.Gstin,
-                    outlet?.ReceiptHeader, outlet?.ReceiptFooter, upiReady));
-            }).RequireAuthorization(p => p.RequireRole(Sellers)).RequireCapability(Capabilities.Retail)
+            app.MapGet("/api/retail/store", async (AppDbContext db) => Results.Ok(await ReadAsync(db)))
+                .RequireAuthorization(p => p.RequireRole(Sellers)).RequireCapability(Capabilities.Retail)
                 .WithTags("Retail").WithName("GetRetailStore").WithSummary("Shop details for the top of a grocery bill");
 
             // P6-03a: the UPI QR for the amount the customer pays by UPI, shown on the customer screen at the counter.
