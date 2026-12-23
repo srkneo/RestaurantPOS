@@ -25,6 +25,10 @@ namespace POSSystem.Platform
                 var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == id);
                 var outlet = await db.Outlets.Where(o => o.TenantId == id).OrderBy(o => o.Id).FirstOrDefaultAsync();
                 if (tenant == null || outlet == null) return Results.NotFound();
+                // P6-06a (Mahesh, 15 Dec 2026): a grocery store sells products, not a menu; its demo data is the starter list at
+                // sample prices (/api/platform/tenants/{id}/grocery-demo in the Retail module).
+                if (tenant.OutletType == OutletTypes.Grocery)
+                    return Results.BadRequest(new { message = "This is a grocery store. Use the grocery demo data, which adds the starter products at sample prices." });
                 if (await db.KitchenOrders.IgnoreQueryFilters().AnyAsync(o => o.TenantId == id)
                     || await db.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.TenantId == id))
                 {
