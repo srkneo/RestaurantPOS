@@ -154,11 +154,12 @@ export default function PlatformPage() {
         }
     };
 
-    // A sample menu and three orders of today in an empty restaurant, for demos.
+    // A sample menu and three orders of today in an empty restaurant, for demos. P6-06b (Mahesh, 15 Dec 2026): a grocery
+    // store gets the starter products on sale at sample prices instead (grocery-demo).
     const fillDemo = async () => {
         const tenant = demoFor;
         setDemoFor(null);
-        const res = await send(`/api/platform/tenants/${tenant.id}/demo`, 'POST', {});
+        const res = await send(`/api/platform/tenants/${tenant.id}/${tenant.outletType === 'grocery' ? 'grocery-demo' : 'demo'}`, 'POST', {});
         if (res.ok) {
             showToast(t('platform.demoDone', { name: tenant.name }));
             load();
@@ -663,7 +664,7 @@ export default function PlatformPage() {
             </FormDialog>
             <ConfirmDialog open={confirm !== null} title={t('platform.disableTitle', { name: confirm?.name ?? '' })} message={t('platform.disableHint')}
                 confirmLabel={t('platform.disable')} danger onConfirm={() => changeStatus(confirm, false)} onCancel={() => setConfirm(null)} />
-            <ConfirmDialog open={demoFor !== null} title={t('platform.demoTitle', { name: demoFor?.name ?? '' })} message={t('platform.demoHint')}
+            <ConfirmDialog open={demoFor !== null} title={t('platform.demoTitle', { name: demoFor?.name ?? '' })} message={t(demoFor?.outletType === 'grocery' ? 'platform.demoHintGrocery' : 'platform.demoHint')}
                 confirmLabel={t('platform.demo')} onConfirm={fillDemo} onCancel={() => setDemoFor(null)} />
             <ConfirmDialog open={supportFor !== null} title={t('platform.supportTitle')} message={t('platform.supportHint')}
                 confirmLabel={t('platform.supportOpen')} onConfirm={openSupport} onCancel={() => setSupportFor(null)} />

@@ -135,3 +135,5 @@
 .retail-display-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
 .retail-display-qr img { background: #fff; padding: 0.75rem; border-radius: 0.5rem; }
 .retail-display-qr small { display: block; font-size: 1rem; color: #4b5563; }
+/* P6-06b (Mahesh, 15 Dec 2026): the starter product groups on Grocery products. */
+.retail-starter-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 1rem; margin-bottom: 0.75rem; }

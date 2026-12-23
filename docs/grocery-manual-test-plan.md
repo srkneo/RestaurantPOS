@@ -2122,6 +2122,37 @@ Staples 5% off and India Gate 8% off together: Rice sells at ₹414 (8% rule), S
 - Fixed price for a category: "A fixed price works for one product only. For a category or a brand, take a percent off the MRP."
 - 95% off: "Take more than 0% and at most 90% off the MRP."; last day before first day: "The last day can't be before the first day."
 
+## 14f. Starter products and price sheet (GSTR)
+
+Role: Owner, then Cashier; platform owner for GSTR-05. Route /retail/products. A new grocery store with no products.
+
+**GSTR-01 Add a group on screen**
+Open **Starter products**, tick **Dal and pulses**, **Add products**. Expected toast "Added 16 products (0 already in your
+store). They are not on sale until you check the prices." and "16 products, 16 in your store". Toor dal loose is Off, MRP
+₹160, unit kg, HSN 0713, Gujarati name તુવેર દાળ છૂટી. Add the group again: "Your store already has every product of these
+groups. Nothing was added." The cashier's search for Toor finds nothing.
+
+**GSTR-02 Price sheet**
+**Download products not on sale**; the file opens in Excel with Gujarati names. Set Toor dal loose to selling ₹150, cost
+₹138, On sale yes; Moong dal loose to ₹115, yes. Upload. Expected "Prices saved for 2 products. 2 rows of the sheet are on
+sale."; a bill of 2 kg Toor and 1 kg Moong is ₹415.
+
+**GSTR-03 Bad sheet**
+A row with selling price above the MRP and a row with Id 99999. Expected "Nothing was changed. Fix these rows and upload
+the sheet again." with "Row 3: The selling price cannot be more than the MRP." and "Row 4: No product of this store has Id
+99999."; no product changes. An empty file: "The file is empty. Download the price sheet, fill it in Excel and upload it
+again."
+
+**GSTR-04 Negatives**
+- A cashier gets 403 on /api/retail/starter, /api/retail/starter/import and the price sheet, and doesn't see the panel.
+- **Add products** with no group ticked: "Pick at least one group of products."
+
+**GSTR-05 Grocery demo data**
+On **Businesses**, **Demo data** for an empty grocery store explains the starter products. Expected 269 products on sale;
+Tata Salt 1 kg MRP ₹28 sells at ₹26. Again: "This store already has products or bills. Demo data is only for an empty
+store." The menu demo on a grocery store: "This is a grocery store. Use the grocery demo data, which adds the starter
+products at sample prices."
+
 ---
 
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
@@ -2156,6 +2187,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GDSP-01 customer screen follows the bill, shows the UPI QR and says thank you; GDSP-03 e-bill WhatsApp link
 - [ ] GSCL-01 a scale label for PLU 101 puts 0.75 kg of Sugar loose on the bill
 - [ ] GPRC-01 a 10% Staples rule sells Rice at ₹405 and leaves Salt at ₹25
+- [ ] GSTR-01 Dal and pulses adds 16 products switched off; GSTR-02 the price sheet puts Toor dal on sale at ₹150
 - [ ] GBIL-24, GPRD-21 Other Kirana sees none of Test Kirana's products or bills
 - [ ] GCTR-31 counter works on a phone
 

@@ -7,6 +7,7 @@ import { formatMoney } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import '../components/OrderHistory.css';
 import RetailScaleSettings from './RetailScaleSettings';
+import RetailStarterPanel from './RetailStarterPanel';
 import { pluOf } from './retailScale';
 
 // RTL02 (Mahesh, 15 Dec 2026): the grocery product master. The owner adds products with their barcodes (scan each one),
@@ -228,6 +229,7 @@ export default function RetailProductsPage() {
       {loadState === 'ready' && (
         <>
           <RetailScaleSettings />
+          <RetailStarterPanel onChanged={() => load(searched)} />
           <form className="d-flex gap-2 mb-3" role="search" onSubmit={search}>
             <input
               type="search"
