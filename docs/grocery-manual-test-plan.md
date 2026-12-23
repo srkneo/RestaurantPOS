@@ -2247,6 +2247,37 @@ shows ₹380.00. Rice's **Moves** show the damage of -1.
 - The API refuses an unknown kind: "Pick a reason: expired, damaged, lost, own use or other."
 - A cashier has no Wastage menu and gets 403 on /api/retail/wastage and on a damage; the manager can do it all.
 
+## 14j. Batch and expiry (GBAT)
+
+Role: Owner and Manager; Cashier for the negatives. Routes /retail/purchases, /retail/purchase-orders and /retail/expiry.
+Test Kirana after GPUR-01 (Salt 50 at cost 20, Butter 24 at 48, Detergent 10 at 110, Rice 5 at 380).
+
+**GBAT-01 A bill brings a batch and the Expiry screen lists it**
+**Enter supplier bill** from Shree Dairy: Butter 10 at 48, Batch number BT-1, Expiry date 4 days from today. **Save
+bill**. **Open** the bill: Butter shows "Batch BT-1, expiry ...". On **Expiry**: Butter BT-1 "Expiring soon, 4 days
+left", 10 Piece, ₹480.00, Shree Dairy; top line "Expiring within 30 days: 1 batches, ₹480.00 at cost". On a purchase
+order, **Goods received** shows Batch number and Expiry date on each line too, and they come on the saved bill.
+
+**GBAT-02 Batch for stock on the shelf and write off**
+**Add batch for stock on shelf**, type DET1, **Find**: "Not in a batch: 10 Pack". Batch D-OLD, Expiry 3 days ago,
+quantity 4, **Save batch**: the row says Expired, "Typed in the shop"; top line "Expired: 1 batches, ₹440.00 at cost".
+**Write off**: Kind of loss is Expired, quantity 4. **Write off**: "Detergent 1 kg: 4 Pack written off (Expired).";
+stock 6; Wastage shows ₹440.00 with the note "Batch D-OLD, expiry ...". Add another batch by mistake and **Remove** it.
+
+**GBAT-03 Oldest expiry first**
+Two bills for Salt: 10 with expiry in 10 days (S-OLD), 20 with expiry in 200 days (S-NEW). Count Salt to 25 on Grocery
+stock. Tick **Show all batches with stock** on Expiry and search Salt: S-NEW 20 left, S-OLD 5 left.
+
+**GBAT-04 Negatives**
+- A batch number with no expiry: "Line 1: Type the expiry date of this batch."; an expiry before the bill date: "Line 1:
+  The expiry date is before the bill date. Check the pack."; more than 10 years away is refused; nothing saved.
+- Write off more than is left: "Only 4 Pack are left in this batch."
+- A batch for more than the stock not in a batch: "Only 5 of Rice 5 kg are not in a batch yet. Enter new stock with its
+  supplier bill."
+- **Remove** on a batch from a supplier bill: there is no Remove button; the API says "This batch came on a supplier bill,
+  so it stays. Write it off if it is not in the shop."
+- A cashier has no Expiry menu and gets 403 on /api/retail/batches.
+
 ## 14f2. Import own products from Excel or CSV (GIMP)
 
 Role: Owner, then Cashier. Route /retail/products.
@@ -2294,6 +2325,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GPO-01 an order from low stock opens in WhatsApp; GPO-02 two deliveries bring stock in and close the order
 - [ ] GTK-01 a handheld scanner counts without touching the screen and posting sets the stock; GTK-02 cashier counts blind
 - [ ] GWST-01 write off by barcode, the kind follows the reason, totals by kind match; GWST-02 value stays at the day's cost
+- [ ] GBAT-01 a bill line's batch shows on Expiry with its value; GBAT-02 an expired batch is written off; GBAT-03 oldest first
 - [ ] GRET-04 part return brings stock back; GRET-06 nothing comes back twice; GRET-12 UPI refund up to the UPI paid
 - [ ] GKHT-08 rest of a bill on khata; GKHT-09 credit limit refusal; GKHT-13 khata payment in cash
 - [ ] GRPT-03 to GRPT-06 the day's sales, money in, GST by HSN and the CSV match the bills
