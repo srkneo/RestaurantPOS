@@ -2096,6 +2096,34 @@ Set start 26 and **Price in paise**. A label for PLU 101 with 03300 gives 0.75 k
 
 ---
 
+## 14e. Owner price rules (GPRC)
+
+Role: Owner, then Cashier. Route /retail/price-rules, /retail/products and /retail/billing. Salt 1 kg (MRP ₹28, sells at
+₹25) and Rice 5 kg (MRP ₹450, sells at ₹420) have category Staples; Salt is brand Tata, Rice is brand India Gate.
+
+**GPRC-01 Category rule on screen**
+1. As owner open **Price rules**, **Add price rule**: name Staples week, **A whole category**, Staples, 10 percent off the
+   MRP, **Save rule**. Expected toast "Staples week saved."; the row shows "Category: Staples", "2 products now", "10% off
+   MRP", "Running today".
+2. **Grocery products**: Rice shows "Today ₹405.00 (Staples week)"; Salt shows nothing (₹25.20 is not lower than ₹25).
+3. As cashier scan Rice then Salt. Expected total ₹405.00 then ₹430.00; pay cash ₹500, change ₹70.
+
+**GPRC-02 Fixed price for one product**
+Add a rule for Butter 100 g, **A fixed price** ₹52, first day the day after tomorrow. Expected "Starts later" and the
+counter still sells Butter at ₹56. Change the first day to today: Butter sells at ₹52. Untick **Rule is on**: back to ₹56.
+
+**GPRC-03 Lowest wins**
+Staples 5% off and India Gate 8% off together: Rice sells at ₹414 (8% rule), Salt stays at ₹25. Bill of one each ₹439.
+
+**GPRC-04 Negatives**
+- A cashier gets 403 on /api/retail/price-rules and can't open **Price rules**.
+- Fixed ₹27 for Salt: "The rule price must be below the selling price of ₹25.00. Rules only lower prices."
+- Fixed ₹30 for Salt: "The rule price can't be more than the MRP of ₹28.00."
+- Fixed price for a category: "A fixed price works for one product only. For a category or a brand, take a percent off the MRP."
+- 95% off: "Take more than 0% and at most 90% off the MRP."; last day before first day: "The last day can't be before the first day."
+
+---
+
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)
 
 Tick each on the release candidate, desktop and phone:
@@ -2127,6 +2155,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GVOD-01 rule on: a wrong PIN keeps the item, 1234 takes it off and the report shows who allowed it
 - [ ] GDSP-01 customer screen follows the bill, shows the UPI QR and says thank you; GDSP-03 e-bill WhatsApp link
 - [ ] GSCL-01 a scale label for PLU 101 puts 0.75 kg of Sugar loose on the bill
+- [ ] GPRC-01 a 10% Staples rule sells Rice at ₹405 and leaves Salt at ₹25
 - [ ] GBIL-24, GPRD-21 Other Kirana sees none of Test Kirana's products or bills
 - [ ] GCTR-31 counter works on a phone
 
