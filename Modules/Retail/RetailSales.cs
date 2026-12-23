@@ -165,23 +165,8 @@ namespace POSSystem.Retail
                 if (customer != null) RetailKhataBook.AddBill(db, customer, sale);
                 // GAP02a: numbers count per outlet and start again at 1 each financial year; the receipt shows INV/26-27/5.
                 var (year, prefix) = await RetailBillNumbers.TodayAsync(db);
-                var outletId = db.CurrentOutletId;
                 sale.FinancialYear = year;
-                for (var attempt = 0; ; attempt++)
-                {
-                    sale.Number = (await db.RetailSales.Where(s => s.Number != null && s.OutletId == outletId && s.FinancialYear == year)
-                        .MaxAsync(s => (int?)s.Number) ?? 0) + 1;
-                    sale.BillNo = RetailBillNumbers.Text(prefix, year, sale.Number.Value);
-                    try
-                    {
-                        await db.SaveChangesAsync();
-                        break;
-                    }
-                    catch (DbUpdateException) when (attempt < 2)
-                    {
-                        // Another counter took this number at the same moment: take the next one.
-                    }
-                }
+                await RetailBillNumbers.SaveAsync(db, sale, prefix);
                 return Results.Ok(RetailPricing.ToDto(sale));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("SaveRetailSale").WithSummary("Pay a grocery bill (cash and/or UPI) or hold it");
 
