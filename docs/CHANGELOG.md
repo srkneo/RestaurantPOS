@@ -2,6 +2,21 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.1.0 (23 Dec 2026): Cashier shifts, manager PIN, customer screen and weighing scale labels
+
+- **The whole app works from the keyboard**: Ctrl+K opens any page by its name, Alt+N adds, Ctrl+S saves, arrow keys move in the menu and lists, F1 shows all keys.
+- **Grocery counter**: type a part of a name and the matching products open in a list; arrows and Enter add one.
+- **A grocery shop shows only grocery**: no menu, orders, kitchen or restaurant settings any more.
+- **Cashier shifts** with opening cash, an X report during the shift and a Z report at the end.
+- **Manager PIN** for taking items off a grocery bill, with a list of everything taken off.
+- **Customer screen** that shows the bill and the UPI QR, and an **e-bill** to send.
+- **PLU codes and weighing scale labels**: scan the label from the scale and the weight or price comes in.
+- **Price rules** set by the owner, for example a lower price from a certain quantity.
+- **Choose your business at signup**: restaurant, bakery, grocery and more, each with its own features and price. The owner can change it later.
+- **Launch offer places** are taken by the first businesses that pay, not by every trial.
+- **Terms of service and privacy policy** rewritten in plain words: taxes, honest records and how your records are kept.
+- **Fixes** for rounding and stock warnings, and for long names on the kitchen screen.
+
 ## v3.0.1 (22 Dec 2026): Safer scanning and a full-screen grocery counter
 
 - **A scan never becomes a cash amount.** While the payment window is open a scan is not added, and the counter says so. Everywhere else on the counter a scan goes on the bill, even when the cursor is in another box.
