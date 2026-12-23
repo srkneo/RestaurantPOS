@@ -14,7 +14,7 @@ import { pluOf } from './retailScale';
 export const UNITS = ['piece', 'kg', 'litre', 'pack'];
 export const GST_RATES = [0, 0.25, 1.5, 3, 5, 12, 18, 28, 40];
 
-const BLANK = { name: '', localName: '', shortCode: '', plu: '', hsn: '', gstRate: '5', mrp: '', sellingPrice: '', costPrice: '', unit: 'piece', barcodes: '', isActive: true };
+const BLANK = { name: '', localName: '', category: '', brand: '', shortCode: '', plu: '', hsn: '', gstRate: '5', mrp: '', sellingPrice: '', costPrice: '', unit: 'piece', barcodes: '', isActive: true };
 
 // One code per line (a scanner ends each scan with Enter) or separated by commas; upper case, no repeats.
 export function barcodeList(text) {
@@ -47,6 +47,9 @@ export function productBody(form) {
     body: {
       name: form.name.trim(),
       localName: text(form.localName),
+      // P6-05b: the shelf group and the maker, used by the owner's price rules.
+      category: text(form.category),
+      brand: text(form.brand),
       shortCode: text(form.shortCode),
       plu: plu.plu,
       hsn: text(form.hsn),
@@ -62,7 +65,7 @@ export function productBody(form) {
 }
 
 const formOf = (p) => ({
-  name: p.name, localName: p.localName ?? '', shortCode: p.shortCode ?? '', plu: p.plu == null ? '' : String(p.plu), hsn: p.hsn ?? '', gstRate: String(p.gstRate),
+  name: p.name, localName: p.localName ?? '', category: p.category ?? '', brand: p.brand ?? '', shortCode: p.shortCode ?? '', plu: p.plu == null ? '' : String(p.plu), hsn: p.hsn ?? '', gstRate: String(p.gstRate),
   mrp: String(p.mrp), sellingPrice: String(p.sellingPrice), costPrice: p.costPrice == null ? '' : String(p.costPrice),
   unit: p.unit, barcodes: (p.barcodes ?? []).join('\n'), isActive: p.isActive,
 });
@@ -75,12 +78,25 @@ export function fillFromCatalog(form, item) {
     ...form,
     name: keep(form.name, item.name),
     localName: keep(form.localName, item.localName),
+    // P6-05b: the catalog's category and brand, when the owner has not typed one.
+    category: keep(form.category, item.category),
+    brand: keep(form.brand, item.brand),
     hsn: keep(form.hsn, item.hsn),
     gstRate: String(item.gstRate),
     unit: item.unit,
     mrp: keep(form.mrp, item.lastMrp == null ? '' : String(item.lastMrp)),
     barcodes: barcodeList(`${form.barcodes}\n${item.barcode}`).join('\n'),
   };
+}
+
+// P6-05b: the categories (or brands) the listed products use, once each, for the boxes' suggestions.
+export function groupsOf(products, key) {
+  const seen = new Map();
+  for (const p of products ?? []) {
+    const value = String(p[key] ?? '').trim();
+    if (value !== '' && !seen.has(value.toLowerCase())) seen.set(value.toLowerCase(), value);
+  }
+  return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
 }
 
 // RTL05c: a code the catalog does not have still goes into the barcode list.
@@ -247,6 +263,7 @@ export default function RetailProductsPage() {
                       <td className="fw-semibold pos-cards-head-cell">
                         {p.name}
                         {p.localName && <div className="pos-hint mb-0">{p.localName}</div>}
+                        {(p.brand || p.category) && <div className="pos-hint mb-0">{[p.brand, p.category].filter(Boolean).join(' · ')}</div>}
                       </td>
                       <td data-label={t('retail.products.colCodes')}>
                         {[p.shortCode, p.plu != null && t('retail.products.pluShort', { plu: p.plu }), p.barcodes[0]].filter(Boolean).join(' · ')}
@@ -256,6 +273,11 @@ export default function RetailProductsPage() {
                       <td data-label={t('retail.products.colPrice')}>
                         {formatMoney(p.sellingPrice)} / {t(`retail.unit.${p.unit}`)}
                         {Number(p.saving) > 0 && <div className="pos-hint mb-0">{t('retail.products.saving', { amount: formatMoney(p.saving) })}</div>}
+                        {p.todayPrice != null && (
+                          <div className="pos-hint mb-0 text-success" data-testid={`retail-product-today-${p.id}`}>
+                            {t('retail.products.todayPrice', { price: formatMoney(p.todayPrice), rule: p.priceRule })}
+                          </div>
+                        )}
                       </td>
                       <td data-label={t('retail.products.colGst')}>{`${Number(p.gstRate)}%`}{p.hsn && ` · HSN ${p.hsn}`}</td>
                       <td data-label={t('retail.products.status')}>
@@ -324,6 +346,22 @@ export default function RetailProductsPage() {
             <Field id="rp-local" label={t('retail.products.localName')}>
               <input id="rp-local" className="form-control" value={form.localName} onChange={setField('localName')} maxLength={200} />
             </Field>
+          </div>
+          <div className="col-md-6">
+            <Field id="rp-category" label={t('retail.products.category')} hint={t('retail.products.categoryHint')}>
+              <input id="rp-category" className="form-control" list="rp-categories" value={form.category} onChange={setField('category')} maxLength={60} />
+            </Field>
+            <datalist id="rp-categories">
+              {groupsOf(products, 'category').map((c) => <option key={c} value={c} />)}
+            </datalist>
+          </div>
+          <div className="col-md-6">
+            <Field id="rp-brand" label={t('retail.products.brand')}>
+              <input id="rp-brand" className="form-control" list="rp-brands" value={form.brand} onChange={setField('brand')} maxLength={100} />
+            </Field>
+            <datalist id="rp-brands">
+              {groupsOf(products, 'brand').map((b) => <option key={b} value={b} />)}
+            </datalist>
           </div>
           <div className="col-md-4">
             <Field id="rp-short" label={t('retail.products.shortCode')} hint={t('retail.products.shortHint')}>

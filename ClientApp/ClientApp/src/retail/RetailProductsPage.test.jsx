@@ -51,7 +51,7 @@ describe('grocery product form helpers', () => {
   it('builds the body with numbers and empty boxes as not set', () => {
     expect(productBody(FORM)).toEqual({
       body: {
-        name: 'Sugar 1 kg', localName: null, shortCode: 'sug1', plu: null, hsn: '1701', gstRate: 5, mrp: 55, sellingPrice: 52, costPrice: null,
+        name: 'Sugar 1 kg', localName: null, category: null, brand: null, shortCode: 'sug1', plu: null, hsn: '1701', gstRate: 5, mrp: 55, sellingPrice: 52, costPrice: null,
         unit: 'pack', isActive: true, barcodes: ['8906174001015', 'OWN-9'],
       },
     });

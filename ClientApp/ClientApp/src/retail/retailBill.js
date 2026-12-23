@@ -34,6 +34,7 @@ export function addProblem(lines, product, quantity) {
 }
 
 // Adds a scanned product: the same product again adds to its line, a new product goes on top of the list.
+// P6-05b: a new line takes today's price (todayPrice, set when an owner's price rule lowers the selling price).
 export function addLine(lines, product, quantity = 1) {
   const index = lines.findIndex((l) => l.productId === product.id);
   if (index >= 0) {
@@ -45,7 +46,7 @@ export function addLine(lines, product, quantity = 1) {
     productId: product.id, name: product.name, localName: product.localName ?? null, unit: product.unit,
     // GROCUI2: the code column of the till: the shop's short code, else the first barcode.
     code: product.shortCode || product.barcodes?.[0],
-    mrp: Number(product.mrp), price: Number(product.sellingPrice), quantity: qty3(quantity),
+    mrp: Number(product.mrp), price: Number(product.todayPrice ?? product.sellingPrice), quantity: qty3(quantity),
   }, ...lines];
 }
 

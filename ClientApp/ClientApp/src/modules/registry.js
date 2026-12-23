@@ -102,6 +102,8 @@ export const MODULES = [
       { path: '/retail/reports', roles: MENU_ROLES, label: 'nav.retailReports', load: () => import('../retail/RetailReportsPage') },
       { path: '/retail/labels', roles: MENU_ROLES, label: 'nav.retailLabels', load: () => import('../retail/RetailLabelsPage') },
       { path: '/retail/offers', roles: MENU_ROLES, label: 'nav.retailOffers', load: () => import('../retail/RetailOffersPage') },
+      // P6-05b: the owner's price rules by product, category or brand.
+      { path: '/retail/price-rules', roles: MENU_ROLES, label: 'nav.retailPriceRules', load: () => import('../retail/RetailPriceRulesPage') },
       { path: '/retail/shifts', roles: POS_ROLES, label: 'nav.retailShifts', load: () => import('../retail/RetailShiftsPage') },
       // P6-03b: the customer screen, opened from the counter in a second window (no menu, header or footer).
       { path: '/retail/display', roles: POS_ROLES, label: 'nav.retailDisplay', load: () => import('../retail/RetailCustomerDisplay') },
