@@ -7,6 +7,7 @@ import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { today, lineAmount, priceOf } from './RetailPurchasesPage';
+import { withBatches } from './retailBatches';
 import {
   ORDER_STATUSES, isOpen, orderLineFor, withSuggestions, orderBody, receiveLinesFor, receiveBody, whatsappLink, smsLink,
 } from './retailPurchaseOrders';
@@ -231,7 +232,8 @@ export default function RetailPurchaseOrdersPage() {
     setReceive((r) => ({ ...r, lines: r.lines.map((l) => (l.productId === productId ? { ...l, [field]: value } : l)) }));
 
   const saveReceive = async () => {
-    const result = receiveBody(receive.form, receive.lines);
+    // P7-04b: each line that came can carry its batch number and expiry date from the pack.
+    const result = withBatches(receiveBody(receive.form, receive.lines), receive.lines);
     if (result.error) {
       const problem = t(result.error);
       setReceive((r) => ({ ...r, error: result.vars ? t('retail.purchases.line', { line: result.vars.line, problem }) : problem }));
@@ -456,6 +458,8 @@ export default function RetailPurchaseOrdersPage() {
                       <th>{t('retail.orders.came')}</th>
                       <th>{t('retail.purchases.cost')}</th>
                       <th>{t('retail.purchases.mrp')}</th>
+                      <th>{t('retail.batch.batchNo')}</th>
+                      <th>{t('retail.batch.expiry')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -466,6 +470,8 @@ export default function RetailPurchaseOrdersPage() {
                         <td><input className="form-control form-control-sm" inputMode="decimal" aria-label={t('retail.orders.cameOf', { name: l.name })} value={l.quantity} onChange={(e) => changeReceive(l.productId, 'quantity', e.target.value)} /></td>
                         <td><input className="form-control form-control-sm" inputMode="decimal" aria-label={t('retail.purchases.costOf', { name: l.name })} value={l.costPrice} onChange={(e) => changeReceive(l.productId, 'costPrice', e.target.value)} /></td>
                         <td><input className="form-control form-control-sm" inputMode="decimal" aria-label={t('retail.purchases.mrpOf', { name: l.name })} value={l.mrp} onChange={(e) => changeReceive(l.productId, 'mrp', e.target.value)} /></td>
+                        <td><input className="form-control form-control-sm" maxLength={40} aria-label={t('retail.batch.batchOf', { name: l.name })} value={l.batchNo ?? ''} onChange={(e) => changeReceive(l.productId, 'batchNo', e.target.value)} /></td>
+                        <td><input type="date" className="form-control form-control-sm" aria-label={t('retail.batch.expiryOf', { name: l.name })} value={l.expiryDate ?? ''} onChange={(e) => changeReceive(l.productId, 'expiryDate', e.target.value)} /></td>
                       </tr>
                     ))}
                   </tbody>

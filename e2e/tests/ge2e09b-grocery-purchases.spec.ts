@@ -12,7 +12,8 @@ const DUPLICATE = "This supplier's bill is already entered. Open it from the pur
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 const scanBox = (page: Page) => page.getByLabel('Scan or type a product');
 const lineRow = (page: Page, p: Product) => page.getByTestId(`retail-purchase-line-${p.id}`);
-const amountOf = (page: Page, p: Product) => lineRow(page, p).locator('td').nth(4);
+// P7-04b: Batch no. and Expiry come before Amount, so Amount is the 7th cell.
+const amountOf = (page: Page, p: Product) => lineRow(page, p).locator('td').nth(6);
 const billTotal = (page: Page) => page.getByTestId('retail-purchase-total');
 const errorLine = (page: Page) => page.getByRole('alert');
 const listRows = (page: Page) => page.locator('tbody tr');
