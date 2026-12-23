@@ -2153,6 +2153,12 @@ Tata Salt 1 kg MRP ₹28 sells at ₹26. Again: "This store already has products
 store." The menu demo on a grocery store: "This is a grocery store. Use the grocery demo data, which adds the starter
 products at sample prices."
 
+**GSTR-06 Open Food Facts import (platform owner)**
+Run `node scripts/catalog/off-india.mjs --pages 1 --out off.json`, then upload it to a test site. Expected "Added N,
+updated 0, kept 0, rejected 0." In a shop's product form, scan one of the imported barcodes: the form fills and the note
+ends "Product data from Open Food Facts (openfoodfacts.org), ODbL licence." Upload the same file again: every row is
+updated, none added. A shop owner gets 403 on POST /api/catalog/import.
+
 ---
 
 ## 15. Grocery smoke checklist (quick pre-release pass, about 30 minutes)

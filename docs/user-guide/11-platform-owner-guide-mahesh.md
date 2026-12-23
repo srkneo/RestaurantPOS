@@ -71,3 +71,19 @@ From v2.5.1 the footer at the bottom of every screen and the About page always s
 - Optional menu stock photos (`Pixabay__ApiKey`): add `Pixabay__ApiKey=<your-key>` to `~/pos/.env` to enable **Find photo** on Menu item dialogs (`Find photo` stays hidden when empty). Free Pixabay keys allow 100 requests per 60 seconds; searches are cached for 24 hours on the server and picked images are downloaded and stored locally in the database.
 - Nightly bill check re-adds the day's bills and alerts on any mismatch.
 - Test logins are on the page "AWS server – restaurants and logins".
+
+## Filling the shared product list from Open Food Facts (P6-06c)
+
+Shops fill a new product by scanning its barcode; the answer comes from the shared product list. To fill that list in
+bulk, run the import script on your PC (Node 20 or newer):
+
+1. `node scripts/catalog/off-india.mjs --pages 20 --out off-india.json` reads products sold in India from Open Food Facts
+   (100 a page, one page every 7 seconds) and keeps only those whose category clearly gives an HSN and GST rate. Set
+   `OFF_USER_AGENT` to "AllInOnePOS/1.0 (your contact)" first, as Open Food Facts asks.
+2. Look through `off-india.json` (names, HSN, GST). Then set `POS_PLATFORM_EMAIL` and `POS_PLATFORM_PASSWORD` and run
+   `node scripts/catalog/off-india.mjs --from off-india.json --upload https://your-site`.
+
+The upload adds new barcodes and refreshes rows that came from Open Food Facts before. Rows you approved from a shop's
+suggestion, or typed yourself, are never changed. Open Food Facts has no MRP, so imported rows have none; shops type it.
+The data is under the Open Database Licence (ODbL): the product form says "Product data from Open Food Facts
+(openfoodfacts.org), ODbL licence." whenever such a row fills it. Keep that line.

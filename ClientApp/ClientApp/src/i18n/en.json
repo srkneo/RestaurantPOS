@@ -569,6 +569,7 @@
   "retail.catalog.lookupHint": "We fill the name, HSN, GST and last MRP from the shared product list. You type your price.",
   "retail.catalog.fill": "Fill",
   "retail.catalog.filled": "Filled from the shared product list. Check the MRP on the pack and type your price.",
+  "retail.catalog.fromOff": "Product data from Open Food Facts (openfoodfacts.org), ODbL licence.",
   "retail.catalog.filledSeen": "Filled from the shared product list. MRP last seen on {date}: check it on the pack and type your price.",
   "retail.catalog.missing": "This barcode is not in the shared product list yet. Type the details; after you save, it goes for review.",
   "retail.catalog.failed": "Could not look the barcode up. Type the details by hand.",

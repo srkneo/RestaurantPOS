@@ -24,6 +24,10 @@ namespace POSSystem.Retail
         public decimal? LastMrp { get; set; }
         public DateOnly? MrpSeenOn { get; set; }
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        // P6-06c (Mahesh, 15 Dec 2026): where the row came from. "off" rows are from Open Food Facts (ODbL) and a later
+        // import may refresh them; "shop" rows were approved from a shop's product and "platform" rows typed by the platform
+        // owner; an import never changes those.
+        [MaxLength(10)] public string Source { get; set; } = RetailCatalogRules.FromPlatform;
     }
 
     // RTL05b: a product a shop added whose maker's barcode the catalog does not have yet. It waits on the review list until
@@ -51,6 +55,10 @@ namespace POSSystem.Retail
         public const string Waiting = "waiting";
         public const string Approved = "approved";
         public const string Rejected = "rejected";
+        // P6-06c: RetailCatalogItem.Source.
+        public const string FromOpenFoodFacts = "off";
+        public const string FromShop = "shop";
+        public const string FromPlatform = "platform";
         public static readonly string[] Statuses = { Waiting, Approved, Rejected };
         public const int SearchLimit = 20;
         public const decimal MaxMrp = 1000000m;

@@ -569,6 +569,7 @@
   "retail.catalog.lookupHint": "हम साझा उत्पाद सूची से नाम, HSN, GST और पिछला MRP भर देते हैं। अपना दाम आप लिखें।",
   "retail.catalog.fill": "भरें",
   "retail.catalog.filled": "साझा उत्पाद सूची से भरा गया। पैक पर MRP जाँचें और अपना दाम लिखें।",
+  "retail.catalog.fromOff": "सामान की जानकारी Open Food Facts (openfoodfacts.org) से, ODbL लाइसेंस।",
   "retail.catalog.filledSeen": "साझा उत्पाद सूची से भरा गया। MRP आखिरी बार {date} को देखा गया: पैक पर जाँचें और अपना दाम लिखें।",
   "retail.catalog.missing": "यह बारकोड अभी साझा उत्पाद सूची में नहीं है। जानकारी लिखें; सेव करने के बाद यह जाँच के लिए जाएगा।",
   "retail.catalog.failed": "बारकोड नहीं मिल सका। जानकारी हाथ से लिखें।",
