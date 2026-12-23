@@ -2159,6 +2159,38 @@ updated 0, kept 0, rejected 0." In a shop's product form, scan one of the import
 ends "Product data from Open Food Facts (openfoodfacts.org), ODbL licence." Upload the same file again: every row is
 updated, none added. A shop owner gets 403 on POST /api/catalog/import.
 
+## 14g. Purchase orders (GPO)
+
+Role: Owner, then Manager and Cashier. Route /retail/purchase-orders. Test Kirana after GPUR-01; Salt reorder level 60.
+
+**GPO-01 Order from low stock and share it**
+**New order**, supplier Shree Traders, mobile 98250 12345, **Add low-stock products**. Expected "1 low-stock products
+added." and Salt 1 kg quantity 70 at cost ₹20. **Save draft**: heading "PO-1 · Shree Traders", status Draft. **Send to
+supplier**: status Sent, order text starts "Purchase order PO-1", To: Shree Traders, "1. Salt 1 kg: 70 pack", and
+**Open in WhatsApp** opens a chat with 919825012345. A new suggestion no longer lists Salt.
+
+**GPO-02 Two deliveries**
+Order Rice 5 kg x 10 at ₹380. **Goods received**, bill ST/2001, Rice 6: status Part received, Rice stock 11, the order's
+Deliveries list ST/2001. **Goods received** again, bill ST/2002, Rice 4 at ₹390: status Received, stock 15, Rice cost
+₹390. The same bill number twice is refused.
+
+**GPO-03 Negatives**
+- A draft with no lines: "Add at least one product." A mobile of 9 digits: "Type the supplier's 10-digit mobile number,
+  or leave it empty." A delivery date yesterday: "The delivery date can't be in the past."
+- The same product twice on an order: "Line 2: this product is already on the order. Change the quantity on its first
+  line."
+- Receiving a product that is not on the order is refused: "Line 1: this product is not on the order. Enter it as a
+  separate supplier bill."
+- A sent order can't be changed: "Only a draft order can be changed. Close this one and make a new order for anything
+  more."
+- A cashier gets 403 on /api/retail/purchase-orders and doesn't see **Purchase orders** in the menu. Other Kirana sees
+  none of Test Kirana's orders.
+
+**GPO-04 Close and cancel**
+An order with 3 of 10 received: **Close order** says "What came stays in stock. The rest won't be expected any more."; status Closed. An order with nothing received:
+**Close order** says "Nothing came on this order, so it will be cancelled."; status Cancelled. Closed orders can't be sent, changed or received:
+"This order is closed. Enter more goods as a new supplier bill."
+
 ## 14f2. Import own products from Excel or CSV (GIMP)
 
 Role: Owner, then Cashier. Route /retail/products.
@@ -2203,6 +2235,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GSTK-03 a paid bill takes stock out; GSTK-06 stock count; GSTK-10 damage with reason
 - [ ] GSTK-13 low-stock badge at the reorder level
 - [ ] GPUR-01 supplier bill brings stock in and sets the cost price; GPUR-15 same bill twice is refused
+- [ ] GPO-01 an order from low stock opens in WhatsApp; GPO-02 two deliveries bring stock in and close the order
 - [ ] GRET-04 part return brings stock back; GRET-06 nothing comes back twice; GRET-12 UPI refund up to the UPI paid
 - [ ] GKHT-08 rest of a bill on khata; GKHT-09 credit limit refusal; GKHT-13 khata payment in cash
 - [ ] GRPT-03 to GRPT-06 the day's sales, money in, GST by HSN and the CSV match the bills
