@@ -18,9 +18,14 @@ const qty = (line) => String(Number(line.quantity));
 
 // EBILL1 (owner, 23 Dec 2026): the address of the bill for the customer's phone. A shop PC without its own address on the internet has none:
 // nobody outside the shop could open it.
-export function billLink(token, { protocol, hostname, origin } = window.location) {
+export function publicOrigin({ protocol, hostname, origin } = window.location) {
   const inside = !hostname.includes('.') || hostname.endsWith('.local') || /^(127|10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(hostname);
-  return token && protocol === 'https:' && !inside ? `${origin}/bill/shop/${token}` : null;
+  return protocol === 'https:' && !inside ? origin : null;
+}
+
+export function billLink(token, location = window.location) {
+  const origin = publicOrigin(location);
+  return token && origin ? `${origin}/bill/shop/${token}` : null;
 }
 
 // The bill as a short message, in the counter's language (t from useT). With a link the items are behind it, else they are in the message.

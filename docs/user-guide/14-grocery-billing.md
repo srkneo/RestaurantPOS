@@ -277,6 +277,10 @@ limit, the most the customer can owe at one time (up to ₹1,00,000).
 - When a customer pays some back, press **Take payment** on their row, type the amount and choose cash or UPI. A
   cashier can do this too.
 - Press **Open** to see every bill, payment and return on a customer's khata.
+- Press **Remind** (owner or manager) to send a polite reminder. A message opens with the amount and a link; change it if you like and
+  press **Send on WhatsApp** or **Send by SMS**. It goes from your own WhatsApp or phone, nothing is sent by itself. The window also
+  says when you reminded this customer last. The link shows the customer only the own khata as it is now, with **Pay by UPI**
+  when your UPI ID is saved in Billing settings. When the money is there, press **Take payment** and choose UPI, as always.
 - To stop someone buying on khata, press **Edit** and untick **Can buy on khata**. What they owe stays on the list.
 
 At the counter, after **Take payment**, pick the customer under **Khata customer** (shown only once you have khata

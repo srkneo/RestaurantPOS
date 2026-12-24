@@ -322,6 +322,7 @@
       "/api/retail/discounts",
       "/api/retail/store",
       "/api/public/retail-bill",
+      "/api/public/khata",
       "/api/catalog",
       "/api/retail/stock",
       "/api/retail/purchases",

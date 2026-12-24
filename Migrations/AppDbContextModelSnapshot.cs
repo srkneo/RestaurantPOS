@@ -3746,6 +3746,9 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<DateTime?>("RemindedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer");
 
