@@ -101,7 +101,9 @@ namespace RestaurantPOS.Tests
             Assert.StartsWith("upi://pay?pa=shree@okaxis&", khata.UpiLink);
             Assert.Contains("&am=150.00&", khata.UpiLink);
             // Notes, the credit limit and other customers stay in the shop.
-            foreach (var inside in new[] { "Asha", "son", "500", "Suresh" }) Assert.DoesNotContain(inside, text);
+            // Without the times: the fraction of a second has a 500 in it now and then.
+            var words = System.Text.RegularExpressions.Regex.Replace(text, @"\d{4}-\d\d-\d\dT[^""]*", "");
+            foreach (var inside in new[] { "Asha", "son", "500", "Suresh" }) Assert.DoesNotContain(inside, words);
             var qr = await Open(f, reminder.Token, "/upi-qr.svg");
             Assert.Equal("image/svg+xml", qr.Content.Headers.ContentType?.MediaType);
         }

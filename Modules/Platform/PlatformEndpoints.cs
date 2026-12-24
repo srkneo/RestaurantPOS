@@ -41,8 +41,8 @@ namespace POSSystem.Platform
 
             group.MapGet("/outlet-types", () => Results.Ok(new
             {
-                types = OutletTypes.All.Select(t => new { key = t.Key, name = t.Name, description = t.Description, capabilities = t.Capabilities }).ToList(),
-                capabilities = Capabilities.All.Select(c => new { key = c.Key, name = c.Name, description = c.Description, dependsOn = c.DependsOn }).ToList()
+                types = OutletTypes.All.Select(t => new { key = t.Key, name = t.Name, description = t.Description, capabilities = t.Capabilities, grocery = CapabilityRules.IsGrocery(t) }).ToList(),
+                capabilities = Capabilities.All.Select(c => new { key = c.Key, name = c.Name, description = c.Description, dependsOn = c.DependsOn, group = CapabilityRules.GroupOf(c.Key) }).ToList()
             })).WithName("GetPlatformOutletTypes").WithSummary("Outlet types with their features, and every feature, for Add business");
 
             group.MapPost("/tenants", async (CreateTenantRequest req, AppDbContext db, UserManager<AppUser> users) =>
@@ -208,7 +208,7 @@ namespace POSSystem.Platform
                 return errors;
             }
             var keys = req.Capabilities ?? OutletTypes.Find(type)!.Capabilities.ToList();
-            var problem = Capabilities.Validate(keys) ?? PlanCapabilities.Check(config, plan, keys);
+            var problem = Capabilities.Validate(keys) ?? CapabilityRules.Problem(type, keys) ?? PlanCapabilities.Check(config, plan, keys);
             if (problem != null) errors["capabilities"] = new[] { problem };
             return errors;
         }
@@ -347,7 +347,7 @@ namespace POSSystem.Platform
                 }
                 else
                 {
-                    var problem = Capabilities.Validate(req.Capabilities);
+                    var problem = Capabilities.Validate(req.Capabilities) ?? CapabilityRules.Problem(req.OutletType.Trim(), req.Capabilities);
                     if (problem != null) errors["capabilities"] = new[] { problem };
                 }
             }
