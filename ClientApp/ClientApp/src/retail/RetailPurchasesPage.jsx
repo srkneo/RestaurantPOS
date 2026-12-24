@@ -6,6 +6,7 @@ import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import { formatQty, quantityOf } from './RetailStockPage';
+import { withBatches } from './retailBatches';
 
 // RTL07d (Mahesh, 15 Dec 2026): the owner or manager types each supplier bill. Saving it brings the stock in and
 // updates each product's cost price and MRP. The same supplier bill can't be entered twice.
@@ -73,6 +74,7 @@ export function purchaseBody(form, lines, now = new Date()) {
 }
 
 const blankForm = () => ({ supplier: '', billNo: '', billDate: today(), note: '' });
+const showDay = (day) => new Date(`${day}T00:00:00`).toLocaleDateString('en-IN', { dateStyle: 'medium' });
 const showDate = (value) => parseServerDate(value)?.toLocaleDateString('en-IN', { dateStyle: 'medium' }) ?? '';
 
 export default function RetailPurchasesPage() {
@@ -165,7 +167,8 @@ export default function RetailPurchasesPage() {
 
   const save = async (e) => {
     e.preventDefault();
-    const result = purchaseBody(form, lines);
+    // P7-04b: each line can carry its batch number and expiry date from the pack.
+    const result = withBatches(purchaseBody(form, lines), lines);
     if (result.error) {
       const problem = t(result.error);
       setError(result.vars ? t('retail.purchases.line', { line: result.vars.line, problem }) : problem);
@@ -247,6 +250,7 @@ export default function RetailPurchasesPage() {
           <button type="submit" className="btn btn-outline-primary px-3">{t('retail.purchases.addProduct')}</button>
         </form>
         <p className="pos-hint">{t('retail.purchases.scanHint')}</p>
+        <p className="pos-hint">{t('retail.batch.billHint')}</p>
         {message && <p className="text-danger" role="status">{message}</p>}
         {choices && (
           <div className="d-flex flex-wrap gap-2 mb-3" aria-label={t('retail.purchases.pick')}>
@@ -265,6 +269,8 @@ export default function RetailPurchasesPage() {
                     <th>{t('retail.purchases.quantity')}</th>
                     <th>{t('retail.purchases.cost')}</th>
                     <th>{t('retail.purchases.mrp')}</th>
+                    <th>{t('retail.batch.batchNo')}</th>
+                    <th>{t('retail.batch.expiry')}</th>
                     <th className="text-end">{t('retail.purchases.amount')}</th>
                     <th></th>
                   </tr>
@@ -279,6 +285,8 @@ export default function RetailPurchasesPage() {
                         <td><input className="form-control form-control-sm" inputMode="decimal" aria-label={t('retail.purchases.qtyOf', { name: l.name })} value={l.quantity} onChange={(e) => change(l.productId, 'quantity', e.target.value)} /></td>
                         <td><input className="form-control form-control-sm" inputMode="decimal" aria-label={t('retail.purchases.costOf', { name: l.name })} value={l.costPrice} onChange={(e) => change(l.productId, 'costPrice', e.target.value)} /></td>
                         <td><input className="form-control form-control-sm" inputMode="decimal" aria-label={t('retail.purchases.mrpOf', { name: l.name })} value={l.mrp} onChange={(e) => change(l.productId, 'mrp', e.target.value)} /></td>
+                        <td><input className="form-control form-control-sm" maxLength={40} aria-label={t('retail.batch.batchOf', { name: l.name })} value={l.batchNo ?? ''} onChange={(e) => change(l.productId, 'batchNo', e.target.value)} /></td>
+                        <td><input type="date" className="form-control form-control-sm" aria-label={t('retail.batch.expiryOf', { name: l.name })} value={l.expiryDate ?? ''} onChange={(e) => change(l.productId, 'expiryDate', e.target.value)} /></td>
                         <td className="text-end">{qty.error || cost.error ? '' : formatMoney(lineAmount(qty.value, cost.value))}</td>
                         <td className="text-end">
                           <button type="button" className="btn btn-outline-danger btn-sm px-3" aria-label={t('retail.purchases.removeOf', { name: l.name })} onClick={() => setLines((current) => current.filter((x) => x.productId !== l.productId))}>{t('retail.purchases.remove')}</button>
@@ -375,7 +383,10 @@ export default function RetailPurchasesPage() {
                 <tbody>
                   {detail.bill.lines.map((l) => (
                     <tr key={l.productId} data-testid={`retail-purchase-detail-${l.productId}`}>
-                      <td>{l.name}</td>
+                      <td>
+                        {l.name}
+                        {l.expiryDate && <div className="small text-muted">{t('retail.batch.onLine', { batch: l.batchNo || '-', expiry: showDay(l.expiryDate) })}</div>}
+                      </td>
                       <td className="text-end">{`${formatQty(l.quantity, l.unit)} ${t(`retail.unit.${l.unit}`)}`}</td>
                       <td className="text-end">{formatMoney(l.costPrice)}</td>
                       <td className="text-end">{l.mrp == null ? '' : formatMoney(l.mrp)}</td>

@@ -188,13 +188,30 @@ the products written off most, and every write-off with its reason and who made 
 reason, check the kind of loss, and **Save**. The value is the cost price of that day, so a later change in cost price
 does not change old wastage.
 
+## Batches and expiry
+
+For goods that expire, type the **Batch number** and **Expiry date** from the pack on each line of a supplier bill, or
+when goods come against a purchase order. The batch number can stay empty; the expiry date is enough. The expiry can't be
+before the bill date or more than 10 years away.
+
+Open **Menu & stock > Expiry** (owner or manager) to see batches that are past their date or expire within 30 days
+(pick 7 to 90 days, search by product or batch, or tick **Show all batches with stock**). The top line shows how many
+batches are expired and expiring soon, with their value at cost price. Each row shows what is left, its value and the
+supplier. Sales don't pick a batch: the app takes it that the oldest expiry is sold first, so what is left of each batch
+comes from the stock in hand (the newest batches keep their stock first).
+
+Press **Write off** on a row to take what is left (or part of it) out of stock as wastage; the kind of loss is Expired
+once the date has passed. **Add batch for stock on shelf** types a batch for stock you had before you used batches (up to
+the stock not in a batch yet). **Remove** takes out a batch typed by mistake; a batch from a supplier bill stays.
+
 ## Supplier bills
 
 When goods arrive, open **Menu & stock > Supplier bills** (owner or manager) and press **Enter supplier bill**.
 
 1. Type the supplier's name, their bill number and the bill date.
 2. Scan each product, or type its short code or name, and press **Add**. The last cost price and the MRP are filled in.
-3. Change the quantity, cost price and MRP to match the paper bill. The bill total shows at the bottom.
+3. Change the quantity, cost price and MRP to match the paper bill. For goods that expire, type the batch number and
+   expiry date from the pack (see Batches and expiry). The bill total shows at the bottom.
 4. Press **Save bill**.
 
 The stock comes in, and each product takes the new cost price and MRP. If the new MRP is lower than the selling price,
