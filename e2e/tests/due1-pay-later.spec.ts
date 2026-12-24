@@ -35,6 +35,11 @@ test('DUE1 bill put on due, then collected on the Dues page', async ({ page }) =
   expect(onDue.status(), await onDue.text()).toBe(200);
   await expect(page.getByTestId('bill-on-due')).toBeVisible();
 
+  // DUE2: the window is finished; there is no payment to record by mistake.
+  await expect(page.getByTestId('bill-pay-later')).toContainText('On due: ₹300.00');
+  await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'The guest pays now' })).toBeVisible();
+
   await page.goto('/dues');
   const row = page.getByRole('row', { name: new RegExp(guest) });
   await expect(row).toContainText('₹300.00');
