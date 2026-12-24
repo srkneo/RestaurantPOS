@@ -24,6 +24,8 @@ model, the date and Pass or Fail in the table at the end. A case for a part that
 - **HW-14 Cursor elsewhere.** Click on the quantity box, then scan. Expected: the product goes on the bill, the quantity stays.
 - **HW-15 Unknown barcode (neg).** Scan a pack that is not in the list. Expected: a clear message and nothing on the bill.
 - **HW-16 Bluetooth sleep.** Leave a Bluetooth scanner for 15 minutes, then scan. Expected: it works after waking up.
+- **HW-17 Phone camera.** On an Android phone and on an iPhone tap the camera button at the counter and scan 5 packs. Expected: each one beeps
+  and is on the bill once; in the evening the **Light** button helps.
 - If nothing happens at the end of a scan, set the scanner to send Enter after the code (a page in its booklet).
 
 ## Weighing scale with labels

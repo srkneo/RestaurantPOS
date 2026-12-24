@@ -2,13 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n/I18nContext';
 import Icon from '../ui/Icon';
+import CameraScan from './CameraScan';
+import { canUseCamera } from './cameraReader';
 import { QUIET, judgeScan } from './scannerCheck';
 
 // SCAN1 (24 Dec 2026): a barcode scanner needs no setup in the app: it types the number and presses Enter. This page says how
 // to connect one and, after a scan, that it works or what to change on it.
 const WAYS = ['usb', 'dongle', 'bluetooth'];
 const NOTHING = ['cable', 'charge', 'notepad'];
-const WORKS = ['good', 'boxOnly'];
+const WORKS = ['good', 'boxOnly', 'camera'];
 
 export default function RetailScannerPage() {
   const t = useT();
@@ -43,6 +45,10 @@ export default function RetailScannerPage() {
     // A code without Enter: slow typing is left alone until the person presses Enter.
     if (end === null && found.kind === 'typed') return;
     setText('');
+    show(found);
+  };
+
+  const show = (found) => {
     setProduct(null);
     setResult(found);
     if (WORKS.includes(found.kind)) {
@@ -96,6 +102,13 @@ export default function RetailScannerPage() {
         <ul className="mb-0">
           {WAYS.map((way) => <li key={way}><strong>{t(`retail.scanner.${way}.title`)}</strong> {t(`retail.scanner.${way}.text`)}</li>)}
         </ul>
+      </section>
+
+      <section className="pos-card p-3 mb-3" aria-labelledby="scanner-camera-title">
+        <h2 id="scanner-camera-title" className="h5">{t('retail.camera.section')}</h2>
+        <p>{t('retail.camera.sectionText')}</p>
+        {canUseCamera() ? <CameraScan always once words onScan={(code) => show({ kind: 'camera', code })} />
+          : <p className="pos-hint mb-0">{t('retail.camera.needsHttps')}</p>}
       </section>
 
       <section className="pos-card p-3" aria-labelledby="scanner-nothing-title">

@@ -69,6 +69,8 @@ if [[ -z "${POS_SKIP_PULL:-}" ]]; then
 fi
 echo "POS_VERSION=$VERSION" > version.env
 "${COMPOSE[@]}" up -d --remove-orphans
+# A changed Caddyfile is read again: "up" leaves the running Caddy as it is (SCAN2: the camera is allowed on our own pages).
+docker exec pos-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null 2>&1 || echo "Caddy keeps its settings until its next start."
 
 if ! wait_ready; then
   echo "Version $VERSION did not become ready within $READY_WAIT seconds. Last lines of its log:"

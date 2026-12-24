@@ -49,6 +49,11 @@
 @media (max-width: 900px) {
   .retail-key, .retail-keybar-till, .retail-line-no, .retail-line-code, .retail-splitter { display: none; }
 }
+/* SCAN2: on a phone the amount and the remove button of each line are always on the screen; MRP and rate are on the paper bill. */
+@media (max-width: 640px) {
+  .retail-lines tr:not(.retail-lines-empty) > :nth-child(5), .retail-lines tr:not(.retail-lines-empty) > :nth-child(6) { display: none; }
+  .retail-lines .retail-qty { width: 4.75rem; }
+}
 @media screen and (min-width: 901px) {
   body:has(.retail-till) #root { display: flex; flex-direction: column; height: 100vh; }
   body:has(.retail-till) #root > :not(.retail-till) { flex-shrink: 0; }
