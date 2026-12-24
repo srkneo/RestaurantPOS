@@ -5,6 +5,9 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import { formatQty, quantityOf } from './RetailStockPage';
+import RetailCreditNote from './RetailCreditNote';
+import { creditNoteUrl, creditNotesCsvUrl } from './retailCreditNotes';
+import { quickRange, rangeProblem } from './retailReports';
 
 // RTL08c (Mahesh, 15 Dec 2026): the owner or manager takes goods back from a paid grocery bill. Find the bill by its
 // number, type what came back on each line, say why, and choose how the money goes back: cash, UPI (only when the bill
@@ -78,6 +81,11 @@ export default function RetailReturnsPage() {
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // P7-05b (Mahesh, 15 Dec 2026): every return is a credit note to open and print, and the accountant gets a CSV of them.
+  const [note, setNote] = useState(null);
+  const [store, setStore] = useState(null);
+  const [noteError, setNoteError] = useState('');
+  const [csvRange, setCsvRange] = useState(() => quickRange('month'));
 
   const load = useCallback(async () => {
     try {
@@ -162,6 +170,51 @@ export default function RetailReturnsPage() {
       setBusy(false);
     }
   };
+
+  const openNote = async (row) => {
+    setNoteError('');
+    try {
+      const res = await fetch(creditNoteUrl(row.id));
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setNoteError((body && body.message) || t('retail.cn.openFailed'));
+        return;
+      }
+      setNote(await res.json());
+      try {
+        const shop = await fetch('/api/retail/store');
+        setStore(shop.ok ? await shop.json() : null);
+      } catch {
+        setStore(null);
+      }
+    } catch {
+      setNoteError(t('retail.cn.openFailed'));
+    }
+  };
+
+  const printNote = () => {
+    document.body.classList.add('retail-printing');
+    try {
+      window.print();
+    } finally {
+      document.body.classList.remove('retail-printing');
+    }
+  };
+
+  const csvProblem = rangeProblem(csvRange);
+
+  if (note) {
+    return (
+      <main className="pos-page">
+        <div className="pos-page-head d-flex align-items-center gap-2">
+          <h1 className="mb-0 me-auto">{t('retail.cn.title')}</h1>
+          <button type="button" className="btn btn-primary px-3" onClick={printNote}>{t('retail.cn.print')}</button>
+          <button type="button" className="btn btn-outline-secondary px-3" onClick={() => setNote(null)}>{t('retail.returns.back')}</button>
+        </div>
+        <RetailCreditNote note={note} store={store} />
+      </main>
+    );
+  }
 
   if (taking) {
     const ways = bill ? refundsFor(bill) : [];
@@ -256,6 +309,23 @@ export default function RetailReturnsPage() {
       {loadState === 'loading' && <StateMessage kind="loading" />}
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
+      {loadState === 'ready' && (
+        <form className="d-flex flex-wrap align-items-end gap-2 mb-3" aria-label={t('retail.cn.csvTitle')} onSubmit={(e) => e.preventDefault()}>
+          <div>
+            <label htmlFor="retail-cn-from" className="form-label">{t('retail.cn.from')}</label>
+            <input id="retail-cn-from" type="date" className="form-control" value={csvRange.from} onChange={(e) => setCsvRange((r) => ({ ...r, from: e.target.value }))} />
+          </div>
+          <div>
+            <label htmlFor="retail-cn-to" className="form-label">{t('retail.cn.to')}</label>
+            <input id="retail-cn-to" type="date" className="form-control" value={csvRange.to} onChange={(e) => setCsvRange((r) => ({ ...r, to: e.target.value }))} />
+          </div>
+          {csvProblem
+            ? <button type="button" className="btn btn-outline-primary px-3" disabled>{t('retail.cn.csv')}</button>
+            : <a className="btn btn-outline-primary px-3" href={creditNotesCsvUrl(csvRange)} download>{t('retail.cn.csv')}</a>}
+          {csvProblem && <p className="text-danger mb-0 w-100" role="status">{t(csvProblem)}</p>}
+        </form>
+      )}
+      {noteError && <p className="text-danger" role="alert">{noteError}</p>}
       {loadState === 'ready' && rows.length === 0 && <StateMessage kind="empty" message={t('retail.returns.empty')} />}
       {loadState === 'ready' && rows.length > 0 && (
         <div className="pos-card table-responsive">
@@ -267,6 +337,7 @@ export default function RetailReturnsPage() {
                 <th>{t('retail.returns.reason')}</th>
                 <th>{t('retail.returns.how')}</th>
                 <th className="text-end">{t('retail.returns.amount')}</th>
+                <th>{t('retail.cn.column')}</th>
               </tr>
             </thead>
             <tbody>
@@ -277,6 +348,11 @@ export default function RetailReturnsPage() {
                   <td>{r.reason}</td>
                   <td>{t(`retail.returns.refund.${r.refund}`)}</td>
                   <td className="text-end">{formatMoney(r.amount)}</td>
+                  <td>
+                    {r.creditNoteNo
+                      ? <button type="button" className="btn btn-link p-0" aria-label={t('retail.cn.open', { number: r.creditNoteNo })} onClick={() => openNote(r)}>{r.creditNoteNo}</button>
+                      : <span className="text-muted">{t('retail.cn.none')}</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
