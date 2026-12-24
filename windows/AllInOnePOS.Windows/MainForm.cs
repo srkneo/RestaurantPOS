@@ -19,6 +19,7 @@ internal sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _retry = new() { Interval = RetrySeconds * 1000 };
     private AppSettings _settings;
     private string? _pageScript;
+    private PrintBridge? _prints;
     private readonly HttpClient _probe = new() { Timeout = TimeSpan.FromSeconds(4) };
     private bool _offline;
     private FormWindowState _before = FormWindowState.Maximized;
@@ -85,6 +86,7 @@ internal sealed class MainForm : Form
         };
         core.NewWindowRequested += OnNewWindow;
         core.NavigationCompleted += OnLoaded;
+        _prints = new PrintBridge(this, core, _edition.Name);
         core.WebMessageReceived += OnMessage;
         core.PermissionRequested += (_, a) =>
         {
@@ -163,7 +165,13 @@ internal sealed class MainForm : Form
         {
             return;
         }
-        if (_offline && text == OfflinePage.RetryMessage) _ = TryAgain();
+        if (_offline)
+        {
+            if (text == OfflinePage.RetryMessage) _ = TryAgain();
+            return;
+        }
+        // Only the POS's own pages may print; a frame or another site gets no answer.
+        if (ServerAddress.SameOrigin(e.Source, Server) && PrintMessage.Read(text) is { } message) _ = _prints?.Answer(message);
     }
 
     private void OnNewWindow(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
@@ -304,6 +312,7 @@ internal sealed class MainForm : Form
         _tray.Visible = false;
         _tray.Dispose();
         _retry.Dispose();
+        _prints?.Dispose();
         _probe.Dispose();
         base.OnFormClosed(e);
     }
