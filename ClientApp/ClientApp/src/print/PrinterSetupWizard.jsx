@@ -11,6 +11,7 @@ import {
 import { chooseBlePrinter } from './routes/ble';
 import { chooseSerialPrinter } from './routes/serial';
 import { listPaired } from './routes/app';
+import WindowsPrinterPick from './WindowsPrinterPick';
 
 // PRN5a: "Set up printer" in three steps: how is it connected (recommended first), choose the printer once, test print.
 // PRN6: the first question names the connection. A USB printer installed in Windows prints through the print window (a
@@ -49,6 +50,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
   const [tryIndex, setTryIndex] = useState(0);
   const [deviceName, setDeviceName] = useState('');
   const [appPrinter, setAppPrinter] = useState('');
+  const [windowsPrinter, setWindowsPrinter] = useState({});
   const [width, setWidth] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -67,6 +69,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
     setTryIndex(0);
     setDeviceName('');
     setAppPrinter('');
+    setWindowsPrinter({});
     setError('');
     setWidth(getPrinter().widthMm ? String(getPrinter().widthMm) : '');
     setAutoBill(getPrinter().autoPrintBill === true);
@@ -103,6 +106,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
   const next = () => {
     setError('');
     setDeviceName('');
+    setWindowsPrinter({});
     setStep(NEEDS_CHOOSE.includes(route) ? 'choose' : 'test');
   };
 
@@ -123,8 +127,8 @@ export default function PrinterSetupWizard({ open, onClose }) {
   const printTest = async () => {
     setBusy(true);
     setError('');
-    const extra = route === 'app' ? { appPrinter } : {};
-    setPrinter({ route, widthMm: width === '' ? null : Number(width), ...extra });
+    const extra = { app: { appPrinter }, 'windows-app': windowsPrinter };
+    setPrinter({ route, widthMm: width === '' ? null : Number(width), ...extra[route] });
     try {
       await printDocument({ kind: 'test', showToast, t });
       setStep('result');
@@ -222,6 +226,9 @@ export default function PrinterSetupWizard({ open, onClose }) {
                   </select>
                 </div>
               )
+            ) : route === 'windows-app' ? (
+              <WindowsPrinterPick id="setup" value={windowsPrinter}
+                onChange={(next) => { setWindowsPrinter(next); setDeviceName(next.windowsPrinter); }} />
             ) : (
               <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={choose}>{tr(t, 'printer.choose', 'Choose printer')}</button>
             )}

@@ -1,3 +1,5 @@
+import { windowsApp } from '../windows/windowsApp';
+
 // PRN5a: which kind of device this is, and which print routes to offer first. A website cannot scan for printers on its
 // own: the first time the user picks the printer once from the browser's (or our app's) list.
 export function detectDevice(nav = typeof navigator !== 'undefined' ? navigator : undefined, win = typeof window !== 'undefined' ? window : undefined) {
@@ -5,6 +7,7 @@ export function detectDevice(nav = typeof navigator !== 'undefined' ? navigator 
   const touch = (nav?.maxTouchPoints ?? 0) > 1;
   let kind = 'desktop';
   if (win && win.AioPrinter != null) kind = 'own-app';
+  else if (windowsApp(win)) kind = 'windows-app';
   else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touch)) kind = 'ios';
   else if (/Android/i.test(ua)) kind = 'android';
   return { kind, hasBluetooth: !!nav?.bluetooth, hasSerial: !!nav?.serial, hasUsb: !!nav?.usb };
@@ -12,6 +15,7 @@ export function detectDevice(nav = typeof navigator !== 'undefined' ? navigator 
 
 const ORDER = {
   'own-app': ['app', 'shop-pc', 'browser'],
+  'windows-app': ['windows-app', 'shop-pc', 'browser'],
   android: ['ble', 'android-app', 'shop-pc', 'browser'],
   desktop: ['serial', 'ble', 'shop-pc', 'browser'],
   ios: ['shop-pc', 'browser'],
@@ -23,8 +27,8 @@ export function recommendedRoutes(device, availableNames) {
   return (ORDER[device?.kind] ?? ORDER.desktop).filter((name) => name === 'browser' || have.has(name));
 }
 
-export const DIRECT_ROUTES = ['app', 'ble', 'serial', 'android-app', 'shop-pc'];
-export const NEEDS_CHOOSE = ['app', 'ble', 'serial'];
+export const DIRECT_ROUTES = ['app', 'windows-app', 'ble', 'serial', 'android-app', 'shop-pc'];
+export const NEEDS_CHOOSE = ['app', 'windows-app', 'ble', 'serial'];
 
 // PRN6: the Set up printer helper first asks how the printer is connected. On a computer a USB printer installed in
 // Windows comes first and prints through the browser print window (a website cannot see Windows printers); then the

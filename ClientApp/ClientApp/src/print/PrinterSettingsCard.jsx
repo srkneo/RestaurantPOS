@@ -11,12 +11,14 @@ import { onShopPcChange, refreshShopPc } from './routes/shopPc';
 import ShopPrinterSettings from './ShopPrinterSettings';
 import PrinterSetupWizard from './PrinterSetupWizard';
 import { listPaired, preferAppRoute } from './routes/app';
+import { preferWindowsRoute } from './routes/windowsApp';
+import WindowsPrinterPick from './WindowsPrinterPick';
 
 export default function PrinterSettingsCard() {
   const t = useT();
   const groceryOnly = useGroceryOnly();
   const { showToast } = useToast();
-  const [setting, setSetting] = useState(() => { preferAppRoute(); return getPrinter(); });
+  const [setting, setSetting] = useState(() => { preferAppRoute(); preferWindowsRoute(); return getPrinter(); });
   const [, setShopPcSeen] = useState(0);
   const [setupOpen, setSetupOpen] = useState(false);
   // PRN4: ask the server once whether a shop PC printer exists (after the page's own requests), then list it.
@@ -138,6 +140,7 @@ export default function PrinterSettingsCard() {
           </div>
         );
       })()}
+      {routeValue === 'windows-app' && <WindowsPrinterPick id="printer" value={setting} onChange={(next) => setSetting(setPrinter(next))} />}
       {routeValue === 'serial' && (
         <div className="pos-hint mb-0 d-flex flex-column gap-2">
           <p className="mb-0">{t('printer.serialHelp')}</p>

@@ -7,6 +7,7 @@ import { formatMoney, parseServerDate } from '../ui/format';
 import CardTable from '../ui/CardTable';
 import { formatQty, quantityOf } from './RetailStockPage';
 import RetailCreditNote from './RetailCreditNote';
+import { printRetailReceipt } from './printReceipt';
 import { creditNoteUrl, creditNotesCsvUrl } from './retailCreditNotes';
 import { quickRange, rangeProblem } from './retailReports';
 
@@ -193,14 +194,7 @@ export default function RetailReturnsPage() {
     }
   };
 
-  const printNote = () => {
-    document.body.classList.add('retail-printing');
-    try {
-      window.print();
-    } finally {
-      document.body.classList.remove('retail-printing');
-    }
-  };
+  const printNote = () => { printRetailReceipt({ showToast, t }); };
 
   const csvProblem = rangeProblem(csvRange);
 

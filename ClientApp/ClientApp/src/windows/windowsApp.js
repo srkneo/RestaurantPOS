@@ -15,3 +15,40 @@ export function windowsEdition(app = windowsApp()) {
 export function isOtherEdition(edition, groceryOnly) {
   return edition === 'grocery' ? !groceryOnly : edition === 'restaurant' && groceryOnly;
 }
+
+export const ASK_TIMEOUT_MS = 30000;
+let lastId = 0;
+
+// WIN1b: asks the app for something only Windows can do: the list of printers, or printing without a window. The app answers
+// { id, ok, ... } or { id, ok: false, code, message }; a wrong or missing answer is an error with a code.
+export function askWindows(type, data = {}, { timeoutMs = ASK_TIMEOUT_MS } = {}) {
+  const app = typeof window === 'undefined' ? null : window.chrome?.webview;
+  if (!windowsApp() || typeof app?.postMessage !== 'function') return Promise.reject(windowsError('windowsFailed', 'Not in the Windows app'));
+  lastId += 1;
+  const id = `pos-${lastId}`;
+  return new Promise((resolve, reject) => {
+    let timer = null;
+    const listen = (event) => {
+      if (event.data?.id !== id) return;
+      stop();
+      if (event.data.ok === true) resolve(event.data);
+      else reject(windowsError(event.data.code || 'windowsFailed', event.data.message));
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      app.removeEventListener('message', listen);
+    };
+    timer = setTimeout(() => {
+      stop();
+      reject(windowsError('windowsFailed', 'The Windows app did not answer'));
+    }, timeoutMs);
+    app.addEventListener('message', listen);
+    app.postMessage(JSON.stringify({ ...data, type, id }));
+  });
+}
+
+function windowsError(code, message) {
+  const err = new Error(message || code);
+  err.code = code;
+  return err;
+}

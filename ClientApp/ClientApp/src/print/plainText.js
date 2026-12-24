@@ -17,7 +17,13 @@ export function plainLine(value) {
 const centred = (line, cols) => ' '.repeat(Math.max(0, Math.floor((cols - line.length) / 2))) + line;
 const hasClass = (el, name) => el?.classList?.contains(name) === true;
 const ownText = (el) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
-const cellTexts = (el) => Array.from(el.children).map((c) => plainLine(c.textContent));
+// WIN1b: a grocery line's local name is Gujarati or Hindi, which the printer's own font does not have.
+const cellText = (cell) => {
+  const local = cell.querySelector('.retail-receipt-local');
+  return plainLine(local ? cell.textContent.replace(local.textContent, '') : cell.textContent);
+};
+const cellTexts = (el) => Array.from(el.children).map(cellText);
+const isRow = (el) => hasClass(el, 'receipt-row') || el.parentElement?.tagName === 'DL';
 
 // A table: every row is the first cell on the left and the other cells on the right; a one-cell row (a dish option) alone.
 function tableRows(table, row, add) {
@@ -42,13 +48,13 @@ export function plainParts(root, cols, qrBySrc = {}) {
   const walk = (node, centre) => {
     for (const el of Array.from(node?.children ?? [])) {
       if (SKIP.has(el.tagName)) continue;
-      const inCentre = centre || hasClass(el, 'receipt-center');
+      const inCentre = centre || hasClass(el, 'receipt-center') || hasClass(el, 'retail-receipt-head') || hasClass(el, 'retail-receipt-foot');
       if (el.tagName === 'IMG') {
         const data = qrBySrc[el.getAttribute('src') ?? ''];
         if (data && hasClass(el, 'receipt-qr')) parts.push({ qr: data });
       } else if (hasClass(el, 'receipt-line') || el.tagName === 'HR') {
         parts.push({ line: '-'.repeat(width) });
-      } else if (hasClass(el, 'receipt-row')) {
+      } else if (isRow(el)) {
         const [left = '', ...right] = cellTexts(el);
         row(left, right.join(' '));
       } else if (el.tagName === 'TABLE') {
