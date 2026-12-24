@@ -1,0 +1,49 @@
+name: Windows app
+# WIN1a: the AllInOne POS app for Windows (windows/): unit tests, then both editions built and started once on a real Windows
+# machine. The screens are the web app's own and are tested by the e2e workflow; here only the Windows part is tested.
+on:
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test windows/AllInOnePOS.Core.Tests
+      - name: Vulnerable packages
+        run: |
+          $list = dotnet list windows/AllInOnePOS.Windows/AllInOnePOS.Windows.csproj package --vulnerable --include-transitive
+          $list
+          if ($list -match '\b(High|Critical)\b') { throw 'High or critical vulnerable NuGet package found' }
+      - name: Build both editions
+        run: |
+          foreach ($edition in 'restaurant', 'grocery') {
+            dotnet publish windows/AllInOnePOS.Windows -c Release --self-contained -p:PosEdition=$edition -o "out/$edition"
+            if ($LASTEXITCODE -ne 0) { throw "The $edition app does not build" }
+          }
+      # Needs a desktop on the build machine. It only warns until it has been seen green on GitHub (docs/windows-app.md).
+      - name: Start both editions
+        continue-on-error: true
+        run: |
+          foreach ($edition in 'restaurant', 'grocery') {
+            windows/tests/start-app.ps1 -App "out/$edition/AllInOnePOS.exe" -Edition $edition
+          }

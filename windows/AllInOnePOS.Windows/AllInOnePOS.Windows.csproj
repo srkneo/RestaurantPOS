@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shell: one window with the web app in it. Everything that can be tested without Windows is in AllInOnePOS.Core. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>AllInOnePOS</AssemblyName>
+    <RootNamespace>AllInOnePOS.Shell</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PosEdition Condition="'$(PosEdition)' == ''">restaurant</PosEdition>
+    <PosShop Condition="'$(PosShop)' == ''">false</PosShop>
+    <PosFiles>$(MSBuildProjectDirectory)\obj\edition\$(PosEdition)$(PosShop)\</PosFiles>
+    <ApplicationIcon>$(PosFiles)pos.ico</ApplicationIcon>
+    <AssemblyTitle Condition="'$(PosEdition)' == 'grocery'">AllInOne POS Grocery</AssemblyTitle>
+    <AssemblyTitle Condition="'$(PosEdition)' != 'grocery'">AllInOne POS Restaurant</AssemblyTitle>
+    <Product>$(AssemblyTitle)</Product>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <ProjectReference Include="..\AllInOnePOS.Core\AllInOnePOS.Core.csproj" />
+  </ItemGroup>
+
+  <!-- WinForms only: the WPF half of the package would bring a second WindowsBase. -->
+  <Target Name="NoWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Task files hold text only, so the two icons are kept as base64 (icons\*.ico.txt) and written out before the build. -->
+  <UsingTask TaskName="WriteBase64" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <From ParameterType="System.String" Required="true" />
+      <To ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(Path.GetDirectoryName(To));
+        File.WriteAllBytes(To, System.Convert.FromBase64String(File.ReadAllText(From)));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="EditionFiles" BeforeTargets="BeforeBuild;CoreCompile">
+    <WriteBase64 From="$(MSBuildProjectDirectory)\icons\$(PosEdition).ico.txt" To="$(PosFiles)pos.ico" />
+    <WriteLinesToFile File="$(PosFiles)edition.json" Overwrite="true"
+      Lines="{ &quot;edition&quot;: &quot;$(PosEdition)&quot;, &quot;shop&quot;: $(PosShop) }" />
+    <ItemGroup>
+      <ContentWithTargetPath Include="$(PosFiles)edition.json" TargetPath="edition.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

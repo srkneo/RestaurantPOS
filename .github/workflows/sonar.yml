@@ -56,7 +56,7 @@ jobs:
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
           /d:sonar.javascript.lcov.reportPaths="ClientApp/ClientApp/coverage/lcov.info"
           /d:sonar.exclusions="**/Migrations/**,**/wwwroot/**,**/node_modules/**,**/bin/**,**/obj/**,e2e/**,docs/**,ClientApp/ClientApp/coverage/**"
-          /d:sonar.coverage.exclusions="**/*.test.*,RestaurantPOS.Tests/**,mobile/**,scripts/**,deploy/**,infra/**,loadtest/**,.github/**,**/*.ps1"
+          /d:sonar.coverage.exclusions="**/*.test.*,RestaurantPOS.Tests/**,mobile/**,windows/**,scripts/**,deploy/**,infra/**,loadtest/**,.github/**,**/*.ps1"
       # CI4: the server tests in the same 8 rounds as build-test. Each round writes its own
       # coverage.opencover.xml, and the scanner joins them all through the **/coverage.opencover.xml path.
       - name: Build and test with coverage (server)
