@@ -4,6 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
+import CardTable from '../ui/CardTable';
 import { formatQty, quantityOf } from './RetailStockPage';
 import RetailCreditNote from './RetailCreditNote';
 import { creditNoteUrl, creditNotesCsvUrl } from './retailCreditNotes';
@@ -244,7 +245,7 @@ export default function RetailReturnsPage() {
             <p className="mb-2" data-testid="retail-return-bill">
               {t('retail.returns.billLine', { number: bill.billNo ?? bill.number, date: showDate(bill.paidAt), total: formatMoney(bill.total) })}
             </p>
-            <div className="pos-card table-responsive mb-3">
+            <CardTable className="mb-3">
               <table className="table align-middle mb-0">
                 <thead>
                   <tr>
@@ -269,7 +270,7 @@ export default function RetailReturnsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </CardTable>
             <div className="row g-3 mb-3">
               <div className="col-md-6">
                 <Field id="retail-return-reason" label={t('retail.returns.reason')}>
@@ -328,7 +329,7 @@ export default function RetailReturnsPage() {
       {noteError && <p className="text-danger" role="alert">{noteError}</p>}
       {loadState === 'ready' && rows.length === 0 && <StateMessage kind="empty" message={t('retail.returns.empty')} />}
       {loadState === 'ready' && rows.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -357,7 +358,7 @@ export default function RetailReturnsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
     </main>
   );

@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import CardTable from '../ui/CardTable';
 import { WASTE_REASONS, guessReason, writeOffBody } from './retailWastage';
 
 // RTL07c (Mahesh, 15 Dec 2026): stock of the grocery products at this outlet. Paid bills take stock out and supplier
@@ -164,7 +165,7 @@ export default function RetailStockPage() {
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && rows.length === 0 && <StateMessage kind="empty" message={t(filter.low ? 'retail.stock.noLow' : 'retail.stock.empty')} />}
       {loadState === 'ready' && rows.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -198,7 +199,7 @@ export default function RetailStockPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
 
       <FormDialog

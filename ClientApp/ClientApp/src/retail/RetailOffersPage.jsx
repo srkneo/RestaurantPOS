@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import CardTable from '../ui/CardTable';
 import { isLoose } from './retailBill';
 import { BUY_GET, MULTI, dealOf, offerBody } from './retailOffers';
 
@@ -121,7 +122,7 @@ export default function RetailOffersPage() {
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && rows.length === 0 && <StateMessage kind="empty" message={t('retail.offers.empty')} />}
       {loadState === 'ready' && rows.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -148,7 +149,7 @@ export default function RetailOffersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
 
       <FormDialog

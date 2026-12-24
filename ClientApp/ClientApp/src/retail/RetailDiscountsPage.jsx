@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import CardTable from '../ui/CardTable';
 
 // RTL05a (Mahesh, 15 Dec 2026): the fixed list of discounts a grocery cashier may pick at the counter, like
 // "Senior citizen 5%". Cashiers can never type their own discount; the owner or manager sets them here.
@@ -102,7 +103,7 @@ export default function RetailDiscountsPage() {
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && rows.length === 0 && <StateMessage kind="empty" message={t('retail.discounts.empty')} />}
       {loadState === 'ready' && rows.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -129,7 +130,7 @@ export default function RetailDiscountsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
 
       <FormDialog
