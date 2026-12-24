@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, createEvent, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
@@ -35,13 +35,24 @@ function mockApi() {
   return calls;
 }
 
-// Like a scanner: each key goes down and lands in the box, as fast as the test runs, then Enter.
-function scanInto(box, code) {
+// Like a scanner: each key goes down and lands in the box, then Enter.
+// FLAKY4 (24 Dec 2026): the page tells a scan from typing by the time of each key. The time was the test machine's own, so on a busy PC
+// the keys came too slowly for a scan and the test failed by chance. The keys now carry a scanner's times, 5 ms apart.
+let clock = 1000;
+function pressKey(box, key, gap = 5) {
+  clock += gap;
+  const event = createEvent.keyDown(box, { key });
+  Object.defineProperty(event, 'timeStamp', { value: clock });
+  return fireEvent(box, event);
+}
+
+function scanInto(box, code, gap = 5) {
+  clock += 1000;
   for (const key of code) {
-    fireEvent.keyDown(box, { key });
+    pressKey(box, key, gap);
     if (box.tagName === 'INPUT') fireEvent.change(box, { target: { value: box.value + key } });
   }
-  return fireEvent.keyDown(box, { key: 'Enter' });
+  return pressKey(box, 'Enter', gap);
 }
 
 async function open() {
@@ -111,5 +122,13 @@ describe('GROCUI3 scan anywhere', () => {
     const name = screen.getByLabelText('Name for held bill (optional)');
     expect(scanInto(name, 'Asha2')).toBe(true);
     expect(name).toHaveValue('Asha2');
+  });
+
+  it('a barcode typed by hand, slower than a scanner, stays in the box (neg)', async () => {
+    const calls = await open();
+    const name = screen.getByLabelText('Name for held bill (optional)');
+    expect(scanInto(name, OIL.barcodes[0], 60)).toBe(true);
+    expect(name).toHaveValue(OIL.barcodes[0]);
+    expect(calls.some((c) => c.key === `GET /api/retail/products/code/${OIL.barcodes[0]}`)).toBe(false);
   });
 });
