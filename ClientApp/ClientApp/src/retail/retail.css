@@ -47,7 +47,7 @@
 .retail-key { margin-left: 0.5rem; padding: 0 0.35rem; font-size: 0.75em; border: 1px solid currentColor; border-radius: 0.25rem; opacity: 0.8; background: transparent; color: inherit; }
 .retail-keybar .retail-key { margin: 0 0.5rem 0 0; }
 @media (max-width: 900px) {
-  .retail-key, .retail-keybar-till, .retail-line-no, .retail-line-code { display: none; }
+  .retail-key, .retail-keybar-till, .retail-line-no, .retail-line-code, .retail-splitter { display: none; }
 }
 @media screen and (min-width: 901px) {
   body:has(.retail-till) #root { display: flex; flex-direction: column; height: 100vh; }
@@ -55,13 +55,36 @@
   body:has(.retail-till) footer { display: none; }
   .pos-page.retail-till {
     display: grid; gap: 0.75rem; width: 100%; max-width: none; flex: 1 1 0; min-height: 28rem; padding: 0.75rem 1rem;
-    grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) var(--till-side, 22rem); grid-template-rows: auto auto minmax(12.5rem, 1fr) minmax(0, auto) auto;
     grid-template-areas: "head head" "note note" "lines side" "lines last" "keys keys";
   }
   .pos-page.retail-till > * { grid-area: note; margin: 0 !important; }
   .pos-page.retail-till > .pos-page-head { grid-area: head; }
   .pos-page.retail-till > .pos-page-head h1 { font-size: 1.25rem; }
-  .pos-page.retail-till > .retail-last { grid-area: last; max-height: 9.5rem; overflow: auto; padding: 0.75rem 1rem !important; }
+  /* GROCUI7 (24 Dec 2026): the paid bill shows its buttons and the mobile number at once, without scrolling. The printed bill
+     under them takes only the room that is left over (none, until the cashier pulls the line up). */
+  .pos-page.retail-till > .retail-last { grid-area: last; height: var(--till-last, auto); max-height: 60vh; overflow: auto; padding: 0.75rem 1rem !important; display: flex; flex-direction: column; }
+  /* Until the next customer's first item there is nothing to pay, so the paid bill has the whole right side. */
+  .retail-till.retail-till-paid .retail-side { display: none; }
+  .pos-page.retail-till-paid > .retail-last { grid-row: 3 / 5; grid-column: 2; height: auto; max-height: none; }
+  .retail-till .retail-last > * { flex-shrink: 0; }
+  .retail-till .retail-last > .retail-last-paper { flex: 1 1 0; min-height: 0; overflow: auto; }
+  .retail-till .retail-last-small > .retail-last-head { margin-bottom: 0 !important; }
+  .retail-till .retail-last-small > .retail-last-head > .btn { min-height: 36px; padding: 0.15rem 0.4rem !important; font-size: 0.85rem; }
+  .retail-till .retail-last-small .retail-key { display: none; }
+  .retail-till .retail-last-small > .retail-last-head > strong { flex: 1 1 auto; font-size: 1rem; }
+  .retail-till .retail-last-head > strong, .retail-till .retail-last:not(.retail-last-small) .retail-change { flex: 1 1 100%; font-size: 1.1rem; }
+  .retail-till .retail-last:not(.retail-last-small) .retail-change { font-size: 1.5rem; line-height: 1.2; }
+  .retail-till .retail-last-head > .btn { flex: 1 1 auto; margin: 0 !important; padding: 0.25rem 0.5rem !important; white-space: nowrap; }
+  .retail-till .retail-last-head .retail-key { margin-left: 0.35rem; }
+  .retail-till .retail-ebill > div { flex: 1 1 100%; }
+  .retail-till .retail-ebill > .btn { flex: 1 1 auto; }
+  .pos-page.retail-till > .retail-splitter { margin: 0 !important; z-index: 2; touch-action: none; border-radius: 4px; }
+  .pos-page.retail-till > .retail-splitter-side { grid-column: 2; grid-row: 3 / 5; width: 0.75rem; transform: translateX(-100%); cursor: col-resize; }
+  .pos-page.retail-till > .retail-splitter-last { grid-area: last; align-self: start; height: 0.75rem; transform: translateY(-100%); cursor: row-resize; }
+  .retail-splitter::after { content: ''; position: absolute; inset: 0; margin: auto; width: 4px; height: 3rem; border-radius: 2px; background: var(--pos-border-strong); }
+  .retail-splitter-last::after { width: 3rem; height: 4px; }
+  .retail-splitter:hover::after, .retail-splitter:focus-visible::after { background: var(--bs-primary); }
   .retail-till .retail-last .btn { min-height: 40px; padding: 0.25rem 0.75rem !important; }
   .pos-page.retail-till > .retail-keybar { grid-area: keys; }
   .pos-page.retail-till > .retail-counter { display: contents; }
@@ -77,6 +100,9 @@
   .retail-till .retail-side .form-select, .retail-till .retail-side .form-control { margin-bottom: 0.5rem !important; }
   .retail-till .retail-pay { position: sticky; bottom: -1rem; margin: auto 0 -1rem; padding: 0.5rem 0 1rem; background: var(--pos-surface); }
 }
+.retail-notes > .btn { flex: 1 1 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.retail-notes > .btn > .retail-key { margin: 0.15rem 0 0; }
+.retail-notes > .pos-hint { flex: 1 1 100%; }
 /* A mouse needs less room than a finger, so more items fit on the screen. */
 @media screen and (min-width: 901px) and (pointer: fine) {
   .retail-till .retail-lines > tbody > tr > * { padding-top: 0.3rem; padding-bottom: 0.3rem; }

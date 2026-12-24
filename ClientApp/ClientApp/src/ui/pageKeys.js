@@ -9,8 +9,8 @@ export const PAGE_KEYS = [
   ['↑ ↓', 'pageKeys.rows'], ['Tab, Shift+Tab', 'pageKeys.tab'], ['Enter, Space', 'pageKeys.press'], ['Esc', 'pageKeys.close'], ['F1, ?', 'pageKeys.help'],
 ];
 export const COUNTER_LIST = [
-  ['F2', 'retail.billing.pay'], ['F3', 'retail.till.quantity'], ['F4', 'retail.billing.hold'], ['F7', 'retail.till.discount'], ['F8', 'retail.billing.heldTitle'], ['F9', 'retail.till.reprint'],
-  ['F10, F10', 'retail.billing.clear'], ['Delete', 'retail.till.remove'], ['↑ ↓', 'pageKeys.counterLine'], ['← →', 'pageKeys.counterQty'], ['Shift+C / Shift+U', 'pageKeys.counterPay'], ['Esc', 'pageKeys.counterScan'],
+  ['F2', 'retail.billing.pay'], ['F3', 'retail.till.quantity'], ['F4', 'retail.billing.hold'], ['F7', 'retail.till.discount'], ['F8', 'retail.billing.heldTitle'], ['F9', 'retail.till.reprint'], ['Shift+F9', 'retail.till.sendBill'],
+  ['F10, F10', 'retail.billing.clear'], ['Delete', 'retail.till.remove'], ['↑ ↓', 'pageKeys.counterLine'], ['← →', 'pageKeys.counterQty'], ['Shift+C / Shift+U', 'pageKeys.counterPay'], ['Shift+1 – Shift+4', 'retail.till.cashGiven'], ['Esc', 'pageKeys.counterScan'],
 ];
 
 // What a key press means, or null. windowOpen: a pop-up is open, then only Ctrl+S (its Save button) works.

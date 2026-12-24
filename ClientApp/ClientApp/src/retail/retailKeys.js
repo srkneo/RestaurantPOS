@@ -15,12 +15,14 @@ const NEEDS_LINES = new Set(['pay', 'quantity', 'hold', 'clear', 'remove', ...HE
 // only from the scan box (Delete: an empty one) or when no box has the cursor.
 export function counterKey(event, { windowOpen = false, busy = false, hasLines = false, hasDiscounts = false, hasReceipt = false, inScan = false, scanEmpty = true } = {}) {
   if (!event || event.ctrlKey || event.altKey || event.metaKey) return null;
-  const action = COUNTER_KEYS[event.key] ?? PAD_KEYS[event.code];
+  // GROCUI7 (24 Dec 2026): Shift+F9 goes to the customer's mobile number of the paid bill; Esc from the empty scan box closes it.
+  let action = event.shiftKey && event.key === 'F9' ? 'send' : COUNTER_KEYS[event.key] ?? PAD_KEYS[event.code];
+  if (action === 'scan' && hasReceipt && !hasLines && inScan && scanEmpty) action = 'next';
   if (!action || windowOpen || busy) return null;
   if (event.repeat && !HELD_DOWN.has(action)) return null;
   if (NEEDS_LINES.has(action) && !hasLines) return null;
   if (action === 'discount' && !hasDiscounts) return null;
-  if (action === 'reprint' && !hasReceipt) return null;
+  if ((action === 'reprint' || action === 'send') && !hasReceipt) return null;
   const typing = !inScan && ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target?.tagName);
   if (typing && (action === 'remove' || HELD_DOWN.has(action))) return null;
   if (['remove', 'more', 'less'].includes(action) && inScan && !scanEmpty) return null;
