@@ -36,6 +36,11 @@
     <Content Remove="RestaurantPOS.Tests\**" />
     <EmbeddedResource Remove="RestaurantPOS.Tests\**" />
     <None Remove="RestaurantPOS.Tests\**" />
+    <!-- WIN1a: the Windows app is its own program (windows/), never part of the server. -->
+    <Compile Remove="windows\**" />
+    <Content Remove="windows\**" />
+    <EmbeddedResource Remove="windows\**" />
+    <None Remove="windows\**" />
   </ItemGroup>
 
   <!-- GUIDE1: the public user guide pages go out with the app (read by Modules/Platform/UserGuide.cs). -->
