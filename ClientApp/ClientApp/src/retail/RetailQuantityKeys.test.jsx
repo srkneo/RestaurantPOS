@@ -89,6 +89,30 @@ describe('the quantity in the product list', () => {
     expect(onPick).toHaveBeenCalledWith(PANEER, 2.25);
   });
 
+  it('PICK1 a click on the minus that just came under the mouse adds the product; a later one changes the number', async () => {
+    const { onPick } = await open('2*amul');
+    const now = vi.spyOn(Date, 'now');
+    now.mockReturnValue(1_000_000);
+    const milk = screen.getByRole('option', { name: /Amul Milk/ });
+    fireEvent.mouseMove(milk);
+    fireEvent.click(within(milk).getByRole('button', { name: 'One less', hidden: true }));
+    expect(onPick).toHaveBeenCalledWith(MILK, 2);
+    now.mockRestore();
+  });
+
+  it('PICK1 after a moment the minus and plus work with the mouse too (negative)', async () => {
+    const { onPick } = await open('amul');
+    const now = vi.spyOn(Date, 'now');
+    now.mockReturnValue(1_000_000);
+    const milk = screen.getByRole('option', { name: /Amul Milk/ });
+    fireEvent.mouseMove(milk);
+    now.mockReturnValue(1_000_500);
+    fireEvent.click(within(milk).getByRole('button', { name: 'One more', hidden: true }));
+    expect(onPick).not.toHaveBeenCalled();
+    expect(screen.getByTestId('retail-suggest-qty')).toHaveTextContent('2');
+    now.mockRestore();
+  });
+
   it('has buttons for a finger that do not add the product, stays at one, and leaves Shift and Ctrl with an arrow to the text (negative)', async () => {
     const { onPick, box, key } = await open('amul');
     key('ArrowLeft');

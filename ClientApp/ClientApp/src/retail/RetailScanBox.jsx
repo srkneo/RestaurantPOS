@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { formatMoney } from '../ui/format';
 import Icon from '../ui/Icon';
@@ -7,6 +7,7 @@ import { stepQuantity } from './retailQuantity';
 import { moveMark, splitMatch, useSuggest } from './retailSuggest';
 
 const LIST_ID = 'retail-suggest';
+const JUST_CAME_MS = 400;
 
 // GROCUI5 (22 Dec 2026): the scan box of the counter. Typing a name opens the matching products right under it: the arrow
 // keys mark one, Enter or a click puts it on the bill, Escape closes the list. "2*amul" adds two. A scanned barcode works as
@@ -25,6 +26,15 @@ export default function RetailScanBox({ inputRef, value, onChange, onPick }) {
   const [count, setCount] = useState(null);
   const quantityOf = (p) => (count?.text === value && count.id === p.id ? count.quantity : found.quantity);
   const change = (p, step) => setCount({ text: value, id: p.id, quantity: stepQuantity(p.unit, quantityOf(p), step) });
+
+  // PICK1 (24 Dec 2026): the minus and plus come under the mouse when it reaches a product. A click in that moment means the
+  // product, so it goes on the bill (the row's own click); only a later one changes the number.
+  const cameAt = useRef(0);
+  const onStep = (e, p, step) => {
+    if (Date.now() - cameAt.current < JUST_CAME_MS) return;
+    e.stopPropagation();
+    change(p, step);
+  };
 
   useEffect(() => {
     if (open) document.getElementById(`${LIST_ID}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
@@ -82,7 +92,7 @@ export default function RetailScanBox({ inputRef, value, onChange, onPick }) {
                   aria-selected={n === active}
                   aria-label={`${p.name} · ${formatMoney(price)}${n === active && quantity !== 1 ? ` · ${quantity}` : ''}`}
                   className={n === active ? 'active' : undefined}
-                  onMouseMove={() => { if (n !== active) setMark({ text: value, at: n }); }}
+                  onMouseMove={() => { if (n !== active) { cameAt.current = Date.now(); setMark({ text: value, at: n }); } }}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pick(p)}
                 >
@@ -92,9 +102,9 @@ export default function RetailScanBox({ inputRef, value, onChange, onPick }) {
                   </span>
                   {n === active && (
                     <span className="retail-suggest-qty" data-testid="retail-suggest-qty" aria-hidden="true">
-                      <button type="button" tabIndex={-1} aria-label={t('retail.suggest.less')} title={t('retail.suggest.less')} onClick={(e) => { e.stopPropagation(); change(p, -1); }}><Icon name="minus" /></button>
+                      <button type="button" tabIndex={-1} aria-label={t('retail.suggest.less')} title={t('retail.suggest.less')} onClick={(e) => onStep(e, p, -1)}><Icon name="minus" /></button>
                       <b>{quantity}{isLoose(p.unit) ? ` ${t(`retail.unit.${p.unit}`)}` : ''}</b>
-                      <button type="button" tabIndex={-1} aria-label={t('retail.suggest.more')} title={t('retail.suggest.more')} onClick={(e) => { e.stopPropagation(); change(p, 1); }}><Icon name="plus" /></button>
+                      <button type="button" tabIndex={-1} aria-label={t('retail.suggest.more')} title={t('retail.suggest.more')} onClick={(e) => onStep(e, p, 1)}><Icon name="plus" /></button>
                       {quantity !== 1 && <small>{formatMoney(money2(price * quantity))}</small>}
                     </span>
                   )}
