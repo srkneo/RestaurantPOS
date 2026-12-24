@@ -2,6 +2,36 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.0 (25 Dec 2026): Starter products, purchase orders, stock take and credit notes
+
+- **Starter products**: pick from about 270 common grocery products with Gujarati names, or upload a price sheet from Excel.
+- **Your own product list from Excel or CSV**: upload the list of the software you used before, with barcodes, prices and stock. It is checked first; nothing is added until you press Add.
+- **Supplier bill from a photo**: take photos of the paper bill and the supplier, bill number and products are filled in. A name it does not know is
+  asked once and remembered. You check every line; nothing is saved before Save bill.
+- **Faster keyboard billing**: while you choose a product, the right and left arrows change how many go on the bill. They also change the marked line,
+  **Shift+C** or **Shift+U** pays the whole bill in one key, and the arrows go through the held bills.
+- **Paid bill at the grocery counter**: the customer's mobile number is no longer cut off. **F9** prints, **Shift+F9** sends on WhatsApp, **Esc** goes to
+  the next customer, **Shift+1** to **Shift+4** take the amount the customer gives. Drag the grey lines to resize the parts of the screen.
+- **Front page**: vyompos.in shows the grocery counter too, with its own screens and its own part for grocery stores and supermarkets.
+- **Scan with the phone's camera**: a shop without a scanner taps the camera button at the grocery counter, in stock take or in the product form.
+- **Barcode scanner page**: how to connect a scanner, and a test that says it works or what to change on it.
+- **A key on every button**: tap **Alt** and a letter shows on each button, link and box of the page or window; the letter presses it.
+- **Features that fit the shop** (platform login): a grocery store no longer lists tables, kitchen or recipes, and the way a shop bills is one choice.
+- **Every page checked on PC, laptop, tablet and phone**: on a phone the menu opens with one button, so the dishes or the bill start at the top. Nothing
+  is cut off above **Take payment** on a laptop, and lists fit a tablet held upright.
+- **Pay later (due)**: after **Put on due** the bill window says that the bill is finished, so no payment is recorded by mistake. **Customer left** frees the table although the bill is not paid yet, and **The guest pays now** brings the payment back.
+- **How many on the tile**: the dish on the POS shows the cart icon with the number in the order, and it goes up at every tap.
+- **Bill window side by side**: the items and the total on the left, the payment on the right, so a long bill fits the screen. On a phone it is one
+  column with the payment right after the total.
+- **Bills on a small laptop**: the items of a restaurant bill stay readable. The activity log lists only the settings that changed.
+- **Purchase orders**: fill one from the low-stock list, share it on WhatsApp or SMS, and turn the goods received into a supplier bill.
+- **Stock take** by scanning, with the differences posted at the end.
+- **Wastage** by kind of loss with a report, and **batch and expiry** with a list of what expires soon.
+- **Credit notes** with their own number and GST for grocery returns.
+- **Khata reminder**: **Remind** on the Khata page opens a polite message in your own WhatsApp or SMS. Its link shows the customer the own
+  khata as it is now, with pay by UPI.
+- The **WhatsApp and SMS message of a grocery bill** has a link: the customer opens the whole bill without signing in.
+
 ## v3.1.0 (23 Dec 2026): Cashier shifts, manager PIN, customer screen and weighing scale labels
 
 - **The whole app works from the keyboard**: Ctrl+K opens any page by its name, Alt+N adds, Ctrl+S saves, arrow keys move in the menu and lists, F1 shows all keys.
