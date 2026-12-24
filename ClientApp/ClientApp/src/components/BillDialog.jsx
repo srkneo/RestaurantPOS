@@ -196,6 +196,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   const dialogRef = useRef(null);
   const keyRef = useRef(null);
   const [focusField, setFocusField] = useState(null);
+  const [paysNow, setPaysNow] = useState(null); // DUE2: the bill on due that the guest pays now after all
 
   // PRN5b: a bill seen unpaid in this window and then paid in full prints by itself once (device setting, direct printer,
   // not for waiters); opening an already paid bill never prints it.
@@ -419,6 +420,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   };
 
   const due = bill ? Number(bill.amountDue) : 0;
+  // DUE2 (owner, 24 Dec 2026): after Put on due the window is finished. The payment shows again only when the guest pays now.
+  const payLater = bill?.status === 'Unpaid' && due > 0 && Boolean(bill.dueCustomerId) && paysNow !== bill.id;
   const amountValue = parseAmount(amount);
   const tenderedValue = parseAmount(tendered);
   const hasValidAmount = !Number.isNaN(amountValue) && amountValue > 0;
@@ -612,7 +615,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   // KEY1b (Mahesh, 11 Dec): C Cash, U UPI, a digit starts Cash received, Enter = the main button of what is open, P Print,
   // W WhatsApp, D discount (before the bill is made), Esc closes. Each key runs the same function as its button and only
   // when that button is on screen; the WhatsApp number, void, reprint PIN and credit note parts take only Enter and Esc.
-  const payOpen = stage === 'pay' && bill?.status === 'Unpaid' && due > 0;
+  const payOpen = stage === 'pay' && bill?.status === 'Unpaid' && due > 0 && !payLater;
   const hints = hintsOn();
   const mainKey = () => {
     if (askWhatsApp) { sendWhatsAppWithNumber(); return true; }
@@ -774,7 +777,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 customer GST, pay later, waive) sit together as one row of small buttons; an opened form takes the full width. */}
             {bill.status !== 'Void' && (
               <div className="pos-bill-extras" data-testid="bill-extras">
-                {bill.status === 'Unpaid' && (bill.payments ?? []).length === 0 && (
+                {bill.status === 'Unpaid' && !payLater && (bill.payments ?? []).length === 0 && (
                   <>
                     {!comping && !addingItems && (
                       <button type="button" className="btn btn-outline-primary align-self-start" data-testid="bill-add-items" onClick={() => setAddingItems(true)}>
@@ -796,7 +799,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                     )}
                   </>
                 )}
-                {bill.status === 'Unpaid' && due > 0 && (
+                {bill.status === 'Unpaid' && due > 0 && !payLater && (
                   <SplitSharesPanel key={`split-${bill.id}`} bill={bill} busy={busy} onConflict={load}
                     onPaid={(data) => { showBill(data); onChanged?.(); if (data.status === 'Paid') showToast(t('bill.paidToast', { number: data.invoiceNumber })); }} />
                 )}
@@ -849,11 +852,19 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             {/* DONE1: finish a paid order here, printed or not */}
             {bill.status === 'Paid' && <OrderDoneButton orderId={orderId} onDone={() => { onChanged?.(); onClose?.(); }} />}
             {bill.status !== 'Void' && bill.customerPhone && (
-              <LoyaltyPanel phone={bill.customerPhone} name={bill.customerName} due={due} canUse={bill.status === 'Unpaid' && due > 0}
+              <LoyaltyPanel phone={bill.customerPhone} name={bill.customerName} due={due} canUse={bill.status === 'Unpaid' && due > 0 && !payLater}
                 busy={busy} refreshKey={bill.version} onUse={payWithPoints} />
             )}
+            {payLater && (
+              <div className="pos-bill-later" data-testid="bill-pay-later">
+                <p className="pos-bill-later-title mb-0" role="status">{t('due.laterTitle', { amount: formatMoney(due) })}</p>
+                <p className="mb-0">{t('due.laterText')}</p>
+                <OrderDoneButton orderId={orderId} onDone={() => { onChanged?.(); onClose?.(); }} />
+                <button type="button" className="btn btn-outline-secondary" onClick={() => setPaysNow(bill.id)}>{t('due.paysNow')}</button>
+              </div>
+            )}
             {/* BILLUI1: taking the payment in one box: method, one-tap exact amount, amount and cash side by side. */}
-            {bill.status === 'Unpaid' && due > 0 && (
+            {bill.status === 'Unpaid' && due > 0 && !payLater && (
               <div className="pos-bill-pay" data-testid="bill-pay">
                 <div className="pos-bill-choices pos-bill-methods" role="group" aria-label={t('bill.method')}>
                   {METHODS.map((m) => (

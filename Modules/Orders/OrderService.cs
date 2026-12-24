@@ -258,8 +258,9 @@ namespace POSSystem.Services
             if (!AllowedTransitions[order.Status].Contains(status))
                 throw new InvalidOperationException($"Cannot change status from {order.Status} to {status}");
 
-            // Food served at a table whose bill is already paid: the guests are done, so the order closes.
-            if (status == OrderStatus.Served && await _context.Bills.AnyAsync(b => b.KitchenOrderId == id && b.Status == BillStatus.Paid))
+            // Food served at a table whose bill is already paid or on due (pay later): the guests are done, so the order closes.
+            if (status == OrderStatus.Served && await _context.Bills.AnyAsync(b => b.KitchenOrderId == id
+                && (b.Status == BillStatus.Paid || (b.Status == BillStatus.Unpaid && b.DueCustomerId != null))))
                 status = OrderStatus.Completed;
 
             var now = DateTime.UtcNow;

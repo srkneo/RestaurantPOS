@@ -24,6 +24,7 @@ export default function DueSection({ bill, due, isApprover, onDone }) {
 
   if (!allowed) return null;
   if (bill.dueCustomerId) {
+    if (bill.status !== 'Unpaid' || !(due > 0)) return null; // DUE2: paid now, so it is not on due any more
     return <div className="badge text-bg-warning align-self-start" data-testid="bill-on-due">{t('due.onDue')}</div>;
   }
   if (!enabled || bill.status !== 'Unpaid' || !(due > 0)) return null;

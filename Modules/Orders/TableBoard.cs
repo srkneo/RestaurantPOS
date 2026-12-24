@@ -42,12 +42,14 @@ namespace POSSystem.Orders
                 .Select(o => new { o.Id, TableId = o.TableId!.Value, o.TokenNumber, o.Version, o.CreatedAt, o.CompletedAt, o.Status }).ToListAsync();
             var open = held.Where(o => o.Status != OrderStatus.Completed).ToList();
             var orderIds = open.Select(o => o.Id).ToList();
-            var unpaid = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Unpaid)
+            var unpaid = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Unpaid && b.DueCustomerId == null)
                 .Select(b => new { b.KitchenOrderId, b.Total }).ToListAsync();
             var billed = unpaid.Select(b => b.KitchenOrderId).ToList();
             // TBL1d: paid while the kitchen has not marked the food served yet: the guests paid, so the tile shows Paid.
-            var paidOpen = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId) && b.Status == BillStatus.Paid)
-                .Select(b => new { b.KitchenOrderId, b.PaidAt }).ToListAsync();
+            // DUE2: a bill on due (pay later) is settled for the table in the same way.
+            var paidOpen = await db.Bills.Where(b => orderIds.Contains(b.KitchenOrderId)
+                    && (b.Status == BillStatus.Paid || (b.Status == BillStatus.Unpaid && b.DueCustomerId != null)))
+                .Select(b => new { b.KitchenOrderId, PaidAt = b.PaidAt ?? b.DueAt }).ToListAsync();
             // TBL1: the running amount of each open order comes from its lines (prices are fixed when the order is placed),
             // rounded per line to paise like the bill does.
             var lines = await db.OrderItems.Where(i => orderIds.Contains(i.KitchenOrderId))
@@ -85,7 +87,8 @@ namespace POSSystem.Orders
             var order = await db.KitchenOrders.FirstOrDefaultAsync(o => o.Id == orderId);
             if (order == null) return "not-found";
             if (order.Status == OrderStatus.Cancelled) return "This order is cancelled.";
-            if (!await db.Bills.AnyAsync(b => b.KitchenOrderId == orderId && b.Status == BillStatus.Paid)) return "Take the payment first.";
+            if (!await db.Bills.AnyAsync(b => b.KitchenOrderId == orderId && (b.Status == BillStatus.Paid || (b.Status == BillStatus.Unpaid && b.DueCustomerId != null))))
+                return "Take the payment first.";
             if (order.Status != OrderStatus.Completed)
             {
                 try { await orders.UpdateOrderStatus(orderId, OrderStatus.Completed); }
@@ -108,7 +111,7 @@ namespace POSSystem.Orders
             var ids = await db.KitchenOrders
                 .Where(o => o.TableId == tableId && o.BusinessDate == today && o.TableFreedAt == null && Open.Contains(o.Status))
                 .Select(o => o.Id).ToListAsync();
-            return await db.Bills.Where(b => ids.Contains(b.KitchenOrderId) && b.Status == BillStatus.Paid)
+            return await db.Bills.Where(b => ids.Contains(b.KitchenOrderId) && (b.Status == BillStatus.Paid || (b.Status == BillStatus.Unpaid && b.DueCustomerId != null)))
                 .Select(b => b.KitchenOrderId).ToListAsync();
         }
 

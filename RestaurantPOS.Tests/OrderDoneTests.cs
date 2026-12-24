@@ -137,6 +137,54 @@ namespace RestaurantPOS.Tests
             Assert.Equal("Free", await TableStatus(cashier, tableId));
         }
 
+        // DUE2 (owner, 24 Dec 2026): a bill on due is not paid, but the guests leave: the table must become free.
+        private static void PutOnDue(WebApplicationFactory<Program> f, JsonElement bill)
+        {
+            using var scope = f.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var saved = db.Bills.IgnoreQueryFilters().Single(b => b.Id == bill.GetProperty("id").GetInt32());
+            saved.DueCustomerId = 4;
+            saved.DueAt = DateTime.UtcNow;
+            db.SaveChanges();
+        }
+
+        [Fact]
+        public async Task DUE2_BillOnDue_TheGuestsLeave_AndTheTableIsFree()
+        {
+            var (f, tableId, teaId) = Build();
+            using var __ = f;
+            var cashier = As(f, "cashier");
+            var order = await Place(cashier, tableId, teaId);
+            var bill = await MakeBill(cashier, order);
+            Assert.Equal("Billed", await TableStatus(cashier, tableId));
+            PutOnDue(f, bill);
+            Assert.Equal("Paid", await TableStatus(cashier, tableId));
+
+            Assert.Equal(HttpStatusCode.OK, (await cashier.PostAsync($"/api/orders/{order}/done", null)).StatusCode);
+            Assert.Equal(OrderStatus.Completed, State(f, order).Status);
+            Assert.Equal("Free", await TableStatus(cashier, tableId));
+            Assert.Equal(BillStatus.Unpaid, Bill(f, bill).Status); // still owed
+        }
+
+        [Fact]
+        public async Task DUE2_CustomerLeftOnTheTableView_FreesTheTableOfABillOnDue()
+        {
+            var (f, tableId, teaId) = Build();
+            using var __ = f;
+            var cashier = As(f, "cashier");
+            var order = await Place(cashier, tableId, teaId);
+            PutOnDue(f, await MakeBill(cashier, order));
+            Assert.Equal(HttpStatusCode.OK, (await cashier.PostAsync($"/api/tables/{tableId}/clear", null)).StatusCode);
+            Assert.Equal(OrderStatus.Completed, State(f, order).Status);
+            Assert.Equal("Free", await TableStatus(cashier, tableId));
+        }
+
+        private static Bill Bill(WebApplicationFactory<Program> f, JsonElement bill)
+        {
+            using var scope = f.Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<AppDbContext>().Bills.IgnoreQueryFilters().Single(b => b.Id == bill.GetProperty("id").GetInt32());
+        }
+
         [Fact]
         public async Task DONE1_Negative_UnpaidOrNoBill_IsRefused()
         {

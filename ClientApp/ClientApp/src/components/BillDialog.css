@@ -29,6 +29,8 @@
    (Bootstrap px-0 is !important), so its text touched the border. */
 .pos-bill-extras > .btn, .pos-bill-extras .pos-bill-buyer > .btn-link { min-height: 36px; padding: 4px 12px !important; font-size: 13px; border-radius: 18px; white-space: nowrap; }
 .pos-bill-extras .pos-bill-buyer > .btn-link { border: 1px solid var(--pos-border-strong); color: var(--pos-text); text-decoration: none; }
+.pos-bill-later { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid #E0B400; border-radius: 12px; background: #FFF8E1; color: #3D3200; }
+.pos-bill-later-title { font-size: 18px; font-weight: 700; }
 .pos-bill-pay { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--pos-border-strong); border-radius: 12px; }
 .pos-bill-methods > .pos-chip { flex: 1 1 0; }
 .pos-bill-exact { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
