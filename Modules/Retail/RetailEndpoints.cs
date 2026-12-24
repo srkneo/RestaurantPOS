@@ -12,6 +12,7 @@ namespace POSSystem.Retail
             app.MapRetailStoreEndpoints();
             app.MapRetailPublicBillEndpoints();
             app.MapRetailKhataReminderEndpoints();
+            app.MapRetailBillPhotoEndpoints();
             app.MapRetailCatalogEndpoints();
             app.MapRetailCatalogImportEndpoints();
             app.MapRetailStockEndpoints();
