@@ -66,8 +66,11 @@ test('F2 feedback switch: bills print the feedback QR', async ({ browser }) => {
   const owner = await pageAs(browser);
   await owner.goto('/admin/store');
   const sw = owner.getByLabel('Print a feedback QR on every bill');
-  if (!(await sw.isChecked())) await sw.check();
-  await expect(owner.getByText('Feedback QR turned on.')).toBeVisible();
+  // FLAKY5: a second try finds the switch on already, and then there is no message.
+  if (!(await sw.isChecked())) {
+    await sw.check();
+    await expect(owner.getByText('Feedback QR turned on.')).toBeVisible();
+  }
 
   const b = await bill(`Print ${id}`);
   await owner.goto(`/print/bill/${b.id}`);

@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
-import { expect, request, type APIRequestContext, type APIResponse } from '@playwright/test';
-import { BASE_URL, OWNER_PASSWORD, ok, platformApi, uid } from './pos';
+import { expect, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { OWNER_PASSWORD, newApi, ok, platformApi, uid } from './pos';
 
 // 4E2E01: shared helpers for the end-to-end tests of the manual test plan (docs: pos-docs/manual-test-plan.md).
 // Tests that change settings, tax mode or features use a fresh business, so the shared owner business stays as it was.
@@ -8,7 +8,7 @@ import { BASE_URL, OWNER_PASSWORD, ok, platformApi, uid } from './pos';
 export interface Biz { id: number; name: string; email: string; api: APIRequestContext }
 
 export async function apiAs(email: string, password: string): Promise<APIRequestContext> {
-  const api = await request.newContext({ baseURL: BASE_URL });
+  const api = await newApi();
   await ok(await api.post('/api/auth/login', { data: { email, password } }));
   return api;
 }

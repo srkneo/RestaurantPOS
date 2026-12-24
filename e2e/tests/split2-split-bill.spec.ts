@@ -17,8 +17,8 @@ test('SPLIT2 split a bill 3 ways and pay each share', async ({ browser }) => {
   await signIn(page, cashier.email, cashier.password);
   await page.goto('/pos');
   const takeaway = page.getByRole('button', { name: 'Takeaway', exact: true });
-  await expect(takeaway).toBeVisible();
-  if ((await takeaway.getAttribute('aria-pressed')) !== 'true') await page.keyboard.press('F4');
+  // FLAKY5: a click means Takeaway in any case; F4 goes to the next type, also when the page has just switched to Takeaway by itself.
+  await takeaway.click();
   await expect(takeaway).toHaveAttribute('aria-pressed', 'true');
   await addOnPos(page, dish);
   await page.getByLabel('Customer name').fill(`Split2 Guest ${id}`);
