@@ -1,4 +1,4 @@
-import { APIRequestContext, APIResponse, Browser, Page, expect, request } from '@playwright/test';
+import { APIRequestContext, APIResponse, Browser, BrowserContext, Page, expect, request, test } from '@playwright/test';
 
 // Shared helpers for the 1.9 end-to-end tests. Test data is made through the API (fast), the checks go through the screens.
 export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080';
@@ -17,7 +17,22 @@ export const uid = () => `${Date.now().toString(36).slice(-5)}${crypto.randomUUI
 export const uniquePhone = (first = '9') =>
   first + String(parseInt(crypto.randomUUID().replace(/-/g, '').slice(0, 12), 16) % 1_000_000_000).padStart(9, '0');
 
+// FLAKY5 (24 Dec 2026): what a helper opens is closed when the next spec file opens something. Before, a full run had more than 500
+// sign-ins and windows open at test 480, everything got slow and now and then a test ran out of time.
+const opened: Array<{ file: string; close: () => Promise<void> }> = [];
+export async function closeWithFile<T extends APIRequestContext | BrowserContext>(context: T): Promise<T> {
+  const { file } = test.info();
+  const old = opened.filter((o) => o.file !== file);
+  opened.splice(0, opened.length, ...opened.filter((o) => o.file === file), { file, close: () => ('newPage' in context ? context.close() : context.dispose()) });
+  await Promise.all(old.map((o) => o.close().catch(() => undefined)));
+  return context;
+}
+
+export const newApi = async (): Promise<APIRequestContext> => closeWithFile(await request.newContext({ baseURL: BASE_URL }));
+
 export async function signIn(page: Page, email = OWNER_EMAIL, password = OWNER_PASSWORD) {
+  // Also the windows a spec opens itself and signs in to.
+  await closeWithFile(page.context());
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
@@ -38,13 +53,13 @@ export async function ok(res: APIResponse) {
 }
 
 export async function ownerApi(): Promise<APIRequestContext> {
-  const api = await request.newContext({ baseURL: BASE_URL });
+  const api = await newApi();
   await ok(await api.post('/api/auth/login', { data: { email: OWNER_EMAIL, password: OWNER_PASSWORD } }));
   return api;
 }
 
 export async function platformApi(): Promise<APIRequestContext> {
-  const api = await request.newContext({ baseURL: BASE_URL });
+  const api = await newApi();
   await ok(await api.post('/api/auth/login', { data: { email: PLATFORM_EMAIL, password: PLATFORM_PASSWORD } }));
   return api;
 }
