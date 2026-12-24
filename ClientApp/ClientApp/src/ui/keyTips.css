@@ -1,0 +1,10 @@
+/* KEY5: the letters on the buttons, over everything else and never in the way of the mouse. */
+.key-tip {
+  position: fixed; z-index: 1300; pointer-events: none; transform: translate(-4px, -4px);
+  min-width: 20px; padding: 1px 5px; border: 1px solid #1d1600; border-radius: 5px; background: #f2b01e; color: #1d1600;
+  font: 700 13px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace; text-align: center; box-shadow: 0 2px 5px rgb(0 0 0 / 35%);
+}
+/* The button that shows them: only with a keyboard and a mouse. */
+.pos-alt-key { display: none; }
+@media (min-width: 901px) and (pointer: fine) { .pos-user .pos-alt-key { display: inline-flex; align-items: center; } }
+.pos-alt-key kbd { background: transparent; color: inherit; padding: 0; font-weight: 700; }

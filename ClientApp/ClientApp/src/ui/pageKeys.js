@@ -5,6 +5,7 @@ import { isTyping } from '../components/posKeys';
 const BUTTONS = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled])';
 
 export const PAGE_KEYS = [
+  ['Alt', 'pageKeys.tips'],
   ['Ctrl+K', 'pageKeys.goto'], ['Alt+M', 'pageKeys.menu'], ['Alt+N', 'pageKeys.new'], ['/', 'pageKeys.search'], ['Ctrl+S', 'pageKeys.save'],
   ['↑ ↓', 'pageKeys.rows'], ['Tab, Shift+Tab', 'pageKeys.tab'], ['Enter, Space', 'pageKeys.press'], ['Esc', 'pageKeys.close'], ['F1, ?', 'pageKeys.help'],
 ];

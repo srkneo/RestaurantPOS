@@ -63,6 +63,7 @@ import SubscriptionBanner from './licence/SubscriptionBanner';
 import SupportBanner from './ui/SupportBanner';
 import ErrorBoundary from './ui/ErrorBoundary';
 import GlobalKeys from './components/GlobalKeys';
+import KeyTips from './ui/KeyTips';
 
 // M5: the role lists live in modules/roles.js so the module registry uses the same ones.
 import { POS_ROLES, CAPTAIN_ROLES, ADMIN_ROLES, MENU_ROLES, PLATFORM_ROLES } from './modules/roles';
@@ -169,6 +170,7 @@ function AppHeader() {
         {mainRole && <span className="pos-role" title={user.email}>{t(`role.${mainRole}`)}</span>}
         <NavLink to="/about" className="btn btn-outline-secondary btn-sm px-2" title={t('about.title')} aria-label={t('about.title')}><Icon name="circle-question" /></NavLink>
         <button type="button" className="btn btn-outline-secondary btn-sm px-2" title={t('pageKeys.gotoButton')} aria-label={t('pageKeys.gotoButton')} onClick={() => window.dispatchEvent(new Event('pos-goto'))}><Icon name="magnifying-glass" /></button>
+        <button type="button" className="btn btn-outline-secondary btn-sm px-2 pos-alt-key" title={t('pageKeys.tipsButton')} aria-label={t('pageKeys.tipsButton')} onClick={() => window.dispatchEvent(new Event('pos-key-tips'))}><kbd aria-hidden="true">Alt</kbd></button>
         <LanguageSwitch />
         <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={logout}><Icon name="right-from-bracket" className="me-1" />{t('nav.signOut')}</button>
       </div>
@@ -193,7 +195,9 @@ function Layout() {
   return (
     <>
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}
-      {!pathname.startsWith('/print') && !guest && <GlobalKeys />}
+      {/* KEY5: /print/ with its last sign, so the Printer page (/printer) has the keys too. */}
+      {!pathname.startsWith('/print/') && !guest && <GlobalKeys />}
+      {!pathname.startsWith('/print/') && !guest && <KeyTips />}
       {/* GROCUI6: the Printer page (/printer) is not a printout: it keeps the menu, so there is a way out of it. */}
       {(!hideHeader || pathname === '/printer') && <AppHeader />}
       <GroceryGuard />

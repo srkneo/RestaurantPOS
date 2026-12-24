@@ -9,6 +9,19 @@ Rules for every key:
 - On a laptop the F-keys may need the **Fn** key; the Ctrl keys do the same: **Ctrl+Enter** = F8, **Ctrl+Shift+Enter** = F9, **Ctrl+B** = F10, **Ctrl+F** = F3.
 - The keys never take keys the browser needs (Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+R, Ctrl+L, Ctrl+P, F5, F11, F12, Alt+F, Alt+E).
 
+## A key on every button
+
+Tap **Alt** (press and let go), or click **Alt** at the top: a yellow letter shows on every button, link and box of the page. Type the letter and
+the button is pressed; a box gets the cursor.
+
+- In a list the number of the row comes first: **2E** is **Edit** in the second row.
+- While a window is open only its buttons have letters.
+- **Page Down**, **Page Up** and the arrow keys move a long page or window while the letters are shown.
+- **Esc**, or **Alt** again, puts the letters away. A letter in front of you is a key only while the yellow letters are shown.
+- It works with an English, Gujarati or Hindi keyboard.
+
+The keys below do the same in one press and never change, so they are quicker for what you do often.
+
 ## POS screen
 
 | Key | Does |
