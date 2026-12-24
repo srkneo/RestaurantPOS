@@ -224,6 +224,12 @@ When goods arrive, open **Menu & stock > Supplier bills** (owner or manager) and
    expiry date from the pack (see Batches and expiry). The bill total shows at the bottom.
 4. Press **Save bill**.
 
+**From a photo:** press **Choose photos** and take 1 to 4 photos of the paper bill, from straight above, in good light. The
+supplier, bill number, date and products are filled in. A name on the bill that fits none of your products for sure is listed
+under **Which product is this?**: press the right product, search for it, or press **Skip**. Your answer is remembered for the
+next bill. Check every line with the paper bill and correct it; nothing is saved until you press **Save bill**. The photos are
+sent to Google's Gemini service to be read and are not kept by us. You can read up to 30 bills a day.
+
 The stock comes in, and each product takes the new cost price and MRP. If the new MRP is lower than the selling price,
 the selling price comes down to the MRP. The same bill number from the same supplier can't be saved twice; press
 **Open** in the list to see a bill you saved.

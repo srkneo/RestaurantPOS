@@ -12,6 +12,8 @@ namespace POSSystem.Retail
         [MaxLength(200)] public string Name { get; set; } = string.Empty;
         // The name in Gujarati or Hindi, as the owner types it; searched as typed and printed under the name.
         [MaxLength(200)] public string? LocalName { get; set; }
+        // SBP1: how suppliers write this product on their bills, one name in each line, learnt when the owner picks it.
+        [MaxLength(1000)] public string? BillNames { get; set; }
         // A short code the cashier can type instead of scanning (loose items, items without a barcode).
         [MaxLength(20)] public string? ShortCode { get; set; }
         // P6-04a (Mahesh, 15 Dec 2026): the PLU, a number from 1 to 99999 the weighing scale knows the item by. The cashier can

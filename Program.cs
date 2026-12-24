@@ -57,6 +57,7 @@ try
     builder.Services.AddPosKeyStorage();
     builder.Services.AddMenuScan();
     builder.Services.AddPixabayPhotos();
+    builder.Services.AddRetailBillPhoto();
     builder.Services.AddPosRateLimits(builder.Configuration);
     builder.Services.AddPosLicence(builder.Configuration);
     builder.Services.AddTelegramErrorAlerts(builder.Configuration);

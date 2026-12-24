@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using POSSystem.Integrations;
 
 namespace POSSystem.Menu
 {
@@ -35,9 +35,7 @@ namespace POSSystem.Menu
     // Busy answers (429/500/503) are retried; then the fallback model is tried. A retired model (404) goes straight to the fallback.
     public class GeminiMenuReader : IMenuReader
     {
-        public const string DefaultModel = "gemini-3.6-flash";
-        public const string DefaultFallbackModel = "gemini-3.5-flash";
-        public const int AttemptsPerModel = 2;
+        public const string DefaultModel = GeminiPhotos.DefaultModel;
         public const string BusyMessage = "Google's menu reader is busy right now. Try again in a few minutes.";
 
         // Pause before retry number n (1-based). Tests set it to zero.
@@ -54,122 +52,51 @@ namespace POSSystem.Menu
             "- description: only if a description is printed under the dish; otherwise an empty string.\n" +
             "- Skip headings without a price, phone numbers, addresses, timings, taxes and notes. Never invent dishes or prices.";
 
-        private readonly HttpClient _http;
-        private readonly string? _apiKey;
-        private readonly string _model;
-        private readonly string? _fallbackModel;
+        private const string Reader = "menu reader";
+        private readonly GeminiPhotos _photos;
 
-        public GeminiMenuReader(HttpClient http, IConfiguration config)
-        {
-            _http = http;
-            _apiKey = config["Gemini:ApiKey"];
-            _model = string.IsNullOrWhiteSpace(config["Gemini:Model"]) ? DefaultModel : config["Gemini:Model"]!.Trim();
-            var fallback = string.IsNullOrWhiteSpace(config["Gemini:FallbackModel"]) ? DefaultFallbackModel : config["Gemini:FallbackModel"]!.Trim();
-            _fallbackModel = string.Equals(fallback, _model, StringComparison.OrdinalIgnoreCase) ? null : fallback;
-        }
-
-        private static bool IsBusy(int status) => status == 429 || status == 500 || status == 503;
+        public GeminiMenuReader(HttpClient http, IConfiguration config) => _photos = new GeminiPhotos(http, config, Reader);
 
         public async Task<IReadOnlyList<MenuDraftItem>> ReadAsync(IReadOnlyList<MenuPhoto> photos, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(_apiKey))
-                throw new MenuScanUnavailableException("Menu scan is not set up on this server (Gemini__ApiKey is missing).");
-
-            var payload = BuildRequest(photos);
-            var models = _fallbackModel == null ? new[] { _model } : new[] { _model, _fallbackModel };
-            var lastStatus = 0;
-            foreach (var model in models)
-            {
-                for (var attempt = 1; attempt <= AttemptsPerModel; attempt++)
-                {
-                    if (attempt > 1) await Task.Delay(RetryDelay(attempt - 1), ct);
-                    var (status, body) = await SendAsync(model, payload, ct);
-                    if (status is >= 200 and < 300) return ParseResponse(body);
-                    lastStatus = status;
-                    if (status == 404) break;           // this model is retired: try the next one
-                    if (!IsBusy(status) && status != 0)  // bad key, bad request: retrying will not help
-                        throw new MenuScanFailedException($"The menu reader refused the request ({status}). Check the Gemini key and model on the server.");
-                }
-            }
-            throw new MenuScanFailedException(lastStatus == 404
-                ? "The menu reader model is no longer available. Set Gemini__Model on the server to a current model."
-                : BusyMessage);
+            if (!_photos.IsSetUp) throw new MenuScanUnavailableException("Menu scan is not set up on this server (Gemini__ApiKey is missing).");
+            _photos.RetryDelay = RetryDelay;
+            try { return ParseResponse(await _photos.AskAsync(Prompt, Shape, photos.Select(p => new PhotoFile(p.Bytes, p.ContentType)).ToList(), ct)); }
+            catch (PhotoReadException e) { throw new MenuScanFailedException(e.Message, e); }
         }
 
-        // Status 0 = no answer (network problem or timeout), treated like busy.
-        private async Task<(int Status, string Body)> SendAsync(string model, object payload, CancellationToken ct)
+        private static readonly object Shape = new
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post,
-                $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent");
-            request.Headers.Add("x-goog-api-key", _apiKey);
-            request.Content = JsonContent.Create(payload);
-            try
+            type = "OBJECT",
+            properties = new
             {
-                using var response = await _http.SendAsync(request, ct);
-                return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(ct));
-            }
-            catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !ct.IsCancellationRequested))
-            {
-                return (0, string.Empty);
-            }
-        }
-
-        public static object BuildRequest(IReadOnlyList<MenuPhoto> photos)
-        {
-            var parts = new List<object> { new { text = Prompt } };
-            parts.AddRange(photos.Select(p => (object)new { inline_data = new { mime_type = p.ContentType, data = Convert.ToBase64String(p.Bytes) } }));
-            return new
-            {
-                contents = new[] { new { parts } },
-                generationConfig = new
+                items = new
                 {
-                    temperature = 0,
-                    responseMimeType = "application/json",
-                    responseSchema = new
+                    type = "ARRAY",
+                    items = new
                     {
                         type = "OBJECT",
                         properties = new
                         {
-                            items = new
-                            {
-                                type = "ARRAY",
-                                items = new
-                                {
-                                    type = "OBJECT",
-                                    properties = new
-                                    {
-                                        category = new { type = "STRING" },
-                                        name = new { type = "STRING" },
-                                        price = new { type = "NUMBER" },
-                                        isVeg = new { type = "BOOLEAN" },
-                                        description = new { type = "STRING" }
-                                    },
-                                    required = new[] { "category", "name", "price", "isVeg" }
-                                }
-                            }
+                            category = new { type = "STRING" },
+                            name = new { type = "STRING" },
+                            price = new { type = "NUMBER" },
+                            isVeg = new { type = "BOOLEAN" },
+                            description = new { type = "STRING" }
                         },
-                        required = new[] { "items" }
+                        required = new[] { "category", "name", "price", "isVeg" }
                     }
                 }
-            };
-        }
+            },
+            required = new[] { "items" }
+        };
 
         // Gemini answers { candidates: [ { content: { parts: [ { text: "<our JSON>" } ] } } ] }.
         public static IReadOnlyList<MenuDraftItem> ParseResponse(string body)
         {
             try
             {
-                using var doc = JsonDocument.Parse(body);
-                if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
-                    throw new MenuScanFailedException("The menu reader gave no answer. Try clearer photos.");
-                var first = candidates[0];
-                if (!first.TryGetProperty("content", out var content) || !content.TryGetProperty("parts", out var parts))
-                    throw new MenuScanFailedException("The menu reader could not read these photos. Try clearer photos.");
-
-                var text = string.Concat(parts.EnumerateArray()
-                    .Where(p => p.TryGetProperty("text", out _))
-                    .Select(p => p.GetProperty("text").GetString()));
-                using var menu = JsonDocument.Parse(text);
+                using var menu = GeminiPhotos.Answer(body, Reader);
                 if (!menu.RootElement.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
                     return Array.Empty<MenuDraftItem>();
 
@@ -185,9 +112,9 @@ namespace POSSystem.Menu
                 }
                 return MenuDraftRules.Clean(raw);
             }
-            catch (JsonException ex)
+            catch (PhotoReadException e)
             {
-                throw new MenuScanFailedException("The menu reader's answer could not be understood. Try again.", ex);
+                throw new MenuScanFailedException(e.Message, e);
             }
         }
 

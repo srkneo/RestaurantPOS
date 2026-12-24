@@ -11,6 +11,8 @@ namespace RestaurantPOS.Tests.Architecture
         private static readonly HashSet<string> KernelTypes = new(StringComparer.Ordinal)
         {
             "AppDbContext", "TenantEntity", "AppUser", "AuthSetup", "RateLimits",
+            // SBP1: reading photos (Shared/Integrations/GeminiPhotos.cs) is shared by the menu scan and the grocery supplier bills.
+            "GeminiPhotos", "PhotoFile", "PhotoReadException",
             "Capabilities", "CapabilityFilter", "PlanCapabilities", "LicenceService", "BusinessClock",
             "Outlet", "OutletSettings", "Tenant", "TenantStatus", "AuditLog"
         };
