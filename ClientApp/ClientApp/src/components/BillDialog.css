@@ -39,3 +39,25 @@
 .pos-bill-dialog .pos-dialog-actions > .btn-outline-danger { order: 3; }
 .pos-bill-dialog .pos-dialog-actions > .btn:last-child { order: 4; }
 .pos-last-order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--pos-bg); }
+/* BILLUI6 (24 Dec 2026): a bill with many items was a thin strip above a long narrow window. From a tablet up the window is
+   wide: the bill on the left, the payment on the right. On a phone it is one column: the bill, the payment, the extra actions. */
+.pos-bill-cols { display: flex; flex-direction: column; gap: 14px; }
+.pos-bill-left, .pos-bill-right { display: contents; }
+.pos-bill-left > .pos-bill-extras { order: 1; }
+.pos-bill-all-items { align-self: flex-start; padding: 0 4px; }
+@media (max-width: 767.98px) {
+  .pos-bill-cols .pos-bill-items { max-height: none; overflow-y: visible; font-size: 14px; }
+  .pos-bill-items.is-short > li:nth-child(n + 6) { display: none; }
+  /* Two and two next to each other, and no key names: a phone has no keyboard. */
+  .pos-bill-cols .pos-bill-exact, .pos-bill-cols .pos-bill-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pos-bill-cols .pos-key-hint { display: none; }
+}
+@media (min-width: 768px) {
+  .pos-bill-dialog:has(> .pos-bill-cols) { width: min(100%, 940px); }
+  .pos-bill-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .pos-bill-left, .pos-bill-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .pos-bill-cols .pos-bill-items { max-height: max(180px, calc(100vh - 480px)); font-size: 15px; }
+  .pos-bill-all-items { display: none; }
+  /* Print, WhatsApp and Close stay in sight when a long bill or a split scrolls. */
+  .pos-bill-dialog:has(> .pos-bill-cols) > .pos-dialog-actions { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px !important; padding: 12px 24px 20px; background: var(--pos-surface); border-top: 1px solid var(--pos-border); }
+}

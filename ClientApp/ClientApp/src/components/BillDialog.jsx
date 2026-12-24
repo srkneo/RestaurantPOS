@@ -61,6 +61,8 @@ async function postJson(url, body) {
   return { res, data };
 }
 
+const SHORT_ITEMS = 6;
+
 // BILLUI3 (Mahesh, 20 Dec 2026): show the real items total above discounts, Buy 1 Get 1, charges and GST so Bill total sits at the bottom of the breakdown.
 function BillSummary({ bill, due, t }) {
   const itemsTotal = Number(bill.itemsTotal ?? 0);
@@ -74,10 +76,13 @@ function BillSummary({ bill, due, t }) {
   const hasBreakdown = itemsTotal > 0 && (bogoVal > 0 || discVal > 0 || packVal > 0 || delVal > 0 || showGst);
   const roundText = roundVal > 0 ? `+${formatMoney(roundVal)}` : `-${formatMoney(Math.abs(roundVal))}`;
   const itemLines = (bill.lines ?? []).filter((l) => !l.chargeKind);
+  // BILLUI6: a phone shows the first five lines of a long bill, the rest with one tap; a PC shows them all.
+  const [allItems, setAllItems] = useState(false);
+  const shortList = itemLines.length > SHORT_ITEMS && !allItems;
   return (
     <>
       {itemLines.length > 0 && (
-        <ul className="pos-bill-items" data-testid="bill-items-list">
+        <ul className={`pos-bill-items${shortList ? ' is-short' : ''}`} data-testid="bill-items-list">
           {itemLines.map((l, idx) => (
             <li key={l.id ?? `${l.itemName}-${idx}`}>
               <span className="pos-bill-item-name">
@@ -88,6 +93,11 @@ function BillSummary({ bill, due, t }) {
             </li>
           ))}
         </ul>
+      )}
+      {shortList && (
+        <button type="button" className="btn btn-link btn-sm pos-bill-all-items" data-testid="bill-all-items" onClick={() => setAllItems(true)}>
+          {t('bill.allItems', { count: itemLines.length })}
+        </button>
       )}
       <div className="pos-bill-summary">
       {hasBreakdown && (
@@ -754,24 +764,12 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
         )}
 
         {stage === 'pay' && bill && (
-          <>
+          // BILLUI6 (24 Dec 2026): the bill on the left and the payment on the right, from a tablet up. On a phone one column:
+          // the bill, the payment, then the extra actions.
+          <div className="pos-bill-cols">
+            <div className="pos-bill-left">
             <BillSummary bill={bill} due={due} t={t} />
 
-            {(bill.payments ?? []).length > 0 && (
-              <ul className="pos-bill-payments">
-                {bill.payments.map((p) => (
-                  <li key={p.id}>{t(`bill.method.${p.method}`)} {formatMoney(p.amount)}{p.change ? ` (${t('bill.changeGiven', { amount: formatMoney(p.change) })})` : ''}</li>
-                ))}
-              </ul>
-            )}
-
-            {bill.status === 'Paid' && <p className="pos-bill-paid" role="status">{t('bill.paid')}</p>}
-            {/* DONE1: finish a paid order here, printed or not */}
-            {bill.status === 'Paid' && <OrderDoneButton orderId={orderId} onDone={() => { onChanged?.(); onClose?.(); }} />}
-            {bill.status !== 'Void' && bill.customerPhone && (
-              <LoyaltyPanel phone={bill.customerPhone} name={bill.customerName} due={due} canUse={bill.status === 'Unpaid' && due > 0}
-                busy={busy} refreshKey={bill.version} onUse={payWithPoints} />
-            )}
             {/* BILLUI1 (Mahesh, 19 Dec 2026): the bill window was cluttered. The extra actions (complimentary, split, tip,
                 customer GST, pay later, waive) sit together as one row of small buttons; an opened form takes the full width. */}
             {bill.status !== 'Void' && (
@@ -836,6 +834,23 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                   </button>
                 )}
               </div>
+            )}
+            </div>
+            <div className="pos-bill-right">
+            {(bill.payments ?? []).length > 0 && (
+              <ul className="pos-bill-payments">
+                {bill.payments.map((p) => (
+                  <li key={p.id}>{t(`bill.method.${p.method}`)} {formatMoney(p.amount)}{p.change ? ` (${t('bill.changeGiven', { amount: formatMoney(p.change) })})` : ''}</li>
+                ))}
+              </ul>
+            )}
+
+            {bill.status === 'Paid' && <p className="pos-bill-paid" role="status">{t('bill.paid')}</p>}
+            {/* DONE1: finish a paid order here, printed or not */}
+            {bill.status === 'Paid' && <OrderDoneButton orderId={orderId} onDone={() => { onChanged?.(); onClose?.(); }} />}
+            {bill.status !== 'Void' && bill.customerPhone && (
+              <LoyaltyPanel phone={bill.customerPhone} name={bill.customerName} due={due} canUse={bill.status === 'Unpaid' && due > 0}
+                busy={busy} refreshKey={bill.version} onUse={payWithPoints} />
             )}
             {/* BILLUI1: taking the payment in one box: method, one-tap exact amount, amount and cash side by side. */}
             {bill.status === 'Unpaid' && due > 0 && (
@@ -927,7 +942,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                 <button type="button" className="btn btn-danger mt-2" disabled={busy} onClick={confirmVoid}>{t('bill.voidConfirm')}</button>
               </div>
             )}
-          </>
+            </div>
+          </div>
         )}
 
         {askReprint && bill && (
