@@ -6,6 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import RetailKhataRemind, { useReminders } from './RetailKhataRemind';
 
 // RTL08d (Mahesh, 15 Dec 2026): the grocery khata. Off by default: only customers the owner or manager adds here, each
 // with a credit limit, can buy on khata. Cashiers see who owes what and take payments in cash or UPI.
@@ -65,6 +66,7 @@ export default function RetailKhataPage() {
   const { showToast } = useToast();
   const auth = useAuth();
   const keeper = (auth?.user?.roles ?? []).some((r) => KEEPERS.includes(r));
+  const [reminded, setReminded] = useReminders(keeper);
   const [rows, setRows] = useState([]);
   const [loadState, setLoadState] = useState('loading');
   const [text, setText] = useState('');
@@ -232,6 +234,7 @@ export default function RetailKhataPage() {
                     <td className="text-end">{formatMoney(r.available)}</td>
                     <td className="text-end text-nowrap">
                       <button type="button" className="btn btn-outline-primary btn-sm px-3 me-2" disabled={r.balance <= 0} aria-label={t('retail.khata.payOf', { name: r.name })} onClick={() => openPayment(r)}>{t('retail.khata.pay')}</button>
+                      {keeper && r.balance > 0 && <RetailKhataRemind row={r} at={reminded[r.id]} onReminded={setReminded} />}
                       {keeper && <button type="button" className="btn btn-outline-secondary btn-sm px-3 me-2" aria-label={t('retail.khata.openOf', { name: r.name })} onClick={() => openDetail(r)}>{t('retail.khata.open')}</button>}
                       {keeper && <button type="button" className="btn btn-outline-secondary btn-sm px-3" aria-label={t('retail.khata.editOf', { name: r.name })} onClick={() => openCustomer(r)}>{t('retail.khata.edit')}</button>}
                     </td>
