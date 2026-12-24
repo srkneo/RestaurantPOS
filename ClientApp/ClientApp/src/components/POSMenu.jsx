@@ -1046,7 +1046,7 @@ const POSMenu = () => {
                         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setQtyEdit(null); }
                       }} />
                   ) : (
-                    <button type="button" className="pos-qty" aria-label={t('pos.changeQty', { name: l.name, qty: l.quantity })}
+                    <button type="button" className="pos-qty" aria-label={t('pos.changeQty', { name: l.name, qty: l.quantity })} title={t('pos.changeQty', { name: l.name, qty: l.quantity })}
                       onClick={() => setQtyEdit({ key: l.key, text: String(l.quantity) })}>{l.quantity}</button>
                   )}
                   <button type="button" className="pos-qty-btn" aria-label={t('pos.oneMore', { name: l.name })} onClick={() => changeQty(l, 1)}>+</button>

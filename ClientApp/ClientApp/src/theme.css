@@ -159,6 +159,37 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
   .pos-user .btn { min-height: 36px; padding-left: 10px; padding-right: 10px; font-size: 13px; }
 }
 
+/* LAY1: a card beside others in a grid never gets wider than its place (a table inside scrolls instead). */
+.pos-page .pos-card { min-width: 0; }
+/* LAY1: on a tablet held upright the cells of a table have less room at the sides, so its buttons stay on the screen. */
+@media (min-width: 641px) and (max-width: 1000px) {
+  .pos-page .table > :not(caption) > * > * { padding-left: 8px; padding-right: 8px; }
+  .pos-page .table { font-size: 14.5px; }
+  .pos-page .pos-cards-table > tbody > tr > td:last-child { white-space: normal !important; }
+  .pos-page .table .btn-sm { padding-left: 10px !important; padding-right: 10px !important; }
+}
+
+/* LAY1 (24 Dec 2026): on a phone the top is one line; Menu opens the pages, the language and Sign out under it. A new online order
+   (.online-order-alert) is always shown. */
+.pos-menu-button { display: none; }
+@media (max-width: 640px) {
+  .pos-header .pos-menu-button { display: inline-flex; align-items: center; margin-left: auto; min-height: 40px; }
+  .pos-header:not(.is-open) > .pos-nav, .pos-header:not(.is-open) > .pos-user > :not(.online-order-alert) { display: none; }
+  .pos-header.is-open { max-height: 100vh; overflow-y: auto; }
+  .pos-header > .pos-user { margin-left: 0; flex-wrap: wrap; }
+  .pos-header.is-open > .pos-nav { flex-direction: column; align-items: stretch; }
+  .pos-header.is-open > .pos-nav .pos-nav-toggle { width: 100%; min-height: 44px; }
+  .pos-header.is-open > .pos-nav a { min-height: 44px; }
+  .pos-header.is-open > .pos-nav .pos-nav-menu { position: static; max-width: none; margin-left: 20px; padding: 0 0 6px; border: 0; box-shadow: none; }
+}
+
+/* LAY1: on a tablet held upright the menu is one row of its own under the name, not three rows. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .pos-header { gap: 4px 12px; }
+  .pos-nav { order: 3; flex-basis: 100%; gap: 2px; }
+  .pos-nav a, .pos-nav-toggle { padding: 0 6px; gap: 4px; font-size: 14px; }
+}
+
 /* Language switch */
 .pos-lang { display: flex; gap: 4px; }
 .pos-lang button {
@@ -187,7 +218,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
 
 /* Confirm dialog */
 .pos-overlay {
-  position: fixed; inset: 0; z-index: 1200; padding: 16px;
+  position: fixed; inset: 0; z-index: 1200; margin: 0 !important; padding: 16px;
   display: flex; align-items: center; justify-content: center; background: rgba(22, 33, 29, 0.45);
 }
 /* Pop-ups grow with the screen: phone full width, tablet 520px, big monitor 560px. Wide pop-ups (tables, row editors)

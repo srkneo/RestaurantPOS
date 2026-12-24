@@ -91,6 +91,10 @@
   -webkit-box-orient: vertical; overflow: hidden; }
 .pos-item-cat { font-size: 12px; font-weight: 600; color: var(--pos-muted); text-transform: uppercase; letter-spacing: 0.06em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* LAY1: a long category gives way, so the short code and the star at the end are never cut off. */
+.pos-item-cat { display: flex; align-items: center; }
+.pos-item-cat > * { flex-shrink: 0; }
+.pos-item-cat > span:not(.pos-item-code):not([role='img']):not([title]) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pos-item-name { font-family: var(--pos-font-display); font-size: 20px; font-weight: 600; line-height: 1.2;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .pos-item { overflow: hidden; height: auto; }
@@ -135,7 +139,9 @@
   width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px;
   border: 1px solid var(--pos-border-strong); background: var(--pos-surface); color: var(--pos-text); font-size: 22px; font-weight: 600;
 }
-.pos-qty { min-width: 36px; height: 48px; padding: 0 4px; text-align: center; font-size: 18px; font-weight: 700; border: 0; border-radius: 8px; background: transparent; color: var(--pos-text); text-decoration: underline dotted; }
+/* The number of an order line looks like a box to type in, because a click on it opens one. */
+.pos-qty { min-width: 48px; height: 48px; padding: 0 6px; text-align: center; font-size: 18px; font-weight: 700; border: 1px solid var(--pos-border-strong); border-radius: 8px; background: var(--pos-surface); color: var(--pos-text); cursor: text; }
+.pos-qty:hover { border-color: var(--pos-accent); }
 .pos-qty-input { width: 56px; height: 48px; padding: 0 4px; text-align: center; font-size: 18px; font-weight: 700; }
 .pos-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 2px solid var(--pos-text); }
 .pos-total-amount { font-family: var(--pos-font-display); font-size: 30px; font-weight: 700; }
@@ -202,7 +208,10 @@
   padding: 10px 16px; border-radius: 12px; background: var(--pos-wait-bg); color: var(--pos-wait-text); font-weight: 600;
 }
 @media (max-width: 575.98px) {
-  .pos-field-phone, .pos-field-table, .pos-field-code { width: 100%; flex-basis: 100%; }
+  .pos-field-phone, .pos-field-table { width: 100%; flex-basis: 100%; }
+  /* LAY1: search and short code in one row, so the dishes start higher on the phone. */
+  .pos-field-search { flex: 1 1 52%; min-width: 0; }
+  .pos-field-code { flex: 1 1 34%; min-width: 0; }
 }
 
 /* Long menus: rows above the items keep their full height (a scrolling row in a column can otherwise shrink to nothing).

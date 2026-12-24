@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
@@ -105,6 +105,10 @@ function AppHeader() {
   const capabilities = useCapabilities();
   // FIX11: Licence is in the Admin menu only on a shop PC (the hook runs before the early return below).
   const licenceRequired = useLicenceRequired();
+  // LAY1 (24 Dec 2026): on a phone the menu took a quarter of the screen; there it opens with a button and closes when a page is chosen.
+  const { pathname } = useLocation();
+  const [menuFor, setMenuFor] = useState(null);
+  const menuOpen = menuFor === pathname;
   if (!user) return null;
   const can = (roles) => roles.some((r) => user.roles.includes(r));
   const mainRole = ROLE_ORDER.find((r) => user.roles.includes(r));
@@ -112,8 +116,11 @@ function AppHeader() {
   const groceryOnly = isGroceryOnly(capabilities);
   return (
     <>
-    <header className="pos-header">
+    <header className={`pos-header${menuOpen ? ' is-open' : ''}`}>
       <StoreBrand />
+      <button type="button" className="btn btn-outline-secondary pos-menu-button" aria-expanded={menuOpen} onClick={() => setMenuFor(menuOpen ? null : pathname)}>
+        <span aria-hidden="true" className="me-1">{menuOpen ? '✕' : '☰'}</span>{t('nav.menuButton')}
+      </button>
       <nav className="pos-nav" aria-label="Main">
         {!groceryOnly && can(CAPTAIN_ROLES) && <NavLink to="/pos"><Icon name="cash-register" className="me-1" />{t('nav.pos')}</NavLink>}
         {/* TBL1 (Mahesh, 13 Dec 2026): Table view, only for a business with tables (NavGroup leaves it out otherwise). */}

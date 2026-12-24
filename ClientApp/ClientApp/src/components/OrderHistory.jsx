@@ -362,7 +362,7 @@ const OrderHistory = () => {
                       <span className={`pos-status pos-status-${String(order.status).toLowerCase()}`}>{t(`status.${order.status}`)}</span>
                       {order.cancelReason && <div className="pos-hint">{order.cancelReason}</div>}
                     </td>
-                    <td className="text-nowrap">{created ? created.toLocaleString() : ''}</td>
+                    <td className="text-nowrap">{created ? created.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''}</td>
                     <td>{items.map((i) => `${i.quantity} x ${i.name}${i.note ? ` (${i.note})` : ''}`).join(', ')}</td>
                     <td className="text-end fw-semibold text-nowrap">{formatMoney(total)}</td>
                     <td>
