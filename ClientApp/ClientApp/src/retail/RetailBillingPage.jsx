@@ -14,6 +14,9 @@ import { counterKey, moveLine } from './retailKeys';
 import { moveRow, stepQuantity } from './retailQuantity';
 import { watchScanner } from './retailScanner';
 import RetailCashNotes from './RetailCashNotes';
+import { cashNotes } from './retailCash';
+import RetailSplitter from './RetailSplitter';
+import { readLayout, saveLayout } from './tillLayout';
 import {
   addLine, addProblem, billTotals, isLoose, isQuote, lineTotal, linesFromBill, parseScan, paymentCheck, pricesFromQuote, quantityProblem, requestLines, restOnKhata,
 } from './retailBill';
@@ -585,15 +588,23 @@ export default function RetailBillingPage() {
     if (kind === 'u') setUpi(String(toPay));
     setPayWhole(true);
   } : null;
+  // GROCUI7: Shift+1 to Shift+4 take the amounts next to Customer gives; the change shows, and Enter saves.
+  const payNoteRef = useRef(null);
+  payNoteRef.current = payOpen && !busy ? (at) => {
+    const amount = cashNotes(toPay)[at - 1];
+    if (amount) giveCash(amount);
+  } : null;
   useEffect(() => {
     const onKey = (e) => {
       const kind = e.key?.toLowerCase();
-      if (!payWholeRef.current || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat || (kind !== 'c' && kind !== 'u')) return;
+      const note = /^Digit([1-9])$/.exec(e.code ?? '')?.[1];
+      if (!payWholeRef.current || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat || (kind !== 'c' && kind !== 'u' && !note)) return;
       // In a box for words a capital C or U is a letter; an amount box never takes one.
       const box = e.target.closest?.('input, select, textarea');
       if (box && box.getAttribute('inputmode') !== 'decimal') return;
       e.preventDefault();
-      payWholeRef.current(kind);
+      if (note) payNoteRef.current(Number(note));
+      else payWholeRef.current(kind);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -622,6 +633,31 @@ export default function RetailBillingPage() {
 
   const giveCash = (amount) => { setCash(String(amount)); setUpi(''); setKhata(''); setPayError(''); };
 
+  // GROCUI7 (24 Dec 2026): the parts of the till can be made bigger or smaller; the sizes stay on this computer.
+  const tillRef = useRef(null);
+  const [layout, setLayout] = useState(readLayout);
+  const resize = (kind, size) => {
+    const next = { ...layout, [kind]: size };
+    setLayout(next);
+    saveLayout(next);
+  };
+  const measurePart = (kind) => () => {
+    const till = tillRef.current;
+    const part = till?.querySelector(kind === 'side' && lines.length > 0 ? '.retail-side' : receipt ? '.retail-last' : '.retail-side')?.getBoundingClientRect();
+    if (!part) return null;
+    const side = till.querySelector('.retail-side').getBoundingClientRect();
+    return { right: part.right, bottom: part.bottom, width: part.width, height: part.height, totalWidth: till.getBoundingClientRect().width, totalHeight: part.bottom - side.top };
+  };
+  // The paid bill has the right side until the next customer's first item; then it is one line, and Send bill opens it again.
+  const [sendOpen, setSendOpen] = useState(false);
+  const paidOpen = lines.length === 0 || sendOpen;
+  const paidId = receipt?.id ?? receipt?.number ?? null;
+  useEffect(() => { setSendOpen(false); }, [paidId]);
+  const openSend = () => {
+    if (lines.length > 0) setSendOpen(true);
+    setTimeout(() => document.getElementById('retail-ebill-phone')?.focus(), 0);
+  };
+
   // GROCUI2 (22 Dec 2026): everything the key bar and the keys can do.
   const currentLine = lines.find((l) => l.productId === currentId) ?? lines[0] ?? null;
   // The marked line stays in sight when a long bill scrolls.
@@ -641,6 +677,8 @@ export default function RetailBillingPage() {
     hold: () => hold(),
     held: () => openHeld(),
     reprint: () => print(),
+    send: () => openSend(),
+    next: () => newBill(),
     clear: () => clearPressed(),
     remove: () => remove(currentLine.productId),
     up: () => markLine(-1),
@@ -696,7 +734,8 @@ export default function RetailBillingPage() {
   }
 
   return (
-    <main className="pos-page retail-till">
+    <main ref={tillRef} className={`pos-page retail-till${receipt && lines.length === 0 ? ' retail-till-paid' : ''}`}
+      style={{ '--till-side': layout.side ? `${layout.side}px` : undefined, '--till-last': layout.last && paidOpen ? `${layout.last}px` : undefined }}>
       <div className="pos-page-head d-flex align-items-center gap-2">
         <h1 className="mb-0">{t('retail.billing.title')}</h1>
         <RetailTillInfo />
@@ -705,17 +744,24 @@ export default function RetailBillingPage() {
       </div>
 
       {receipt && (
-        <section className="pos-card p-3 mb-3 retail-last" aria-label={t('retail.billing.lastBill')}>
-          <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
+        <section className={`pos-card p-3 mb-3 retail-last${paidOpen ? '' : ' retail-last-small'}`} aria-label={t('retail.billing.lastBill')}>
+          <div className="d-flex flex-wrap gap-2 align-items-center mb-2 retail-last-head">
             <strong>{t('retail.billing.paid', { number: receipt.number, amount: formatMoney(receipt.total) })}</strong>
             {Number(receipt.change) > 0 && <span className="retail-change">{t('retail.billing.changeIs', { amount: formatMoney(receipt.change) })}</span>}
-            <button type="button" className="btn btn-outline-secondary px-3 ms-auto" onClick={print}>{t('retail.billing.print')}</button>
-            <button type="button" className="btn btn-primary px-3" onClick={newBill}>{t('retail.billing.newBill')}</button>
+            <button type="button" className="btn btn-outline-secondary px-3 ms-auto" aria-keyshortcuts="F9" onClick={print}>{t('retail.billing.print')}<kbd className="retail-key" aria-hidden="true">F9</kbd></button>
+            {!paidOpen && <button type="button" className="btn btn-outline-secondary px-3" aria-keyshortcuts="Shift+F9" onClick={openSend}>{t('retail.till.sendBill')}<kbd className="retail-key" aria-hidden="true">Shift+F9</kbd></button>}
+            <button type="button" className={`btn px-3 ${paidOpen ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={newBill}>{t('retail.billing.newBill')}{lines.length === 0 && <kbd className="retail-key" aria-hidden="true">Esc</kbd>}</button>
           </div>
-          <RetailEBill key={receipt.id ?? receipt.number} bill={receipt} store={store} phone={ebillPhone} />
-          <RetailReceipt bill={receipt} store={store} />
+          <div hidden={!paidOpen}>
+            <RetailEBill key={receipt.id ?? receipt.number} bill={receipt} store={store} phone={ebillPhone} />
+          </div>
+          <div className="retail-last-paper">
+            <RetailReceipt bill={receipt} store={store} />
+          </div>
         </section>
       )}
+      <RetailSplitter kind="side" label={t('retail.till.resizeSide')} size={layout.side} onSize={(size) => resize('side', size)} measure={measurePart('side')} />
+      {receipt && sendOpen && lines.length > 0 && <RetailSplitter kind="last" label={t('retail.till.resizeLast')} size={layout.last} onSize={(size) => resize('last', size)} measure={measurePart('last')} />}
 
       {shiftInfo?.shift && (
         <p className="pos-hint mb-2" data-testid="retail-shift-bar">
@@ -856,12 +902,12 @@ export default function RetailBillingPage() {
           <div className="col-6">
             <label htmlFor="retail-cash" className="form-label">{t('retail.billing.cash')}</label>
             <input id="retail-cash" className="form-control" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} />
-            <button type="button" className="btn btn-link px-0" onClick={() => { setCash(String(toPay)); setUpi(''); }}>{t('retail.billing.allCash')}</button>
+            <button type="button" className="btn btn-link px-0" onClick={() => { setCash(String(toPay)); setUpi(''); }}>{t('retail.billing.allCash')}<kbd className="retail-key" aria-hidden="true">Shift+C</kbd></button>
           </div>
           <div className="col-6">
             <label htmlFor="retail-upi" className="form-label">{t('retail.billing.upi')}</label>
             <input id="retail-upi" className="form-control" inputMode="decimal" value={upi} onChange={(e) => setUpi(e.target.value)} />
-            <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(toPay)); setCash(''); }}>{t('retail.billing.allUpi')}</button>
+            <button type="button" className="btn btn-link px-0" onClick={() => { setUpi(String(toPay)); setCash(''); }}>{t('retail.billing.allUpi')}<kbd className="retail-key" aria-hidden="true">Shift+U</kbd></button>
           </div>
         </div>
         <RetailCashNotes total={toPay} onPick={giveCash} />

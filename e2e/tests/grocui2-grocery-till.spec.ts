@@ -61,7 +61,8 @@ test('GROCUI2 a bill with the keys only, and keys that must do nothing (neg)', a
   await pay.getByLabel('Cash', { exact: true }).fill('100');
   await pay.getByRole('button', { name: 'Save bill' }).click();
   await expect(page.getByRole('region', { name: 'Last bill' })).toContainText('Give back ₹50.00');
-  await expect(page.getByRole('button', { name: 'Take payment', exact: true })).toBeInViewport({ ratio: 1 });
+  // GROCUI7: the paid bill has the right side until the next customer.
+  for (const name of ['Print bill', 'Next customer']) await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
   // On paper the bill starts in the top left corner.
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => document.body.classList.add('retail-printing'));

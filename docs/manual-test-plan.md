@@ -688,6 +688,10 @@ Expected: 1 they are typed. 2 nothing opens. 3 the same message as the Save butt
 1. Type `amul`, press Right twice, Enter. 2. With the scan box empty press Right, then Left. 3. Press Left until 1 is left, then once more. 4. F2, Shift+U. 5. Hold two bills, F8, Down, Enter.
 Expected: 1 the row shows 3 and the amount, and 3 are added. 2 one more, one less on the marked line. 3 it stays at 1 and says to press Delete. 4 the bill is saved as paid by UPI. 5 the second bill opens.
 
+**KEY-11 Grocery counter: payment and paid bill with the keys, and sizes (GROCUI7)**
+1. On a laptop scan an item, F2, Shift+3, Enter. 2. F9. 3. Shift+F9, type a mobile number, Enter. 4. Esc, then scan the next item. 5. Drag the grey line beside the amount to the left, reload the page, then double-click the line.
+Expected: 1 the third amount is taken and the change shows. After Enter the paid bill shows its buttons and the mobile number box without scrolling. 2 it prints. 3 WhatsApp opens with the bill. 4 the paid bill becomes one line with Print bill, Send bill and Next customer. 5 the right side gets wider, stays so after the reload, and goes back to the usual size.
+
 ---
 
 ## 9. Bill and bill maths (BILL)

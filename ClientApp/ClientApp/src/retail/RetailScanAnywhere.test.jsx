@@ -97,7 +97,7 @@ describe('GROCUI3 scan anywhere', () => {
     const calls = await open();
     fireEvent.click(screen.getByRole('button', { name: /^Take payment/ }));
     fireEvent.change(await screen.findByLabelText('UPI'), { target: { value: '10' } });
-    expect(screen.getByRole('group', { name: 'Customer gives' })).toHaveTextContent('Customer gives₹30₹50₹100₹200');
+    expect(screen.getByRole('group', { name: 'Customer gives' })).toHaveTextContent('Customer gives₹30Shift+1₹50Shift+2₹100Shift+3₹200Shift+4');
     fireEvent.click(screen.getByRole('button', { name: '₹50' }));
     expect(screen.getByLabelText('Cash')).toHaveValue('50');
     expect(screen.getByLabelText('UPI')).toHaveValue('');
