@@ -61,6 +61,16 @@ small USB receiver in the computer, or pair the Bluetooth scanner like any other
 the box and scan any pack. The page says **Your scanner works** and names the product, or says what to change: no Enter at the end,
 Tab instead of Enter, a keyboard in another language, extra signs in front, or a number that was not read completely.
 
+### Scanning with the phone's camera
+
+A shop without a scanner uses the camera of a phone or tablet. Tap the **camera button** next to the scan box and hold the barcode on
+the yellow line: a beep, and the item is on the bill. The window stays open for the next pack; to add the same pack once more,
+move it out of the picture and back. **Light** switches on the phone's lamp, when it has one. **Done** goes back to the bill.
+
+The same button is in **Stock take**, and in **Add product** and **Edit product**, where it reads one barcode and closes. The browser asks once
+whether the POS may use the camera: allow it. The camera needs an address that starts with https, so it does not work on a shop PC's
+own address in the shop. For a busy counter a handheld scanner is faster.
+
 ### Keys at the counter
 
 On a computer the counter fills the screen like a till, with these keys along the bottom. Each one is also a button.
