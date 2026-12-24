@@ -12,6 +12,7 @@ const TYPES = [
   'Restaurant', 'Cafe', 'Takeaway counter', 'Cloud kitchen', 'Bakery', 'Dairy',
   'Sweet and farsan shop', 'Ice-cream parlour', 'Juice bar', 'Tea and coffee stall',
   'Pan shop', 'Food truck', 'Fruit and vegetable shop',
+  'Grocery store', 'Supermarket',
 ];
 
 const FEATURES = [
@@ -84,7 +85,8 @@ describe('FrontPage', () => {
     expect(screen.getByRole('img', { name: 'Billing in a few taps' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous screen' }));
-    expect(screen.getByRole('img', { name: 'Z report in one tap' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Khata for regular customers' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurants and food' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Show Kitchen screen' }));
     expect(screen.getByRole('img', { name: 'Kitchen screen' })).toBeInTheDocument();
@@ -118,7 +120,7 @@ describe('FrontPage', () => {
     expect(screen.getByRole('img', { name: 'Billing in a few taps' })).toBeInTheDocument();
   });
 
-  it('lists all 13 business types and all 9 feature cards', () => {
+  it('lists all 15 business types and all 9 feature cards', () => {
     show();
     for (const type of TYPES) {
       expect(screen.getByText(type, { exact: true })).toBeInTheDocument();
@@ -126,6 +128,48 @@ describe('FrontPage', () => {
     for (const feature of FEATURES) {
       expect(screen.getByRole('heading', { level: 3, name: feature })).toBeInTheDocument();
     }
+  });
+
+  it('FRONT2 the grocery button shows the grocery screens, each with its own dot, and back again', () => {
+    show();
+    const kinds = within(screen.getByRole('group', { name: 'Screens for' }));
+    const food = kinds.getByRole('button', { name: 'Restaurants and food' });
+    const grocery = kinds.getByRole('button', { name: 'Grocery and supermarket' });
+    expect(food).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'Show Scan and bill' })).toBeNull();
+
+    fireEvent.click(grocery);
+    expect(grocery).toHaveAttribute('aria-pressed', 'true');
+    expect(food).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('img', { name: 'Scan and bill' })).toHaveAttribute('src', '/landing/grocery-counter.jpg');
+    expect(screen.queryByRole('button', { name: 'Show Kitchen screen' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show Stock that counts itself' }));
+    expect(screen.getByRole('img', { name: 'Stock that counts itself' })).toHaveAttribute('src', '/landing/grocery-stock.jpg');
+
+    fireEvent.click(food);
+    expect(screen.getByRole('img', { name: 'Billing in a few taps' })).toBeInTheDocument();
+  });
+
+  it('FRONT2 the slideshow goes on from the last food screen to the first grocery screen by itself', () => {
+    vi.useFakeTimers();
+    stubReducedMotion(false);
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Show Z report in one tap' }));
+    act(() => { vi.advanceTimersByTime(4000); });
+    expect(screen.getByRole('img', { name: 'Scan and bill' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Grocery and supermarket' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('FRONT2 has its own part for grocery stores, linked from the top, and names them in the first text', () => {
+    show();
+    const part = screen.getByRole('region', { name: 'For grocery stores and supermarkets' });
+    expect(within(part).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Barcode billing', 'Loose goods by weight', 'MRP, offers and price rules', 'Purchases, batch and expiry', 'Khata', 'Barcode labels and stock take',
+    ]);
+    expect(within(part).getByRole('img', { name: 'Grocery counter of AllInOne POS' })).toHaveAttribute('src', '/landing/grocery-counter.jpg');
+    expect(within(part).getByRole('link', { name: 'Try it for your shop' })).toHaveAttribute('href', '/signup');
+    expect(within(screen.getByRole('navigation', { name: 'Page' })).getByRole('link', { name: 'Grocery' })).toHaveAttribute('href', '#grocery');
+    expect(screen.getByText(/grocery stores and supermarkets\. On your phone/)).toBeInTheDocument();
   });
 
   it('renders footer links to Login, Pricing, Terms and Privacy', () => {
