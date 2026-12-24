@@ -11,6 +11,7 @@ import POSMenu from './POSMenu';
 vi.mock('@microsoft/signalr', () => import('../test/signalr-mock'));
 
 // ICON1a (Mahesh, 19 Dec 2026): a tile in the order shows a cart icon; "N in cart" is only the hover tooltip and screen-reader text.
+// CART2 (24 Dec 2026): the number stands next to the icon, so nobody has to look at the order to see how many were tapped.
 const TEA = { id: 7, name: 'Tea', price: 20, category: 'Drinks', isVeg: true, variants: [], addOns: [] };
 const COFFEE = { id: 8, name: 'Coffee', price: 40, category: 'Drinks', isVeg: true, variants: [], addOns: [] };
 
@@ -50,6 +51,21 @@ describe('ICON1a cart icon on the POS tile', () => {
     expect(badge.querySelector('svg')).not.toBeNull();
     expect(badge.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('2 in cart')).toHaveClass('visually-hidden');
+  });
+
+  it('CART2 the number next to the icon goes up with every tap and down with the order', async () => {
+    mockApi();
+    renderPos();
+    const tea = await screen.findByRole('button', { name: 'Add Tea' }, { timeout: 5000 });
+    for (const count of ['1', '2', '3']) {
+      fireEvent.click(tea);
+      expect(tea.querySelector('[data-testid="pos-cart-count"]')).toHaveTextContent(count);
+    }
+    expect(tea.querySelector('[data-testid="pos-cart-count"]')).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'One less Tea' }));
+    expect(tea.querySelector('[data-testid="pos-cart-count"]')).toHaveTextContent('2');
+    // The name of the button stays the same for a screen reader and the tests.
+    expect(screen.getByRole('button', { name: 'Add Tea' })).toBe(tea);
   });
 
   it('shows no cart icon on a tile that is not in the order', async () => {
