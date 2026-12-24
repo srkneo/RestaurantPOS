@@ -10,6 +10,7 @@ import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
 import { outletTypeName } from './outletTypeName';
 import LaunchOfferLine from './LaunchOfferLine';
+import FeaturePicker from './FeaturePicker';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 import './PlatformPage.css';
@@ -22,48 +23,6 @@ const PAY_STATUS_BADGE = {
   confirmed: 'bg-success-subtle text-success-emphasis',
   rejected: 'bg-secondary-subtle text-secondary-emphasis',
 };
-
-// C9: ticking a feature also ticks what it needs (QR ordering needs tables).
-function withNeeds(all, keys) {
-    const result = new Set(keys);
-    let added = true;
-    while (added) {
-        added = false;
-        all.forEach((c) => {
-            if (!result.has(c.key)) return;
-            (c.dependsOn ?? []).forEach((d) => {
-                if (!result.has(d)) {
-                    result.add(d);
-                    added = true;
-                }
-            });
-        });
-    }
-    return [...result];
-}
-
-// C9: unticking a feature also unticks the features that need it.
-function withoutDependents(all, keys, removed) {
-    const result = new Set(keys);
-    result.delete(removed);
-    let dropped = true;
-    while (dropped) {
-        dropped = false;
-        all.forEach((c) => {
-            if (result.has(c.key) && (c.dependsOn ?? []).some((d) => !result.has(d))) {
-                result.delete(c.key);
-                dropped = true;
-            }
-        });
-    }
-    return [...result];
-}
-
-// C9b: the next ticked list in registry order after ticking or unticking one feature.
-function nextCapabilities(all, current, key, on) {
-    const next = on ? withNeeds(all, [...current, key]) : withoutDependents(all, current, key);
-    return all.map((c) => c.key).filter((k) => next.includes(k));
-}
 
 export default function PlatformPage() {
     const t = useT();
@@ -368,10 +327,6 @@ export default function PlatformPage() {
         setForm({ ...form, outletType: key, capabilities: type ? [...type.capabilities] : [] });
     };
 
-    const toggleCapability = (key, on) => {
-        setForm({ ...form, capabilities: nextCapabilities(types?.capabilities ?? [], form.capabilities, key, on) });
-    };
-
     // C9b: change the outlet type or single features of a business later. Businesses added before C9 are custom with every feature.
     const openFeatures = async (tenant) => {
         setEditing(tenant);
@@ -383,10 +338,6 @@ export default function PlatformPage() {
     const chooseEditType = (key) => {
         const type = (types?.types ?? []).find((x) => x.key === key);
         setFeatureForm({ outletType: key, capabilities: type ? [...type.capabilities] : featureForm.capabilities });
-    };
-
-    const toggleEditCapability = (key, on) => {
-        setFeatureForm({ ...featureForm, capabilities: nextCapabilities(types?.capabilities ?? [], featureForm.capabilities, key, on) });
     };
 
     const saveFeatures = async () => {
@@ -605,19 +556,13 @@ export default function PlatformPage() {
                 {typesState === 'loading' && <p className="pos-hint">{t('platform.typesLoading')}</p>}
                 {typesState === 'error' && <div className="alert alert-danger py-2 mb-0" role="alert">{t('platform.typesError')}</div>}
                 {chosenType && (
-                    <fieldset>
-                        <legend className="form-label fs-6 mb-1">{t('platform.features')}</legend>
+                    <div>
                         <p className="pos-hint mt-0">{t('platform.featuresHint')}</p>
-                        {types.capabilities.map((c) => (
-                            <div className="form-check" key={c.key}>
-                                <input className="form-check-input" type="checkbox" id={`platform-cap-${c.key}`}
-                                    checked={form.capabilities.includes(c.key)} onChange={(e) => toggleCapability(c.key, e.target.checked)} />
-                                <label className="form-check-label" htmlFor={`platform-cap-${c.key}`} title={c.description}>{c.name}</label>
-                            </div>
-                        ))}
+                        <FeaturePicker idPrefix="platform-cap" type={chosenType} features={types.capabilities} value={form.capabilities}
+                            onChange={(capabilities) => setForm({ ...form, capabilities })} />
                         {isCustom && <p className="pos-hint">{t('platform.custom')}</p>}
                         {errors.capabilities && <div className="invalid-feedback d-block">{errors.capabilities}</div>}
-                    </fieldset>
+                    </div>
                 )}
                 <Field id="platform-restaurant" label={t('platform.restaurantName')} error={errors.restaurantname}>
                     <input className="form-control" id="platform-restaurant" value={form.restaurantName} onChange={setField('restaurantName')} maxLength={200} />
@@ -647,19 +592,13 @@ export default function PlatformPage() {
                 {typesState === 'loading' && <p className="pos-hint">{t('platform.typesLoading')}</p>}
                 {typesState === 'error' && <div className="alert alert-danger py-2 mb-0" role="alert">{t('platform.typesError')}</div>}
                 {types && (
-                    <fieldset>
-                        <legend className="form-label fs-6 mb-1">{t('platform.features')}</legend>
+                    <div>
                         <p className="pos-hint mt-0">{t('platform.editHint')}</p>
-                        {types.capabilities.map((c) => (
-                            <div className="form-check" key={c.key}>
-                                <input className="form-check-input" type="checkbox" id={`platform-edit-cap-${c.key}`}
-                                    checked={featureForm.capabilities.includes(c.key)} onChange={(e) => toggleEditCapability(c.key, e.target.checked)} />
-                                <label className="form-check-label" htmlFor={`platform-edit-cap-${c.key}`} title={c.description}>{c.name}</label>
-                            </div>
-                        ))}
+                        <FeaturePicker idPrefix="platform-edit-cap" type={editType} features={types.capabilities} value={featureForm.capabilities}
+                            onChange={(capabilities) => setFeatureForm({ ...featureForm, capabilities })} />
                         {editIsCustom && <p className="pos-hint">{t('platform.custom')}</p>}
                         {errors.capabilities && <div className="invalid-feedback d-block">{errors.capabilities}</div>}
-                    </fieldset>
+                    </div>
                 )}
             </FormDialog>
             <ConfirmDialog open={confirm !== null} title={t('platform.disableTitle', { name: confirm?.name ?? '' })} message={t('platform.disableHint')}
