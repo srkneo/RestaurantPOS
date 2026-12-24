@@ -52,6 +52,7 @@ import HelpPage from './about/HelpPage';
 import GuideRedirect from './about/GuideRedirect';
 import AppFooter from './about/AppFooter';
 import ServerWatch from './about/ServerWatch';
+import WindowsEditionNote from './windows/WindowsEditionNote';
 import ResetPasswordPage from './components/ResetPasswordPage';
 import SupportDayLoginPage from './components/SupportDayLoginPage';
 import PairScreen from './components/PairScreen';
@@ -187,6 +188,7 @@ function AppHeader() {
     {can(ADMIN_ROLES) && <BackupBanner />}
     {can(ADMIN_ROLES) && <SubscriptionBanner />}
     <SupportBanner />
+    {!can(PLATFORM_ROLES) && <WindowsEditionNote />}
     </>
   );
 }
