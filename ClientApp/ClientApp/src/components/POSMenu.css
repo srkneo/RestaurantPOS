@@ -110,6 +110,10 @@
 .pos-touch-large .pos-qty-btn { width: 56px; height: 56px; }
 .pos-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
 .pos-fav-star { color: #f2b01e; flex-shrink: 0; }
+.pos-cart-badge { display: inline-flex; align-items: center; gap: 5px; }
+.pos-cart-count { display: inline-block; min-width: 0.6em; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; animation: pos-cart-count 0.25s ease-out; }
+@keyframes pos-cart-count { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pos-cart-count { animation: none; } }
 .pos-badge { padding: 4px 10px; border-radius: 12px; background: var(--pos-accent); color: #FFFFFF; font-size: 13px; font-weight: 600; }
 .pos-order {
   min-height: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px;

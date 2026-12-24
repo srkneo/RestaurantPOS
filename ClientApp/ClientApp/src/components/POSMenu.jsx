@@ -985,10 +985,12 @@ const POSMenu = () => {
                         {item.variants?.length
                           ? t('pos.fromPrice', { price: formatMoney(Math.min(...item.variants.map((v) => Number(v.price)))) })
                           : formatMoney(item.price)}
-                        {/* ICON1a (Mahesh, 19 Dec 2026): a cart icon instead of the words; the count shows in the hover tooltip and for screen readers. */}
+                        {/* ICON1a (Mahesh, 19 Dec 2026): a cart icon instead of the words, which stay in the hover tooltip and for screen readers. */}
                         {qty > 0 && (
                           <span className="pos-badge pos-cart-badge" title={t('pos.inCart', { count: qty })} data-testid="pos-in-cart">
                             <Icon name="cart-shopping" />
+                            {/* CART2 (24 Dec 2026): how many are in the order, seen on the tile; the new number jumps a little at every tap. */}
+                            <span key={qty} className="pos-cart-count" aria-hidden="true" data-testid="pos-cart-count">{qty}</span>
                             <span className="visually-hidden">{t('pos.inCart', { count: qty })}</span>
                           </span>
                         )}
