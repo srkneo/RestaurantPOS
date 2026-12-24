@@ -6,6 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import CardTable from '../ui/CardTable';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { scanBody, signedQty, takeTitle, sortLines } from './retailStockTake';
 
@@ -250,7 +251,7 @@ export default function RetailStockTakePage() {
           </form>
         )}
         {keeper && history.length > 0 && (
-          <div className="pos-card table-responsive">
+          <CardTable>
             <table className="table mb-0">
               <caption className="px-3">{t('retail.take.history')}</caption>
               <thead>
@@ -278,7 +279,7 @@ export default function RetailStockTakePage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </CardTable>
         )}
       </main>
     );
@@ -345,7 +346,7 @@ export default function RetailStockTakePage() {
       )}
 
       {lines.length === 0 ? <StateMessage kind="empty" message={t('retail.take.nothingYet')} /> : (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table mb-0">
             <thead>
               <tr>
@@ -373,7 +374,7 @@ export default function RetailStockTakePage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
 
       <FormDialog open={!!editing} title={editing ? t('retail.take.changeTitle', { name: editing.line.name }) : ''} submitLabel={t('retail.take.saveCount')}

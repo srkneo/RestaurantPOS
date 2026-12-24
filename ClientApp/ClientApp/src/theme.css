@@ -304,6 +304,13 @@ form.pos-card, details.pos-card { padding: 24px; }
     justify-content: flex-end;
   }
   .pos-cards-table td.pos-cards-actions-cell::before { display: none; }
+  /* PHONE1 (24 Dec 2026): the cells labelled by ui/CardTable.jsx. */
+  .pos-cards-table > tbody > tr:has(> td[data-card]) > td { padding-left: 0; padding-right: 0; padding-top: 4px; padding-bottom: 4px; }
+  .pos-cards-table > tbody > tr > td[data-card='title'] { font-size: 17px; font-weight: 600; padding-top: 0; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+  .pos-cards-table td[data-card='title']::before { display: none; }
+  .pos-cards-table > tbody > tr:has(> td[data-card]) > td[data-card='buttons'] { padding-top: 10px; margin-top: 6px; border-top: 1px solid var(--pos-border); justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+  .pos-cards-table td[data-card='buttons'] > .btn { margin: 0 !important; min-height: 40px; }
+  .pos-cards-table td[data-card] > input, .pos-cards-table td[data-label] > input, .pos-cards-table td[data-label] > select { width: auto; max-width: 60%; }
 }
 
 /* KEY3 (22 Dec 2026): Go to a page (Ctrl+K). */

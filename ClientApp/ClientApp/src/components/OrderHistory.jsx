@@ -9,6 +9,7 @@ import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import RowMenu from '../ui/RowMenu';
 import { formatMoney, parseServerDate } from '../ui/format';
+import CardTable from '../ui/CardTable';
 import { useCapabilities } from '../CapabilityContext';
 import { printDocument } from '../print/directPrint';
 import { orderWhere } from './orderWhere';
@@ -334,7 +335,7 @@ const OrderHistory = () => {
       {loadState === 'ready' && sorted.length > 0 && filtered.length === 0 && <StateMessage kind="empty" message={t('orders.noMatch')} />}
       {loadState === 'ready' && pager}
       {loadState === 'ready' && filtered.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle">
             <thead>
               <tr>
@@ -415,7 +416,7 @@ const OrderHistory = () => {
               })}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
       {loadState === 'ready' && pageCount > 1 && pager}
 

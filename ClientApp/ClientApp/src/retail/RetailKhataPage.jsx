@@ -6,6 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import CardTable from '../ui/CardTable';
 import RetailKhataRemind, { useReminders } from './RetailKhataRemind';
 
 // RTL08d (Mahesh, 15 Dec 2026): the grocery khata. Off by default: only customers the owner or manager adds here, each
@@ -210,7 +211,7 @@ export default function RetailKhataPage() {
       {loadState === 'ready' && rows.length > 0 && (
         <>
           <p className="mb-2" data-testid="retail-khata-owed">{t('retail.khata.owedTotal', { amount: formatMoney(owed) })}</p>
-          <div className="pos-card table-responsive">
+          <CardTable>
             <table className="table align-middle mb-0">
               <thead>
                 <tr>
@@ -242,7 +243,7 @@ export default function RetailKhataPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </CardTable>
         </>
       )}
 

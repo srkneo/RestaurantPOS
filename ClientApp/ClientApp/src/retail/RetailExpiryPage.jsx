@@ -6,6 +6,7 @@ import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import CardTable from '../ui/CardTable';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { WASTE_REASONS, reasonKey, writeOffBody } from './retailWastage';
 import { DAY_CHOICES, batchesUrl, daysText, newBatchBody, statusKey } from './retailBatches';
@@ -209,7 +210,7 @@ export default function RetailExpiryPage() {
       )}
       {state.status === 'ready' && list && list.batches.length === 0 && <StateMessage kind="empty" message={t('retail.batch.none')} />}
       {state.status === 'ready' && list && list.batches.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -249,7 +250,7 @@ export default function RetailExpiryPage() {
               })}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
 
       <FormDialog

@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import CardTable from '../ui/CardTable';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { today, lineAmount, priceOf } from './RetailPurchasesPage';
 import { withBatches } from './retailBatches';
@@ -316,7 +317,7 @@ export default function RetailPurchaseOrdersPage() {
         )}
         <form onSubmit={save}>
           {lines.length > 0 && (
-            <div className="pos-card table-responsive mb-3">
+            <CardTable className="mb-3">
               <table className="table align-middle mb-0">
                 <thead>
                   <tr>
@@ -339,7 +340,7 @@ export default function RetailPurchaseOrdersPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </CardTable>
           )}
           <div className="d-flex flex-wrap align-items-center gap-3">
             <strong className="me-auto" data-testid="retail-order-estimate">{t('retail.orders.estimate', { amount: formatMoney(estimate) })}</strong>
@@ -383,7 +384,7 @@ export default function RetailPurchaseOrdersPage() {
             </div>
           </div>
         )}
-        <div className="pos-card table-responsive mb-3">
+        <CardTable className="mb-3">
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -406,7 +407,7 @@ export default function RetailPurchaseOrdersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
         <strong className="d-block mb-3">{t('retail.orders.estimate', { amount: formatMoney(order.total) })}</strong>
         {order.deliveries.length > 0 && (
           <div>
@@ -514,7 +515,7 @@ export default function RetailPurchaseOrdersPage() {
       {loadState === 'blocked' && <StateMessage kind="error" message={blocked || undefined} />}
       {loadState === 'ready' && rows.length === 0 && <StateMessage kind="empty" message={t('retail.orders.empty')} />}
       {loadState === 'ready' && rows.length > 0 && (
-        <div className="pos-card table-responsive">
+        <CardTable>
           <table className="table align-middle mb-0">
             <thead>
               <tr>
@@ -543,7 +544,7 @@ export default function RetailPurchaseOrdersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </CardTable>
       )}
     </main>
   );
