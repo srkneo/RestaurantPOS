@@ -259,6 +259,14 @@ When a customer brings goods back, open **Menu & stock > Returns** (owner or man
 The stock comes back in. The money is what the customer paid for those items after any bill discount, so it can be a
 little less than the price on the pack. The same goods can't come back twice.
 
+Every return is a credit note against its bill, with its own number for the year, like CN/26-27/1 (a series apart from
+the bills). On the list of returns, press the credit note number to see it: the shop's details, the bill it is against,
+what came back, the GST taken back by rate and how the money went back. Press **Print credit note** to give the customer
+a copy. Returns taken before credit notes came show **None (older return)**.
+
+For your accountant, pick the dates under **Credit notes from** and **Up to** (at most 92 days) and press **Download
+credit notes (CSV)**: one row for each credit note and GST rate, with taxable value, CGST, SGST and a total at the end.
+
 ## Khata
 
 Khata is credit for regular customers you trust. It stays off until you add a customer: open **Grocery billing >

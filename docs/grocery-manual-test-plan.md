@@ -2278,6 +2278,32 @@ stock. Tick **Show all batches with stock** on Expiry and search Salt: S-NEW 20 
   so it stays. Write it off if it is not in the shop."
 - A cashier has no Expiry menu and gets 403 on /api/retail/batches.
 
+## 14k. Credit notes (GCN)
+
+Role: Owner and Manager; Cashier for the negatives. Route /retail/returns.
+Test Kirana with stock. Bill CN1: Salt 1 kg x 2 (₹25, 5% GST) and Butter 100 g x 1 (₹56, 12% GST), cash.
+
+**GCN-01 A return is a credit note**
+Take a return on bill CN1: Salt 1 and Butter 1, reason Damaged pack, Cash. The new row on the list shows a credit note
+number like CN/26-27/1. Press it: "Credit note no. CN/26-27/1", "Against bill INV/26-27/...", the shop's GSTIN, both
+products, total ₹81.00, GST taken back by rate with two rows (5% and 12%: taxable 50.00, CGST 3.00, SGST 3.00), "Reason:
+Damaged pack". **Print credit note** prints only the credit note. **Back to returns**. A second return on the same bill
+gets CN/26-27/2. A different outlet starts its own series at 1.
+
+**GCN-02 Credit notes CSV**
+Pick today under **Credit notes from** and **Up to** and press **Download credit notes (CSV)**. The file has the header
+"Credit note,Date,Bill,Bill date,Customer,Refund,GST rate,Taxable,CGST,SGST,Total,Reason", one row for 5% and one for
+12% for CN/26-27/1, and a Total row with 81.00 (plus any other returns of the day). Check the GST against the GST report:
+returns come off there on the same day.
+
+**GCN-03 Negatives**
+- **Up to** before **Credit notes from**: "The end date is before the start date." and the download button is greyed
+  out; more than 92 days: "Pick at most 92 days." (the API says the same).
+- A cashier has no Returns menu and gets 403 "Only the owner or manager can take returns." on
+  /api/retail/returns/{id}/credit-note and the CSV.
+- A return number that is not at this outlet: 404 "No return has this number at this shop."
+- A return taken before this version shows "None (older return)" and has no credit note button.
+
 ## 14f2. Import own products from Excel or CSV (GIMP)
 
 Role: Owner, then Cashier. Route /retail/products.
@@ -2327,6 +2353,7 @@ Tick each on the release candidate, desktop and phone:
 - [ ] GWST-01 write off by barcode, the kind follows the reason, totals by kind match; GWST-02 value stays at the day's cost
 - [ ] GBAT-01 a bill line's batch shows on Expiry with its value; GBAT-02 an expired batch is written off; GBAT-03 oldest first
 - [ ] GRET-04 part return brings stock back; GRET-06 nothing comes back twice; GRET-12 UPI refund up to the UPI paid
+- [ ] GCN-01 a return gets credit note CN/26-27/1, opens with GST by rate and prints; GCN-02 the credit notes CSV has a total
 - [ ] GKHT-08 rest of a bill on khata; GKHT-09 credit limit refusal; GKHT-13 khata payment in cash
 - [ ] GRPT-03 to GRPT-06 the day's sales, money in, GST by HSN and the CSV match the bills
 - [ ] GLBL-02, GLBL-09 a printed shelf label scans at the counter
