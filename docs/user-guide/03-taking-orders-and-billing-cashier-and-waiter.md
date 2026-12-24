@@ -138,7 +138,7 @@ When the shop has the **Bakery**, **Dairy**, **Sweet and farsan shop**, **Ice-cr
 When the owner has turned on **Pay later (due)** (Billing settings), the bill window shows **Pay later (due)** under an unpaid bill.
 
 1. Type the guest's mobile number and tap **Find**. Pick the guest, or add a new guest: name, and tick that the guest agrees to be saved in the guest list.
-2. Tap **Put on due**. The bill shows **On due** and stays unpaid; the order is done and the guest can leave.
+2. Tap **Put on due**. The window says **On due** with the amount, and the bill stays unpaid. Tap **Customer left (free the table)** or **Order handed over**, or **Close**. Tap **The guest pays now** only when the guest pays after all.
 3. If the guest would owe more than the owner's limit, the screen says so and asks for a **Manager PIN** (managers and the owner need none).
 
 The guest pays later on the **Dues** page (Orders ▾ → Dues).
