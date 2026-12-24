@@ -128,6 +128,7 @@ function AppHeader() {
           navItem('/expenses', can, t),
           navItem('/dues', can, t),
           can(POS_ROLES) && { to: '/printer', label: t('printer.nav') },
+          navItem('/retail/scanner', can, t),
         ].filter(Boolean)} />
         <NavGroup label={t('nav.group.kitchen')} icon="utensils" items={[
           navItem('/kitchen', can, t),

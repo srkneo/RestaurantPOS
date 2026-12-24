@@ -106,6 +106,7 @@ describe('Module registry (M5)', () => {
       '/retail/price-rules': MENU_ROLES,
       '/retail/shifts': POS_ROLES,
       '/retail/stock-take': POS_ROLES,
+      '/retail/scanner': POS_ROLES,
       '/retail/display': POS_ROLES,
     });
   });
