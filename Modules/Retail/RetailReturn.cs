@@ -22,6 +22,11 @@ namespace POSSystem.Retail
         [MaxLength(80)] public string Reason { get; set; } = string.Empty;
         // P6-01a (Mahesh, 15 Dec 2026): the shift of the person who gave the money back (cash leaves that drawer).
         public int? RetailShiftId { get; set; }
+        // P7-05a (Mahesh, 15 Dec 2026): every return is a credit note, numbered per outlet and financial year
+        // (CN/26-27/1). Returns made before P7-05a have none.
+        public int? CreditNumber { get; set; }
+        [MaxLength(24)] public string? CreditNoteNo { get; set; }
+        public int? FinancialYear { get; set; }
         public List<RetailReturnLine> Lines { get; set; } = new();
     }
 

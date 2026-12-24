@@ -17,6 +17,8 @@ namespace POSSystem.Data
                 b.Property(x => x.Amount).HasPrecision(14, 2);
                 b.HasIndex(x => x.RetailSaleId);
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.CreatedAt });
+                // P7-05a: credit note numbers per outlet and financial year.
+                b.HasIndex(x => new { x.TenantId, x.OutletId, x.FinancialYear, x.CreditNumber });
                 b.HasOne<RetailSale>().WithMany().HasForeignKey(x => x.RetailSaleId).OnDelete(DeleteBehavior.Restrict);
                 b.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.RetailReturnId).OnDelete(DeleteBehavior.Cascade);
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);

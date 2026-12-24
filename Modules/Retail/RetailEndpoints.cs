@@ -20,6 +20,7 @@ namespace POSSystem.Retail
             app.MapRetailWastageEndpoints();
             app.MapRetailBatchEndpoints();
             app.MapRetailReturnEndpoints();
+            app.MapRetailCreditNoteEndpoints();
             app.MapRetailKhataEndpoints();
             app.MapRetailReportEndpoints();
             app.MapRetailOfferEndpoints();

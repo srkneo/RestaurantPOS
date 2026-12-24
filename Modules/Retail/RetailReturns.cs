@@ -18,9 +18,10 @@ namespace POSSystem.Retail
     public record RetailReturnLineDto(int Position, int ProductId, string Name, string Unit, decimal Quantity, decimal Amount);
 
     public record RetailReturnDto(int Id, int SaleNumber, decimal Amount, string Refund, string Reason, DateTime CreatedAt, string? CreatedBy,
-        List<RetailReturnLineDto> Lines);
+        List<RetailReturnLineDto> Lines, string? CreditNoteNo = null);
 
-    public record RetailReturnRowDto(int Id, int SaleNumber, decimal Amount, string Refund, string Reason, int LineCount, DateTime CreatedAt, string? CreatedBy);
+    public record RetailReturnRowDto(int Id, int SaleNumber, decimal Amount, string Refund, string Reason, int LineCount, DateTime CreatedAt, string? CreatedBy,
+        string? CreditNoteNo = null);
 
     public record RetailReturnableLineDto(int Position, int ProductId, string Name, string Unit, decimal Quantity, decimal Returned, decimal Left,
         decimal Price, decimal Net);
@@ -45,7 +46,8 @@ namespace POSSystem.Retail
         private static decimal Net(RetailSaleLine line) => line.Taxable + line.Tax;
 
         private static RetailReturnDto ToDto(RetailReturn r) => new(r.Id, r.SaleNumber, r.Amount, r.Refund, r.Reason, r.CreatedAt, r.CreatedBy,
-            r.Lines.OrderBy(l => l.Position).Select(l => new RetailReturnLineDto(l.Position, l.RetailProductId, l.Name, l.Unit, l.Quantity, l.Amount)).ToList());
+            r.Lines.OrderBy(l => l.Position).Select(l => new RetailReturnLineDto(l.Position, l.RetailProductId, l.Name, l.Unit, l.Quantity, l.Amount)).ToList(),
+            r.CreditNoteNo);
 
         // GAP02a: bill numbers start again every financial year, so a number alone means this year's bill (or a bill paid
         // before years were kept). ?year=2025 finds bill 5 of April 2025 to March 2026.
@@ -92,7 +94,7 @@ namespace POSSystem.Retail
                 var outlet = db.CurrentOutletId;
                 var rows = await db.RetailReturns.AsNoTracking().Where(r => r.OutletId == outlet)
                     .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Take(Shown)
-                    .Select(r => new RetailReturnRowDto(r.Id, r.SaleNumber, r.Amount, r.Refund, r.Reason, r.Lines.Count, r.CreatedAt, r.CreatedBy))
+                    .Select(r => new RetailReturnRowDto(r.Id, r.SaleNumber, r.Amount, r.Refund, r.Reason, r.Lines.Count, r.CreatedAt, r.CreatedBy, r.CreditNoteNo))
                     .ToListAsync();
                 return Results.Ok(rows);
             }).WithName("ListRetailReturns").WithSummary("The latest goods returned at this grocery outlet");
@@ -165,6 +167,8 @@ namespace POSSystem.Retail
 
                 // P6-01a (Mahesh, 15 Dec 2026): the money leaves the drawer of whoever gives it back, when they have a shift open.
                 back.RetailShiftId = (await RetailShifts.OpenShiftAsync(db, user))?.Id;
+                // P7-05a (Mahesh, 15 Dec 2026): the return is a credit note with the next number of this financial year.
+                await RetailCreditNotes.NumberAsync(db, back);
                 db.RetailReturns.Add(back);
                 // RTL08b: for a khata bill the money can come off the khata instead of going back in hand.
                 if (refund == RetailReturn.Khata) RetailKhataBook.AddReturn(db, sale, back);
