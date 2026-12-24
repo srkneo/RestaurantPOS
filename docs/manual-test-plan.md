@@ -692,6 +692,10 @@ Expected: 1 the row shows 3 and the amount, and 3 are added. 2 one more, one les
 1. On a laptop scan an item, F2, Shift+3, Enter. 2. F9. 3. Shift+F9, type a mobile number, Enter. 4. Esc, then scan the next item. 5. Drag the grey line beside the amount to the left, reload the page, then double-click the line.
 Expected: 1 the third amount is taken and the change shows. After Enter the paid bill shows its buttons and the mobile number box without scrolling. 2 it prints. 3 WhatsApp opens with the bill. 4 the paid bill becomes one line with Print bill, Send bill and Next customer. 5 the right side gets wider, stays so after the reload, and goes back to the usual size.
 
+**PHN-01 Grocery lists on a phone (PHONE1)**
+1. On a phone open Khata, Grocery stock, Product offers, Grocery discounts and Supplier bills. 2. In Khata tap **Take payment** on a customer.
+Expected: every entry is a card with its name on top, each value with its label, and all buttons in the card. Nothing has to be moved sideways. 2 the payment window opens. On a PC the same pages are still tables.
+
 ---
 
 ## 9. Bill and bill maths (BILL)
