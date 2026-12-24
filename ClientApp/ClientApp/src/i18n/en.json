@@ -1567,6 +1567,8 @@
   "pageKeys.gotoButton": "Go to a page (Ctrl+K)",
   "pageKeys.gotoBox": "Type a page name",
   "pageKeys.gotoNone": "No page has this name.",
+  "pageKeys.tips": "A key on every button: press Alt, then the letter on the button",
+  "pageKeys.tipsButton": "Keys on the buttons (Alt)",
   "pageKeys.everywhere": "On every page",
   "pageKeys.goto": "Go to: type a page name and press Enter",
   "pageKeys.menu": "The menu on top: arrows move, Enter opens",

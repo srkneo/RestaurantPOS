@@ -1567,6 +1567,8 @@
   "pageKeys.gotoButton": "પેજ પર જાઓ (Ctrl+K)",
   "pageKeys.gotoBox": "પેજનું નામ લખો",
   "pageKeys.gotoNone": "આ નામનું કોઈ પેજ નથી.",
+  "pageKeys.tips": "દરેક બટન પર કી: Alt દબાવો, પછી બટન પરનો અક્ષર",
+  "pageKeys.tipsButton": "બટનો પરના અક્ષર (Alt)",
   "pageKeys.everywhere": "દરેક પેજ પર",
   "pageKeys.goto": "પેજ પર જાઓ: નામ લખીને Enter દબાવો",
   "pageKeys.menu": "ઉપરનું મેનુ: તીરથી ફરો, Enter થી ખોલો",
