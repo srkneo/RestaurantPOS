@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 using POSSystem.Models;
 
@@ -13,6 +14,8 @@ namespace POSSystem.Retail
         [MaxLength(10)] public string? Phone { get; set; }
         public decimal CreditLimit { get; set; }
         public bool IsActive { get; set; } = true;
+        // KHR1: when a reminder was opened last in WhatsApp or SMS.
+        public DateTime? RemindedAt { get; set; }
         [MaxLength(100)] public string? Note { get; set; }
     }
 
