@@ -2124,6 +2124,7 @@
   "bill.mixedGst": "Dishes outside GST (such as alcohol) cannot be on a GST bill with other dishes. Bill them on their own bill.",
   "bill.make": "Make bill",
   "bill.itemsTotal": "Items total",
+  "bill.allItems": "Show all {count} items",
   "bill.gst": "GST",
   "bill.freeItem": "Free",
   "bill.total": "Bill total",

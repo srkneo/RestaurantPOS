@@ -1695,6 +1695,7 @@
   "bill.mixedGst": "GST से बाहर के व्यंजन (जैसे शराब) दूसरे व्यंजनों के साथ GST बिल पर नहीं आ सकते। उन्हें अलग बिल पर बिल करें।",
   "bill.make": "बिल बनाएँ",
   "bill.itemsTotal": "आइटम कुल",
+  "bill.allItems": "सभी {count} आइटम दिखाएं",
   "bill.gst": "GST",
   "bill.freeItem": "मुफ़्त",
   "bill.total": "बिल कुल",

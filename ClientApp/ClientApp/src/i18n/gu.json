@@ -2124,6 +2124,7 @@
   "bill.mixedGst": "GST બહારની વાનગીઓ (જેમ કે દારૂ) બીજી વાનગીઓ સાથે GST બિલ પર ન આવી શકે. તેમને અલગ બિલ પર બિલ કરો.",
   "bill.make": "બિલ બનાવો",
   "bill.itemsTotal": "વસ્તુઓનું કુલ",
+  "bill.allItems": "બધી {count} વસ્તુઓ બતાવો",
   "bill.gst": "GST",
   "bill.freeItem": "મફત",
   "bill.total": "બિલ કુલ",
