@@ -4393,6 +4393,16 @@ namespace RestaurantPOS.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
 
+                    b.Property<string>("CreditNoteNo")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<int?>("CreditNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FinancialYear")
+                        .HasColumnType("integer");
+
                     b.Property<int>("OutletId")
                         .HasColumnType("integer");
 
@@ -4431,6 +4441,8 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("RetailShiftId");
 
                     b.HasIndex("TenantId", "OutletId", "CreatedAt");
+
+                    b.HasIndex("TenantId", "OutletId", "FinancialYear", "CreditNumber");
 
                     b.ToTable("RetailReturns", "retail");
                 });
