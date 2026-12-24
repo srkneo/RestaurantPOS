@@ -68,7 +68,7 @@ the yellow line: a beep, and the item is on the bill. The window stays open for 
 move it out of the picture and back. **Light** switches on the phone's lamp, when it has one. **Done** goes back to the bill.
 
 The same button is in **Stock take**, and in **Add product** and **Edit product**, where it reads one barcode and closes. The browser asks once
-whether the POS may use the camera: allow it. The camera needs an address that starts with https, so it does not work on a shop PC's
+whether the POS may use the camera: allow it. The Android app asks the same (get the newest version of the app first). The camera needs an address that starts with https, so it does not work on a shop PC's
 own address in the shop. For a busy counter a handheld scanner is faster.
 
 ### Keys at the counter
