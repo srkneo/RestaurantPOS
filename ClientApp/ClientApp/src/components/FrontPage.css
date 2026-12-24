@@ -159,6 +159,30 @@
   gap: 14px;
 }
 
+.front-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.front-kind {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #ffffff;
+  font: 600 15px 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.front-kind[aria-pressed="true"] {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0a4d3a;
+}
+
 .front-dot-btn {
   min-width: 22px;
   min-height: 44px;
@@ -184,6 +208,56 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.front-grocery {
+  margin-top: 48px;
+  background: #ffffff;
+  border-top: 1px solid #e3ebe6;
+  border-bottom: 1px solid #e3ebe6;
+}
+
+.front-grocery-inner {
+  padding-top: 48px;
+  padding-bottom: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: center;
+}
+
+.front-grocery-copy {
+  flex: 1 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.front-grocery-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 18px 24px;
+}
+
+.front-grocery-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.front-grocery-shot {
+  flex: 1 1 480px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid #d5e4dc;
+  box-shadow: 0 24px 48px rgba(10, 77, 58, 0.18);
 }
 
 .front-features {

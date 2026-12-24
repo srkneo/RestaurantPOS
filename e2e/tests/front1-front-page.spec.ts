@@ -45,3 +45,27 @@ test('FRONT1 phone viewport 390x844: Login link is visible without horizontal sc
   expect(overflow).toBeLessThanOrEqual(1);
   await phone.close();
 });
+
+// FRONT2 (24 Dec 2026): grocery stores see their own screens and their own part of the page; every picture loads.
+for (const [name, viewport] of [['laptop', { width: 1366, height: 657 }], ['phone', { width: 390, height: 844 }]] as const) {
+  test(`FRONT2 grocery screens and the grocery part on a ${name}`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Grocery and supermarket' }).click();
+    for (const title of ['Scan and bill', 'Find goods as you type', 'Paid, printed, sent', 'Stock that counts itself', 'Khata for regular customers']) {
+      await page.getByRole('button', { name: `Show ${title}` }).click();
+      const picture = page.getByRole('img', { name: title });
+      await expect(picture).toBeVisible();
+      await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth), { message: title }).toBeGreaterThan(600);
+    }
+    if (name === 'laptop') {
+      await page.getByRole('link', { name: 'Grocery', exact: true }).click();
+      await expect(page).toHaveURL(/#grocery$/);
+    }
+    const part = page.getByRole('region', { name: 'For grocery stores and supermarkets' });
+    await expect(part.getByRole('heading', { name: 'Khata' })).toBeVisible();
+    await expect(page.getByText('Supermarket', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    await page.close();
+  });
+}

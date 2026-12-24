@@ -13,12 +13,20 @@ const SLIDES = [
   { src: '/landing/slide-kitchen.jpg', title: 'Kitchen screen', caption: 'Orders reach the kitchen live.' },
   { src: '/landing/slide-tokens.jpg', title: 'Token display', caption: 'Customers see when their order is ready.' },
   { src: '/landing/slide-report.jpg', title: 'Z report in one tap', caption: 'Print it or share it on WhatsApp.' },
+  // FRONT2 (24 Dec 2026): the grocery counter has its own screens in the same slideshow.
+  { grocery: true, src: '/landing/grocery-counter.jpg', title: 'Scan and bill', caption: 'Every scan adds the item. The whole counter works from the keyboard.' },
+  { grocery: true, src: '/landing/grocery-find.jpg', title: 'Find goods as you type', caption: 'A name, a short code or a barcode, with price and stock.' },
+  { grocery: true, src: '/landing/grocery-paid.jpg', title: 'Paid, printed, sent', caption: 'Print the bill or send its link on WhatsApp.' },
+  { grocery: true, src: '/landing/grocery-stock.jpg', title: 'Stock that counts itself', caption: 'Every sale, purchase and return moves the stock.' },
+  { grocery: true, src: '/landing/grocery-khata.jpg', title: 'Khata for regular customers', caption: 'Who owes what, with a limit you set for each customer.' },
 ];
+const GROCERY_FIRST = SLIDES.findIndex((s) => s.grocery);
 
 const TYPES = [
   'Restaurant', 'Cafe', 'Takeaway counter', 'Cloud kitchen', 'Bakery', 'Dairy',
   'Sweet and farsan shop', 'Ice-cream parlour', 'Juice bar', 'Tea and coffee stall',
   'Pan shop', 'Food truck', 'Fruit and vegetable shop',
+  'Grocery store', 'Supermarket',
 ];
 
 const FEATURES = [
@@ -33,11 +41,21 @@ const FEATURES = [
   { title: 'Keeps billing offline', text: 'The Shop PC edition bills without internet, backs up every night and copies the backup off the PC.', icon: 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01' },
 ];
 
+// FRONT2: what a grocery store or supermarket gets, next to a screen of its counter.
+const GROCERY = [
+  { title: 'Barcode billing', text: 'Plug in any USB or Bluetooth scanner and start. The same item again only adds one more.' },
+  { title: 'Loose goods by weight', text: 'Sell rice, dal and vegetables by the kg or gram, each with its short code.' },
+  { title: 'MRP, offers and price rules', text: 'The bill shows what the customer saved. Cashiers can give only the discounts you allow.' },
+  { title: 'Purchases, batch and expiry', text: 'Enter the supplier\'s bill once: stock, cost price and expiry dates are up to date.' },
+  { title: 'Khata', text: 'Sell on credit to regular customers, with a limit, a statement and part payments.' },
+  { title: 'Barcode labels and stock take', text: 'Print labels for goods without a barcode, and count the shelves with the scanner.' },
+];
+
 const EXTRAS = ['Table QR ordering', 'Reservations', 'Loyalty points', 'Staff roles and PIN', 'Activity log', 'Bills can\'t be deleted', 'Sales reports'];
 
 const STEPS = [
-  { n: '1', title: 'Tell us your business type', text: 'Restaurant, bakery, dairy, takeaway and more: the right features and a sample menu are ready.' },
-  { n: '2', title: 'Add your menu and staff', text: 'Keep the sample items or add your own, with prices, GST and kg or litre items.' },
+  { n: '1', title: 'Tell us your business type', text: 'Restaurant, bakery, dairy, grocery and more: the right features and a sample menu or goods list are ready.' },
+  { n: '2', title: 'Add your menu and staff', text: 'Keep the sample items, add your own or bring them from Excel, with prices, GST and kg or litre items.' },
   { n: '3', title: 'Start billing on any device', text: 'Phone, tablet, laptop or shop PC. Print on your thermal printer or send the bill on WhatsApp.' },
 ];
 
@@ -81,6 +99,7 @@ export default function FrontPage() {
 
   const go = (step) => setIndex((i) => (i + step + SLIDES.length) % SLIDES.length);
   const current = SLIDES[index];
+  const grocery = current.grocery === true;
 
   return (
     <div className="front-page">
@@ -102,6 +121,7 @@ export default function FrontPage() {
           <nav aria-label="Page" className="front-nav">
             <a href="#features" className="front-nav-link">Features</a>
             <a href="#types" className="front-nav-link">Businesses</a>
+            <a href="#grocery" className="front-nav-link">Grocery</a>
             <Link to="/pricing" className="front-nav-link">Pricing</Link>
             <Link className="front-btn front-btn-login" to="/login">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -124,7 +144,7 @@ export default function FrontPage() {
             </span>
             <h1 className="front-h1">One POS for every counter.</h1>
             <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: '#d4efe3' }}>
-              Billing, kitchen, tokens, stock and GST for restaurants, cafes, bakeries, dairies, sweet shops and takeaways. On your phone, tablet, laptop or a shop PC that keeps billing without internet.
+              Billing, kitchen, tokens, stock and GST for restaurants, cafes, bakeries, dairies, sweet shops, takeaways, grocery stores and supermarkets. On your phone, tablet, laptop or a shop PC that keeps billing without internet.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <Link className="front-btn front-btn-trial front-btn-hero-trial" to="/signup">Start 30-day free trial</Link>
@@ -148,6 +168,10 @@ export default function FrontPage() {
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
           >
+            <div className="front-kinds" role="group" aria-label="Screens for">
+              <button type="button" aria-pressed={!grocery} className="front-kind" onClick={() => setIndex(0)}>Restaurants and food</button>
+              <button type="button" aria-pressed={grocery} className="front-kind" onClick={() => setIndex(GROCERY_FIRST)}>Grocery and supermarket</button>
+            </div>
             <div style={{ background: '#ffffff', borderRadius: 20, padding: 10, boxShadow: '0 30px 60px rgba(0,0,0,0.28)' }}>
               <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', aspectRatio: '16 / 9', background: '#e9f0ec' }}>
                 <img
@@ -184,7 +208,7 @@ export default function FrontPage() {
                 <span style={{ fontSize: 15, color: '#bdeed8' }}>{current.caption}</span>
               </div>
               <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-                {SLIDES.map((s, k) => (
+                {SLIDES.map((s, k) => ((s.grocery === true) === grocery) && (
                   <button
                     key={s.title}
                     type="button"
@@ -216,6 +240,27 @@ export default function FrontPage() {
               {name}
             </span>
           ))}
+        </div>
+      </section>
+
+      <section id="grocery" className="front-grocery" aria-labelledby="front-grocery-title">
+        <div className="front-container front-grocery-inner">
+          <div className="front-grocery-copy">
+            <h2 id="front-grocery-title" style={{ margin: 0, font: "700 32px 'Space Grotesk', sans-serif" }}>For grocery stores and supermarkets</h2>
+            <p style={{ margin: 0, fontSize: 17, color: '#4b5d54' }}>
+              A counter made for shops: no tables, no kitchen, only what a grocery needs.
+            </p>
+            <ul className="front-grocery-list">
+              {GROCERY.map((g) => (
+                <li key={g.title}>
+                  <h3 style={{ margin: 0, font: "600 17px 'Space Grotesk', sans-serif" }}>{g.title}</h3>
+                  <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: '#4b5d54' }}>{g.text}</p>
+                </li>
+              ))}
+            </ul>
+            <Link className="front-btn front-btn-login" style={{ alignSelf: 'flex-start' }} to="/signup">Try it for your shop</Link>
+          </div>
+          <img className="front-grocery-shot" src="/landing/grocery-counter.jpg" alt="Grocery counter of AllInOne POS" loading="lazy" width="1280" height="720" />
         </div>
       </section>
 
