@@ -18,6 +18,12 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - The browser print window and the Android print-service route (HTML) are not affected.
 - The Orders page and the kitchen screen show **Takeaway** without a dot when a takeaway order has no customer name (`components/orderWhere.js`).
 
+## Grocery bills on a direct printer (WIN1b)
+
+- The grocery bill, credit note and shift report print on this device's direct printer too (`printReceiptElement` in `directPrint.js`, called by `src/retail/printReceipt.js`). Without a direct printer the print window opens as before.
+- **Print the bill as soon as it is paid** works on the grocery counter, once for each bill.
+- They print as they look, with Gujarati and Hindi names. Only a Bluetooth (BLE) printer gets plain text unless **Print logo and pictures on bills** is on.
+
 ## Routes
 
 | Route | Where it works | Target feature |
@@ -27,6 +33,7 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 | Shop PC printer | Local shop PC edition (`Licence:Required`, LAN/USB) | Done (PRN4) |
 | Bluetooth BLE printer | Android / desktop Chrome / Edge with Web Bluetooth | Done (PRN2) |
 | Built-in printer (app) | AllInOne POS Android app (`window.AioPrinter`, Bluetooth Classic) | Done (APP1a1 web, APP1a2 app; debug APK from GitHub Actions) |
+| Printer on this Windows PC | AllInOne POS app for Windows: every printer installed in Windows, no print window | Done (WIN1b) |
 | USB / serial printer | Desktop Chrome / Edge (`Web Serial` / `WebUSB`) | Done (PRN3) |
 
 ## Android printer app (Open ESC/POS Print Service)

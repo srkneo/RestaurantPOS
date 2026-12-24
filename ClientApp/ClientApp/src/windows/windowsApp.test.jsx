@@ -65,10 +65,10 @@ describe('WIN1a the Windows app', () => {
     }
   });
 
-  it('one app, one test: no other file of the web app looks at allInOnePos', () => {
+  it('one app, one test: no other file of the web app looks at allInOnePos or talks to the app', () => {
     const src = path.resolve(__dirname, '..');
     const files = fs.readdirSync(src, { recursive: true }).filter((f) => /\.(js|jsx)$/.test(f) && !/\.test\./.test(f));
-    const readers = files.filter((f) => fs.readFileSync(path.join(src, f), 'utf8').includes('allInOnePos')).map((f) => f.replaceAll('\\', '/'));
+    const readers = files.filter((f) => fs.readFileSync(path.join(src, f), 'utf8').match(/allInOnePos|chrome\??\.webview/)).map((f) => f.replaceAll('\\', '/'));
     expect(readers).toEqual(['windows/windowsApp.js']);
   });
 });

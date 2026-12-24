@@ -9,7 +9,7 @@ import './printerChip.css';
 // PRN5b2: on the POS, when this device prints straight to a printer, a chip shows the printer's name and a dot:
 // green after the last print worked, red (with "Print failed") after it failed, grey before the first print.
 // Tap opens the Printer card. With the browser print window there is no chip.
-const ROUTE_KEYS = { app: 'app', ble: 'ble', serial: 'serial', 'android-app': 'androidApp', 'shop-pc': 'shopPc' };
+const ROUTE_KEYS = { app: 'app', 'windows-app': 'windowsApp', ble: 'ble', serial: 'serial', 'android-app': 'androidApp', 'shop-pc': 'shopPc' };
 const STATUS_KEYS = { ok: 'printer.statusOk', failed: 'printer.statusFailed', none: 'printer.statusNone' };
 
 function printerChipName(setting, t) {
@@ -17,6 +17,7 @@ function printerChipName(setting, t) {
     const found = listPaired().find((d) => d.address === setting.appPrinter);
     if (found) return found.name;
   }
+  if (setting.route === 'windows-app' && setting.windowsPrinter) return setting.windowsPrinter;
   if (setting.route === 'ble' && setting.deviceName) return setting.deviceName;
   if (setting.route === 'serial' && setting.serialLabel) return setting.serialLabel;
   const key = `printer.route.${ROUTE_KEYS[setting.route] ?? setting.route}`;

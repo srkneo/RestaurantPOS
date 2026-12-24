@@ -34,10 +34,19 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - No internet and nothing saved: a page in the chosen language with **Try again** and **Change address**.
 - The wrong edition for the business still works; a small note offers the right one (`WindowsEditionNote.jsx`).
 
+## Printing (WIN1b)
+
+- **Print with → Printer on this Windows PC** (`src/print/routes/windowsApp.js`). The page asks the app with `chrome.webview.postMessage({ type: 'printers' | 'print', id, printer, widthMm, bytes | html })` and gets `{ id, ok, code? }` back.
+- A receipt printer gets ESC/POS bytes through the Windows print spooler (`RawPrinter.cs`). Any other printer gets the page through its own driver (`PagePrinter.cs`). The tick **Receipt printer** decides; it is set by the printer's name.
+- A receipt printer that Windows already knows is chosen on the first start, so bills print with one click without any set-up.
+- `PrintMessage.cs` accepts only these two messages, only from the POS server's own pages, and only a printer that Windows has.
+- Codes: `windowsNoPrinter` (not in Windows), `windowsOffline` (off or unplugged), `windowsFailed`. The cashier gets the reason and **Use print window**.
+
 ## GitHub
 
 `.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. The start step only warns until it has been seen green once; then remove `continue-on-error` from it.
 
 ## Status
 
-- WIN1a: the app, two editions, tests (this change).
+- WIN1a: the app, two editions, tests.
+- WIN1b: printing without a print window, for grocery bills too.

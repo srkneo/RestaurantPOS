@@ -7,6 +7,7 @@ import FormDialog from '../ui/FormDialog';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import RetailShiftReport from './RetailShiftReport';
+import { printRetailReceipt } from './printReceipt';
 import { DENOMINATIONS, differenceKey, differenceOf, openingOf, readCounts } from './retailShifts';
 import './retail.css';
 
@@ -75,14 +76,7 @@ export default function RetailShiftsPage() {
     load();
   }, [load]);
 
-  const print = () => {
-    document.body.classList.add('retail-printing');
-    try {
-      window.print();
-    } finally {
-      document.body.classList.remove('retail-printing');
-    }
-  };
+  const print = () => { printRetailReceipt({ showToast, t }); };
 
   const openShift = async (e) => {
     e.preventDefault();

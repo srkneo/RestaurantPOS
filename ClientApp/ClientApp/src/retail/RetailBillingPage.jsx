@@ -7,6 +7,7 @@ import FormDialog from '../ui/FormDialog';
 import { send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
+import { autoPrintRetailBill, printRetailReceipt } from './printReceipt';
 import RetailKeyBar from './RetailKeyBar';
 import RetailScanBox from './RetailScanBox';
 import RetailTillInfo from './RetailTillInfo';
@@ -553,14 +554,13 @@ export default function RetailBillingPage() {
     }
   };
 
-  const print = () => {
-    document.body.classList.add('retail-printing');
-    try {
-      window.print();
-    } finally {
-      document.body.classList.remove('retail-printing');
-    }
-  };
+  const print = () => { printRetailReceipt({ showToast, t }); };
+
+  // WIN1b: auto-print, as on the food POS, after the receipt is on the page.
+  useEffect(() => {
+    autoPrintRetailBill(receipt, auth?.user?.roles, { showToast, t });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [receipt]);
 
   const newBill = () => {
     setReceipt(null);

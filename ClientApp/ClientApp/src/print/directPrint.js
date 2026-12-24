@@ -8,6 +8,7 @@ import { bleRoute } from './routes/ble';
 import { serialRoute } from './routes/serial';
 import { shopPcRoute } from './routes/shopPc';
 import { appRoute, preferAppRoute } from './routes/app';
+import { preferWindowsRoute, windowsRoute } from './routes/windowsApp';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -20,13 +21,14 @@ routes.set('ble', bleRoute);
 routes.set('serial', serialRoute);
 routes.set('shop-pc', shopPcRoute);
 routes.set('app', appRoute);
+routes.set('windows-app', windowsRoute);
 
 // PRN5b: a printer that dropped its connection gets one quiet retry before the error toast.
 // These routes reconnect inside send (BLE gatt.connect, serial re-opens the remembered port, the app re-opens the socket).
 export const PRINT_RETRY_MS = 1500;
 const RECONNECT_ROUTES = new Set(['ble', 'serial', 'app']);
 // Setup problems: trying again cannot help, so the toast shows at once.
-const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter', 'tooBig']);
+const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter', 'tooBig', 'windowsNoPrinter', 'windowsOffline']);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -198,29 +200,109 @@ async function sendWithRetry(route, routeName, payload, ctx, retryDelayMs) {
   }
 }
 
+// WIN1b: the direct printer of this device ({ setting, route }), or no route when it prints through the browser print window.
+export function directPrinter() {
+  preferAppRoute();
+  preferWindowsRoute();
+  const setting = getPrinter();
+  const route = setting.route !== 'browser' ? routes.get(setting.route) : null;
+  return { setting, route: route?.available?.() ? route : null };
+}
+
+const wantsHtml = (route, setting) => (typeof route.wants === 'function' ? route.wants(setting) : route.wants) === 'html';
+
+// PRN5b: a print that failed marks the printer red and says why, with the print window as the way out.
+function printFailed(err, setting, { showToast, t, openWindow }) {
+  setPrinterStatus(false);
+  // PRN5ad: say why printing failed in the console; the toast for the shop stays short.
+  console.error(`[print] route=${setting.route} code=${err?.code ?? ''} ${err?.message ?? String(err)}`);
+  if (showToast) {
+    const known = {
+      notFound: ['printer.notFound', 'No Bluetooth printer chosen. Tap Choose printer.'],
+      tooBig: ['printer.tooBig', 'This print is too big for the Bluetooth printer. Use the print window.'],
+      serialNotFound: ['printer.serialNotFound', 'No printer chosen on this computer. Tap Choose printer.'],
+      usbBusy: ['printer.usbBusy', 'Windows is using this USB printer. Use the print window, or pick a USB-serial printer.'],
+      shopNoPrinter: ['printer.shopNoPrinter', 'No printer is set up on the shop PC.'],
+      shopNoAnswer: ['printer.shopNoAnswer', 'Printer did not answer.'],
+      shopNoUsb: ['printer.shopNoUsb', 'USB printer not found on the shop PC.'],
+      appNoPrinter: ['printer.appNoPrinter', 'No printer chosen in the app. Choose a paired printer.'],
+      windowsNoPrinter: ['printer.windowsNoPrinter', 'This printer is not in Windows any more. Choose a printer on the Printer page.'],
+      windowsOffline: ['printer.windowsOffline', 'The printer is off or not connected to this PC.'],
+    };
+    const [key, fallback] = (err && Object.hasOwn(known, err.code) && known[err.code])
+      || ['printer.failed', 'Could not print. Check the printer is on and paired.'];
+    const msg = t(key);
+    const actionLabel = t('printer.useWindow');
+    showToast(
+      msg === key ? fallback : msg,
+      'error',
+      {
+        label: actionLabel === 'printer.useWindow' ? 'Use print window' : actionLabel,
+        onClick: openWindow,
+      },
+    );
+  }
+}
+
+// WIN1b: prints a receipt that is already on the page (the grocery bill, credit note and shift report) on the direct printer
+// of this device. The caller opens the print window itself when there is none. A Bluetooth (BLE) printer gets plain text
+// unless Print logo and pictures on bills is on (PRN7b); the others get the receipt as it looks, with Gujarati and Hindi names.
+export async function printReceiptElement({ element, css, classFor = () => '', openWindow, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS }) {
+  const { setting, route } = directPrinter();
+  if (!route) return { ok: false, route: 'browser' };
+  let host = null;
+  try {
+    const settings = await fetchJson('/api/print-settings').catch(() => null);
+    const { widthMm, lang } = deviceLayout(settings, setting);
+    const copy = element.cloneNode(true);
+    copy.className = classFor(widthMm);
+    // A picture of the receipt for the printer, not a second receipt on the page: nothing to read or find in it.
+    for (const el of [copy, ...copy.querySelectorAll('[data-testid]')]) delete el.dataset.testid;
+    host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:100mm';
+    host.setAttribute('aria-hidden', 'true');
+    host.appendChild(copy);
+    document.body.appendChild(host);
+    const ctx = { widthMm, lang, setting, showToast, t };
+    let payload;
+    if (wantsHtml(route, setting)) {
+      await inlineImages(copy);
+      payload = [buildHtmlDocument(copy, css)];
+    } else {
+      await waitForFonts();
+      payload = await receiptBytes({ element: copy, widthMm, lang, pictures: setting.route !== 'ble' || settings?.picturesOnBill === true });
+    }
+    await sendWithRetry(route, setting.route, payload, ctx, retryDelayMs);
+    setPrinterStatus(true);
+    return { ok: true, route: setting.route };
+  } catch (err) {
+    printFailed(err, setting, { showToast, t, openWindow });
+    return { ok: false, route: setting.route, error: err };
+  } finally {
+    host?.remove();
+  }
+}
+
 // BUGFIX5: kot and kotRound are used only when the print window opens (no direct printer); a direct printer prints the bill alone.
 export async function printDocument({
   kind, id = null, round = null, date = '', auto = true, kot = null, kotRound = null, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS,
 }) {
   const url = documentUrl({ kind, id, round, date, auto });
-  preferAppRoute();
-  const setting = getPrinter();
-  const route = setting.route !== 'browser' ? routes.get(setting.route) : null;
-
-  if (!route || !route.available?.()) {
+  const { setting, route } = directPrinter();
+  if (!route) {
     window.open(kot == null ? url : documentUrl({ kind, id, round, date, auto, kot, kotRound }), '_blank', 'noopener');
     return { ok: true, route: 'browser' };
   }
 
   let unmount = null;
   try {
-    const { widthMm, lang, pictures, qrBySrc, node } = await loadElementAndMeta({ kind, id, round, date }, setting, route.wants !== 'html');
+    const html = wantsHtml(route, setting);
+    const { widthMm, lang, pictures, qrBySrc, node } = await loadElementAndMeta({ kind, id, round, date }, setting, !html);
     const rendered = await renderOffScreen(node);
     unmount = rendered.cleanup;
-    if (route.wants === 'html') {
+    if (html) {
       await inlineImages(rendered.element);
-      const html = buildHtmlDocument(rendered.element);
-      await sendWithRetry(route, setting.route, [html], { kind, id, round, date, widthMm, lang, setting, url, showToast, t }, retryDelayMs);
+      await sendWithRetry(route, setting.route, [buildHtmlDocument(rendered.element)], { kind, id, round, date, widthMm, lang, setting, url, showToast, t }, retryDelayMs);
     } else {
       const bytes = await receiptBytes({ element: rendered.element, widthMm, lang, pictures, qrBySrc });
       await sendWithRetry(route, setting.route, bytes, { kind, id, round, date, widthMm, lang, setting }, retryDelayMs);
@@ -231,33 +313,7 @@ export async function printDocument({
     }
     return { ok: true, route: setting.route };
   } catch (err) {
-    setPrinterStatus(false);
-    // PRN5ad: say why printing failed in the console; the toast for the shop stays short.
-    console.error(`[print] route=${setting.route} code=${err?.code ?? ''} ${err?.message ?? String(err)}`);
-    if (showToast) {
-      const known = {
-        notFound: ['printer.notFound', 'No Bluetooth printer chosen. Tap Choose printer.'],
-        tooBig: ['printer.tooBig', 'This print is too big for the Bluetooth printer. Use the print window.'],
-        serialNotFound: ['printer.serialNotFound', 'No printer chosen on this computer. Tap Choose printer.'],
-        usbBusy: ['printer.usbBusy', 'Windows is using this USB printer. Use the print window, or pick a USB-serial printer.'],
-        shopNoPrinter: ['printer.shopNoPrinter', 'No printer is set up on the shop PC.'],
-        shopNoAnswer: ['printer.shopNoAnswer', 'Printer did not answer.'],
-        shopNoUsb: ['printer.shopNoUsb', 'USB printer not found on the shop PC.'],
-        appNoPrinter: ['printer.appNoPrinter', 'No printer chosen in the app. Choose a paired printer.'],
-      };
-      const [key, fallback] = (err && Object.hasOwn(known, err.code) && known[err.code])
-        || ['printer.failed', 'Could not print. Check the printer is on and paired.'];
-      const msg = t(key);
-      const actionLabel = t('printer.useWindow');
-      showToast(
-        msg === key ? fallback : msg,
-        'error',
-        {
-          label: actionLabel === 'printer.useWindow' ? 'Use print window' : actionLabel,
-          onClick: () => window.open(url, '_blank', 'noopener'),
-        },
-      );
-    }
+    printFailed(err, setting, { showToast, t, openWindow: () => window.open(url, '_blank', 'noopener') });
     return { ok: false, error: err };
   } finally {
     if (unmount) unmount();
