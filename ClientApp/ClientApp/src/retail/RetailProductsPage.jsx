@@ -7,6 +7,7 @@ import { formatMoney } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import '../components/OrderHistory.css';
 import RetailScaleSettings from './RetailScaleSettings';
+import CameraScan from './CameraScan';
 import RetailStarterPanel from './RetailStarterPanel';
 import RetailImportPanel from './RetailImportPanel';
 import { pluOf } from './retailScale';
@@ -181,8 +182,8 @@ export default function RetailProductsPage() {
 
   // RTL05c: scan a maker's barcode in the add form; the shared catalog fills the rest. Enter (sent by the scanner)
   // looks the code up instead of saving the form.
-  const lookupCode = async () => {
-    const code = lookup.trim().toUpperCase();
+  const lookupCode = async (scanned) => {
+    const code = (typeof scanned === 'string' ? scanned : lookup).trim().toUpperCase();
     if (!code || looking) return;
     setLooking(true);
     try {
@@ -330,6 +331,7 @@ export default function RetailProductsPage() {
                     }
                   }}
                 />
+                <CameraScan once onScan={lookupCode} />
                 <button type="button" className="btn btn-outline-secondary px-3" onClick={lookupCode} disabled={looking || lookup.trim() === ''}>
                   {t('retail.catalog.fill')}
                 </button>
@@ -417,6 +419,7 @@ export default function RetailProductsPage() {
             <Field id="rp-codes" label={t('retail.products.barcodes')} hint={t('retail.products.barcodesHint')}>
               <textarea id="rp-codes" className="form-control" rows={3} value={form.barcodes} onChange={setField('barcodes')} />
             </Field>
+            <CameraScan once words className="mt-2" onScan={(code) => setForm((f) => withBarcode(f, code))} />
           </div>
           <div className="col-12 form-check ms-2">
             <input id="rp-active" type="checkbox" className="form-check-input" checked={form.isActive} onChange={setField('isActive')} />

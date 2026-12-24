@@ -7,6 +7,7 @@ import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import CardTable from '../ui/CardTable';
+import CameraScan, { cameraIsOpen } from './CameraScan';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { scanBody, signedQty, takeTitle, sortLines } from './retailStockTake';
 
@@ -59,7 +60,7 @@ export default function RetailStockTakePage() {
     if (take?.status === 'open') scanRef.current?.focus();
   }, [take?.id, take?.status]);
 
-  const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
+  const focusScan = () => setTimeout(() => { if (!cameraIsOpen()) scanRef.current?.focus(); }, 0);
 
   const startTake = async (e) => {
     e.preventDefault();
@@ -91,10 +92,18 @@ export default function RetailStockTakePage() {
     if (res?.ok) setTake(res.status === 204 ? null : await res.json());
   };
 
-  const addScan = async (e) => {
+  const lastText = last ? t('retail.take.lastScan', {
+    name: last.name, added: signedQty(last.added, last.unit), counted: formatQty(last.counted, last.unit),
+  }) : '';
+
+  const addScan = (e) => {
     e.preventDefault();
+    return saveScan(code);
+  };
+
+  const saveScan = async (scanned) => {
     if (busy) return;
-    const result = scanBody(code, quantity);
+    const result = scanBody(scanned, quantity);
     if (result.error) {
       setError(t(result.error));
       focusScan();
@@ -109,8 +118,7 @@ export default function RetailStockTakePage() {
         setError(errors.general || t('common.error'));
         return;
       }
-      const scanned = await res.json();
-      setLast(scanned);
+      setLast(await res.json());
       setCode('');
       setQuantity('');
       await refresh();
@@ -300,8 +308,11 @@ export default function RetailStockTakePage() {
         <div className="row g-3 align-items-end">
           <div className="col-md-6">
             <Field id="stock-take-scan" label={t('retail.take.scan')} hint={t('retail.take.scanHint')}>
-              <input id="stock-take-scan" ref={scanRef} className="form-control form-control-lg" autoComplete="off"
-                value={code} onChange={(e) => setCode(e.target.value)} />
+              <div className="d-flex gap-2">
+                <input id="stock-take-scan" ref={scanRef} className="form-control form-control-lg" autoComplete="off"
+                  value={code} onChange={(e) => setCode(e.target.value)} />
+                <CameraScan onScan={saveScan} note={error || lastText} />
+              </div>
             </Field>
           </div>
           <div className="col-6 col-md-3">
@@ -317,9 +328,7 @@ export default function RetailStockTakePage() {
         {error && <div className="alert alert-danger mt-3 mb-0" role="alert">{error}</div>}
         {last && (
           <div className="d-flex align-items-center gap-2 mt-3" data-testid="retail-take-last" role="status">
-            <span className="me-auto">{t('retail.take.lastScan', {
-              name: last.name, added: signedQty(last.added, last.unit), counted: formatQty(last.counted, last.unit),
-            })}</span>
+            <span className="me-auto">{lastText}</span>
             <button type="button" className="btn btn-outline-secondary" onClick={undo} disabled={busy}>{t('retail.take.undo')}</button>
           </div>
         )}

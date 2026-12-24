@@ -13,6 +13,7 @@ import RetailTillInfo from './RetailTillInfo';
 import { counterKey, moveLine } from './retailKeys';
 import { moveRow, stepQuantity } from './retailQuantity';
 import { watchScanner } from './retailScanner';
+import CameraScan, { cameraIsOpen } from './CameraScan';
 import RetailCashNotes from './RetailCashNotes';
 import { cashNotes } from './retailCash';
 import RetailSplitter from './RetailSplitter';
@@ -88,7 +89,7 @@ export default function RetailBillingPage() {
   const priced = withOffers(lines, offers);
   const totals = billTotals(priced, discount);
   const toPay = payTotal ?? totals.total;
-  const focusScan = () => setTimeout(() => scanRef.current?.focus(), 0);
+  const focusScan = () => setTimeout(() => { if (!cameraIsOpen()) scanRef.current?.focus(); }, 0);
   const voidPin = Boolean(counterSettings?.voidPinRequired);
   const shopName = store?.shopName || store?.outletName || '';
   let shown;
@@ -660,6 +661,8 @@ export default function RetailBillingPage() {
 
   // GROCUI2 (22 Dec 2026): everything the key bar and the keys can do.
   const currentLine = lines.find((l) => l.productId === currentId) ?? lines[0] ?? null;
+  const onBill = currentLine ? t('retail.camera.onBill', { name: currentLine.name, quantity: currentLine.quantity, total: formatMoney(toPay) }) : '';
+  const cameraNote = message || onBill;
   // The marked line stays in sight when a long bill scrolls.
   const markLine = (step) => {
     const id = moveLine(lines, currentLine.productId, step);
@@ -780,6 +783,8 @@ export default function RetailBillingPage() {
         <section aria-label={t('retail.billing.linesTitle')}>
           <form className="retail-scan d-flex gap-2 mb-2" onSubmit={onScan}>
             <RetailScanBox inputRef={scanRef} value={scan} onChange={setScan} onPick={pickFound} />
+            {/* SCAN2: a shop without a scanner uses the camera of the phone; each barcode goes on the bill like a scan. */}
+            <CameraScan onScan={lookUp} note={cameraNote} />
             <button type="submit" className="btn btn-outline-secondary px-3">{t('retail.billing.add')}</button>
           </form>
           <p className="pos-hint">{t('retail.billing.scanHint')}</p>
