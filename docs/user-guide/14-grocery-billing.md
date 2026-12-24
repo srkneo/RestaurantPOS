@@ -52,6 +52,15 @@ Open **Grocery billing** at the top (cashier, manager or owner). The cursor wait
   Half a rupee rounds up, except when that would make the bill more than the MRP total: then it rounds down.
 - **Shop discount**: pick one of the discounts the owner has set up. Cashiers cannot type their own discount.
 
+### Barcode scanner
+
+A USB or Bluetooth scanner needs no setup in the app: it types the number and presses Enter by itself. Put the cable or the
+small USB receiver in the computer, or pair the Bluetooth scanner like any other Bluetooth device ("Keyboard" mode).
+
+**Expenses & printer ▾ → Barcode scanner** (route /retail/scanner; under **Orders ▾** in a shop with tables too) tests it: click in
+the box and scan any pack. The page says **Your scanner works** and names the product, or says what to change: no Enter at the end,
+Tab instead of Enter, a keyboard in another language, extra signs in front, or a number that was not read completely.
+
 ### Keys at the counter
 
 On a computer the counter fills the screen like a till, with these keys along the bottom. Each one is also a button.

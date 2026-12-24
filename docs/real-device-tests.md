@@ -17,6 +17,7 @@ model, the date and Pass or Fail in the table at the end. A case for a part that
 
 ## Barcode scanner (USB and Bluetooth)
 
+- **HW-10 Scanner page.** Open **Barcode scanner** and scan a pack. Expected: **Your scanner works** and the name of the product.
 - **HW-11 Twenty products.** Scan 20 different packs one after the other. Expected: 20 lines, none missed, none twice.
 - **HW-12 Fast scanning.** Scan the same pack 10 times quickly. Expected: quantity 10.
 - **HW-13 Curved, shiny and small packs.** Shampoo, chips, a pen. Expected: each reads within two tries.
