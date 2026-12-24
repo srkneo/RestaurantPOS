@@ -218,4 +218,6 @@ You can also do it from the bill window, without printing the bill: once the bil
 
 ## Waiters
 
+On a phone the top of the page is one line: tap **Menu** to see the pages, the language and **Sign out**.
+
 Waiters sign in on their phone, open **POS**, pick the table and place orders exactly as above. They cannot make bills or take payment, so they see only **Place order** (no **KOT & bill** and no **Bill only**).

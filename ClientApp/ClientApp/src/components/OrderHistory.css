@@ -28,4 +28,7 @@
 .pos-hint { font-size: 13px; color: var(--pos-muted); margin: 6px 0 0; }
 @media (max-width: 575.98px) {
   .pos-page-head { flex-wrap: wrap; align-items: flex-end; }
+  /* LAY1: a button keeps its words on one line; buttons that do not fit go to the next row. */
+  .pos-page-head > div { flex-wrap: wrap; }
+  .pos-page-head .btn { white-space: nowrap; }
 }

@@ -71,7 +71,7 @@ describe('QTY1 type the quantity', () => {
     renderPos();
     await addFries();
     typeQty('12', 'blur');
-    expect(screen.getByRole('button', { name: 'Type quantity of Fries, now 12' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Type quantity of Fries, now 12' })).toHaveAttribute('title', 'Type quantity of Fries, now 12');
   });
 
   it('Escape keeps the old quantity', async () => {

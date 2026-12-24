@@ -107,7 +107,7 @@ describe('GROCUI6 a grocery-only store sees nothing of the food part', () => {
     open('/admin/setup', GROCERY);
     const step = await screen.findByRole('listitem', { name: 'Products' }, { timeout: 5000 });
     expect(within(step).getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/retail/products');
-    expect(screen.queryByText(/KOT|kitchen|menu/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/KOT|kitchen|menu/i, { ignore: '.pos-menu-button' })).not.toBeInTheDocument();
   });
 
   it('Staff: no captain and no kitchen role', async () => {
