@@ -5,6 +5,8 @@ import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
+import RetailBillPhoto from './RetailBillPhoto';
+import { joinLine, photoHead, photoLine } from './billPhoto';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { withBatches } from './retailBatches';
 
@@ -242,6 +244,7 @@ export default function RetailPurchasesPage() {
             </div>
           </div>
         </div>
+        <RetailBillPhoto onBill={(bill) => setForm((f) => photoHead(f, bill))} onLine={(product, read) => setLines((all) => joinLine(all, photoLine(lineFor(product), read)))} />
         <form className="d-flex flex-wrap align-items-end gap-2 mb-2" onSubmit={onScan}>
           <div>
             <label htmlFor="retail-purchase-scan" className="form-label">{t('retail.purchases.scan')}</label>
