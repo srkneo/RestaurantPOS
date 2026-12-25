@@ -23,13 +23,17 @@ using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
 using POSSystem.Logging;
 
+// WIN2a: on a Windows shop PC the settings and logs are in the shop's data folder.
+var options = ShopHost.Options(args);
+
 // Setup NLog for Dependency injection
 var logger = NLog.LogManager.Setup().LoadConfigurationFromFile("nlog.config").GetCurrentClassLogger();
 logger.Info("Starting the AllInOne POS server...");
 
 try
 {
-    var builder = WebApplication.CreateBuilder(args);
+    var builder = WebApplication.CreateBuilder(options);
+    builder.AddShopHost(args);
 
     builder.Logging.ClearProviders();
     builder.Host.UseNLog();
@@ -148,6 +152,7 @@ try
     app.MapAboutEndpoints();
     app.MapAndroidAppEndpoints();
     app.MapWindowsAppEndpoints();
+    app.MapShopSetupEndpoints();
     app.MapClientErrorEndpoints();
     app.MapSecurityEventEndpoints();
     app.MapDiagnosticsEndpoints();
@@ -173,6 +178,7 @@ try
     {
         StatusCodeSelector = ex => ex is Microsoft.AspNetCore.Http.BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError
     });
+    app.UseShopScreens();
     app.UsePosAuth();
     app.UseRequestUserInLogs();
     app.UseMenuSyncGuard();

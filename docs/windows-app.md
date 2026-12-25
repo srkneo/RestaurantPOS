@@ -52,6 +52,14 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - The installers are not signed with a certificate yet (it costs money every year; decide after the first paying customers), so Windows shows **Windows protected your PC** at the first start.
 - To give a shop an older version: run its installer from the GitHub release page.
 
+## Shop PC: the server on Windows (WIN2a)
+
+- The same server program runs as a Windows service with `--shop <data folder>` (`Modules/Platform/ShopHost.cs`). Settings are in `<data folder>\shop.json` (the same keys as in Docker, for example `ConnectionStrings:DefaultConnection`), logs in `<data folder>\logs`.
+- It sends the screens itself from `Shop:WebRoot`, with the same rules as `nginx.conf` (a test compares the page policy). Without `--shop` nothing changes for the cloud and the Docker shop PC.
+- First start: `/setup` asks for the business name, the type, the owner's name, email and password. It answers only on that PC and only while there is no owner (`Shop:Setup`, `Modules/Platform/ShopSetup.cs`). `Shop:Edition` decides the types: `grocery` or everything else.
+- Licence: a Windows shop PC asks for a lease for the whole paid time (`Offline` in the renewal), so it needs the internet once, to enter the licence key, and again when the licence is renewed. The Docker shop PC keeps its 7 days.
+- Try it on Linux or Windows: `dotnet RestaurantPOS.dll --shop /tmp/shop` with a `shop.json` in that folder.
+
 ## GitHub
 
 `.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. It also builds the installers and tries them. The start step and the installer step only warn until they have been seen green once; then remove `continue-on-error` from them.
@@ -61,3 +69,4 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - WIN1a: the app, two editions, tests.
 - WIN1b: printing without a print window, for grocery bills too.
 - WIN1c: the two installers, updates, downloads on the About page, user guide page.
+- WIN2a: the server without Docker and nginx, first-start page, licence for the paid time.
