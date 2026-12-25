@@ -15,7 +15,8 @@ using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
-    public record RenewRequest(string Key, string DeviceId, string Version);
+    // Offline (WIN2a): a Windows shop PC works for the whole paid time without internet, so it asks for a lease that long.
+    public record RenewRequest(string Key, string DeviceId, string Version, bool Offline = false);
     // Support carries the support details from the cloud, so a shop PC shows the same footer and About page.
     // Updates carries support's update setting for this shop (auto, paused or pinned).
     // OwnerReset carries the hash of a password reset code support made for this shop's owner.
@@ -178,7 +179,7 @@ namespace POSSystem.Platform
         {
             var deviceId = await InRecord((_, record, _) => Task.FromResult(record.DeviceId), ct);
             // No lock while waiting for the network, so the screens never wait for the licence server.
-            var (response, error) = await _cloud.Renew(new RenewRequest(key, deviceId, AppVersion), ct);
+            var (response, error) = await _cloud.Renew(new RenewRequest(key, deviceId, AppVersion, !string.IsNullOrWhiteSpace(_config["Shop:Edition"])), ct);
 
             await InRecord(async (db, record, now) =>
             {

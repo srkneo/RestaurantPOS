@@ -15,7 +15,7 @@ namespace POSSystem.Platform
             var method = context.Request.Method;
             var reading = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
             var path = context.Request.Path;
-            var open = path.StartsWithSegments("/api/licence") || path.StartsWithSegments("/api/auth") || path.StartsWithSegments("/orderHub");
+            var open = path.StartsWithSegments("/api/licence") || path.StartsWithSegments("/api/auth") || path.StartsWithSegments("/api/setup") || path.StartsWithSegments("/orderHub");
 
             if (!reading && !open && licence.Required)
             {

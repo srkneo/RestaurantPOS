@@ -181,7 +181,7 @@ namespace POSSystem.Platform
                 if (tenant != null) capabilities = PlanCapabilities.Effective(tenant, _config).ToArray();
             }
 
-            var lease = now.AddDays(LeaseDays);
+            var lease = request.Offline ? licence.PaidUntil : now.AddDays(LeaseDays);
             // The support secret is made from the private key, the licence and this PC, so the platform can show the same day code later.
             var payload = new LicencePayload(licence.Id.ToString(), licence.Customer, licence.Plan, now, lease < licence.PaidUntil ? lease : licence.PaidUntil, licence.PaidUntil,
                 SupportDayCode.SecretFor(privateKeyText, licence.Id, deviceId), capabilities);

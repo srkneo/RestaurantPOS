@@ -87,10 +87,17 @@ const Login = () => {
     let alive = true;
     fetch('/api/signup/plans')
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (alive) setSignupOpen(data?.signupOpen === true); })
+      .then((data) => {
+        if (!alive) return null;
+        setSignupOpen(data?.signupOpen === true);
+        // WIN2a: a new Windows shop PC has no owner yet; its first page is the set-up page.
+        return data?.signupOpen === false ? fetch('/api/setup') : null;
+      })
+      .then((res) => (res?.ok ? res.json() : null))
+      .then((setup) => { if (alive && setup?.needed === true) navigate('/setup', { replace: true }); })
       .catch(() => {});
     return () => { alive = false; };
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     if (!lock) return undefined;
