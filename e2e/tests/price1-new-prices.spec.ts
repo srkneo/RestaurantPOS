@@ -13,6 +13,16 @@ test('PRICE1 the pricing page shows the new shop price and the full restaurant p
   await expect(page.getByText('or ₹5,000 a year')).toBeVisible();
 });
 
+// PRICE2 (owner, 24 Dec 2026): the shop PC version by the year, with the setup once.
+test('PRICE2 the pricing page shows what the shop PC costs', async ({ page }) => {
+  await page.goto('/pricing');
+  const card = page.getByTestId('price-shop-pc');
+  await expect(card).toContainText('₹3,000 a year');
+  await expect(card).toContainText('₹5,000 a year');
+  await expect(card).toContainText('Setup at your shop, once: ₹1,500');
+  await expect(card).toContainText('not from home');
+});
+
 test('PRICE1 negative: the old shop price is gone from the pricing page', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('link', { name: 'See prices and features' }).click();

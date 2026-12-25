@@ -54,6 +54,19 @@ namespace RestaurantPOS.Tests
             Assert.Equal(3000m, SubscriptionPricing.Price(set, "shop", "yearly"));
         }
 
+        // PRICE2 (owner, 24 Dec 2026): the shop PC version: the yearly price of the tier plus Rs 1,500 for the setup, once.
+        [Theory]
+        [InlineData(null, 1500)]
+        [InlineData("2000", 2000)]
+        [InlineData("0", 0)]
+        [InlineData("-5", 1500)]
+        [InlineData("free", 1500)]
+        public void Shop_pc_setup_costs_1500_unless_the_server_says_otherwise(string? setting, int expected)
+        {
+            var config = new ConfigurationBuilder().AddInMemoryCollection(new System.Collections.Generic.Dictionary<string, string?> { ["Pricing:ShopPc:Setup"] = setting }).Build();
+            Assert.Equal(expected, SubscriptionPricing.ShopPcSetup(config));
+        }
+
         [Fact]
         public void No_old_shop_price_text_is_left_in_code_screens_or_user_guide()
         {
