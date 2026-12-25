@@ -350,12 +350,16 @@ A shift is one cashier's time at the counter, from opening the drawer to countin
    The counter then shows "Your shift is open since ..." above the bill.
 2. During the shift, **Shifts** shows the **X report**: bills, sales, cash, UPI, khata, returns and the **Cash expected**
    in the drawer. Press **Print X report** to print it.
-3. At the end, press **Close shift** and type how many of each note and coin are in the drawer (₹500 down to ₹1; a ₹20 or
+3. Money put into the drawer or taken out (change from the bank, tea, money to the owner): press **Cash in or out**, choose
+   **Cash in** or **Cash out**, type the amount and the reason → **Save**. An expense paid from the **Till** on the Expenses page
+   comes out of your open shift by itself. Both show on the X and Z report.
+4. At the end, press **Close shift** and type how many of each note and coin are in the drawer (₹500 down to ₹1; a ₹20 or
    ₹10 note and coin go in the same box). The line under the boxes shows the cash counted, the cash expected and whether
    it **Matches**, is **Short** or has **Extra**. When it doesn't match, write a **Note for the manager**. Press
    **Close shift** and the **Z report** shows; press **Print Z report** to print it.
 
-Cash expected = opening cash + cash from bills (less change given) + khata paid in cash − cash given back on returns.
+Cash expected = opening cash + cash from bills (less change given) + khata paid in cash − cash given back on returns
++ cash in − cash out.
 UPI and khata amounts are shown but are not in the drawer.
 
 The owner or manager sees **All shifts at this shop (last 7 days)** with each shift's difference, can open any shift's

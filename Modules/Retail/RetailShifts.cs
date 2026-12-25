@@ -24,7 +24,13 @@ namespace POSSystem.Retail
     public record RetailShiftReportDto(int Id, string Kind, string UserName, DateTime OpenedAt, DateTime? ClosedAt, string? ClosedBy,
         decimal OpeningCash, int Bills, decimal Sales, decimal CashSales, decimal UpiSales, decimal KhataSales, decimal Discounts, decimal Saving,
         int Returns, decimal CashRefunds, decimal UpiRefunds, decimal KhataCashIn, decimal KhataUpiIn, decimal ExpectedCash,
-        decimal? CountedCash, decimal? Difference, List<RetailCashCountDto> Counts, string? Note);
+        decimal? CountedCash, decimal? Difference, List<RetailCashCountDto> Counts, string? Note)
+    {
+        // GCASH1: cash put into the drawer and taken out during the shift.
+        public decimal CashIn => Moves.Where(m => m.Kind == RetailCashMove.In).Sum(m => m.Amount);
+        public decimal CashOut => Moves.Where(m => m.Kind == RetailCashMove.Out).Sum(m => m.Amount);
+        public List<RetailCashMoveDto> Moves { get; init; } = new();
+    }
 
     public record RetailShiftCurrentDto(bool ShiftsRequired, RetailShiftReportDto? Shift);
 
@@ -32,7 +38,7 @@ namespace POSSystem.Retail
         decimal? ExpectedCash, decimal? CountedCash, decimal? Difference, string? Note);
 
     // P6-01a (Mahesh, 15 Dec 2026): cashier shifts at the grocery counter, one open shift per cashier per outlet.
-    // Expected cash = opening cash + cash kept from bills + cash taken for khata - cash given back on returns.
+    // Expected cash = opening cash + cash kept from bills + cash taken for khata - cash given back on returns + cash put in - cash taken out.
     public static class RetailShifts
     {
         public const decimal MaxOpeningCash = 100_000m;
@@ -109,12 +115,14 @@ namespace POSSystem.Retail
             var cashSales = sales.Sum(s => s.Cash - s.Change);
             var cashRefunds = returns.Where(r => r.Refund == RetailReturn.Cash).Sum(r => r.Amount);
             var khataCash = khata.Where(k => k.Mode == "cash").Sum(k => k.Amount);
-            var expected = shift.ExpectedCash ?? shift.OpeningCash + cashSales + khataCash - cashRefunds;
+            var moves = await RetailCashDrawer.OfShiftAsync(db, shift.Id);
+            var moved = moves.Sum(m => m.Kind == RetailCashMove.In ? m.Amount : -m.Amount);
+            var expected = shift.ExpectedCash ?? shift.OpeningCash + cashSales + khataCash - cashRefunds + moved;
             return new RetailShiftReportDto(shift.Id, shift.ClosedAt == null ? "X" : "Z", shift.UserName, shift.OpenedAt, shift.ClosedAt, shift.ClosedBy,
                 shift.OpeningCash, sales.Count, sales.Sum(s => s.Total), cashSales, sales.Sum(s => s.Upi), sales.Sum(s => s.Khata),
                 sales.Sum(s => s.Discount), sales.Sum(s => s.Saving), returns.Count, cashRefunds,
                 returns.Where(r => r.Refund == RetailReturn.Upi).Sum(r => r.Amount), khataCash, khata.Where(k => k.Mode == "upi").Sum(k => k.Amount),
-                expected, shift.CountedCash, shift.Difference, ReadCounts(shift.Counts), shift.CloseNote);
+                expected, shift.CountedCash, shift.Difference, ReadCounts(shift.Counts), shift.CloseNote) { Moves = moves };
         }
 
         // Closes the shift with the count; the message to show when the count can't be taken.
@@ -146,6 +154,7 @@ namespace POSSystem.Retail
 
         public static IEndpointRouteBuilder MapRetailShiftEndpoints(this IEndpointRouteBuilder app)
         {
+            RetailCashDrawer.MapRetailCashEndpoints(app);
             var group = app.MapGroup("/api/retail/shifts").WithTags("Retail").RequireCapability(Capabilities.Retail);
 
             group.MapGet("/current", async (AppDbContext db, ClaimsPrincipal user) =>

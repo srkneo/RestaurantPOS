@@ -14,7 +14,8 @@ namespace POSSystem.Billing
 {
     public enum ExpensePaidFrom { Till, Other }
 
-    // Money the restaurant spends (milk, vegetables, gas, rent...). Paid from the till = a cash-out line in the open shift.
+    // Money the restaurant spends (milk, vegetables, gas, rent...). Paid from the till = a cash-out line in the open shift
+    // (GCASH1: of the food till, or of the signed-in person's own shift at the grocery counter).
     public class Expense : TenantEntity
     {
         public int Id { get; set; }
@@ -38,11 +39,13 @@ namespace POSSystem.Billing
         public const decimal MaxExpense = 1_000_000m;
         private readonly AppDbContext _db;
         private readonly BillService _bills;
+        private readonly ICounterCash _counter;
 
-        public ExpenseService(AppDbContext db, BillService bills)
+        public ExpenseService(AppDbContext db, BillService bills, ICounterCash counter)
         {
             _db = db;
             _bills = bills;
+            _counter = counter;
         }
 
         public async Task<Expense> Add(ExpenseRequest request)
@@ -56,12 +59,14 @@ namespace POSSystem.Billing
             var note = request.Note?.Trim();
             if (note is { Length: > 100 }) throw new ArgumentException("The note can be at most 100 characters.");
 
+            var reason = string.IsNullOrEmpty(note) ? $"Expense: {category}" : $"Expense: {category} - {note}";
             CashShift? shift = null;
             if (paidFrom == ExpensePaidFrom.Till)
             {
                 shift = await _db.CashShifts.Include(s => s.Movements)
-                    .FirstOrDefaultAsync(s => s.OutletId == _db.CurrentOutletId && s.ClosedAt == null)
-                    ?? throw new ArgumentException("Open a till shift first, or choose paid from elsewhere.");
+                    .FirstOrDefaultAsync(s => s.OutletId == _db.CurrentOutletId && s.ClosedAt == null);
+                if (shift == null && !await _counter.NoteAsync(false, amount, reason))
+                    throw new ArgumentException("Open a till shift first, or choose paid from elsewhere.");
             }
 
             var expense = new Expense
@@ -77,7 +82,6 @@ namespace POSSystem.Billing
             _db.Expenses.Add(expense);
             if (shift != null)
             {
-                var reason = string.IsNullOrEmpty(expense.Note) ? $"Expense: {category}" : $"Expense: {category} - {expense.Note}";
                 shift.Movements.Add(new CashMovement
                 {
                     TenantId = _db.CurrentTenantId,
