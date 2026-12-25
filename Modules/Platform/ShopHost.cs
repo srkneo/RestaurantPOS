@@ -54,6 +54,7 @@ namespace POSSystem.Platform
             builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, BuildFile), optional: true, reloadOnChange: false);
             builder.Configuration.AddJsonFile(Path.Combine(home, SettingsFile), optional: false, reloadOnChange: false);
             builder.Services.AddHostedService<ShopBackupWorker>();
+            builder.Services.AddHostedService<ShopAnswer>();
             builder.Host.UseWindowsService(o => o.ServiceName = "AllInOnePOS");
         }
 

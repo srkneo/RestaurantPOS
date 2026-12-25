@@ -140,7 +140,7 @@ internal sealed class MainForm : Form
         if (e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
         if (e.HttpStatusCode is > 0 and < 500 || (e.HttpStatusCode == 0 && e.WebErrorStatus == CoreWebView2WebErrorStatus.Unknown)) return;
         _offline = true;
-        _web.CoreWebView2.NavigateToString(OfflinePage.Html(Language, Server));
+        _web.CoreWebView2.NavigateToString(OfflinePage.Html(Language, Server, _edition.Shop));
         _retry.Start();
     }
 
@@ -292,8 +292,8 @@ internal sealed class MainForm : Form
             languages.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => Keep(_settings with { Language = key })) { Checked = Language == key });
         items.Add(languages);
         Add("startWithWindows", ToggleAutoStart, _settings.StartWithWindows);
-        Add("server", ChangeServer);
-        if (!_edition.Shop) Add("update", () => _ = LookForUpdate(true));
+        if (!_edition.Shop) Add("server", ChangeServer);
+        Add("update", () => _ = LookForUpdate(true));
         Add("about", () => MessageBox.Show(this, $"{_edition.Name} {Program.Version}\n{Server}\n\nVyom Solutions", T("about")));
         items.Add(new ToolStripSeparator());
         Add("exit", Close);
@@ -306,10 +306,9 @@ internal sealed class MainForm : Form
     }
 
     // asked: from the menu, so the user also hears that there is nothing new. At the start a version is offered only once;
-    // after No it stays in the menu. A shop PC with its own server is updated together with that server (WIN2).
+    // after No it stays in the menu. On a shop PC the same installer updates the server too.
     private async Task LookForUpdate(bool asked)
     {
-        if (_edition.Shop) return;
         var offer = await _updater.Look(Server);
         if (IsDisposed) return;
         if (offer is null || (!asked && offer.Version == _settings.SkippedVersion))
@@ -317,7 +316,7 @@ internal sealed class MainForm : Form
             if (asked) MessageBox.Show(this, T("update.none"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (MessageBox.Show(this, T("update.ready", offer.Version), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        if (MessageBox.Show(this, T(_edition.Shop ? "update.shop" : "update.ready", offer.Version), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
         {
             Keep(_settings with { SkippedVersion = offer.Version });
             return;

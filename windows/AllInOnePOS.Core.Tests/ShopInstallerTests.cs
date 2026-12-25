@@ -108,6 +108,7 @@ public sealed class ShopInstallerTests : IDisposable
         Assert.Equal("true", (string)json["Licence"]!["Required"]!);
         var settings = ShopSettings.Read(text)!;
         Assert.Equal(("http://localhost:8080", 5434), (settings.Address, settings.DatabasePort));
+        Assert.Equal("http://localhost:8080", File.ReadAllText(Path.Combine(_folders.App, Edition.AddressFile)));
         Assert.NotEqual(settings.DatabasePassword, ShopSettings.Create("grocery", _ => true).DatabasePassword);
         Assert.True(settings.SupportPassword.Length > 40);
         // A repair or an update keeps them all, also when the ports are taken by the POS itself.
@@ -206,10 +207,22 @@ public sealed class ShopInstallerTests : IDisposable
     }
 
     [Fact]
+    public void Removing_the_refused_other_edition_leaves_the_shop_alone()
+    {
+        Installer.Install("grocery", "3.2.2");
+        Installer.Stop("restaurant");
+        Installer.Uninstall("restaurant", true);
+        Assert.Equal(2, _pc.Running.Count);
+        Assert.True(File.Exists(Path.Combine(_folders.Data, "PG_VERSION")));
+        Installer.Stop("grocery");
+        Assert.Empty(_pc.Running);
+    }
+
+    [Fact]
     public void Removing_the_pos_keeps_the_bills_unless_asked()
     {
         Installer.Install("grocery", "3.2.2");
-        Installer.Uninstall(false);
+        Installer.Uninstall("grocery", false);
         Assert.Empty(_pc.Services);
         Assert.Empty(_pc.Running);
         Assert.True(File.Exists(Path.Combine(_folders.Data, "PG_VERSION")));
@@ -217,7 +230,7 @@ public sealed class ShopInstallerTests : IDisposable
         _pc.Did.Clear();
         Assert.Equal(ShopResult.Installed, Installer.Install("grocery", "3.2.2"));
         Assert.DoesNotContain(_pc.Did, d => d.StartsWith("initdb"));
-        Installer.Uninstall(true);
+        Installer.Uninstall("grocery", true);
         Assert.False(Directory.Exists(_folders.Home));
     }
 }

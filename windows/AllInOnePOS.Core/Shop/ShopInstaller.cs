@@ -49,6 +49,8 @@ public sealed class ShopInstaller(IShopPc pc, ShopFolders folders)
         {
             Switch(settings, version, first: before is null);
             File.WriteAllText(folders.CurrentFile, version);
+            // For the app on this PC; the settings themselves are only for administrators and the services.
+            File.WriteAllText(Path.Combine(folders.App, Edition.AddressFile), settings.Address);
             CleanUp(version, before);
             return ShopResult.Installed;
         }
@@ -116,6 +118,7 @@ public sealed class ShopInstaller(IShopPc pc, ShopFolders folders)
         // The tills and kitchen screens of the shop; never the internet.
         pc.Run("netsh", ["advfirewall", "firewall", "delete", "rule", $"name={FirewallRule}"]);
         Must("netsh", ["advfirewall", "firewall", "add", "rule", $"name={FirewallRule}", "dir=in", "action=allow", "protocol=TCP", $"localport={settings.Port}", "remoteip=localsubnet", "profile=any"], "open the firewall for the shop network");
+        pc.Run("netsh", ["advfirewall", "firewall", "add", "rule", $"name={FirewallRule}", "dir=in", "action=allow", "protocol=UDP", $"localport={ShopSearch.Port}", "remoteip=localsubnet", "profile=any"]);
         pc.StartService(PosService);
         if (!pc.WaitForPos(settings.Address, StartTime)) throw new ShopException($"The POS (version {version}) did not start.");
     }
@@ -248,8 +251,21 @@ public sealed class ShopInstaller(IShopPc pc, ShopFolders folders)
         return kept;
     }
 
-    public void Uninstall(bool deleteData)
+    // Before a repair replaces the files of the running version. Install starts them again.
+    public void Stop(string edition)
     {
+        if (IsOfOther(edition)) return;
+        pc.StopService(PosService);
+        pc.StopService(DatabaseService);
+    }
+
+    // The installer of the other edition was refused on this PC; repairing or removing it must not touch the shop that is here.
+    private bool IsOfOther(string edition) =>
+        File.Exists(folders.Settings) && ShopSettings.Read(File.ReadAllText(folders.Settings)) is { } settings && settings.Edition != edition;
+
+    public void Uninstall(string edition, bool deleteData)
+    {
+        if (IsOfOther(edition)) return;
         foreach (var name in new[] { PosService, DatabaseService })
         {
             if (!pc.HasService(name)) continue;

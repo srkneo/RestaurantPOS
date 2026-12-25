@@ -9,8 +9,9 @@ function Run([string]$File, [string]$Arguments) {
 }
 
 $list = Get-Content (Join-Path $Folder 'windows.json') -Raw | ConvertFrom-Json
-if ($list.installers.Count -lt 2) { throw 'There must be an installer for each edition' }
-foreach ($installer in $list.installers) {
+$apps = @($list.installers | Where-Object { -not $_.shop })
+if ($apps.Count -lt 2) { throw 'There must be an installer for each edition' }
+foreach ($installer in $apps) {
   $file = (Resolve-Path (Join-Path $Folder $installer.file)).Path
   if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $installer.sha256 -or (Get-Item $file).Length -ne $installer.size) { throw "windows.json does not match $($installer.file)" }
   $name = "AllInOnePOS.$($installer.edition.Substring(0, 1).ToUpper())$($installer.edition.Substring(1))"

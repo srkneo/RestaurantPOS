@@ -12,7 +12,7 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
-        var edition = Edition.Parse(ReadEdition());
+        var edition = Edition.Parse(ReadText(Edition.File)).At(ReadText(Path.Combine("..", "..", Edition.AddressFile)));
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), edition.Folder);
 
         // One window for each edition: a second click on the shortcut brings the first one to the front.
@@ -36,9 +36,9 @@ internal static class Program
         Application.Run(window);
     }
 
-    private static string? ReadEdition()
+    private static string? ReadText(string name)
     {
-        var file = Path.Combine(AppContext.BaseDirectory, Edition.File);
+        var file = Path.Combine(AppContext.BaseDirectory, name);
         return File.Exists(file) ? File.ReadAllText(file) : null;
     }
 

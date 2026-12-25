@@ -65,3 +65,46 @@ public class UpdateTests
         }
     }
 }
+
+public class ShopPcAppTests
+{
+    [Theory]
+    [InlineData("http://localhost:8080", "http://localhost:8080")]
+    [InlineData("http://localhost\r\n", "http://localhost")]
+    [InlineData(null, "http://localhost")]
+    [InlineData("http://evil.test", "http://localhost")]
+    public void The_app_on_a_shop_pc_opens_its_own_server_only(string? address, string expected)
+    {
+        var edition = Edition.Of("grocery", true).At(address);
+        Assert.Equal(expected, edition.Server);
+        Assert.Equal(expected, new AppSettings { Server = "https://vyompos.in" }.ServerFor(edition));
+        Assert.Equal(Edition.Cloud, Edition.Of("grocery").At(address).Server);
+        Assert.Contains("runs on this PC", OfflinePage.Html("en", expected, true));
+    }
+
+    [Fact]
+    public void A_shop_pc_is_offered_its_own_installer()
+    {
+        var name = "AllInOnePOS-Grocery-ShopPC-Setup-3.6.0.exe";
+        var json = $$"""{"version":"3.6.0","installers":[{"edition":"grocery","shop":false,"url":"/app/windows/AllInOnePOS-Grocery-Setup-3.6.0.exe","sha256":"{{new string('b', 64)}}","size":5},{"edition":"grocery","shop":true,"url":"/app/windows/{{name}}","sha256":"{{new string('a', 64)}}","size":9}]}""";
+        Assert.Equal(name, UpdateOffer.Read(json, Edition.Of("grocery", true), "3.2.2", Edition.Cloud)!.FileName);
+    }
+
+    [Theory]
+    [InlineData("{\"pos\":\"AllInOnePOS\",\"name\":\" Shree Kirana \",\"port\":80}", "http://192.168.1.20")]
+    [InlineData("{\"pos\":\"AllInOnePOS\",\"name\":\"Shree Kirana\",\"port\":8080}", "http://192.168.1.20:8080")]
+    [InlineData("{\"pos\":\"Other\",\"name\":\"x\",\"port\":80}", null)]
+    [InlineData("{\"pos\":\"AllInOnePOS\",\"name\":\"x\",\"port\":0}", null)]
+    [InlineData("AllInOnePOS?", null)]
+    [InlineData("", null)]
+    public void The_answer_of_a_shop_pc_is_read(string answer, string? address)
+    {
+        var shop = ShopSearch.Read(Encoding.UTF8.GetBytes(answer), System.Net.IPAddress.Parse("192.168.1.20"));
+        Assert.Equal(address, shop?.Address);
+        if (shop is not null) Assert.Equal("Shree Kirana", shop.Name);
+    }
+
+    [Fact]
+    public async Task No_shop_pc_on_the_network_is_no_answer() =>
+        Assert.Null(await ShopSearch.Find(TimeSpan.FromMilliseconds(200), System.Net.IPAddress.Loopback));
+}

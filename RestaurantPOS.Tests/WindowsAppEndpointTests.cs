@@ -164,6 +164,26 @@ namespace RestaurantPOS.Tests
             Assert.Contains("PrivilegesRequired=lowest", iss);
             var ids = Regex.Matches(iss, "#define AppGuid \"([0-9A-F-]{36})\"").Select(m => m.Groups[1].Value).ToList();
             Assert.Equal(2, ids.Distinct().Count());
+
+            // WIN2c: the shop PC installers have their own ids, install for the whole PC and never delete the bills unasked.
+            var shop = Read("windows/installer/shop.iss");
+            Assert.Contains("PrivilegesRequired=admin", shop);
+            var shopIds = Regex.Matches(shop, "#define AppGuid \"([0-9A-F-]{36})\"").Select(m => m.Groups[1].Value).ToList();
+            Assert.Equal(4, ids.Concat(shopIds).Distinct().Count());
+            Assert.DoesNotContain("commonappdata}\\AllInOnePOS\"", shop);
+            Assert.Equal(1, Regex.Count(shop, "' --delete-data'"));
+        }
+
+        [Fact]
+        public void WIN2c_The_Shop_Pc_Answers_Only_Its_Own_Question()
+        {
+            var search = Read("windows/AllInOnePOS.Core/ShopSearch.cs");
+            Assert.Contains($"Port = {ShopAnswer.Port};", search);
+            Assert.Contains($"Question = \"{ShopAnswer.Question}\";", search);
+            var reply = JsonDocument.Parse(ShopAnswer.Reply("AllInOnePOS?"u8.ToArray(), "Shree Kirana", 80)!).RootElement;
+            Assert.Equal(("AllInOnePOS", "Shree Kirana", 80), (reply.GetProperty("pos").GetString(), reply.GetProperty("name").GetString(), reply.GetProperty("port").GetInt32()));
+            Assert.Null(ShopAnswer.Reply("AllInOnePOS"u8.ToArray(), "x", 80));
+            Assert.Null(ShopAnswer.Reply([], "x", 80));
         }
     }
 }

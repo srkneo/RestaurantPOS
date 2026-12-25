@@ -2562,6 +2562,7 @@
   "about.windowsApp": "Windows app",
   "about.windowsHint": "For a Windows 10 or 11 PC: prints without a print window and opens with the PC.",
   "about.windowsGuide": "How to install it",
+  "about.shopPcHint": "For a shop without good internet: the POS and all bills on one PC in the shop. Billing works without internet; tills use it over the Wi-Fi.",
   "about.copyFailed": "Could not copy. Select the details and copy them by hand.",
   "about.noContact": "Support contact details are not set up yet.",
   "about.openSource": "Open-source software",

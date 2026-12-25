@@ -7,7 +7,7 @@ import { loadWindowsApp, versionText } from './about';
 const NAMES = { restaurant: 'AllInOne POS Restaurant', grocery: 'AllInOne POS Grocery' };
 
 // WIN1c: the Windows app downloads on the About page, the one made for this kind of business first. Nothing shows when
-// the server has no installers.
+// the server has no installers. WIN2c: the shop PC installers (server and bills on the PC, no internet) below them.
 export default function WindowsAppLinks() {
   const t = useT();
   const features = useCapabilities();
@@ -21,19 +21,28 @@ export default function WindowsAppLinks() {
 
   if (!app) return null;
   const mine = isGroceryOnly(features) ? 'grocery' : 'restaurant';
-  const cloud = app.installers.filter((i) => !i.shop).sort((a, b) => Number(b.edition === mine) - Number(a.edition === mine));
-  if (cloud.length === 0) return null;
+  const of = (shop) => app.installers.filter((i) => i.shop === shop).sort((a, b) => Number(b.edition === mine) - Number(a.edition === mine));
+  const links = (list) => (
+    <div className="d-flex flex-wrap gap-2">
+      {list.map((i) => (
+        <a key={i.edition} className={`btn px-4 ${i.edition === mine && !i.shop ? 'btn-success' : 'btn-outline-secondary'}`} href={i.url} download>
+          {NAMES[i.edition]}{i.shop && ' Shop PC'} ({Math.max(1, Math.round(i.size / 1048576))} MB)
+        </a>
+      ))}
+    </div>
+  );
+  const shopPc = of(true);
   return (
     <div className="mt-3" data-testid="windows-app-links">
       <h3 className="h6 mb-1">{t('about.windowsApp')} <span className="text-body-secondary fw-normal">{versionText(app.version)}</span></h3>
       <p className="text-body-secondary mb-2">{t('about.windowsHint')} <a href="/api/public/guide/16-windows-app">{t('about.windowsGuide')}</a></p>
-      <div className="d-flex flex-wrap gap-2">
-        {cloud.map((i) => (
-          <a key={i.edition} className={`btn px-4 ${i.edition === mine ? 'btn-success' : 'btn-outline-secondary'}`} href={i.url} download>
-            {NAMES[i.edition]} ({Math.max(1, Math.round(i.size / 1048576))} MB)
-          </a>
-        ))}
-      </div>
+      {links(of(false))}
+      {shopPc.length > 0 && (
+        <>
+          <p className="text-body-secondary mt-3 mb-2">{t('about.shopPcHint')} <a href="/api/public/guide/17-windows-shop-pc">{t('about.windowsGuide')}</a></p>
+          {links(shopPc)}
+        </>
+      )}
     </div>
   );
 }
