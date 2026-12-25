@@ -21,14 +21,16 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notm
 
 $installers = foreach ($edition in 'restaurant', 'grocery') {
   $files = Join-Path $work $edition
-  dotnet publish "$windows/AllInOnePOS.Windows" -c Release --self-contained -p:PosEdition=$edition -p:Version=$Version -p:DebugType=none -o $files
+  # Out-Host: what these programs print must not end up in $installers, and so in windows.json (v3.2.1 failed on that).
+  dotnet publish "$windows/AllInOnePOS.Windows" -c Release --self-contained -p:PosEdition=$edition -p:Version=$Version -p:DebugType=none -o $files | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "The $edition app does not build" }
   $name = "AllInOnePOS-$($edition.Substring(0, 1).ToUpper())$($edition.Substring(1))-Setup-$Version"
   $icon = "$windows/AllInOnePOS.Windows/obj/edition/$($edition)false/pos.ico"
-  & $iscc /Qp "/DEdition=$edition" "/DAppVersion=$Version" "/DFiles=$files" "/DIcon=$icon" "/DWebView2=$webView2" "/DSetupName=$name" "/O$Out" "$PSScriptRoot/pos.iss"
+  & $iscc /Qp "/DEdition=$edition" "/DAppVersion=$Version" "/DFiles=$files" "/DIcon=$icon" "/DWebView2=$webView2" "/DSetupName=$name" "/O$Out" "$PSScriptRoot/pos.iss" | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "The $edition installer does not build" }
   $file = Get-Item (Join-Path $Out "$name.exe")
   [ordered]@{ edition = $edition; shop = $false; file = $file.Name; sha256 = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant(); size = $file.Length }
 }
+if (@($installers).Count -ne 2) { throw "windows.json must name 2 installers, not $(@($installers).Count)" }
 [ordered]@{ version = $Version; installers = @($installers) } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $Out 'windows.json') -Encoding utf8
 Get-ChildItem $Out | Format-Table Name, Length
