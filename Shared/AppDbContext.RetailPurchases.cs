@@ -15,7 +15,8 @@ namespace POSSystem.Data
             {
                 b.ToTable("RetailPurchases", "retail");
                 b.Property(x => x.Total).HasPrecision(14, 2);
-                b.HasIndex(x => new { x.TenantId, x.SupplierKey, x.BillNo }).IsUnique();
+                // A cancelled bill (SUPFIX1) can be typed again with the same number.
+                b.HasIndex(x => new { x.TenantId, x.SupplierKey, x.BillNo }).IsUnique().HasFilter("\"CancelledAt\" IS NULL");
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.BillDate });
                 b.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.RetailPurchaseId).OnDelete(DeleteBehavior.Cascade);
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);

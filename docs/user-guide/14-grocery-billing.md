@@ -256,6 +256,10 @@ The stock comes in, and each product takes the new cost price and MRP. If the ne
 the selling price comes down to the MRP. The same bill number from the same supplier can't be saved twice; press
 **Open** in the list to see a bill you saved.
 
+**A bill typed wrong?** Press **Open** on it → **This bill is wrong** → write what is wrong → **Cancel it and type it again**. Its goods leave the
+stock again, the cost price goes back to the bill before, and the same bill opens filled in: correct it → **Save bill**. The wrong bill
+stays in the list as Cancelled. A bill received on a purchase order can't be cancelled here: put the stock right with a stock count.
+
 ## Purchase orders
 
 Order goods before they come. Open **Menu & stock > Purchase orders** (owner or manager) and press **New order**.

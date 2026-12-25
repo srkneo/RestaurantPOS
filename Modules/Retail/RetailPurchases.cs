@@ -18,13 +18,18 @@ namespace POSSystem.Retail
     public record RetailPurchaseRequest(string? Supplier, string? BillNo, DateTime? BillDate, string? Note, List<RetailPurchaseLineRequest>? Lines);
 
     public record RetailPurchaseRowDto(int Id, string Supplier, string BillNo, DateTime BillDate, int LineCount, decimal Total,
-        DateTime CreatedAt, string? CreatedBy);
+        DateTime CreatedAt, string? CreatedBy, bool Cancelled = false);
 
     public record RetailPurchaseLineDto(int ProductId, string Name, string Unit, decimal Quantity, decimal CostPrice, decimal? Mrp, decimal LineTotal,
         string? BatchNo = null, DateOnly? ExpiryDate = null);
 
     public record RetailPurchaseDto(int Id, string Supplier, string BillNo, DateTime BillDate, string? Note, decimal Total,
-        DateTime CreatedAt, string? CreatedBy, List<RetailPurchaseLineDto> Lines, int? OrderId = null);
+        DateTime CreatedAt, string? CreatedBy, List<RetailPurchaseLineDto> Lines, int? OrderId = null)
+    {
+        // SUPFIX1: why and by whom the bill was cancelled; empty for a bill that counts.
+        public string? CancelReason { get; init; }
+        public string? CancelledBy { get; init; }
+    }
 
     // RTL07b: purchase entry for a grocery outlet. Owners and managers type a supplier's bill; each line adds stock,
     // sets the product's cost price and, when given, its MRP (the selling price never stays above the MRP).
@@ -49,7 +54,7 @@ namespace POSSystem.Retail
             return null;
         }
 
-        private static async Task<RetailPurchaseDto?> Detail(AppDbContext db, int id)
+        public static async Task<RetailPurchaseDto?> Detail(AppDbContext db, int id)
         {
             var outlet = db.CurrentOutletId;
             var purchase = await db.RetailPurchases.AsNoTracking().Include(p => p.Lines)
@@ -64,7 +69,7 @@ namespace POSSystem.Retail
                     l.BatchNo, l.ExpiryDate);
             }).ToList();
             return new RetailPurchaseDto(purchase.Id, purchase.Supplier, purchase.BillNo, purchase.BillDate, purchase.Note, purchase.Total,
-                purchase.CreatedAt, purchase.CreatedBy, lines, purchase.RetailPurchaseOrderId);
+                purchase.CreatedAt, purchase.CreatedBy, lines, purchase.RetailPurchaseOrderId) { CancelReason = purchase.CancelReason, CancelledBy = purchase.CancelledBy };
         }
 
         private const string Duplicate = "This supplier's bill is already entered. Open it from the purchase list.";
@@ -112,7 +117,7 @@ namespace POSSystem.Retail
             // GAP03a: the bill number matches in any capitals (st/1001 is ST/1001), and a bill entered at another outlet says so,
             // because this outlet's purchase list doesn't show it.
             var upper = billNo.ToUpperInvariant();
-            var enteredAt = await db.RetailPurchases.Where(p => p.SupplierKey == key && p.BillNo.ToUpper() == upper)
+            var enteredAt = await db.RetailPurchases.Where(p => p.SupplierKey == key && p.BillNo.ToUpper() == upper && p.CancelledAt == null)
                 .Select(p => (int?)p.OutletId).FirstOrDefaultAsync();
             if (enteredAt is { } at)
                 return (null, Results.Conflict(new { message = at == db.CurrentOutletId ? Duplicate : "This supplier's bill is already entered at another shop of this business." }));
@@ -154,7 +159,7 @@ namespace POSSystem.Retail
             catch (DbUpdateException)
             {
                 // Two people saved the same bill at once; the unique index keeps one.
-                if (await db.RetailPurchases.AsNoTracking().AnyAsync(p => p.SupplierKey == purchase.SupplierKey && p.BillNo == purchase.BillNo))
+                if (await db.RetailPurchases.AsNoTracking().AnyAsync(p => p.SupplierKey == purchase.SupplierKey && p.BillNo == purchase.BillNo && p.CancelledAt == null))
                     return Results.Conflict(new { message = Duplicate });
                 throw;
             }
@@ -163,6 +168,7 @@ namespace POSSystem.Retail
 
         public static IEndpointRouteBuilder MapRetailPurchaseEndpoints(this IEndpointRouteBuilder app)
         {
+            RetailPurchaseCancel.Map(app);
             var group = app.MapGroup("/api/retail/purchases").WithTags("Retail").RequireCapability(Capabilities.Retail)
                 .RequireAuthorization(p => p.RequireRole(Keepers));
 
@@ -178,7 +184,7 @@ namespace POSSystem.Retail
                     query = query.Where(p => p.SupplierKey.Contains(lower) || p.BillNo.ToLower().Contains(lower));
                 }
                 var rows = await query.OrderByDescending(p => p.BillDate).ThenByDescending(p => p.Id).Take(Shown)
-                    .Select(p => new RetailPurchaseRowDto(p.Id, p.Supplier, p.BillNo, p.BillDate, p.Lines.Count, p.Total, p.CreatedAt, p.CreatedBy))
+                    .Select(p => new RetailPurchaseRowDto(p.Id, p.Supplier, p.BillNo, p.BillDate, p.Lines.Count, p.Total, p.CreatedAt, p.CreatedBy, p.CancelledAt != null))
                     .ToListAsync();
                 return Results.Ok(rows);
             }).WithName("ListRetailPurchases").WithSummary("Supplier bills entered at this outlet, newest first");

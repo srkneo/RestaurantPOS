@@ -10,6 +10,7 @@ import RetailBillPhoto from './RetailBillPhoto';
 import { joinLine, photoHead, photoLine } from './billPhoto';
 import { formatQty, quantityOf } from './RetailStockPage';
 import { withBatches } from './retailBatches';
+import RetailPurchaseFix, { formOf, lineOf } from './RetailPurchaseFix';
 
 // RTL07d (Mahesh, 15 Dec 2026): the owner or manager types each supplier bill. Saving it brings the stock in and
 // updates each product's cost price and MRP. The same supplier bill can't be entered twice.
@@ -128,6 +129,15 @@ export default function RetailPurchasesPage() {
     setMessage('');
     setError('');
     setEntering(true);
+  };
+
+  // SUPFIX1: the wrong bill is cancelled; the same bill opens again, filled in, to be typed right.
+  const again = (bill) => {
+    setDetail(null);
+    load();
+    start();
+    setForm(formOf(bill));
+    setLines(bill.lines.map(lineOf));
   };
 
   const addProduct = (product) => {
@@ -346,9 +356,9 @@ export default function RetailPurchasesPage() {
                 <tr key={r.id} data-testid={`retail-purchase-${r.id}`}>
                   <td className="text-nowrap">{showDate(r.billDate)}</td>
                   <td>{r.supplier}</td>
-                  <td>{r.billNo}</td>
+                  <td className={r.cancelled ? 'text-decoration-line-through' : undefined}>{r.billNo}</td>
                   <td className="text-end">{r.lineCount}</td>
-                  <td className="text-end">{formatMoney(r.total)}</td>
+                  <td className="text-end">{r.cancelled ? <span className="badge text-bg-secondary">{t('retail.purchases.fix.cancelled')}</span> : formatMoney(r.total)}</td>
                   <td className="text-end">
                     <button type="button" className="btn btn-outline-secondary btn-sm px-3" aria-label={t('retail.purchases.openOf', { billNo: r.billNo, supplier: r.supplier })} onClick={() => openDetail(r)}>{t('retail.purchases.open')}</button>
                   </td>
@@ -401,6 +411,7 @@ export default function RetailPurchasesPage() {
               </table>
             </div>
             <strong>{t('retail.purchases.billTotal', { amount: formatMoney(detail.bill.total) })}</strong>
+            <RetailPurchaseFix bill={detail.bill} onCancelled={again} />
           </div>
         )}
       </FormDialog>
