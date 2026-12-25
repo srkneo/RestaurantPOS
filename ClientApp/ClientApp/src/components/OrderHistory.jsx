@@ -5,6 +5,7 @@ import { useToast } from '../ui/ToastContext';
 import FormDialog from '../ui/FormDialog';
 import BillDialog from './BillDialog';
 import SettleDialog from './SettleDialog';
+import FindBill from './FindBill';
 import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import RowMenu from '../ui/RowMenu';
@@ -59,6 +60,7 @@ const OrderHistory = () => {
   const [busy, setBusy] = useState(false);
   const [billOrderId, setBillOrderId] = useState(null);
   const [settleOrderId, setSettleOrderId] = useState(null);
+  const [finding, setFinding] = useState(false);
   const [moving, setMoving] = useState(null);
   const [moveTables, setMoveTables] = useState([]);
   const [moveTo, setMoveTo] = useState('');
@@ -325,6 +327,7 @@ const OrderHistory = () => {
             <label htmlFor="orders-date" className="form-label">{t('orders.date')}</label>
             <input id="orders-date" type="date" className="form-control" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
+          <button type="button" className="btn btn-outline-secondary px-3" onClick={() => setFinding(true)}>{t('findBill.title')}</button>
           <button type="button" className="btn btn-outline-secondary px-3" onClick={load}>{t('orders.refresh')}</button>
         </div>
       </div>
@@ -333,6 +336,7 @@ const OrderHistory = () => {
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
       {loadState === 'ready' && sorted.length === 0 && <StateMessage kind="empty" message={t('orders.empty')} />}
       {loadState === 'ready' && sorted.length > 0 && filtered.length === 0 && <StateMessage kind="empty" message={t('orders.noMatch')} />}
+      {loadState === 'ready' && sorted.length > 0 && filtered.length === 0 && <p className="pos-hint text-center">{t('findBill.hint')}</p>}
       {loadState === 'ready' && pager}
       {loadState === 'ready' && filtered.length > 0 && (
         <CardTable>
@@ -436,6 +440,7 @@ const OrderHistory = () => {
           </div>
         )}
       </FormDialog>
+      {finding && <FindBill onClose={() => setFinding(false)} onOpen={(id) => { setFinding(false); setBillOrderId(id); }} />}
       <BillDialog orderId={billOrderId} onClose={() => setBillOrderId(null)} onChanged={load} />
       <SettleDialog orderId={settleOrderId} onClose={() => setSettleOrderId(null)} onSettled={load} />
       <FormDialog open={!!moving} title={t('orders.moveTitle', { token: moving?.tokenNumber ?? '' })} submitLabel={t('orders.moveConfirm')}
