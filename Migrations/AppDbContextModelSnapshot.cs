@@ -4274,6 +4274,17 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CancelledBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4320,7 +4331,8 @@ namespace RestaurantPOS.Migrations
                     b.HasIndex("TenantId", "OutletId", "BillDate");
 
                     b.HasIndex("TenantId", "SupplierKey", "BillNo")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"CancelledAt\" IS NULL");
 
                     b.ToTable("RetailPurchases", "retail");
                 });

@@ -19,6 +19,10 @@ namespace POSSystem.Retail
         public decimal Total { get; set; }
         // P7-01a (Mahesh, 15 Dec 2026): the purchase order this bill delivered, when it was received against one.
         public int? RetailPurchaseOrderId { get; set; }
+        // SUPFIX1 (owner, 24 Dec 2026): a bill typed wrong is cancelled with a reason and typed again. It stays in the list, never removed.
+        public DateTime? CancelledAt { get; set; }
+        [MaxLength(100)] public string? CancelledBy { get; set; }
+        [MaxLength(80)] public string? CancelReason { get; set; }
         public List<RetailPurchaseLine> Lines { get; set; } = new();
     }
 
