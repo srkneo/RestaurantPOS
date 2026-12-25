@@ -47,3 +47,10 @@ jobs:
           foreach ($edition in 'restaurant', 'grocery') {
             windows/tests/start-app.ps1 -App "out/$edition/AllInOnePOS.exe" -Edition $edition
           }
+      # WIN1c: the same script as the release, so a broken installer shows here and not on release day.
+      - name: Build the installers, then install, update and remove each one
+        continue-on-error: true
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+          windows/installer/build.ps1 -Version 0.0.1 -Out out/installers
+          windows/tests/try-installers.ps1 -Folder out/installers

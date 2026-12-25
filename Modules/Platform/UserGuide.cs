@@ -41,6 +41,7 @@ namespace POSSystem.Platform
             new GuidePage("15-accounts.md", new[] { "accounts" }),
             new GuidePage("19-pharmacy.md", new[] { "pharmacy" }),
             new GuidePage("23-online-ordering.md", new[] { "online-ordering" }),
+            new GuidePage("16-windows-app.md", Array.Empty<string>()),
             new GuidePage("10-shop-pc-edition-licence-updates-and-backups.md", Array.Empty<string>()),
             new GuidePage("12-common-questions-and-fixes.md", Array.Empty<string>()),
         };

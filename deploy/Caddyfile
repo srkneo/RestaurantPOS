@@ -21,6 +21,15 @@
 		file_server
 	}
 
+	# WIN1c: the Windows installers, copied to ./app/windows by the Windows release workflow; 404 until there are any.
+	@windowsApp path_regexp ^/app/windows/AllInOnePOS-[A-Za-z0-9.-]+\.exe$
+	handle @windowsApp {
+		root * /srv
+		header Content-Type application/octet-stream
+		header Cache-Control no-cache
+		file_server
+	}
+
 	# The API gets the visitor's real address (X-Forwarded-For), which the sign-in limit needs.
 	@api path /api/* /health /health/* /orderHub /orderHub/*
 	handle @api {

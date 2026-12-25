@@ -23,7 +23,7 @@ All project information lives here as Markdown, in the repo. Notion is no longer
 - [Rename checklist (repo, folder, Docker images, runner)](rename-checklist.md)
 - [Server runbook](../deploy/RUNBOOK.md)
 - [Direct printing and receipt formats](printing.md)
-- [Windows app](windows-app.md)
+- [Windows app](windows-app.md) (for users: [16. Windows app](user-guide/16-windows-app.md))
 - [Fixing a bug from a Telegram alert (fix-bug.bat)](fixing-bugs.md)
 - [Load test](../loadtest/README.md)
 

@@ -102,3 +102,5 @@ Full list: [CHANGELOG](../CHANGELOG.md).
 [13. Loyalty guests](13-loyalty-guests.md)
 
 [14. Grocery billing (kirana and supermarket)](14-grocery-billing.md)
+
+[16. Windows app](16-windows-app.md)
