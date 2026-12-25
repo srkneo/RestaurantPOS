@@ -201,7 +201,7 @@ namespace POSSystem.Retail
                 {
                     var outlet = db.CurrentOutletId;
                     var ids = low.Select(p => p.Id).ToList();
-                    var bought = await db.RetailPurchases.AsNoTracking().Where(p => p.OutletId == outlet)
+                    var bought = await db.RetailPurchases.AsNoTracking().Where(p => p.OutletId == outlet && p.CancelledAt == null)
                         .SelectMany(p => p.Lines.Select(l => new { l.RetailProductId, p.Id, p.SupplierKey }))
                         .Where(x => ids.Contains(x.RetailProductId)).ToListAsync();
                     var last = bought.GroupBy(x => x.RetailProductId).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.Id).First().SupplierKey);
