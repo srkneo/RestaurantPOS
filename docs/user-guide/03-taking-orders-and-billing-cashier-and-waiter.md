@@ -184,6 +184,10 @@ AllInOne POS never adds a service charge to a bill, and no setting can switch on
 > 📷 Screenshot: bill dialog with payment methods and UPI QR
 > 
 
+**Paid by UPI but saved as Cash (or the other way round)?** Open the bill → next to the payment press **Change to UPI** (or
+**Change to Cash**) → a cashier types the manager PIN. Only on the same business day. The amount stays the same, the drawer follows by
+itself, and the activity log keeps what it was before.
+
 ## Split the bill between guests
 
 In the bill window tap **Split bill**. Choose **Equally** and type the number of people (2 to 20), or **By percent** and type percents like 60,40 (they must add up to 100). Tap **Show shares**: each share is in whole rupees and together they make the amount due (if something is already paid, only what is left is split). Tap **Paid in cash** or **Paid by UPI** on each share as the guest pays. The print button gives the guest a small slip for their share; it is not a tax invoice, the bill stays one invoice. When every share is paid the bill is Paid.

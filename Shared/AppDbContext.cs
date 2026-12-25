@@ -157,6 +157,7 @@ namespace POSSystem.Data
             ConfigureTips(modelBuilder);
             ConfigureCombos(modelBuilder);
             ConfigureExpenses(modelBuilder);
+            ConfigurePaymentChanges(modelBuilder);
             ConfigureQr(modelBuilder);
             ConfigureFeedback(modelBuilder);
             ConfigureStock(modelBuilder);

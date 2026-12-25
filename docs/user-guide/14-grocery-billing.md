@@ -137,6 +137,9 @@ Each bill has a number like INV/26-27/5: your bill prefix, the financial year (A
 counts its own bills, and the count starts again at 1 on 1 April, as GST asks. The prefix is the one set for the outlet
 (INV if none is set).
 
+**Paid by UPI but saved as cash (or the other way round)?** The last bill at the counter shows how it was paid: press **Change to UPI**
+(or **Change to Cash**); a cashier types the manager PIN. Only today, while the shift of that bill is open and nothing of it came back.
+
 ## Fill a product from the shared list
 
 In **Add product**, scan the maker's barcode into **Scan the maker's barcode** (or type it and press **Fill**).

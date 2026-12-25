@@ -20,6 +20,7 @@ namespace POSSystem.Billing
 
         public static WebApplication MapBillEndpoints(this WebApplication app)
         {
+            app.MapPaymentFixEndpoints();
             app.MapPost("/api/orders/{id:int}/bill", (int id, CreateBillRequest? request, ClaimsPrincipal caller, BillService bills, ApprovalService approvals, AppDbContext db, IDataProtectionProvider protection) =>
                 Run(async () =>
                 {
