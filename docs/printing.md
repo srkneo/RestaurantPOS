@@ -85,6 +85,11 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 - **Print with** lists **This app's printer** only inside the app; on first use in the app it is chosen automatically (unless the device already has a choice). Under it, **Choose a paired printer** saves the printer on this device (`pos.printer.appPrinter`). No paired printers: "No paired printers. Pair the printer in Android Bluetooth settings first."
 - Errors (`error:...`, or no printer chosen) show the toast with **Use print window**. The app itself (Capacitor project, Classic SPP + BLE printing, debug APK from CI) is APP1a2; see docs/android-app.md.
 
+## Copies and a kitchen printer (PRN8)
+
+`print/kotPrinter.js`: `billCopies` (1 to 3) sends the same bill again; `settingFor('kot', setting)` swaps in `kotWindowsPrinter` or
+`kotAppPrinter` (and `kotWidthMm`) for a kitchen ticket. Only the routes that know several printers by name have it (Windows app, Android app).
+
 ## Set up a printer in 1 minute (PRN5a)
 
 - **Set up printer** (button on **Printer on this device**, and a banner on the POS for cashier, manager and owner when this device could print with one click but still uses the print window; **Not now** hides it on this device for 30 days, key `pos.printer.bannerHiddenUntil`).
