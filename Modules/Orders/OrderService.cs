@@ -25,7 +25,8 @@ namespace POSSystem.Services
             // Served / Completed straight away: the food went out without the kitchen screen marking it ready.
             [OrderStatus.Received] = new[] { OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.Served, OrderStatus.Completed },
             [OrderStatus.Preparing] = new[] { OrderStatus.Ready, OrderStatus.Served, OrderStatus.Completed },
-            [OrderStatus.Ready] = new[] { OrderStatus.Served, OrderStatus.Completed },
+            // KBACK1 (owner, 24 Dec 2026): Ready pressed by mistake: back to Preparing, so the ticket is on the kitchen screen again.
+            [OrderStatus.Ready] = new[] { OrderStatus.Preparing, OrderStatus.Served, OrderStatus.Completed },
             [OrderStatus.Served] = new[] { OrderStatus.Completed },
             [OrderStatus.Completed] = Array.Empty<OrderStatus>(),
             [OrderStatus.Cancelled] = Array.Empty<OrderStatus>()
@@ -264,8 +265,9 @@ namespace POSSystem.Services
                 status = OrderStatus.Completed;
 
             var now = DateTime.UtcNow;
+            if (status == OrderStatus.Preparing && order.Status == OrderStatus.Ready) order.ReadyAt = null;
+            else if (status == OrderStatus.Preparing) order.PreparingAt = now;
             order.Status = status;
-            if (status == OrderStatus.Preparing) order.PreparingAt = now;
             if (status == OrderStatus.Ready) order.ReadyAt = now;
             if (status == OrderStatus.Completed) order.CompletedAt = now;
             order.Version++;

@@ -161,7 +161,7 @@ const KitchenDisplay = () => {
       }
       if (KITCHEN_STATES.includes(data.status)) {
         setOrders((prev) => prev.map((o) => (o.id === data.orderId
-          ? { ...o, status: data.status, version: data.version ?? o.version, readyAt: data.status === 'Ready' ? (o.readyAt ?? new Date().toISOString()) : o.readyAt }
+          ? { ...o, status: data.status, version: data.version ?? o.version, readyAt: data.status === 'Ready' ? (o.readyAt ?? new Date().toISOString()) : null }
           : o)));
       } else {
         setOrders((prev) => prev.filter((o) => o.id !== data.orderId));
@@ -204,7 +204,7 @@ const KitchenDisplay = () => {
       }
       if (!res.ok) throw new Error('update failed');
       setOrders((prev) => prev.map((o) => (o.id === order.id
-        ? { ...o, status, version: Math.max(o.version ?? 0, (order.version ?? 0) + 1), readyAt: status === 'Ready' ? new Date().toISOString() : o.readyAt }
+        ? { ...o, status, version: Math.max(o.version ?? 0, (order.version ?? 0) + 1), readyAt: status === 'Ready' ? new Date().toISOString() : null }
         : o)));
     } catch {
       showToast(t('kitchen.markFailed', { token: order.tokenNumber }), 'error');
@@ -432,6 +432,10 @@ const KitchenDisplay = () => {
                 </button>
                 <button type="button" className="kds-handed-over" disabled={handingId === order.id} onClick={() => handOver(order)}>
                   {order.orderType === 'DineIn' ? t('orders.served') : t('orders.collected')}
+                </button>
+                {/* KBACK1: Ready was pressed by mistake. */}
+                <button type="button" className="kds-call-again" disabled={busyId === order.id} onClick={() => setStatus(order, 'Preparing')}>
+                  {t('kitchen.notReady')}
                 </button>
               </li>
             ))}
