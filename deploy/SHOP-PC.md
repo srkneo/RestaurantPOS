@@ -1,5 +1,8 @@
 # POS on a shop PC
 
+**Windows PC?** Since v3.2.2 there is an installer without Docker: see `docs/user-guide/17-windows-shop-pc.md` (for the shop)
+and `docs/windows-app.md` (how it works). This page is about a mini PC with Ubuntu.
+
 The whole POS (tills, kitchen screen, database) runs on one small PC inside the restaurant.
 Billing keeps working without internet, and the bills stay in the shop.
 

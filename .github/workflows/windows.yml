@@ -56,3 +56,28 @@ jobs:
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
           windows/installer/build.ps1 -Version 0.0.1 -Out out/installers
           windows/tests/try-installers.ps1 -Folder out/installers
+
+  # WIN2d: the offline shop PC, built and used on a real Windows machine: both editions, services, backups, repair, removal.
+  # It only warns until it has been seen green once; then remove continue-on-error.
+  shop-pc:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the installers
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+          windows/installer/build.ps1 -Version 0.0.1 -Out out/installers
+          windows/installer/build-shop.ps1 -Version 0.0.1 -Out out/installers
+      - name: Install and use each shop PC
+        run: windows/tests/try-shop-installers.ps1 -Folder out/installers

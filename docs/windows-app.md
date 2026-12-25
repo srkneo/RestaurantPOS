@@ -82,7 +82,11 @@ A Windows app that opens the business's POS in its own window. There are two edi
 
 ## GitHub
 
-`.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. It also builds the installers and tries them. The start step and the installer step only warn until they have been seen green once; then remove `continue-on-error` from them.
+`.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. It also builds the installers and tries them. The job `shop-pc` builds both shop PC installers, installs each one and uses it (`windows/tests/try-shop-installers.ps1`). These parts only warn until they have been seen green once; then remove `continue-on-error` from them. The release workflow leaves shop PC installers out that fail the same test; the two normal apps still go out.
+
+## Tried without a Windows PC
+
+Everything above was also run on Linux with Wine 9 before it was written down here (22 Dec 2026): the app with WebView2 109 and a printer, both kinds of installers, the services, PostgreSQL, set-up, sign in, backup, repair, a broken update going back, restore and removal. Not possible there and first seen on GitHub or a real PC: printing through a printer driver without ESC/POS, the administrator question, the rights on the data folder and the firewall.
 
 ## Status
 
@@ -92,3 +96,4 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - WIN2a: the server without Docker and nginx, first-start page, licence for the paid time.
 - WIN2b: database, services, updates with a way back, backups and restore.
 - WIN2c: the two shop PC installers, updates on the shop PC, Find the shop PC.
+- WIN2d: real install test on GitHub.
