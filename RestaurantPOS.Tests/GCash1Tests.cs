@@ -141,6 +141,21 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.BadRequest, (await Spend(As(f, "manager", "m-1"), 10m, "Till")).StatusCode);
         }
 
+        // EXPFIX1: the manager corrects the cashier's expense: the money goes back into the cashier's drawer.
+        [Fact]
+        public async Task A_corrected_expense_changes_the_drawer_it_was_paid_from()
+        {
+            using var f = Build();
+            var cashier = As(f, "cashier", "cashier-1", "Asha");
+            var manager = As(f, "manager", "m-1", "Meena");
+            await Read(await Open(cashier, 500m));
+            await Read(await Open(manager, 100m));
+            var id = (await Read(await Spend(cashier, 300m, "Till"), HttpStatusCode.Created)).GetProperty("id").GetInt32();
+            await Read(await manager.PostAsync($"/api/expenses/{id}/correct", Json(new { reason = "30, not 300", expense = new { category = "Repairs", amount = 30m, paidFrom = "Till" } })));
+            Assert.Equal(470m, Money((await Read(await cashier.GetAsync("/api/retail/shifts/current"))).GetProperty("shift"), "expectedCash"));
+            Assert.Equal(100m, Money((await Read(await manager.GetAsync("/api/retail/shifts/current"))).GetProperty("shift"), "expectedCash"));
+        }
+
         [Fact]
         public async Task An_open_food_till_is_used_first()
         {

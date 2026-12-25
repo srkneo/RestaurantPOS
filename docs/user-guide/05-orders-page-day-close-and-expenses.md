@@ -53,3 +53,4 @@ What it is for: money spent (milk, vegetables, gas, salary, rent…).
 1. Choose a category, type the amount and a note.
 2. **Paid from**: the till (comes out of the shift's expected cash) or elsewhere.
 3. **Save expense**. Today's list and totals show below; reports include them.
+4. A wrong expense of today: press **Correct** on its line → type the right amount, or tick **This expense did not happen** → write the reason → **Save correction**. The old line stays, crossed out, and the money goes back into the drawer it came from while that shift is open.

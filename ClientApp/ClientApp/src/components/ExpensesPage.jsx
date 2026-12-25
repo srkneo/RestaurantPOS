@@ -4,6 +4,7 @@ import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { formatMoney, parseServerDate } from '../ui/format';
+import ExpenseCorrection from './ExpenseCorrection';
 import './OrderHistory.css';
 
 export const EXPENSE_CATEGORIES = ['Vegetables', 'Groceries', 'Milk', 'Gas', 'Salary', 'Rent', 'Electricity', 'Repairs', 'Other'];
@@ -22,6 +23,7 @@ export default function ExpensesPage() {
   const [form, setForm] = useState(blank);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fixing, setFixing] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -113,22 +115,33 @@ export default function ExpensesPage() {
                 <th scope="col">{t('expenses.paidFrom')}</th>
                 <th scope="col">{t('expenses.note')}</th>
                 <th scope="col" className="text-end">{t('expenses.amount')}</th>
+                <th scope="col"><span className="visually-hidden">{t('expenses.fix.button')}</span></th>
               </tr>
             </thead>
             <tbody>
               {data.expenses.map((e) => (
-                <tr key={e.id}>
+                <tr key={e.id} className={e.corrected || e.correctsId ? 'text-body-secondary' : undefined}>
                   <td className="text-nowrap" data-label={t('expenses.time')}>{parseServerDate(e.at)?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) ?? ''}</td>
                   <td className="pos-cards-head-cell" data-label={t('expenses.category')}>{t(`expenses.cat.${e.category}`)}</td>
                   <td data-label={t('expenses.paidFrom')}>{t(`expenses.from.${e.paidFrom}`)}</td>
                   <td className="pos-wrap-cell" data-label={t('expenses.note')}>{e.note ?? ''}</td>
-                  <td className="text-end fw-semibold text-nowrap" data-label={t('expenses.amount')}>{formatMoney(e.amount)}</td>
+                  <td className={`text-end fw-semibold text-nowrap${e.corrected ? ' text-decoration-line-through' : ''}`} data-label={t('expenses.amount')}>{formatMoney(e.amount)}</td>
+                  <td className="text-end">
+                    {!e.corrected && !e.correctsId && (
+                      <button type="button" className="btn btn-outline-secondary btn-sm px-3" aria-label={t('expenses.fix.of', { name: t(`expenses.cat.${e.category}`), amount: formatMoney(e.amount) })}
+                        onClick={() => setFixing(e)}>{t('expenses.fix.button')}</button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="px-3 mb-3 fw-semibold">{t('expenses.total', { total: formatMoney(data.total), till: formatMoney(data.fromTill) })}</p>
         </div>
+      )}
+      {fixing && (
+        <ExpenseCorrection key={fixing.id} expense={fixing} categories={categories} onClose={() => setFixing(null)}
+          onSaved={() => { setFixing(null); showToast(t('expenses.fix.saved')); load(); }} />
       )}
     </main>
   );

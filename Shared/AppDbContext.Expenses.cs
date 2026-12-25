@@ -17,6 +17,8 @@ namespace POSSystem.Data
                 b.Property(x => x.Amount).HasPrecision(12, 2);
                 b.Property(x => x.PaidFrom).HasConversion<string>().HasMaxLength(10);
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.BusinessDate });
+                // An expense is taken back once.
+                b.HasIndex(x => x.CorrectsId).IsUnique();
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
             });
         }
