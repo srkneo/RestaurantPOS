@@ -20,13 +20,16 @@ internal sealed class MainForm : Form
     private AppSettings _settings;
     private string? _pageScript;
     private PrintBridge? _prints;
+    private readonly Updater _updater;
     private readonly HttpClient _probe = new() { Timeout = TimeSpan.FromSeconds(4) };
+    private bool _looked;
     private bool _offline;
     private FormWindowState _before = FormWindowState.Maximized;
 
     public MainForm(Edition edition, AppSettings settings, string folder)
     {
         (_edition, _settings, _folder) = (edition, settings, folder);
+        _updater = new Updater(edition, folder);
         Text = edition.Name;
         Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         BackColor = Color.FromArgb(244, 247, 245);
@@ -124,6 +127,12 @@ internal sealed class MainForm : Form
             if (_offline && _web.Source.Scheme is "about" or "data") return;
             _retry.Stop();
             _offline = false;
+            if (!_looked)
+            {
+                // Once at each start, after the POS is open.
+                _looked = true;
+                _ = LookForUpdate(false);
+            }
             return;
         }
         // Another page was opened meanwhile, or the server answered with an error page of its own: nothing to do.
@@ -284,6 +293,7 @@ internal sealed class MainForm : Form
         items.Add(languages);
         Add("startWithWindows", ToggleAutoStart, _settings.StartWithWindows);
         Add("server", ChangeServer);
+        if (!_edition.Shop) Add("update", () => _ = LookForUpdate(true));
         Add("about", () => MessageBox.Show(this, $"{_edition.Name} {Program.Version}\n{Server}\n\nVyom Solutions", T("about")));
         items.Add(new ToolStripSeparator());
         Add("exit", Close);
@@ -293,6 +303,30 @@ internal sealed class MainForm : Form
     {
         Keep(_settings with { StartWithWindows = !_settings.StartWithWindows });
         AutoStart.Set(_edition, _settings.StartWithWindows);
+    }
+
+    // asked: from the menu, so the user also hears that there is nothing new. At the start a version is offered only once;
+    // after No it stays in the menu. A shop PC with its own server is updated together with that server (WIN2).
+    private async Task LookForUpdate(bool asked)
+    {
+        if (_edition.Shop) return;
+        var offer = await _updater.Look(Server);
+        if (IsDisposed) return;
+        if (offer is null || (!asked && offer.Version == _settings.SkippedVersion))
+        {
+            if (asked) MessageBox.Show(this, T("update.none"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (MessageBox.Show(this, T("update.ready", offer.Version), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        {
+            Keep(_settings with { SkippedVersion = offer.Version });
+            return;
+        }
+        UseWaitCursor = true;
+        var started = await _updater.Install(offer);
+        UseWaitCursor = false;
+        if (started) Close();
+        else if (!IsDisposed) MessageBox.Show(this, T("update.failed"), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private async void ChangeServer()

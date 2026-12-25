@@ -1,0 +1,121 @@
+name: Windows release
+# WIN1c: on every release tag vX.Y.Z build the two installers of the AllInOne POS app for Windows (Restaurant and Grocery),
+# try them on a real Windows machine, attach them to the GitHub release and copy them to the production server
+# (~/pos/app/windows: the installers and windows.json; the version before is kept). Caddy serves /app/windows/<file> and
+# GET /api/app/windows names the newest version. Release candidates (-rc) are skipped. It runs beside the Release workflow
+# and can never stop a deploy.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build again (e.g. 3.2.1)'
+        required: true
+permissions:
+  contents: read
+
+jobs:
+  installers:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-')
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Version
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $version = ($env:INPUT_VERSION ? $env:INPUT_VERSION : $env:GITHUB_REF_NAME) -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Not a release number: $version" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ steps.v.outputs.version }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test windows/AllInOnePOS.Core.Tests
+      - name: Inno Setup
+        run: |
+          $found = "$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" | Where-Object { Test-Path $_ }
+          if (-not $found) { choco install innosetup --no-progress -y }
+      - name: Build the installers
+        run: windows/installer/build.ps1 -Version $env:VERSION -Out out/installers
+      - name: Install, update and remove each one
+        run: windows/tests/try-installers.ps1 -Folder out/installers
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-installers-${{ steps.v.outputs.version }}
+          path: out/installers
+          retention-days: 30
+      - name: Attach them to the GitHub release
+        run: |
+          foreach ($try in 1..40) {
+            gh release view "v$env:VERSION" -R $env:REPO *> $null
+            if ($LASTEXITCODE -eq 0) {
+              gh release upload "v$env:VERSION" (Get-ChildItem out/installers -File).FullName -R $env:REPO --clobber
+              exit $LASTEXITCODE
+            }
+            Start-Sleep -Seconds 30
+          }
+          Write-Host "::warning::No GitHub release v$env:VERSION after 20 minutes; the installers are kept as a workflow artifact only."
+          exit 0
+
+  server:
+    needs: installers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      VERSION: ${{ needs.installers.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-installers-${{ needs.installers.outputs.version }}
+          path: installers
+      - name: Copy the installers to the server
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::notice::No production server secrets, so the installers were not copied to the server."
+            exit 0
+          fi
+          test -s installers/windows.json
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new "$DEPLOY_USER@$DEPLOY_HOST" 'rm -rf ~/pos/app/windows.new && mkdir -p ~/pos/app/windows ~/pos/app/windows.new'
+          scp -i ~/.ssh/deploy installers/* "$DEPLOY_USER@$DEPLOY_HOST:~/pos/app/windows.new/"
+          ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" bash -s <<'REMOTE'
+          set -e
+          cd ~/pos/app
+          chmod 644 windows.new/*
+          # First the installers, then the list that names them: a till never reads about a file that is not there yet.
+          mv -f windows.new/*.exe windows/
+          mv -f windows.new/windows.json windows/windows.json
+          rmdir windows.new
+          # Keep this version and the one before.
+          cd windows
+          ls -1 AllInOnePOS-*.exe | sed -E 's/.*-([0-9.]+)\.exe$/\1/' | sort -Vu | head -n -2 | while read -r old; do rm -f AllInOnePOS-*-"$old".exe; done
+          REMOTE
+          echo "::notice::The server now offers Windows app $VERSION on the About page"
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy

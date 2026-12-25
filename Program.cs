@@ -147,6 +147,7 @@ try
     app.MapMenuSyncShopEndpoints();
     app.MapAboutEndpoints();
     app.MapAndroidAppEndpoints();
+    app.MapWindowsAppEndpoints();
     app.MapClientErrorEndpoints();
     app.MapSecurityEventEndpoints();
     app.MapDiagnosticsEndpoints();

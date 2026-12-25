@@ -42,11 +42,22 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - `PrintMessage.cs` accepts only these two messages, only from the POS server's own pages, and only a printer that Windows has.
 - Codes: `windowsNoPrinter` (not in Windows), `windowsOffline` (off or unplugged), `windowsFailed`. The cashier gets the reason and **Use print window**.
 
+## Installers and updates (WIN1c)
+
+- `windows/installer/pos.iss` (Inno Setup, one script for both editions) and `windows/installer/build.ps1 -Version 3.2.1`, which builds both installers and `windows.json`.
+- For this Windows user only, no administrator: the program goes to `%LOCALAPPDATA%\Programs\AllInOnePOS.<Edition>`. Clicks: Next, Install, Finish. The same file installs and updates. WebView2 comes from Microsoft when the PC does not have it.
+- Without windows: `AllInOnePOS-Grocery-Setup-3.2.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` (add `/open=no` to not start the app).
+- Every release tag builds both (`.github/workflows/windows-release.yml`), attaches them to the GitHub release and copies them to the production server (`~/pos/app/windows/`, the version before is kept). Caddy serves `/app/windows/<file>`; `GET /api/app/windows` names the newest version (404 when there is none); the About page shows the downloads.
+- The app asks that address once at each start, only over https, and offers a newer version of its own edition. It downloads it, checks the SHA-256 and lets it replace itself. After **No** the version stays in the tray menu.
+- The installers are not signed with a certificate yet (it costs money every year; decide after the first paying customers), so Windows shows **Windows protected your PC** at the first start.
+- To give a shop an older version: run its installer from the GitHub release page.
+
 ## GitHub
 
-`.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. The start step only warns until it has been seen green once; then remove `continue-on-error` from it.
+`.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. It also builds the installers and tries them. The start step and the installer step only warn until they have been seen green once; then remove `continue-on-error` from them.
 
 ## Status
 
 - WIN1a: the app, two editions, tests.
 - WIN1b: printing without a print window, for grocery bills too.
+- WIN1c: the two installers, updates, downloads on the About page, user guide page.
