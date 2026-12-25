@@ -43,6 +43,23 @@ export async function loadAndroidApp() {
   }
 }
 
+// WIN1c: the Windows installers on this server ({ version, installers: [{ edition, shop, url, size }] } from
+// GET /api/app/windows), or null when there are none. The same rules: a release number and a download on this same site.
+export async function loadWindowsApp() {
+  try {
+    const res = await fetch('/api/app/windows');
+    if (!res.ok) return null;
+    const data = await res.json();
+    const version = String(data?.version || '');
+    const installers = (Array.isArray(data?.installers) ? data.installers : [])
+      .filter((i) => ['restaurant', 'grocery'].includes(i?.edition) && /^\/app\/windows\/AllInOnePOS-[A-Za-z0-9.-]+\.exe$/.test(i.url))
+      .map((i) => ({ edition: i.edition, shop: i.shop === true, url: i.url, size: Number(i.size) || 0 }));
+    return /^\d+\.\d+\.\d+$/.test(version) && installers.length > 0 ? { version, installers } : null;
+  } catch {
+    return null;
+  }
+}
+
 // wa.me needs the country code and digits only; a 10-digit Indian number gets 91 in front.
 export function whatsAppLink(number) {
   const digits = String(number || '').replace(/\D/g, '');

@@ -4,6 +4,7 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { loadAbout, loadAndroidApp, telLink, versionText, whatsAppLink } from './about';
 import { LICENCES } from './licences';
+import WindowsAppLinks from './WindowsAppLinks';
 import '../components/OrderHistory.css';
 
 // Who to call for help, the version, and (on a shop PC) the licence and a short PC code. "Copy details" gives
@@ -94,6 +95,7 @@ export default function AboutPage() {
                 <span className="text-body-secondary">{versionText(androidApp.version)}</span>
               </p>
             )}
+            <WindowsAppLinks />
           </div>
           {!about.phone && !about.email && <p className="text-body-secondary mb-0">{t('about.noContact')}</p>}
           <div className="d-flex flex-wrap gap-2">
