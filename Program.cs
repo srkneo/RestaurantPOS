@@ -81,6 +81,7 @@ try
     builder.Services.AddScoped<POSSystem.Integrations.IntegrationDispatcher>();
     builder.Services.AddScoped<DayCloseService>();
     builder.Services.AddScoped<TipService>();
+    builder.Services.AddScoped<ICounterCash, POSSystem.Retail.RetailCashDrawer>();
     builder.Services.AddScoped<ExpenseService>();
     builder.Services.AddScoped<StockService>();
     builder.Services.AddScoped<ReservationService>();

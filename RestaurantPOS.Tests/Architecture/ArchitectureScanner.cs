@@ -13,6 +13,8 @@ namespace RestaurantPOS.Tests.Architecture
             "AppDbContext", "TenantEntity", "AppUser", "AuthSetup", "RateLimits",
             // SBP1: reading photos (Shared/Integrations/GeminiPhotos.cs) is shared by the menu scan and the grocery supplier bills.
             "GeminiPhotos", "PhotoFile", "PhotoReadException",
+            // GCASH1: expenses take cash out of the grocery drawer through this interface (Shared/CounterCash.cs).
+            "ICounterCash",
             "Capabilities", "CapabilityFilter", "PlanCapabilities", "LicenceService", "BusinessClock",
             "Outlet", "OutletSettings", "Tenant", "TenantStatus", "AuditLog"
         };

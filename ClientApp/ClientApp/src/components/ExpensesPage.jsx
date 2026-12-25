@@ -95,6 +95,9 @@ export default function ExpensesPage() {
         </div>
         <button type="submit" className="btn btn-primary px-4" disabled={busy}>{t('expenses.save')}</button>
         {error && <div className="w-100 text-danger" role="alert">{error}</div>}
+        {groceryOnly && form.paidFrom === 'Till' && (
+          <p className="w-100 pos-hint mb-0">{t('expenses.tillHint')} <a href="/retail/shifts">{t('nav.retailShifts')}</a></p>
+        )}
       </form>
 
       {loadState === 'loading' && <StateMessage kind="loading" />}

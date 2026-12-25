@@ -75,6 +75,36 @@ describe('Shifts page', () => {
     expect(await screen.findByText('Your shift is already open.')).toBeInTheDocument();
   });
 
+  // GCASH1 (owner, 24 Dec 2026)
+  it('takes cash out with a reason, shows it on the report, and refuses a wrong amount or no reason (negative)', async () => {
+    const calls = mockApi({
+      'GET /api/retail/shifts/current': () => [200, { shiftsRequired: false, shift: X }],
+      'POST /api/retail/shifts/current/cash': (url, body) => (body.amount > 1389
+        ? [400, { message: 'The drawer should hold only ₹1389.00.' }]
+        : [200, { ...X, expectedCash: 1389 - body.amount, moves: [{ id: 1, kind: 'out', amount: body.amount, reason: body.reason }] }]),
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Cash in or out' }, { timeout: 5000 }));
+    const dialog = screen.getByRole('dialog', { name: 'Cash in or out' });
+    const save = () => fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(within(dialog).getByLabelText('Cash out')).toBeChecked();
+    save();
+    expect(within(dialog).getByText('Type an amount above 0, like 200 or 200.50.')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Amount'), { target: { value: '5000' } });
+    save();
+    expect(within(dialog).getByText('Write what the cash is for.')).toBeInTheDocument();
+    expect(calls.some((c) => c.key.startsWith('POST'))).toBe(false);
+    fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: ' Tea ' } });
+    save();
+    expect(await within(dialog).findByText('The drawer should hold only ₹1389.00.')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Amount'), { target: { value: '89.50' } });
+    save();
+    expect(await screen.findByTestId('retail-shift-move')).toHaveTextContent('Cash out: Tea');
+    expect(screen.getByTestId('retail-shift-expected')).toHaveTextContent('₹1299.50');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(calls.at(-1).body).toEqual({ kind: 'out', amount: 89.5, reason: 'Tea' });
+  });
+
   it('closes the shift with a count, asks for a note when short, then shows the Z report', async () => {
     const calls = mockApi({
       'GET /api/retail/shifts/current': () => [200, { shiftsRequired: false, shift: X }],

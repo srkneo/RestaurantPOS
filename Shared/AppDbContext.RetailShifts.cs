@@ -10,6 +10,8 @@ namespace POSSystem.Data
         public DbSet<RetailSetting> RetailSettings { get; set; }
         // P6-02a (Mahesh, 15 Dec 2026): items and bills taken off at the counter.
         public DbSet<RetailVoid> RetailVoids { get; set; }
+        // GCASH1 (owner, 24 Dec 2026): cash in and out of the drawer during a shift.
+        public DbSet<RetailCashMove> RetailCashMoves { get; set; }
 
         private void ConfigureRetailShifts(ModelBuilder modelBuilder)
         {
@@ -35,6 +37,14 @@ namespace POSSystem.Data
                 b.Property(x => x.Quantity).HasPrecision(12, 3);
                 b.Property(x => x.Amount).HasPrecision(12, 2);
                 b.HasIndex(x => new { x.TenantId, x.OutletId, x.CreatedAt });
+                b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
+            });
+            modelBuilder.Entity<RetailCashMove>(b =>
+            {
+                b.ToTable("RetailCashMoves", "retail");
+                b.Property(x => x.Amount).HasPrecision(12, 2);
+                b.HasIndex(x => x.RetailShiftId);
+                b.HasOne<RetailShift>().WithMany().HasForeignKey(x => x.RetailShiftId).OnDelete(DeleteBehavior.Restrict);
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
             });
             modelBuilder.Entity<RetailSale>(b => b.HasIndex(x => new { x.TenantId, x.OutletId, x.PaidBy }));

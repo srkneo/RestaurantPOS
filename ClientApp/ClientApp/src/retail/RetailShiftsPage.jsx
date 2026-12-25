@@ -7,6 +7,7 @@ import FormDialog from '../ui/FormDialog';
 import { readErrors, send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import RetailShiftReport from './RetailShiftReport';
+import RetailCashMove from './RetailCashMove';
 import { printRetailReceipt } from './printReceipt';
 import { DENOMINATIONS, differenceKey, differenceOf, openingOf, readCounts } from './retailShifts';
 import './retail.css';
@@ -223,6 +224,7 @@ export default function RetailShiftsPage() {
             <p className="mb-2" data-testid="retail-shift-state">{t('retail.shifts.openSince', { time: when(current.openedAt) })}</p>
             <RetailShiftReport report={current} shopName={shopName} />
             <div className="d-flex flex-wrap gap-2 mt-2">
+              <RetailCashMove onSaved={setCurrent} />
               <button type="button" className="btn btn-outline-secondary px-3" onClick={print}>{t('retail.shifts.printX')}</button>
               <button type="button" className="btn btn-primary px-3" onClick={() => startClose('/api/retail/shifts/current/close', current.expectedCash, current.userName)}>
                 {t('retail.shifts.close')}
