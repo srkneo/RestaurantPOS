@@ -66,6 +66,34 @@ test.describe('Grocery shifts', () => {
     expect((await ok(await api.get('/api/retail/shifts/current'))).shift).toBeNull();
   });
 
+  test('GCASH1 cash in, cash out and an expense from the till change the cash expected', async ({ browser }) => {
+    const shop = await groceryShop('Drawer Kirana');
+    const page = await staffPage(browser, await staffOf(shop, 'cashier'));
+    // Negative: no shift yet, so the till can't pay an expense.
+    await page.goto('/expenses');
+    await page.getByLabel('Amount').fill('120');
+    await page.getByRole('button', { name: 'Save expense' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Open a till shift first, or choose paid from elsewhere.');
+    await openShifts(page);
+    await openShiftOnScreen(page, '500');
+    await page.getByRole('button', { name: 'Cash in or out' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText('Cash in', { exact: true }).click();
+    await dialog.getByLabel('Amount').fill('1000');
+    await dialog.getByLabel('Reason').fill('Change from the bank');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('retail-shift-expected')).toHaveText(rs(1500));
+
+    await page.goto('/expenses');
+    await page.getByLabel('Amount').fill('120');
+    await page.getByLabel('Note').fill('Fan');
+    await page.getByRole('button', { name: 'Save expense' }).click();
+    await expect(page.getByText('Expense of ₹120.00 saved.')).toBeVisible();
+    await openShifts(page);
+    await expect(page.getByTestId('retail-shift-expected')).toHaveText(rs(1380));
+    await expect(page.getByTestId('retail-shift-move')).toHaveCount(2);
+  });
+
   test('GSHF-02 the owner asks for shifts: no shift, no payment; holding still works', async ({ browser, page }) => {
     const shop = await groceryShop('Shift Rule');
     const cashier = await staffOf(shop, 'cashier');
