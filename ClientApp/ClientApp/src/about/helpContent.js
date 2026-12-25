@@ -9,7 +9,7 @@ export const HELP = {
     { id: 'tables', title: 'Tables and running tabs', steps: [
       'A table with an open order shows its token in the table list. Choosing it adds your items to that order as the next round.',
       'Only the new round goes to the kitchen and on the KOT.',
-      'In Orders: Move table moves guests to a free table, Merge table joins two tables into one bill, Split bill moves some items to a bill of their own.',
+      'In Orders: Move table moves guests to a free table, Merge table joins two tables into one bill, Split order moves some items to a bill of their own.',
     ] },
     { id: 'kitchen', title: 'Kitchen screen and stations', steps: [
       'Open Kitchen on the kitchen PC or tablet. New orders appear by themselves; tap Start cooking, then Mark ready.',

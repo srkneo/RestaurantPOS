@@ -57,7 +57,7 @@ describe('Order history', () => {
         createdAt: '2026-11-14T07:00:00Z', items: [{ id: 5, itemName: 'Butter Naan', quantity: 3, unitPrice: 40 }, { id: 6, itemName: 'Tea', quantity: 1, unitPrice: 20 }] }] };
     }));
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'Split bill' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Split order' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('3 x Butter Naan'), { target: { value: '1' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Split' }));

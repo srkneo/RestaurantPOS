@@ -1012,6 +1012,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
               value={waPhone}
               onChange={(e) => { setWaPhone(e.target.value); setWaError(''); }}
             />
+            <p className="pos-hint mt-2 mb-0">{t('share.pressSend')}</p>
             {waError && <p className="text-danger mt-2 mb-0" role="alert">{waError}</p>}
           </div>
           <div className="pos-dialog-actions mt-0">
