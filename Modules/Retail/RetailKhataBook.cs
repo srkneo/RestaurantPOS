@@ -17,7 +17,10 @@ namespace POSSystem.Retail
 
     public record RetailCustomerDto(int Id, string Name, string? Phone, decimal CreditLimit, bool IsActive, string? Note, decimal Balance, decimal Available);
 
-    public record RetailKhataEntryDto(int Id, string Kind, decimal Amount, string? Mode, int? SaleNumber, string? Note, DateTime CreatedAt, string? CreatedBy);
+    public record RetailKhataEntryDto(int Id, string Kind, decimal Amount, string? Mode, int? SaleNumber, string? Note, DateTime CreatedAt, string? CreatedBy,
+        int? CorrectsId = null, bool Corrected = false);
+
+    public record RetailKhataTakeBackRequest(string? Reason);
 
     public record RetailCustomerDetailDto(RetailCustomerDto Customer, List<RetailKhataEntryDto> Entries);
 
@@ -135,7 +138,8 @@ namespace POSSystem.Retail
                 var balance = (await BalancesAsync(db, new[] { id })).GetValueOrDefault(id);
                 var entries = await db.RetailKhataEntries.AsNoTracking().Where(e => e.RetailCustomerId == id)
                     .OrderByDescending(e => e.Id).Take(EntriesShown)
-                    .Select(e => new RetailKhataEntryDto(e.Id, e.Kind, e.Amount, e.Mode, e.Sale != null ? e.Sale.Number : null, e.Note, e.CreatedAt, e.CreatedBy))
+                    .Select(e => new RetailKhataEntryDto(e.Id, e.Kind, e.Amount, e.Mode, e.Sale != null ? e.Sale.Number : null, e.Note, e.CreatedAt, e.CreatedBy,
+                        e.CorrectsId, db.RetailKhataEntries.Any(c => c.CorrectsId == e.Id)))
                     .ToListAsync();
                 return Results.Ok(new RetailCustomerDetailDto(ToDto(customer, balance), entries));
             }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("GetRetailCustomer").WithSummary("One khata customer with the latest khata lines");
@@ -180,6 +184,35 @@ namespace POSSystem.Retail
                 await db.SaveChangesAsync();
                 return Results.Ok(ToDto(customer, balance - amount));
             }).RequireAuthorization(p => p.RequireRole(Sellers)).WithName("PayRetailKhata").WithSummary("Take a khata payment in cash or UPI");
+
+            // KHFIX1 (owner, 24 Dec 2026): a payment typed wrong (amount, person, cash instead of UPI) is taken back; then the right one is typed.
+            // The drawer changes only while the shift it was taken in is open; a closed shift was counted already.
+            group.MapPost("/payments/{id:int}/take-back", async (int id, RetailKhataTakeBackRequest req, AppDbContext db) =>
+            {
+                var reason = Clean(req.Reason);
+                if (reason == null) return Problem("Write why the payment is taken back.");
+                if (reason.Length > 80) return Problem("Keep the reason to 80 letters.");
+                var payment = await db.RetailKhataEntries.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id && e.Kind == RetailKhataEntry.Payment);
+                if (payment == null) return Results.NotFound(new { message = "This payment was not found." });
+                if (payment.CorrectsId != null) return Problem("This line is a correction already.");
+                if (await db.RetailKhataEntries.AnyAsync(e => e.CorrectsId == id)) return Results.Conflict(new { message = "This payment was already taken back." });
+                var open = payment.RetailShiftId is { } shift && await db.RetailShifts.AnyAsync(s => s.Id == shift && s.ClosedAt == null);
+                db.RetailKhataEntries.Add(new RetailKhataEntry
+                {
+                    RetailCustomerId = payment.RetailCustomerId, Kind = RetailKhataEntry.Payment, Amount = -payment.Amount, Mode = payment.Mode,
+                    Note = $"Correction: {reason}", RetailShiftId = open ? payment.RetailShiftId : null, CorrectsId = payment.Id, OutletId = payment.OutletId,
+                });
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    return Results.Conflict(new { message = "This payment was already taken back." });
+                }
+                var customer = await db.RetailCustomers.AsNoTracking().FirstAsync(c => c.Id == payment.RetailCustomerId);
+                return Results.Ok(ToDto(customer, (await BalancesAsync(db, new[] { customer.Id })).GetValueOrDefault(customer.Id)));
+            }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("TakeBackRetailKhataPayment").WithSummary("Take back a khata payment that was typed wrong; both lines stay");
 
             return app;
         }

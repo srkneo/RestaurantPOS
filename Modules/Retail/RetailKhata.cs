@@ -29,7 +29,7 @@ namespace POSSystem.Retail
         public int Id { get; set; }
         public int RetailCustomerId { get; set; }
         [MaxLength(10)] public string Kind { get; set; } = Bill;
-        // Always above 0; the kind says which way it goes.
+        // Above 0; the kind says which way it goes. Only a payment that was typed wrong is taken back with a minus (KHFIX1).
         public decimal Amount { get; set; }
         // How a payment came in: cash or upi. Empty for bills and returns.
         [MaxLength(4)] public string? Mode { get; set; }
@@ -39,5 +39,7 @@ namespace POSSystem.Retail
         [MaxLength(100)] public string? Note { get; set; }
         // P6-01a (Mahesh, 15 Dec 2026): the shift a payment was taken in (cash goes into that drawer).
         public int? RetailShiftId { get; set; }
+        // KHFIX1 (owner, 24 Dec 2026): this line takes back that payment. A khata line is never changed or removed.
+        public int? CorrectsId { get; set; }
     }
 }
