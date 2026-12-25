@@ -9,6 +9,7 @@ import { serialRoute } from './routes/serial';
 import { shopPcRoute } from './routes/shopPc';
 import { appRoute, preferAppRoute } from './routes/app';
 import { preferWindowsRoute, windowsRoute } from './routes/windowsApp';
+import { billCopies, settingFor } from './kotPrinter';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
 import CreditNoteReceipt from './CreditNoteReceipt';
@@ -247,7 +248,7 @@ function printFailed(err, setting, { showToast, t, openWindow }) {
 // WIN1b: prints a receipt that is already on the page (the grocery bill, credit note and shift report) on the direct printer
 // of this device. The caller opens the print window itself when there is none. A Bluetooth (BLE) printer gets plain text
 // unless Print logo and pictures on bills is on (PRN7b); the others get the receipt as it looks, with Gujarati and Hindi names.
-export async function printReceiptElement({ element, css, classFor = () => '', openWindow, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS }) {
+export async function printReceiptElement({ element, css, classFor = () => '', openWindow, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS, copies = 1 }) {
   const { setting, route } = directPrinter();
   if (!route) return { ok: false, route: 'browser' };
   let host = null;
@@ -272,7 +273,7 @@ export async function printReceiptElement({ element, css, classFor = () => '', o
       await waitForFonts();
       payload = await receiptBytes({ element: copy, widthMm, lang, pictures: setting.route !== 'ble' || settings?.picturesOnBill === true });
     }
-    await sendWithRetry(route, setting.route, payload, ctx, retryDelayMs);
+    for (let n = 0; n < copies; n += 1) await sendWithRetry(route, setting.route, payload, ctx, retryDelayMs);
     setPrinterStatus(true);
     return { ok: true, route: setting.route };
   } catch (err) {
@@ -288,7 +289,10 @@ export async function printDocument({
   kind, id = null, round = null, date = '', auto = true, kot = null, kotRound = null, showToast = null, t = (k) => k, retryDelayMs = PRINT_RETRY_MS,
 }) {
   const url = documentUrl({ kind, id, round, date, auto });
-  const { setting, route } = directPrinter();
+  const printer = directPrinter();
+  const { route } = printer;
+  const setting = settingFor(kind, printer.setting);
+  const copies = kind === 'bill' ? billCopies(setting) : 1;
   if (!route) {
     window.open(kot == null ? url : documentUrl({ kind, id, round, date, auto, kot, kotRound }), '_blank', 'noopener');
     return { ok: true, route: 'browser' };
@@ -302,10 +306,11 @@ export async function printDocument({
     unmount = rendered.cleanup;
     if (html) {
       await inlineImages(rendered.element);
-      await sendWithRetry(route, setting.route, [buildHtmlDocument(rendered.element)], { kind, id, round, date, widthMm, lang, setting, url, showToast, t }, retryDelayMs);
+      const page = [buildHtmlDocument(rendered.element)];
+      for (let n = 0; n < copies; n += 1) await sendWithRetry(route, setting.route, page, { kind, id, round, date, widthMm, lang, setting, url, showToast, t }, retryDelayMs);
     } else {
       const bytes = await receiptBytes({ element: rendered.element, widthMm, lang, pictures, qrBySrc });
-      await sendWithRetry(route, setting.route, bytes, { kind, id, round, date, widthMm, lang, setting }, retryDelayMs);
+      for (let n = 0; n < copies; n += 1) await sendWithRetry(route, setting.route, bytes, { kind, id, round, date, widthMm, lang, setting }, retryDelayMs);
     }
     setPrinterStatus(true);
     if (kind === 'bill' && id != null) {
