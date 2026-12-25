@@ -7,6 +7,7 @@ import FormDialog from '../ui/FormDialog';
 import { send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
 import RetailReceipt from './RetailReceipt';
+import RetailPaymentFix from './RetailPaymentFix';
 import { autoPrintRetailBill, printRetailReceipt } from './printReceipt';
 import RetailKeyBar from './RetailKeyBar';
 import RetailScanBox from './RetailScanBox';
@@ -755,6 +756,7 @@ export default function RetailBillingPage() {
             {!paidOpen && <button type="button" className="btn btn-outline-secondary px-3" aria-keyshortcuts="Shift+F9" onClick={openSend}>{t('retail.till.sendBill')}<kbd className="retail-key" aria-hidden="true">Shift+F9</kbd></button>}
             <button type="button" className={`btn px-3 ${paidOpen ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={newBill}>{t('retail.billing.newBill')}{lines.length === 0 && <kbd className="retail-key" aria-hidden="true">Esc</kbd>}</button>
           </div>
+          <RetailPaymentFix bill={receipt} onChanged={setReceipt} />
           <div hidden={!paidOpen}>
             <RetailEBill key={receipt.id ?? receipt.number} bill={receipt} store={store} phone={ebillPhone} />
           </div>

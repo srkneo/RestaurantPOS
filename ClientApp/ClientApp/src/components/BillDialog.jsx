@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext';
 import { useToast } from '../ui/ToastContext';
 import Icon from '../ui/Icon';
 import StateMessage from '../ui/StateMessage';
+import PaymentFix from '../ui/PaymentFix';
 import { formatMoney } from '../ui/format';
 import './BillDialog.css';
 import CreditNoteForm from './CreditNoteForm';
@@ -459,6 +460,16 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
 
   // BILL2 (Mahesh, 13 Dec 2026): Shift+C / Shift+U or the Paid exactly buttons record the whole amount due in one step,
   // in cash (cash received = the amount, nothing to give back) or by UPI, with the same server checks as Record payment.
+  // PAYFIX1: a payment taken as Cash was UPI, or the other way round. Answers the message to show, or nothing when it worked.
+  const changeMethod = async (p, typed) => {
+    const { res, data } = await postJson(`/api/bills/${bill.id}/payments/${p.id}/method`, { method: p.method === 'Cash' ? 'Upi' : 'Cash', version: bill.version, approverPin: typed });
+    if (!res.ok) return data?.message || t('common.error');
+    showBill(data);
+    onChanged?.();
+    showToast(t('payFix.done'));
+    return '';
+  };
+
   const payExact = (m) => {
     if (!bill || bill.status !== 'Unpaid' || !(due > 0)) return;
     run(async () => {
@@ -843,7 +854,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
             {(bill.payments ?? []).length > 0 && (
               <ul className="pos-bill-payments">
                 {bill.payments.map((p) => (
-                  <li key={p.id}>{t(`bill.method.${p.method}`)} {formatMoney(p.amount)}{p.change ? ` (${t('bill.changeGiven', { amount: formatMoney(p.change) })})` : ''}</li>
+                  <li key={p.id}>{t(`bill.method.${p.method}`)} {formatMoney(p.amount)}{p.change ? ` (${t('bill.changeGiven', { amount: formatMoney(p.change) })})` : ''}
+                    {bill.status !== 'Void' && ['Cash', 'Upi'].includes(p.method) && <PaymentFix amount={p.amount} to={p.method === 'Cash' ? 'Upi' : 'Cash'} save={(typed) => changeMethod(p, typed)} />}</li>
                 ))}
               </ul>
             )}
