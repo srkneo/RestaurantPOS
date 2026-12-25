@@ -31,9 +31,11 @@ jobs:
         run: dotnet test windows/AllInOnePOS.Core.Tests
       - name: Vulnerable packages
         run: |
-          $list = dotnet list windows/AllInOnePOS.Windows/AllInOnePOS.Windows.csproj package --vulnerable --include-transitive
+          $list = foreach ($name in 'Windows', 'ShopPc') { dotnet list "windows/AllInOnePOS.$name/AllInOnePOS.$name.csproj" package --vulnerable --include-transitive }
           $list
           if ($list -match '\b(High|Critical)\b') { throw 'High or critical vulnerable NuGet package found' }
+      - name: Build the shop PC tool
+        run: dotnet build windows/AllInOnePOS.ShopPc -c Release
       - name: Build both editions
         run: |
           foreach ($edition in 'restaurant', 'grocery') {
