@@ -36,8 +36,18 @@ describe('WIN1c Windows app on the About page', () => {
     expect(screen.getByRole('link', { name: 'How to install it' })).toHaveAttribute('href', '/api/public/guide/16-windows-app');
   });
 
-  it('shows nothing without installers, for shop PC installers only, or without internet (neg)', async () => {
-    for (const answer of [null, 'throw', { version: '3.2.1', installers: [item('grocery', { shop: true })] }]) {
+  it('offers the shop PC installers below, for a shop without internet', async () => {
+    keys = ['retail'];
+    server({ version: '3.2.2', installers: [...both.installers, item('restaurant', { shop: true, url: '/app/windows/AllInOnePOS-Restaurant-ShopPC-Setup-3.2.2.exe' }), item('grocery', { shop: true, url: '/app/windows/AllInOnePOS-Grocery-ShopPC-Setup-3.2.2.exe', size: 100367759 })] });
+    show();
+    const links = await screen.findAllByRole('link', { name: /^AllInOne POS/ });
+    expect(links.map((l) => l.textContent)).toEqual(['AllInOne POS Grocery (35 MB)', 'AllInOne POS Restaurant (35 MB)', 'AllInOne POS Grocery Shop PC (96 MB)', 'AllInOne POS Restaurant Shop PC (35 MB)']);
+    expect(links[2]).toHaveAttribute('href', '/app/windows/AllInOnePOS-Grocery-ShopPC-Setup-3.2.2.exe');
+    expect(screen.getByText(/works without internet/)).toBeInTheDocument();
+  });
+
+  it('shows nothing without installers or without internet (neg)', async () => {
+    for (const answer of [null, 'throw', { version: '3.2.1', installers: [] }]) {
       server(answer);
       show();
       await waitFor(() => expect(fetch).toHaveBeenCalled());
