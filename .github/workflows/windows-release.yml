@@ -19,7 +19,8 @@ jobs:
   installers:
     if: github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-')
     runs-on: windows-latest
-    timeout-minutes: 45
+    # Four installers are built, and the two of the shop PC are installed three times each.
+    timeout-minutes: 150
     permissions:
       contents: write
     outputs:
@@ -64,6 +65,20 @@ jobs:
         run: windows/installer/build-shop.ps1 -Version $env:VERSION -Out out/installers
       - name: Install, update and remove each one
         run: windows/tests/try-installers.ps1 -Folder out/installers
+      # They change the services of this machine, so they are tried last. A shop PC installer that does not work is not published.
+      - name: Install and use each shop PC
+        if: steps.shop.outcome == 'success'
+        id: tryshop
+        continue-on-error: true
+        timeout-minutes: 60
+        run: windows/tests/try-shop-installers.ps1 -Folder out/installers
+      - name: Leave out shop PC installers that do not work
+        if: steps.shop.outcome != 'success' || steps.tryshop.outcome != 'success'
+        run: |
+          Write-Host "::warning::The shop PC installers of v$env:VERSION do not work and are not published. See the steps above."
+          Remove-Item out/installers/*-ShopPC-Setup-*.exe -ErrorAction SilentlyContinue
+          $list = Get-Content out/installers/windows.json -Raw | ConvertFrom-Json
+          [ordered]@{ version = $list.version; installers = @($list.installers | Where-Object { -not $_.shop }) } | ConvertTo-Json -Depth 4 | Set-Content out/installers/windows.json -Encoding utf8
       - uses: actions/upload-artifact@v7
         with:
           name: windows-installers-${{ steps.v.outputs.version }}
