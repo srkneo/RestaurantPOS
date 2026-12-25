@@ -42,7 +42,7 @@ namespace POSSystem.Platform
     public record PlanTierDto(string Key, decimal Monthly, decimal Yearly);
     // Monthly and Yearly are the full tier, kept for screens that still show one price (platform payment dialog until SUB1c).
     public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly, LaunchOfferDto? Launch = null,
-        IReadOnlyList<SignupTypeDto>? Types = null);
+        IReadOnlyList<SignupTypeDto>? Types = null, decimal ShopPcSetup = 0m);
     // SIGN2a (Mahesh, 19 Dec 2026): a type of business a new shop can choose, with the price its tier pays.
     public record SignupTypeDto(string Key, string Name, string Description, string Tier, decimal Monthly, decimal Yearly);
     public record ChangeTypeRequest(string? OutletType);
@@ -126,6 +126,11 @@ namespace POSSystem.Platform
             return decimal.TryParse(config[key], System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : fallback;
         }
 
+        // PRICE2 (owner, 24 Dec 2026): the shop PC version is sold by the year at the yearly price of the tier, plus the setup at the
+        // shop once. Server setting Pricing:ShopPc:Setup.
+        public static decimal ShopPcSetup(IConfiguration config) =>
+            decimal.TryParse(config["Pricing:ShopPc:Setup"], System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : 1500m;
+
         // SIGN2a: every type of business (custom is not one) with its tier's price, for the signup page and the owner's change.
         public static IReadOnlyList<SignupTypeDto> Types(IConfiguration config) =>
             OutletTypes.All.Select(t =>
@@ -188,7 +193,7 @@ namespace POSSystem.Platform
                     var launch = await LaunchOffer.SummaryAsync(db, config);
                     return Results.Ok(new PlansDto(Subscription.TrialDays, SignupOpen(config),
                         SubscriptionPricing.All(config), SubscriptionPricing.Price(config, SubscriptionPricing.Full, "monthly"),
-                        SubscriptionPricing.Price(config, SubscriptionPricing.Full, "yearly"), launch.Left > 0 ? launch : null, SubscriptionPricing.Types(config)));
+                        SubscriptionPricing.Price(config, SubscriptionPricing.Full, "yearly"), launch.Left > 0 ? launch : null, SubscriptionPricing.Types(config), SubscriptionPricing.ShopPcSetup(config)));
                 })
                 .AllowAnonymous().WithTags("Subscriptions").WithName("GetPlans").WithSummary("Trial length, prices and the launch offer shown on the signup page");
 
