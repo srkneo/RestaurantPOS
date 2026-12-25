@@ -1868,6 +1868,7 @@
   "sec.newPassword": "नया पासवर्ड",
   "sec.confirmPassword": "नया पासवर्ड फिर से लिखें",
   "sec.changePassword": "पासवर्ड बदलें",
+  "sec.forgotAsk": "पासवर्ड भूल गए? मालिक एडमिन → स्टाफ पर नया देते हैं।",
   "sec.passwordMismatch": "दोनों नए पासवर्ड एक जैसे नहीं हैं",
   "sec.passwordChanged": "पासवर्ड बदल गया। दूसरे डिवाइस साइन आउट हो गए।",
   "sec.appTitle": "ऑथेंटिकेटर ऐप (2-स्टेप साइन-इन)",

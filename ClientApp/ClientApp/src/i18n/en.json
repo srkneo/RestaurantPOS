@@ -2435,6 +2435,7 @@
   "sec.newPassword": "New password",
   "sec.confirmPassword": "Type the new password again",
   "sec.changePassword": "Change password",
+  "sec.forgotAsk": "Forgot your password? The owner gives you a new one under Admin → Staff.",
   "sec.passwordMismatch": "The two new passwords are not the same",
   "sec.passwordChanged": "Password changed. Other devices are signed out.",
   "sec.appTitle": "Authenticator app (2-step sign-in)",

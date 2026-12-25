@@ -2435,6 +2435,7 @@
   "sec.newPassword": "નવો પાસવર્ડ",
   "sec.confirmPassword": "નવો પાસવર્ડ ફરી લખો",
   "sec.changePassword": "પાસવર્ડ બદલો",
+  "sec.forgotAsk": "પાસવર્ડ ભૂલી ગયા? માલિક એડમિન → સ્ટાફ પર નવો આપે છે.",
   "sec.passwordMismatch": "બંને નવા પાસવર્ડ સરખા નથી",
   "sec.passwordChanged": "પાસવર્ડ બદલાયો. બીજાં ડિવાઇસ સાઇન આઉટ થયાં.",
   "sec.appTitle": "ઓથેન્ટિકેટર એપ (2-સ્ટેપ સાઇન-ઇન)",
