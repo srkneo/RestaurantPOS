@@ -176,9 +176,11 @@ namespace RestaurantPOS.Tests
             var (id, version) = await Place(manager, s.T1, s.Thali);
             Assert.Equal(HttpStatusCode.Conflict, (await manager.PutAsync($"/api/orders/{id}/status", Json(new { status = "Ready", version = version + 5 }))).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await manager.PutAsync($"/api/orders/{id}/status", Json(new { status = "Ready" }))).StatusCode);
-            Assert.Equal(HttpStatusCode.BadRequest, (await manager.PutAsync($"/api/orders/{id}/status", Json(new { status = "Preparing" }))).StatusCode);
+            // KBACK1 (owner, 24 Dec 2026): Ready pressed by mistake may go back to Preparing, never further back.
             Assert.Equal(HttpStatusCode.BadRequest, (await manager.PutAsync($"/api/orders/{id}/status", Json(new { status = "Received" }))).StatusCode);
-            Assert.Equal("Ready", (await Get(manager, id)).GetProperty("status").GetString());
+            Assert.Equal(HttpStatusCode.OK, (await manager.PutAsync($"/api/orders/{id}/status", Json(new { status = "Preparing" }))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await manager.PutAsync($"/api/orders/{id}/status", Json(new { status = "Received" }))).StatusCode);
+            Assert.Equal("Preparing", (await Get(manager, id)).GetProperty("status").GetString());
         }
 
         [Fact]

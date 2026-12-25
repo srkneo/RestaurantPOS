@@ -99,6 +99,32 @@ namespace RestaurantPOS.Tests
             }
         }
 
+        // KBACK1 (owner, 24 Dec 2026): Ready pressed by mistake goes back to Preparing; food that was served does not come back.
+        [Fact]
+        public async Task A_ready_order_goes_back_to_preparing_and_a_served_one_does_not()
+        {
+            var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+            var clients = new Mock<IHubClients>();
+            clients.Setup(c => c.Group(It.IsAny<string>())).Returns(new Mock<IClientProxy>().Object);
+            var hub = new Mock<IHubContext<OrderHub>>();
+            hub.Setup(h => h.Clients).Returns(clients.Object);
+            var started = new DateTime(2026, 12, 24, 10, 0, 0, DateTimeKind.Utc);
+            using var context = new AppDbContext(options);
+            context.KitchenOrders.Add(new KitchenOrder { Id = 1, TokenNumber = 1, Status = OrderStatus.Ready, PreparingAt = started, ReadyAt = started.AddMinutes(5) });
+            context.KitchenOrders.Add(new KitchenOrder { Id = 2, TokenNumber = 2, Status = OrderStatus.Served });
+            context.SaveChanges();
+            var service = new OrderService(new Mock<IOrderRepository>().Object, context, hub.Object);
+
+            await service.UpdateOrderStatus(1, OrderStatus.Preparing);
+            var order = context.KitchenOrders.Single(o => o.Id == 1);
+            Assert.Equal(OrderStatus.Preparing, order.Status);
+            Assert.Null(order.ReadyAt);
+            Assert.Equal(started, order.PreparingAt);
+            await service.UpdateOrderStatus(1, OrderStatus.Ready);
+            Assert.NotNull(context.KitchenOrders.Single(o => o.Id == 1).ReadyAt);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateOrderStatus(2, OrderStatus.Preparing));
+        }
+
         [Fact]
         public async Task UpdateOrderStatus_InvalidTransition_Throws()
         {
