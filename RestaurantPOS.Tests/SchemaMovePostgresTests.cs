@@ -123,6 +123,28 @@ namespace RestaurantPOS.Tests
             return (string.Join(",", counts), total);
         }
 
+        // Tables that a migration after the move makes in a moved schema. Going down past the move drops them,
+        // so they are checked apart: in their schema before, gone after the down migration, back after the up one.
+        private static readonly string[] MadeAfterMove = { "PaymentChanges" };
+
+        [Fact]
+        public void MadeAfterMove_TablesAreInTheSchemaList()
+        {
+            var listed = AppDbContext.TableSchemas.SelectMany(s => s.Tables).ToHashSet(StringComparer.Ordinal);
+            Assert.All(MadeAfterMove, t => Assert.Contains(t, listed));
+        }
+
+        // Checks that none of the tables is left in any schema.
+        private static async Task Gone(NpgsqlConnection conn, IEnumerable<(string Table, string Schema)> tables)
+        {
+            foreach (var t in tables)
+            {
+                await using var find = new NpgsqlCommand("SELECT count(*) FROM information_schema.tables WHERE table_name = @t", conn);
+                find.Parameters.AddWithValue("t", t.Table);
+                Assert.Equal(0L, (long)(await find.ExecuteScalarAsync())!);
+            }
+        }
+
         // Moves the group back to public (down migration of migrationName) and in again; rows stay the same each time.
         private async Task MoveKeepsRows(string migrationName, params string[] schemas)
         {
@@ -144,15 +166,20 @@ namespace RestaurantPOS.Tests
 
             await using var conn = new NpgsqlConnection(db.Database.GetConnectionString());
             await conn.OpenAsync();
+            var later = tables.Where(t => MadeAfterMove.Contains(t.Table)).ToList();
+            tables = tables.Except(later).ToList();
             var inSchema = await Counts(conn, tables, t => t.Schema);
             Assert.True(inSchema.Total > 0, "The test made no rows in " + string.Join(", ", schemas));
+            await Counts(conn, later, t => t.Schema);
 
             var migrator = db.GetService<IMigrator>();
             await migrator.MigrateAsync(migrations[index - 1]);
             Assert.Equal(inSchema.Text, (await Counts(conn, tables, _ => "public")).Text);
+            await Gone(conn, later);
 
             await migrator.MigrateAsync();
             Assert.Equal(inSchema.Text, (await Counts(conn, tables, t => t.Schema)).Text);
+            await Counts(conn, later, t => t.Schema);
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
 
             // The app still sells with the tables in their schema.

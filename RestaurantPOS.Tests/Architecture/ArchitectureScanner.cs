@@ -15,12 +15,15 @@ namespace RestaurantPOS.Tests.Architecture
             "GeminiPhotos", "PhotoFile", "PhotoReadException",
             // GCASH1: expenses take cash out of the grocery drawer through this interface (Shared/CounterCash.cs).
             "ICounterCash",
+            // PAYFIX1: Cash made UPI or back on a restaurant or grocery bill (Shared/PaymentChange.cs).
+            "PaymentChange",
             "Capabilities", "CapabilityFilter", "PlanCapabilities", "LicenceService", "BusinessClock",
             "Outlet", "OutletSettings", "Tenant", "TenantStatus", "AuditLog"
         };
 
         private static readonly HashSet<string> KernelSets = new(StringComparer.Ordinal)
         {
+            "PaymentChanges",
             "Tenants", "Outlets", "AuditLogs", "OutletLogos"
         };
 
