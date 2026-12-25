@@ -39,6 +39,32 @@
 .retail-line-no { width: 3rem; color: var(--pos-muted); }
 .retail-line-code { width: 9rem; color: var(--pos-muted); font-size: 0.9rem; overflow-wrap: anywhere; }
 .retail-lines-empty td { padding: 2.5rem 1rem; text-align: center; color: var(--pos-muted); }
+/* GROCUI8 (owner, 25 Dec 2026): every column has a width of its own and the name gets the rest, so nothing moves when a figure
+   gets longer. The widths follow the room of the table, not of the window: the cashier can pull the right side wider. */
+.retail-lines-box { container-type: inline-size; }
+.retail-lines:not(:has(.retail-lines-empty)) { table-layout: fixed; }
+.retail-lines td { overflow-wrap: anywhere; }
+.retail-lines td.num { font-variant-numeric: tabular-nums; }
+.retail-lines td.num, .retail-lines th.num { padding-left: 0.25rem; }
+.retail-lines thead th:nth-child(1) { width: 3rem; }
+.retail-lines thead th:nth-child(2) { width: 8rem; }
+.retail-lines thead th:nth-child(4) { width: 7.75rem; }
+.retail-lines thead th:nth-child(5), .retail-lines thead th:nth-child(6) { width: 7rem; }
+.retail-lines thead th:nth-child(7) { width: 8.5rem; }
+.retail-lines thead th:nth-child(8) { width: 4rem; }
+@container (min-width: 90rem) {
+  .retail-lines thead th:nth-child(4), .retail-lines thead th:nth-child(5), .retail-lines thead th:nth-child(6), .retail-lines thead th:nth-child(7) { width: 11rem; }
+}
+@container (max-width: 54rem) {
+  .retail-lines tr > .retail-line-code { display: none; }
+  .retail-lines tr:not(.retail-lines-empty) > * { padding-right: 0.5rem; }
+  .retail-lines .retail-qty { width: 4.75rem; }
+  .retail-lines thead th:nth-child(1) { width: 2.75rem; }
+  .retail-lines thead th:nth-child(4) { width: 5.75rem; }
+  .retail-lines thead th:nth-child(5), .retail-lines thead th:nth-child(6) { width: 6rem; }
+  .retail-lines thead th:nth-child(7) { width: 7rem; }
+  .retail-lines thead th:nth-child(8) { width: 3rem; }
+}
 .retail-lines tr.retail-line-current { --bs-table-bg: #e3f2ec; }
 .retail-till-info { color: var(--pos-muted); min-width: 0; overflow-wrap: anywhere; text-align: end; }
 .retail-change { font-size: 1.25rem; font-weight: 700; }
