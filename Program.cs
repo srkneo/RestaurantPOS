@@ -211,6 +211,8 @@ try
             db.SaveChanges();
         }
     }
+    // WIN2b: the installer of a Windows shop PC only wants the database ready.
+    if (ShopHost.OnlyPrepares(args)) return;
 
     if (app.Environment.IsDevelopment())
     {

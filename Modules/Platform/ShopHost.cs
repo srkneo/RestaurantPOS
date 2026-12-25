@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 
@@ -16,7 +17,12 @@ namespace POSSystem.Platform
     public static class ShopHost
     {
         public const string Argument = "--shop";
+        // Only bring the database up to this version and stop. The installer does this before it starts the service: Windows gives
+        // a service 30 seconds to start, and the first set-up of the database takes longer on a slow PC.
+        public const string PrepareArgument = "--prepare";
         public const string SettingsFile = "shop.json";
+        // Next to the program, made by the release: its version, the key that checks licences, where the screens and database programs are.
+        public const string BuildFile = "shop-build.json";
         public const string LogsVariable = "POS_LOGS";
 
         // The page may only run its own scripts; the same rules as ClientApp/ClientApp/nginx.conf (ShopHostTests compares them).
@@ -35,14 +41,19 @@ namespace POSSystem.Platform
             Directory.CreateDirectory(home);
             Environment.SetEnvironmentVariable(LogsVariable, Path.Combine(home, "logs"));
             Directory.SetCurrentDirectory(home);
-            var rest = args.Where((_, i) => i != Array.IndexOf(args, Argument) && i != Array.IndexOf(args, Argument) + 1).ToArray();
+            var at = Array.IndexOf(args, Argument);
+            var rest = args.Where((arg, i) => i != at && i != at + 1 && arg != PrepareArgument).ToArray();
             return new WebApplicationOptions { Args = rest, ContentRootPath = AppContext.BaseDirectory };
         }
+
+        public static bool OnlyPrepares(string[] args) => HomeOf(args) is not null && args.Contains(PrepareArgument);
 
         public static void AddShopHost(this WebApplicationBuilder builder, string[] args)
         {
             if (HomeOf(args) is not { } home) return;
+            builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, BuildFile), optional: true, reloadOnChange: false);
             builder.Configuration.AddJsonFile(Path.Combine(home, SettingsFile), optional: false, reloadOnChange: false);
+            builder.Services.AddHostedService<ShopBackupWorker>();
             builder.Host.UseWindowsService(o => o.ServiceName = "AllInOnePOS");
         }
 

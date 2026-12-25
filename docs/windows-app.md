@@ -58,7 +58,17 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - It sends the screens itself from `Shop:WebRoot`, with the same rules as `nginx.conf` (a test compares the page policy). Without `--shop` nothing changes for the cloud and the Docker shop PC.
 - First start: `/setup` asks for the business name, the type, the owner's name, email and password. It answers only on that PC and only while there is no owner (`Shop:Setup`, `Modules/Platform/ShopSetup.cs`). `Shop:Edition` decides the types: `grocery` or everything else.
 - Licence: a Windows shop PC asks for a lease for the whole paid time (`Offline` in the renewal), so it needs the internet once, to enter the licence key, and again when the licence is renewed. The Docker shop PC keeps its 7 days.
+- The installer runs the server once with `--prepare`: it brings the database up to its version and stops. Windows gives a service only 30 seconds to start, and the first set-up takes longer on a slow PC.
 - Try it on Linux or Windows: `dotnet RestaurantPOS.dll --shop /tmp/shop` with a `shop.json` in that folder.
+
+## Shop PC: database, services and backups (WIN2b)
+
+- `windows/AllInOnePOS.ShopPc` makes `pos-shop.exe`, which the installer runs as administrator. The steps are in `windows/AllInOnePOS.Core/Shop/ShopInstaller.cs` and tested on any computer; `WindowsPc.cs` and `ServiceManager.cs` are the thin Windows part.
+- `pos-shop install --edition grocery` installs, updates and repairs; `pos-shop restore <backup file>` puts a backup back; `pos-shop uninstall` removes the services and keeps the data (`--delete-data` does not).
+- Program folder: one folder for each version (`server`, `pgsql`, `app`), this one and the one before. Data folder: `C:\ProgramData\AllInOnePOS` with `shop.json` (random passwords, ports), `database`, `backups`, `keys`, `logs` (`setup.log` says what the installer did), `update`. Only administrators and the two services can read it.
+- Services: `AllInOnePOS-Database` (PostgreSQL, only reachable from this PC) and `AllInOnePOS`, both as NetworkService, started with Windows and again after a crash. The firewall lets only the shop's own network in.
+- Update: back up, stop, point the services to the new version, prepare the data, start, wait until the POS answers. If it does not, the version before runs again with the data of before. A new main version of PostgreSQL is refused; that needs its own task.
+- Backups: `Modules/Platform/ShopBackupWorker.cs` inside the server, every night at 03:00 (or when the PC is on again) and with **Back up now**; 7 days on the PC, 14 on the USB disk named `POSBACKUP`. The Licence page shows them as on a Docker shop PC.
 
 ## GitHub
 
@@ -70,3 +80,4 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - WIN1b: printing without a print window, for grocery bills too.
 - WIN1c: the two installers, updates, downloads on the About page, user guide page.
 - WIN2a: the server without Docker and nginx, first-start page, licence for the paid time.
+- WIN2b: database, services, updates with a way back, backups and restore.

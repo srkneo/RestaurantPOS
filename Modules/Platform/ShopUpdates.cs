@@ -43,7 +43,8 @@ namespace POSSystem.Platform
         private string Folder => FolderOf(_config);
 
         // Only on a shop PC (licence required) where the update script's folder is mounted.
-        public bool Available => _licence.Required && Directory.Exists(Folder);
+        // A Windows shop PC (WIN2) is updated by its installer, so there is nothing to ask for here.
+        public bool Available => _licence.Required && Directory.Exists(Folder) && string.IsNullOrWhiteSpace(_config["Shop:Edition"]);
 
         public ShopUpdatesDto Describe()
         {
