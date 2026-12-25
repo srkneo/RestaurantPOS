@@ -13,6 +13,7 @@ import PrinterSetupWizard from './PrinterSetupWizard';
 import { listPaired, preferAppRoute } from './routes/app';
 import { preferWindowsRoute } from './routes/windowsApp';
 import WindowsPrinterPick from './WindowsPrinterPick';
+import KotPrinterPick from './KotPrinterPick';
 
 export default function PrinterSettingsCard() {
   const t = useT();
@@ -184,6 +185,7 @@ export default function PrinterSettingsCard() {
         <p className="pos-hint mb-0">{t('printer.autoNeedsDirect')}</p>
       ) : (
         <div className="d-flex flex-column gap-1">
+          <KotPrinterPick setting={setting} showKot={!groceryOnly} onChange={(next) => setSetting(setPrinter(next))} />
           <div className="form-check d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
             <input id="printer-auto-bill" type="checkbox" className="form-check-input mt-0" checked={setting.autoPrintBill === true}
               onChange={(e) => setSetting(setPrinter({ autoPrintBill: e.target.checked }))} />

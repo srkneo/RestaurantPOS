@@ -555,7 +555,7 @@ export default function RetailBillingPage() {
     }
   };
 
-  const print = () => { printRetailReceipt({ showToast, t }); };
+  const print = () => { printRetailReceipt({ showToast, t, bill: true }); };
 
   // WIN1b: auto-print, as on the food POS, after the receipt is on the page.
   useEffect(() => {
