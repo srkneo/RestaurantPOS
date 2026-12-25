@@ -15,6 +15,8 @@ export default function RetailShiftReport({ report, shopName }) {
     ['khataCashIn', report.khataCashIn],
     ['cashRefunds', -Number(report.cashRefunds)],
   ];
+  // GCASH1: every time cash was put in or taken out, with its reason.
+  const moves = report.moves ?? [];
   const kind = report.kind === 'Z' ? 'retail.shifts.zReport' : 'retail.shifts.xReport';
   return (
     <div className="retail-receipt retail-shift-report" data-testid="retail-shift-report">
@@ -40,6 +42,9 @@ export default function RetailShiftReport({ report, shopName }) {
         <tbody>
           {rows.map(([key, value]) => (
             <tr key={key}><td>{t(`retail.shifts.${key}`)}</td><td className="num">{formatMoney(value)}</td></tr>
+          ))}
+          {moves.map((m) => (
+            <tr key={m.id} data-testid="retail-shift-move"><td>{t(`retail.cash.${m.kind}`)}: {m.reason}</td><td className="num">{formatMoney(m.kind === 'in' ? m.amount : -Number(m.amount))}</td></tr>
           ))}
           <tr><th>{t('retail.shifts.expected')}</th><th className="num" data-testid="retail-shift-expected">{formatMoney(report.expectedCash)}</th></tr>
           {report.countedCash != null && (
