@@ -18,8 +18,11 @@ test('BILLUI5 the items of a bill can be read on a small laptop, also while spli
   await page.goto('/pos');
   const takeaway = page.getByRole('button', { name: 'Takeaway', exact: true });
   await expect(takeaway).toBeVisible();
-  if ((await takeaway.getAttribute('aria-pressed')) !== 'true') await page.keyboard.press('F4');
-  await expect(takeaway).toHaveAttribute('aria-pressed', 'true');
+  // The page is on the screen a moment before it listens to the keys.
+  await expect(async () => {
+    if ((await takeaway.getAttribute('aria-pressed')) !== 'true') await page.keyboard.press('F4');
+    await expect(takeaway).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+  }).toPass();
   for (const dish of dishes) await addOnPos(page, dish);
   await page.getByLabel('Customer name').fill(`Billui5 Guest ${id}`);
   const [billRes] = await Promise.all([

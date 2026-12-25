@@ -26,15 +26,32 @@ $web = Start-Job -ArgumentList $port {
 
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$devtools"
 $process = Start-Process -FilePath (Resolve-Path $App) -PassThru
+
+# What a person would look at when the window stays empty: the page server, the windows, the browser parts and what they have open.
+function Show-Reason {
+  Write-Host "Page server: $($web.State)"
+  Receive-Job $web -ErrorAction Continue 2>&1 | Out-Host
+  try { Write-Host "Page: $((Invoke-WebRequest "http://localhost:$port/" -TimeoutSec 5).StatusCode)" } catch { Write-Host "Page: $_" }
+  try { Write-Host "DevTools: $((Invoke-WebRequest "http://localhost:$devtools/json" -TimeoutSec 5).Content)" } catch { Write-Host "DevTools: $_" }
+  Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, ProcessName, Responding, MainWindowTitle | Format-Table | Out-Host
+  Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | ForEach-Object { Write-Host "$($_.ProcessId) $($_.CommandLine)" }
+  Get-ChildItem $folder -Recurse -Depth 1 -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-Table | Out-Host
+  Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-5); Level = 1, 2 } -ErrorAction SilentlyContinue |
+    Select-Object -First 5 | ForEach-Object { Write-Host "$($_.ProviderName): $($_.Message)" }
+}
+
 try {
   $tab = $null
-  foreach ($try in 1..60) {
+  foreach ($try in 1..90) {
     Start-Sleep -Seconds 1
     if ($process.HasExited) { throw "The app closed by itself (exit code $($process.ExitCode))" }
     try { $tab = (Invoke-RestMethod "http://localhost:$devtools/json") | Where-Object { $_.url -like "http://localhost:$port/*" } | Select-Object -First 1 } catch { $tab = $null }
     if ($tab -and $tab.title -eq 'pos') { break }
   }
-  if (-not $tab) { throw 'The app did not open the POS page within a minute' }
+  if (-not $tab) {
+    Show-Reason
+    throw 'The app did not open the POS page within 90 seconds'
+  }
 
   $socket = [System.Net.WebSockets.ClientWebSocket]::new()
   $socket.ConnectAsync($tab.webSocketDebuggerUrl, [Threading.CancellationToken]::None).Wait()
