@@ -16,7 +16,7 @@ namespace POSSystem.Data
             ("core", new[] { "Tenants", "Outlets", "OutletLogos", "AuditLogs", "SecurityEvents", "IntegrationMessages" }),
             ("menu", new[] { "MenuCategories", "MenuItems", "ItemVariants", "ItemAddOns", "AddOnGroups", "AddOnChoices", "AddOnChoiceSizePrices", "MenuItemAddOnGroups", "MenuItemPhotos", "ComboParts", "KitchenStations", "MenuCards", "MenuCardCategories" }),
             ("restaurant", new[] { "KitchenOrders", "OrderItems", "OrderCounters", "RestaurantTables", "Reservations" }),
-            ("billing", new[] { "Bills", "BillLines", "BillPayments", "BillCounters", "CreditNotes", "CreditNoteCounters", "Expenses", "CashShifts", "CashMovements", "Tips", "GuestFeedbacks", "Coupons", "CustomerGroups", "AdvanceOrders", "AdvancePayments" }),
+            ("billing", new[] { "Bills", "BillLines", "BillPayments", "BillCounters", "CreditNotes", "CreditNoteCounters", "Expenses", "PaymentChanges", "CashShifts", "CashMovements", "Tips", "GuestFeedbacks", "Coupons", "CustomerGroups", "AdvanceOrders", "AdvancePayments" }),
             // RTL01: grocery billing starts in its own schema (no move needed).
             ("retail", new[] { "RetailProducts", "RetailBarcodes", "RetailSales", "RetailSaleLines", "RetailDiscounts", "RetailStockMoves", "RetailPurchases", "RetailPurchaseLines", "RetailReturns", "RetailReturnLines", "RetailCustomers", "RetailKhataEntries", "RetailOffers", "RetailShifts", "RetailSettings", "RetailVoids", "RetailPriceRules", "RetailPurchaseOrders", "RetailPurchaseOrderLines", "RetailStockTakes", "RetailStockTakeCounts", "RetailBatches", "RetailCashMoves" }),
             // RTL05b: the shared product catalog, platform-wide (no tenant id).
