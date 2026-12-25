@@ -2,6 +2,13 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.1 (25 Dec 2026): Windows apps for restaurants and grocery stores
+
+- **Two Windows apps**, AllInOne POS Restaurant and AllInOne POS Grocery, for Windows 10 and 11. Download them on the About page; the installer is Next, Install, Finish. Same account, same screens.
+- **Printing without a print window** on every printer installed in Windows. A receipt printer is found by itself.
+- **Grocery bills print by themselves** when they are paid, on any device with a printer set up (Bluetooth, USB, the Android app or Windows).
+- The app starts with the PC, works full screen, and tells you when a new version is ready.
+
 ## v3.2.0 (25 Dec 2026): Starter products, purchase orders, stock take and credit notes
 
 - **Starter products**: pick from about 270 common grocery products with Gujarati names, or upload a price sheet from Excel.
