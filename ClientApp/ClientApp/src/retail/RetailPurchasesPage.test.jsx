@@ -186,4 +186,38 @@ describe('Supplier bills page', () => {
     expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent('Grocery billing is not switched on for this shop.');
     expect(screen.queryByRole('button', { name: 'Enter supplier bill' })).not.toBeInTheDocument();
   });
+
+  // SUPFIX1 (owner, 24 Dec 2026)
+  it('cancels a wrong bill with a reason and opens it again, filled in', async () => {
+    const bill = { ...ROW, note: null, lines: [{ productId: 7, name: 'Atta 5kg', unit: 'pack', quantity: 240, costPrice: 250, mrp: 310, lineTotal: 60000, batchNo: 'B7', expiryDate: '2027-03-01' }] };
+    const calls = mockApi({
+      'GET /api/retail/purchases': () => [200, [ROW]],
+      'GET /api/retail/purchases/41': () => [200, bill],
+      'POST /api/retail/purchases/41/cancel': (url, body) => [200, { ...bill, cancelReason: body.reason }],
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open bill ST-101 from Shree Traders' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'This bill is wrong' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel it and type it again' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Write why the bill is cancelled.');
+    fireEvent.change(screen.getByLabelText('What is wrong?'), { target: { value: '24, not 240' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel it and type it again' }));
+    expect(await screen.findByLabelText('Quantity of Atta 5kg')).toHaveValue('240');
+    expect(screen.getByDisplayValue('ST-101')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('B7')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('2026-12-14')).toBeInTheDocument();
+    expect(calls.find((c) => c.key.endsWith('/cancel')).body).toEqual({ reason: '24, not 240' });
+  });
+
+  it('a cancelled bill shows why; a bill of a purchase order has no such button (negative)', async () => {
+    const bill = { ...ROW, note: null, lines: [], cancelReason: 'typed twice', cancelledBy: 'Meena' };
+    mockApi({ 'GET /api/retail/purchases': () => [200, [{ ...ROW, cancelled: true }, { ...ROW, id: 42, billNo: 'ST-102' }]], 'GET /api/retail/purchases/41': () => [200, bill], 'GET /api/retail/purchases/42': () => [200, { ...ROW, id: 42, lines: [], orderId: 3 }] });
+    show();
+    expect(await screen.findByTestId('retail-purchase-41', {}, { timeout: 5000 })).toHaveTextContent('Cancelled');
+    fireEvent.click(screen.getByRole('button', { name: 'Open bill ST-101 from Shree Traders' }));
+    expect(await screen.findByText('Cancelled by Meena: typed twice')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open bill ST-102 from Shree Traders' }));
+    await screen.findByText(/ST-102.*Shree Traders|Shree Traders.*ST-102/, { selector: 'h2' });
+    expect(screen.queryByRole('button', { name: 'This bill is wrong' })).not.toBeInTheDocument();
+  });
 });
