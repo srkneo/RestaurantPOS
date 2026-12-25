@@ -8,6 +8,7 @@ import { formatMoney, parseServerDate } from '../ui/format';
 import FormDialog from '../ui/FormDialog';
 import CardTable from '../ui/CardTable';
 import RetailKhataRemind, { useReminders } from './RetailKhataRemind';
+import RetailKhataTakeBack from './RetailKhataTakeBack';
 
 // RTL08d (Mahesh, 15 Dec 2026): the grocery khata. Off by default: only customers the owner or manager adds here, each
 // with a credit limit, can buy on khata. Cashiers see who owes what and take payments in cash or UPI.
@@ -179,6 +180,7 @@ export default function RetailKhataPage() {
 
   const entryText = (e) => {
     if (e.kind === 'bill') return t('retail.khata.entry.bill', { number: e.saleNumber ?? '' });
+    if (e.correctsId) return t('retail.khata.back.entry');
     if (e.kind === 'return') return t('retail.khata.entry.return', { number: e.saleNumber ?? '' });
     return t(`retail.khata.entry.payment.${e.mode}`);
   };
@@ -342,7 +344,8 @@ export default function RetailKhataPage() {
                         <tr key={e.id} data-testid={`retail-khata-entry-${e.id}`}>
                           <td className="text-nowrap">{showDate(e.createdAt)}</td>
                           <td>{entryText(e)}{e.note && e.kind !== 'return' ? <div className="small text-muted">{e.note}</div> : null}</td>
-                          <td className="text-end">{e.kind === 'bill' ? `+${formatMoney(e.amount)}` : `-${formatMoney(e.amount)}`}</td>
+                          <td className={`text-end${e.corrected ? ' text-decoration-line-through' : ''}`}>{e.kind === 'bill' || e.amount < 0 ? '+' : '-'}{formatMoney(Math.abs(e.amount))}</td>
+                          <td className="text-end">{keeper && e.kind === 'payment' && !e.corrected && !e.correctsId && <RetailKhataTakeBack entry={e} onDone={() => { openDetail(detail.row); load(); }} />}</td>
                         </tr>
                       ))}
                     </tbody>

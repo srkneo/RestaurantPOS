@@ -62,7 +62,7 @@ export default function PublicKhataPage() {
                 <tr key={`${line.at}-${n}`}>
                   <td className="text-nowrap">{parseServerDate(line.at)?.toLocaleDateString('en-IN', { dateStyle: 'medium' })}</td>
                   <td>{t(`publicKhata.${KINDS.includes(line.kind) ? line.kind : 'payment'}`, { number: line.saleNumber ?? '' })}</td>
-                  <td className="text-end">{line.kind === 'bill' ? '+' : '-'}{formatMoney(line.amount)}</td>
+                  <td className="text-end">{line.kind === 'bill' || line.amount < 0 ? '+' : '-'}{formatMoney(Math.abs(line.amount))}</td>
                 </tr>
               ))}
             </tbody>

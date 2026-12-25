@@ -159,4 +159,27 @@ describe('RetailKhataPage', () => {
     show();
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
+
+  // KHFIX1 (owner, 24 Dec 2026)
+  it('takes a wrong payment back with a reason; a corrected line and a cashier have no button (negative)', async () => {
+    let taken = false;
+    const calls = mockApi({
+      'GET /api/retail/khata/customers': () => [200, [RAMESH]],
+      'GET /api/retail/khata/customers/3': () => [200, { customer: RAMESH, entries: taken
+        ? [{ id: 9, kind: 'payment', amount: -100, mode: 'cash', note: 'Correction: 10, not 100', createdAt: '2026-12-15T06:00:00Z', correctsId: 8 }, { id: 8, kind: 'payment', amount: 100, mode: 'cash', note: null, createdAt: '2026-12-15T05:00:00Z', corrected: true }]
+        : [{ id: 8, kind: 'payment', amount: 100, mode: 'cash', note: null, createdAt: '2026-12-15T05:00:00Z' }, { id: 7, kind: 'bill', amount: 250, saleNumber: 4, createdAt: '2026-12-14T05:00:00Z' }] }],
+      'POST /api/retail/khata/payments/8/take-back': () => { taken = true; return [200, { ...RAMESH, balance: 250 }]; },
+    });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Open the khata of Ramesh Patel' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Take back the payment of ₹100.00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, take it back' }));
+    expect(screen.getByText('Write why the payment is taken back.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Why is it taken back?'), { target: { value: '10, not 100' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, take it back' }));
+    expect(await screen.findByText('Payment taken back')).toBeInTheDocument();
+    expect(screen.getByTestId('retail-khata-entry-9')).toHaveTextContent('+₹100.00');
+    expect(screen.queryByRole('button', { name: /Take back the payment/ })).not.toBeInTheDocument();
+    expect(calls.find((c) => c.key.startsWith('POST')).body).toEqual({ reason: '10, not 100' });
+  });
 });
