@@ -2,6 +2,15 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.2 (25 Dec 2026): Shop PC for Windows, billing without internet
+
+- **Shop PC installers** for restaurants and for grocery stores: the POS, the database and all bills on one Windows PC in the shop. Next, Install, Finish. Billing works with the internet cable pulled out.
+- **Other tills and tablets** use that PC over the shop's Wi-Fi. The Windows app finds it by itself (**Find the shop PC**).
+- **Backups** every night and with **Back up now**, copied to the USB disk named POSBACKUP.
+- **Price of the shop PC version** on the pricing page: by the year, and the setup at the shop once.
+- **Grocery billing**: the columns keep their width while you change the quantity.
+- **Updates with a way back**: the bills are backed up first, and when a new version does not start, the old one is put back by itself.
+
 ## v3.2.1 (25 Dec 2026): Windows apps for restaurants and grocery stores
 
 - **Two Windows apps**, AllInOne POS Restaurant and AllInOne POS Grocery, for Windows 10 and 11. Download them on the About page; the installer is Next, Install, Finish. Same account, same screens.
