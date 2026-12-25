@@ -305,6 +305,8 @@ limit, the most the customer can owe at one time (up to ₹1,00,000).
 - When a customer pays some back, press **Take payment** on their row, type the amount and choose cash or UPI. A
   cashier can do this too.
 - Press **Open** to see every bill, payment and return on a customer's khata.
+- A payment typed wrong: **Open** → **Take back** on its line → write the reason → **Yes, take it back**, then enter the right payment.
+  Both lines stay on the khata. Cash comes out of the drawer it went into while that shift is open.
 - Press **Remind** (owner or manager) to send a polite reminder. A message opens with the amount and a link; change it if you like and
   press **Send on WhatsApp** or **Send by SMS**. It goes from your own WhatsApp or phone, nothing is sent by itself. The window also
   says when you reminded this customer last. The link shows the customer only the own khata as it is now, with **Pay by UPI**
