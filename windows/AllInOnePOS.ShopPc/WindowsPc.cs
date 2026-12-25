@@ -14,9 +14,11 @@ internal sealed class WindowsPc : IShopPc, IDisposable
 {
     private static readonly TimeSpan ServiceTime = TimeSpan.FromSeconds(90);
     private readonly StreamWriter _log;
+    private readonly string? _messageFile;
 
-    public WindowsPc(string logFile)
+    public WindowsPc(string logFile, string? messageFile)
     {
+        _messageFile = messageFile;
         Directory.CreateDirectory(Path.GetDirectoryName(logFile)!);
         _log = new StreamWriter(logFile, true) { AutoFlush = true };
         _log.WriteLine($"---- {DateTime.Now:yyyy-MM-dd HH:mm:ss} {string.Join(' ', Environment.GetCommandLineArgs().Skip(1))}");
@@ -119,6 +121,8 @@ internal sealed class WindowsPc : IShopPc, IDisposable
     {
         Console.WriteLine(text);
         _log.WriteLine(text);
+        // The installer shows the last line when something went wrong.
+        if (_messageFile is not null) File.WriteAllText(_messageFile, text);
     }
 
     public void Dispose() => _log.Dispose();

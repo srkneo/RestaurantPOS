@@ -64,11 +64,21 @@ A Windows app that opens the business's POS in its own window. There are two edi
 ## Shop PC: database, services and backups (WIN2b)
 
 - `windows/AllInOnePOS.ShopPc` makes `pos-shop.exe`, which the installer runs as administrator. The steps are in `windows/AllInOnePOS.Core/Shop/ShopInstaller.cs` and tested on any computer; `WindowsPc.cs` and `ServiceManager.cs` are the thin Windows part.
-- `pos-shop install --edition grocery` installs, updates and repairs; `pos-shop restore <backup file>` puts a backup back; `pos-shop uninstall` removes the services and keeps the data (`--delete-data` does not).
+- `pos-shop install --edition grocery` installs, updates and repairs; `pos-shop restore <backup file>` puts a backup back; `pos-shop uninstall --edition grocery` removes the services and keeps the data (`--delete-data` does not); it leaves a shop of the other edition alone.
 - Program folder: one folder for each version (`server`, `pgsql`, `app`), this one and the one before. Data folder: `C:\ProgramData\AllInOnePOS` with `shop.json` (random passwords, ports), `database`, `backups`, `keys`, `logs` (`setup.log` says what the installer did), `update`. Only administrators and the two services can read it.
 - Services: `AllInOnePOS-Database` (PostgreSQL, only reachable from this PC) and `AllInOnePOS`, both as NetworkService, started with Windows and again after a crash. The firewall lets only the shop's own network in.
 - Update: back up, stop, point the services to the new version, prepare the data, start, wait until the POS answers. If it does not, the version before runs again with the data of before. A new main version of PostgreSQL is refused; that needs its own task.
 - Backups: `Modules/Platform/ShopBackupWorker.cs` inside the server, every night at 03:00 (or when the PC is on again) and with **Back up now**; 7 days on the PC, 14 on the USB disk named `POSBACKUP`. The Licence page shows them as on a Docker shop PC.
+
+## Shop PC: the installers (WIN2c)
+
+- `windows/installer/shop.iss` and `build-shop.ps1` make `AllInOnePOS-Restaurant-ShopPC-Setup-<version>.exe` and `AllInOnePOS-Grocery-ShopPC-Setup-<version>.exe` (about 100 MB each): the server with the screens, PostgreSQL 17 (the official Windows build), `pos-shop.exe` and the app. Next, Install, Finish; Windows asks for the administrator.
+- Silent: `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`. Exit code 0: done, 11: failed (see `C:\ProgramData\AllInOnePOS\logs\setup.log`), 12: the update did not start and the version before runs again.
+- The same file installs, updates and repairs, also from a USB disk without internet. The app on the shop PC offers a new version when the PC is online, like the cloud app.
+- The app there opens only that PC's own server (`address.txt` in the program folder).
+- **Find the shop PC**: the normal Windows app on another till has this button under **POS address**. It asks the shop's network (UDP 47815, `ShopSearch.cs`) and the shop PC answers with its name and port (`Modules/Platform/ShopAnswer.cs`).
+- Removing it keeps the bills; deleting them needs Yes twice.
+- Known limits: no second edition on the same PC; the licence does not know the edition yet; a PC without WebView2 needs the internet once for the window (the browser works at once).
 
 ## GitHub
 
@@ -81,3 +91,4 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - WIN1c: the two installers, updates, downloads on the About page, user guide page.
 - WIN2a: the server without Docker and nginx, first-start page, licence for the paid time.
 - WIN2b: database, services, updates with a way back, backups and restore.
+- WIN2c: the two shop PC installers, updates on the shop PC, Find the shop PC.

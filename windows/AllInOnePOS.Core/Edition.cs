@@ -8,6 +8,8 @@ public sealed record Edition(string Key, string Name, string StartPath, bool Sho
 {
     public const string Cloud = "https://vyompos.in";
     public const string File = "edition.json";
+    // Shop PC only: written by pos-shop into the program folder, two levels above the app (<version>\app).
+    public const string AddressFile = "address.txt";
 
     public string Folder => $"AllInOnePOS.{char.ToUpperInvariant(Key[0])}{Key[1..]}{(Shop ? ".Shop" : "")}";
 
@@ -36,6 +38,9 @@ public sealed record Edition(string Key, string Name, string StartPath, bool Sho
             return Of(null);
         }
     }
+
+    // The app on a shop PC opens that PC's own server and no other.
+    public Edition At(string? address) => Shop ? this with { Server = ServerAddress.Read(address).Origin ?? "http://localhost" } : this;
 
     private sealed record EditionFile(string? Edition, bool Shop, string? Server);
 }

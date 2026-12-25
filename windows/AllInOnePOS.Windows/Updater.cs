@@ -36,7 +36,8 @@ internal sealed class Updater(Edition edition, string folder)
             {
                 if (!await offer.SaveChecked(download, file)) return false;
             }
-            using var installer = Process.Start(file, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART");
+            // The shop PC installer changes services, so Windows asks for the administrator; it shows its progress and result.
+            using var installer = Process.Start(new ProcessStartInfo(file, edition.Shop ? "/SILENT /NORESTART" : "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART") { UseShellExecute = true });
             return installer is not null;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)

@@ -54,6 +54,14 @@ jobs:
           if (-not $found) { choco install innosetup --no-progress -y }
       - name: Build the installers
         run: windows/installer/build.ps1 -Version $env:VERSION -Out out/installers
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # WIN2c: the offline shop PC installers. When they do not build, the two apps above still go out.
+      - name: Build the shop PC installers
+        id: shop
+        continue-on-error: true
+        run: windows/installer/build-shop.ps1 -Version $env:VERSION -Out out/installers
       - name: Install, update and remove each one
         run: windows/tests/try-installers.ps1 -Folder out/installers
       - uses: actions/upload-artifact@v7

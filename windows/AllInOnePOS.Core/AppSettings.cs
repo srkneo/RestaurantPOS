@@ -17,7 +17,7 @@ public sealed record AppSettings
     public const double MaxZoom = 2;
 
     // The address to open: the one chosen on this PC, or the edition's own when that is empty or no longer allowed.
-    public string ServerFor(Edition edition) => ServerAddress.Read(Server).Origin ?? edition.Server;
+    public string ServerFor(Edition edition) => edition.Shop ? edition.Server : ServerAddress.Read(Server).Origin ?? edition.Server;
 
     public static double CheckZoom(double zoom) => double.IsFinite(zoom) ? Math.Round(Math.Clamp(zoom, MinZoom, MaxZoom), 1) : 1;
 

@@ -106,3 +106,5 @@ Full list: [CHANGELOG](../CHANGELOG.md).
 [14. Grocery billing (kirana and supermarket)](14-grocery-billing.md)
 
 [16. Windows app](16-windows-app.md)
+
+[17. Shop PC on Windows: billing without internet](17-windows-shop-pc.md)
