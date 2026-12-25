@@ -94,7 +94,7 @@ test('C3 move, merge and split from the Orders page', async ({ browser }) => {
 
   // Split: one Coke to a bill of its own
   await orderRow(pos, second).getByRole('button', { name: 'More' }).click();
-  await orderRow(pos, second).getByRole('button', { name: 'Split bill' }).click();
+  await orderRow(pos, second).getByRole('button', { name: 'Split order' }).click();
   dialog = pos.getByRole('dialog');
   await dialog.getByLabel('2 x Coke').fill('1');
   await dialog.getByRole('button', { name: 'Split', exact: true }).click();
