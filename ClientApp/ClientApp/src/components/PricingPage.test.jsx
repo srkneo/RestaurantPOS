@@ -54,6 +54,30 @@ describe('Pricing page', () => {
     expect(screen.queryByRole('link', { name: 'Ask for a demo on WhatsApp' })).not.toBeInTheDocument();
   });
 
+  // PRICE2 (owner, 24 Dec 2026)
+  it('shows the shop PC by the year with the setup once, and says what it can not do', async () => {
+    mock({ ...PLANS, shopPcSetup: 1500 }, null);
+    show();
+    const card = await screen.findByTestId('price-shop-pc');
+    expect(card).toHaveTextContent('Full restaurant: ₹5,000 a year');
+    expect(card).toHaveTextContent('Shops and counters: ₹3,000 a year');
+    expect(card).toHaveTextContent('Setup at your shop, once: ₹1,500');
+    expect(card).toHaveTextContent('not from home');
+    expect(card).not.toHaveTextContent('a month');
+    expect(screen.queryByText(/Ask us about the shop-PC edition/)).not.toBeInTheDocument();
+  });
+
+  it('leaves the setup line out when it is free, and keeps the old sentence without prices', async () => {
+    mock({ ...PLANS, shopPcSetup: 0 }, null);
+    show();
+    expect(await screen.findByTestId('price-shop-pc')).not.toHaveTextContent('Setup');
+    cleanup();
+    mock(null, null);
+    show();
+    expect(await screen.findByText(/Ask us about the shop-PC edition/)).toBeInTheDocument();
+    expect(screen.queryByTestId('price-shop-pc')).not.toBeInTheDocument();
+  });
+
   it('shows no price cards when the prices cannot be loaded', async () => {
     mock(null, null);
     show();

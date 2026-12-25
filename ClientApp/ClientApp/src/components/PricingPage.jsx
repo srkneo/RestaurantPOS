@@ -76,7 +76,23 @@ export default function PricingPage() {
             <a className="btn btn-outline-secondary btn-lg" href={`tel:${about.phone.replace(/[^\d+]/g, '')}`}>{t('pricing.call', { phone: about.phone })}</a>
           )}
         </div>
-        <p>{t('pricing.shopPc')}</p>
+        {/* PRICE2 (owner, 24 Dec 2026): the shop PC version costs the yearly price of the tier, plus the setup once. */}
+        {plans?.tiers?.length > 0 && plans.shopPcSetup != null ? (
+          <section className="card mb-3" aria-labelledby="price-shop-pc" data-testid="price-shop-pc">
+            <div className="card-body">
+              <h2 className="h5" id="price-shop-pc">{t('pricing.shopPcTitle')}</h2>
+              <p>{t('pricing.shopPcText')}</p>
+              <ul className="mb-2">
+                {TIERS.map(({ key, title }) => {
+                  const tier = plans.tiers.find((x) => x.key === key);
+                  return tier ? <li key={key}>{t(title)}: <strong>{t('pricing.perYear', { price: rupees(tier.yearly) })}</strong></li> : null;
+                })}
+                {plans.shopPcSetup > 0 && <li>{t('pricing.shopPcSetup', { price: rupees(plans.shopPcSetup) })}</li>}
+              </ul>
+              <p className="text-muted small mb-0">{t('pricing.shopPcNote')}</p>
+            </div>
+          </section>
+        ) : <p>{t('pricing.shopPc')}</p>}
         <p className="d-flex flex-wrap gap-3">
           <Link to="/login">{t('pricing.signIn')}</Link>
           <Link to="/terms">{t('legal.terms')}</Link>
