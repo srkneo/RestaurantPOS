@@ -25,6 +25,8 @@ namespace POSSystem.Data
                 b.Property(x => x.Amount).HasPrecision(12, 2);
                 b.HasIndex(x => x.RetailCustomerId);
                 b.HasIndex(x => x.RetailSaleId);
+                // A payment is taken back once.
+                b.HasIndex(x => x.CorrectsId).IsUnique();
                 b.HasOne<RetailCustomer>().WithMany().HasForeignKey(x => x.RetailCustomerId).OnDelete(DeleteBehavior.Restrict);
                 b.HasOne(x => x.Sale).WithMany().HasForeignKey(x => x.RetailSaleId).OnDelete(DeleteBehavior.Restrict);
                 b.HasQueryFilter(x => x.TenantId == CurrentTenantId);
