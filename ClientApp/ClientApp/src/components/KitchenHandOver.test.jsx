@@ -64,6 +64,17 @@ describe('KDSR1 Handed over on the kitchen screen', () => {
     await waitFor(() => expect(within(strip).queryByText('Token 12')).not.toBeInTheDocument());
   });
 
+  // KBACK1 (owner, 24 Dec 2026)
+  it('Ready pressed by mistake: Not ready yet brings the ticket back on the screen', async () => {
+    const calls = stub([ready(4, 99)]);
+    renderKitchen();
+    const strip = await screen.findByRole('region', { name: 'Ready tokens' }, { timeout: 5000 });
+    fireEvent.click(within(strip).getByRole('button', { name: 'Not ready yet' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ status: 'Preparing', version: 3 }));
+    expect(await screen.findByRole('button', { name: /Mark ready/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Ready tokens' })).not.toBeInTheDocument();
+  });
+
   it('a refused change keeps the token and shows an error', async () => {
     stub([ready(4, 99)], { ok: false, status: 400, json: async () => ({ message: 'nope' }) });
     renderKitchen();

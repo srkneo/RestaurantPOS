@@ -1627,6 +1627,7 @@
   "kitchen.waitingCount": "{count} ઓર્ડર બાકી",
   "kitchen.live": "લાઇવ",
   "kitchen.offline": "ફરી જોડાઈ રહ્યું છે",
+  "kitchen.notReady": "હજી તૈયાર નથી",
   "kitchen.empty": "કોઈ ઓર્ડર બાકી નથી.",
   "kitchen.ticket": "ટોકન {token}",
   "kitchen.new": "નવો, {time}",
