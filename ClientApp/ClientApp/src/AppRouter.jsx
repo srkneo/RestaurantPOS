@@ -48,6 +48,7 @@ import PlatformSupportPage from './admin/PlatformSupportPage';
 import PlatformDiagnosticsPage from './admin/PlatformDiagnosticsPage';
 import AboutPage from './about/AboutPage';
 import SecurityPage from './admin/SecurityPage';
+import PasswordPage from './admin/PasswordPage';
 import HelpPage from './about/HelpPage';
 import GuideRedirect from './about/GuideRedirect';
 import AppFooter from './about/AppFooter';
@@ -68,7 +69,7 @@ import GlobalKeys from './components/GlobalKeys';
 import KeyTips from './ui/KeyTips';
 
 // M5: the role lists live in modules/roles.js so the module registry uses the same ones.
-import { POS_ROLES, CAPTAIN_ROLES, ADMIN_ROLES, MENU_ROLES, PLATFORM_ROLES } from './modules/roles';
+import { POS_ROLES, CAPTAIN_ROLES, ADMIN_ROLES, MENU_ROLES, PLATFORM_ROLES, PASSWORD_ROLES } from './modules/roles';
 const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitchen'];
 
 export function HomeRedirect() {
@@ -177,6 +178,7 @@ function AppHeader() {
       </nav>
       <div className="pos-user">
         {mainRole && <span className="pos-role" title={user.email}>{t(`role.${mainRole}`)}</span>}
+        {can(PASSWORD_ROLES) && !can(MENU_ROLES) && <NavLink to="/account/password" className="btn btn-outline-secondary btn-sm px-2" title={t('sec.changePassword')} aria-label={t('sec.changePassword')}><Icon name="key" /></NavLink>}
         <NavLink to="/about" className="btn btn-outline-secondary btn-sm px-2" title={t('about.title')} aria-label={t('about.title')}><Icon name="circle-question" /></NavLink>
         <button type="button" className="btn btn-outline-secondary btn-sm px-2" title={t('pageKeys.gotoButton')} aria-label={t('pageKeys.gotoButton')} onClick={() => window.dispatchEvent(new Event('pos-goto'))}><Icon name="magnifying-glass" /></button>
         <button type="button" className="btn btn-outline-secondary btn-sm px-2 pos-alt-key" title={t('pageKeys.tipsButton')} aria-label={t('pageKeys.tipsButton')} onClick={() => window.dispatchEvent(new Event('pos-key-tips'))}><kbd aria-hidden="true">Alt</kbd></button>
@@ -249,6 +251,7 @@ function Layout() {
         <Route path="/admin/subscription" element={<RequireRole roles={MENU_ROLES}><SubscriptionPage /></RequireRole>} />
         <Route path="/admin/licence" element={<RequireRole roles={ADMIN_ROLES}><RequireLicence><LicencePage /></RequireLicence></RequireRole>} />
         <Route path="/admin/activity" element={<RequireRole roles={ADMIN_ROLES}><ActivityLogPage /></RequireRole>} />
+        <Route path="/account/password" element={<RequireRole roles={PASSWORD_ROLES}><PasswordPage /></RequireRole>} />
         <Route path="/account/security" element={<RequireRole roles={[...MENU_ROLES, 'platform']}><SecurityPage /></RequireRole>} />
         <Route path="/platform" element={<RequireRole roles={PLATFORM_ROLES}><PlatformPage /></RequireRole>} />
         <Route path="/platform/licences" element={<RequireRole roles={PLATFORM_ROLES}><ShopLicencesPage /></RequireRole>} />
