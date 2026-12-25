@@ -220,6 +220,9 @@ You can also do it from the bill window, without printing the bill: once the bil
 - **Move items**: some guests moved, or a dish went to the wrong table. Choose a running table on the POS and tap **Move items**, or tap the arrows icon under the table in **Table view**. Pick one KOT round, or **Some items** with how many of each, then the table. A running table gets them as its next round; a free table gets a new token. The kitchen screen changes by itself and nothing is printed again. Tables whose bill is printed or paid are not offered. If everything moves, the old token closes with "Moved to table …".
 - **Merge**: two tables become one bill. **Split**: some items move to a new token billed separately.
 
+**An old bill, of any day:** Orders page → **Find an old bill** → type the bill number (like 5) or the guest's mobile number (the last 4
+digits are enough) → **Find** → **Open**. The search box of the Orders page itself looks only at the chosen day.
+
 ## Waiters
 
 On a phone the top of the page is one line: tap **Menu** to see the pages, the language and **Sign out**.
