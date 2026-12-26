@@ -16,6 +16,9 @@ namespace RestaurantPOS.Tests
         // Schemas already moved; each M4 task adds its own (M4a loyalty ... M4e billing).
         private static readonly string[] Moved = { "loyalty", "stock", "platform", "core", "menu", "restaurant", "billing", "retail", "catalog" };
 
+        // Schemas that never needed a move: their tables were made there.
+        private static readonly string[] InUse = Moved.Append("help").ToArray();
+
         private static string RepoRoot()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -77,7 +80,7 @@ namespace RestaurantPOS.Tests
             var publicRow = PlanRows().Single(r => r.StartsWith("| public "));
             foreach (var t in new[] { "AspNetUsers", "AspNetRoles", "AspNetUserRoles", "__EFMigrationsHistory" })
                 Assert.Contains(t, TablesIn(publicRow));
-            Assert.DoesNotContain("public", Moved);
+            Assert.DoesNotContain("public", InUse);
         }
 
         [Fact]
@@ -101,7 +104,7 @@ namespace RestaurantPOS.Tests
             {
                 var table = entity.GetTableName();
                 if (table == null || !plannedSchema.TryGetValue(table, out var planned)) continue;
-                var expected = Moved.Contains(planned) ? planned : null;
+                var expected = InUse.Contains(planned) ? planned : null;
                 if (entity.GetSchema() != expected)
                     wrong.Add($"{table} is in {entity.GetSchema() ?? "public"}, should be in {expected ?? "public"}");
             }
@@ -111,7 +114,7 @@ namespace RestaurantPOS.Tests
         [Fact]
         public void SchemaList_MatchesThePlan()
         {
-            Assert.Equal(Moved.OrderBy(s => s, StringComparer.Ordinal), AppDbContext.TableSchemas.Select(s => s.Schema).OrderBy(s => s, StringComparer.Ordinal));
+            Assert.Equal(InUse.OrderBy(s => s, StringComparer.Ordinal), AppDbContext.TableSchemas.Select(s => s.Schema).OrderBy(s => s, StringComparer.Ordinal));
             foreach (var (schema, tables) in AppDbContext.TableSchemas)
             {
                 var row = PlanRows().Single(r => SchemaIn(r) == schema);
@@ -124,7 +127,7 @@ namespace RestaurantPOS.Tests
         public void EveryPlannedSchema_IsMoved()
         {
             var planned = PlanRows().Select(SchemaIn).Where(s => s != "public").OrderBy(s => s, StringComparer.Ordinal);
-            Assert.Equal(planned, Moved.OrderBy(s => s, StringComparer.Ordinal));
+            Assert.Equal(planned, InUse.OrderBy(s => s, StringComparer.Ordinal));
         }
 
         [Fact]
