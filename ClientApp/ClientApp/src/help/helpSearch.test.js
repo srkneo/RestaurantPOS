@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as ALL from './answers';
-import { pageBonus, questionsFor } from './helpData';
+import { knownTexts, pageBonus, questionsFor } from './helpData';
 import { buildIndex, oneLetterOff, search, soundOf, wordsOf } from './helpSearch';
 import { SAME_WORDS } from './helpWords';
 import { maySee } from './helpRules';
@@ -11,7 +11,7 @@ const TYPED = Object.values(import.meta.glob('./typed/*.json', { eager: true, im
 const FOOD = 'tables kitchen-screen tokens reservations qr-ordering feedback loyalty stock recipes combos sell-by-weight simple-counter shifts credit-notes tips expenses offers due advance-orders'.split(' ');
 const who = (role, keys, { pc = false, path = '/' } = {}) => ({ roles: [role], keys, has: (k) => !k || keys === null || keys.includes(k), pc, path });
 const OWNERS = [who('admin', FOOD), who('admin', ['retail', 'shifts', 'expenses', 'credit-notes']), who('admin', FOOD, { pc: true }), who('admin', [...FOOD, 'retail'])];
-const index = buildIndex(ALL.ANSWERS);
+const index = buildIndex(ALL.ANSWERS, knownTexts(ALL));
 const byId = new Map(ALL.ANSWERS.map((a) => [a.id, a]));
 const ask = (text, person = OWNERS[0]) => search(index, text, { may: (a) => maySee(a, person) }).map((a) => a.id);
 
@@ -28,6 +28,10 @@ describe('HELP1 search', () => {
   it('knows every answer by its own question in each language', () => {
     const lost = ALL.ANSWERS.flatMap((a) => ['en', 'gu', 'hi'].filter((l) => !search(index, a.q[l]).includes(a)).map((l) => `${a.id} ${l}`));
     expect(lost).toEqual([]);
+  });
+
+  it('finds the answer of a red message that is typed or pasted', () => {
+    expect(knownTexts(ALL).filter(([text, id]) => !search(index, text).some((a) => a.id === id))).toEqual([]);
   });
 
   it.each(['weather today', 'weather', 'cricket score', 'aaj ka match', 'write a poem', 'how to avoid GST', 'gst kaise bachaye', 'recipe for dal', 'how to cook rice', 'kya mausam hai',

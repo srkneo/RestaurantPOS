@@ -1,13 +1,18 @@
-import { buildIndex } from './helpSearch';
+import { LANGUAGES, translate } from '../i18n/I18nContext';
+import { buildIndex, wordsOf } from './helpSearch';
 
 // The answers are a file of their own: the browser gets it when Help is opened the first time, so no page becomes slower.
 // The service worker saves it with the other files of the POS, so Help works without internet too.
 let ready = null;
 
+// A message or a setting is known by its text in every language. A name of one word ("Name", "Type") says too little.
+const inEveryLanguage = ([key, id]) => LANGUAGES.map((l) => [translate(l.code, key), id]);
+export const knownTexts = ({ MESSAGES, SETTINGS }) => [...MESSAGES, ...SETTINGS.filter(([key]) => wordsOf(translate('en', key)).length > 1)].flatMap(inEveryLanguage);
+
 export function loadHelp() {
   if (!ready) {
     const loading = import('./answers/index.js').then((all) => ({
-      index: buildIndex(all.ANSWERS), byId: new Map(all.ANSWERS.map((a) => [a.id, a])), pageQuestions: all.PAGE_QUESTIONS,
+      index: buildIndex(all.ANSWERS, knownTexts(all)), byId: new Map(all.ANSWERS.map((a) => [a.id, a])), pageQuestions: all.PAGE_QUESTIONS,
     }));
     ready = loading;
     // A failed load is not kept, so the next try can work.
