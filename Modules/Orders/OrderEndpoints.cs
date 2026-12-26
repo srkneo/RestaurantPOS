@@ -103,10 +103,13 @@ namespace POSSystem.Orders
                 }
             }).WithName("CreateOrder").WithSummary("Place a new order");
 
-            app.MapPut("/api/orders/{id:int}/status", async (int id, StatusUpdateRequest statusRequest, IOrderService orderService, ILogger<OrderService> logger) =>
+            app.MapPut("/api/orders/{id:int}/status", async (int id, StatusUpdateRequest statusRequest, IOrderService orderService, System.Security.Claims.ClaimsPrincipal user, ILogger<OrderService> logger) =>
             {
                 try
                 {
+                    // Cooking steps belong to the kitchen; a cashier only says that the food is at the table or with the customer.
+                    var cooks = user.IsInRole("kitchen") || user.IsInRole("manager") || user.IsInRole("admin");
+                    if (!cooks && statusRequest.Status is not (OrderStatus.Served or OrderStatus.Completed)) return Results.StatusCode(StatusCodes.Status403Forbidden);
                     if (await orderService.GetOrder(id) == null) return Results.NotFound();
                     await orderService.UpdateOrderStatus(id, statusRequest.Status, statusRequest.Version);
                     logger.LogInformation("Order status updated: OrderId={OrderId}, NewStatus={NewStatus}", id, statusRequest.Status);
