@@ -61,7 +61,7 @@ describe('HELP1 ready answers', () => {
     const ids = new Set(ANSWERS.map((a) => a.id));
     expect(Object.keys(PAGE_QUESTIONS).filter((p) => p !== '*' && !there(p))).toEqual([]);
     expect(Object.values(PAGE_QUESTIONS).flat().filter((id) => !ids.has(id))).toEqual([]);
-    expect(PAGE_QUESTIONS['*'].length).toBeGreaterThanOrEqual(2);
+    expect(PAGE_QUESTIONS['*'].length).toBeGreaterThanOrEqual(6);
   });
 
   it('knows only roles and features that exist', () => {

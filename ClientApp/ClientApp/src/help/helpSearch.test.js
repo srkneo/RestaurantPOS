@@ -22,7 +22,7 @@ describe('HELP1 search', () => {
       return questions.filter((q) => ask(q, person)[0] !== id).map((q) => `${q} => ${id}, got ${ask(q, person)}`);
     });
     expect(wrong).toEqual([]);
-    expect(TYPED.flatMap(([, questions]) => questions).length).toBeGreaterThanOrEqual(100);
+    expect(TYPED.flatMap(([, questions]) => questions).length).toBeGreaterThanOrEqual(300);
   });
 
   it('knows every answer by its own question in each language', () => {
