@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { category, dish, newBusiness } from './support/biz';
+import { groceryShop } from './support/grocery';
 import { OWNER_PASSWORD, pageAs } from './support/pos';
 
 // LAPTOP1 (owner, 25 Dec 2026): her 15 inch laptop shows about 1520 x 790 points. The menu took two rows, the order page had a scroll
@@ -71,6 +72,38 @@ test('LAPTOP1 the licence page puts its cards beside each other, and Backups has
   await expect(title).toBeVisible();
   expect((await title.boundingBox())!.x - (await card.boundingBox())!.x).toBeGreaterThan(12);
   expect((await card.boundingBox())!.x).toBeGreaterThan((await page.getByLabel('Licence key').boundingBox())!.x + 200);
+  expect((await scrolls(page))[1]).toBe(0);
+  await page.context().close();
+});
+
+// GROLAP1 (owner, 26 Dec 2026: "did you do the same check for grocery"): the grocery menu is longer in English than the one of a restaurant.
+test('GROLAP1 a grocery shop fits a laptop: one row of menu, no scroll bar at the counter, the product list begins high', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const shop = await groceryShop('E2E Laptop Grocery Store');
+  const page = await pageAs(browser, shop.email, OWNER_PASSWORD);
+  for (const lang of ['हि', 'ગુ', 'EN']) {
+    for (const [width, height] of [...SIZES, [1600, 860]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/retail/billing');
+      await page.getByRole('button', { name: lang, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect((await page.locator('.pos-header').boundingBox())?.height, `${lang} ${width}`).toBeLessThanOrEqual(66);
+      expect(await scrolls(page), `${lang} ${width}`).toEqual([0, 0]);
+    }
+  }
+  await page.setViewportSize({ width: 1520, height: 730 });
+  await page.goto('/retail/products');
+  const boxes = ['retail-scale-settings', 'retail-starter', 'retail-import'].map((id) => page.getByTestId(id));
+  await expect(boxes[0]).toBeVisible();
+  const tops = await Promise.all(boxes.map(async (b) => (await b.boundingBox())!.y));
+  expect(new Set(tops).size).toBe(1);
+  expect((await page.locator('table').first().boundingBox())!.y).toBeLessThan(340);
+  // An open box has the whole width; on a phone they stand below each other.
+  const narrow = (await boxes[1].boundingBox())!.width;
+  await boxes[1].locator('summary').click();
+  await expect.poll(async () => (await boxes[1].boundingBox())!.width).toBeGreaterThan(narrow * 2);
+  await page.setViewportSize({ width: 390, height: 780 });
+  expect((await boxes[1].boundingBox())!.y).toBeGreaterThan((await boxes[0].boundingBox())!.y);
   expect((await scrolls(page))[1]).toBe(0);
   await page.context().close();
 });

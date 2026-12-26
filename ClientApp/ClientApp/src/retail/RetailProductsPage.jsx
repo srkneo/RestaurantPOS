@@ -232,9 +232,11 @@ export default function RetailProductsPage() {
 
       {loadState === 'ready' && (
         <>
+          <div className="retail-panels">
           <RetailScaleSettings />
           <RetailStarterPanel onChanged={() => load(searched)} />
           <RetailImportPanel onChanged={() => load(searched)} />
+          </div>
           <form className="d-flex gap-2 mb-3" role="search" onSubmit={search}>
             <input
               type="search"

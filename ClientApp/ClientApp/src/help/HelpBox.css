@@ -32,5 +32,5 @@
   .help-panel { width: 100%; padding: 0 16px 24px; }
   .help-panel .pos-dialog-header { margin: 0 -16px; padding-left: 16px; }
 }
-@media (max-width: 1500px) { .pos-user .help-open-text { display: none; } }
+@media (max-width: 1590px) { .pos-user .help-open-text { display: none; } }
 @media print { .help-back { display: none; } }
