@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as signalR from '@microsoft/signalr';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { parseServerDate } from '../ui/format';
+import { HelpButton } from '../help/HelpBox';
 import { useWakeLock } from '../ui/useWakeLock';
 import './TokenDisplay.css';
 
@@ -283,6 +284,7 @@ export default function TokenDisplay() {
           {live ? t('tokens.live') : t('tokens.offline')}
         </span>
         <LanguageSwitch />
+        <HelpButton className="" />
       </header>
       <div className="tokens-board">
         <section className="tokens-col" aria-labelledby="tokens-cooking">

@@ -66,6 +66,7 @@ import SubscriptionBanner from './licence/SubscriptionBanner';
 import SupportBanner from './ui/SupportBanner';
 import ErrorBoundary from './ui/ErrorBoundary';
 import GlobalKeys from './components/GlobalKeys';
+import HelpBox, { HelpButton } from './help/HelpBox';
 import KeyTips from './ui/KeyTips';
 
 // M5: the role lists live in modules/roles.js so the module registry uses the same ones.
@@ -180,6 +181,7 @@ function AppHeader() {
         {mainRole && <span className="pos-role" title={user.email}>{t(`role.${mainRole}`)}</span>}
         {can(PASSWORD_ROLES) && !can(MENU_ROLES) && <NavLink to="/account/password" className="btn btn-outline-secondary btn-sm px-2" title={t('sec.changePassword')} aria-label={t('sec.changePassword')}><Icon name="key" /></NavLink>}
         <NavLink to="/about" className="btn btn-outline-secondary btn-sm px-2" title={t('about.title')} aria-label={t('about.title')}><Icon name="circle-question" /></NavLink>
+        <HelpButton />
         <button type="button" className="btn btn-outline-secondary btn-sm px-2" title={t('pageKeys.gotoButton')} aria-label={t('pageKeys.gotoButton')} onClick={() => window.dispatchEvent(new Event('pos-goto'))}><Icon name="magnifying-glass" /></button>
         <button type="button" className="btn btn-outline-secondary btn-sm px-2 pos-alt-key" title={t('pageKeys.tipsButton')} aria-label={t('pageKeys.tipsButton')} onClick={() => window.dispatchEvent(new Event('pos-key-tips'))}><kbd aria-hidden="true">Alt</kbd></button>
         <LanguageSwitch />
@@ -209,6 +211,8 @@ function Layout() {
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}
       {/* KEY5: /print/ with its last sign, so the Printer page (/printer) has the keys too. */}
       {!pathname.startsWith('/print/') && !guest && <GlobalKeys />}
+      {/* HELP1a: ready answers to questions about the software (Alt+H). /printer is a normal page. */}
+      {!pathname.startsWith('/print/') && !guest && <HelpBox />}
       {!pathname.startsWith('/print/') && !guest && <KeyTips />}
       {/* GROCUI6: the Printer page (/printer) is not a printout: it keeps the menu, so there is a way out of it. */}
       {(!hideHeader || pathname === '/printer') && <AppHeader />}
