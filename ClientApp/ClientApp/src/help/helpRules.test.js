@@ -11,7 +11,7 @@ const seen = (person) => ANSWERS.filter((a) => maySee(a, person));
 describe('HELP1 who sees which answer', () => {
   it('a grocery cashier sees the counter, and no kitchen, table or owner answer', () => {
     const cashier = who('cashier', GROCERY);
-    expect(seen(cashier).length).toBeGreaterThan(25);
+    expect(seen(cashier).length).toBeGreaterThan(40);
     seen(cashier).forEach((a) => {
       expect(`${a.id} ${a.for ?? ''}`).not.toMatch(/ (.* )?(food|tables|kitchen-screen|tokens|reservations|qr-ordering|recipes|pc)( |$)/);
       if (a.roles) expect(a.roles.split(' ')).toContain('cashier');
@@ -23,7 +23,7 @@ describe('HELP1 who sees which answer', () => {
 
   it('a restaurant waiter sees tables, and nothing of the grocery counter or of the owner', () => {
     const waiter = who('waiter', RESTAURANT);
-    expect(seen(waiter).length).toBeGreaterThan(25);
+    expect(seen(waiter).length).toBeGreaterThan(40);
     seen(waiter).forEach((a) => {
       expect((a.for ?? '').split(' ')).not.toContain('retail');
       if (a.roles) expect(a.roles.split(' ')).toContain('waiter');
