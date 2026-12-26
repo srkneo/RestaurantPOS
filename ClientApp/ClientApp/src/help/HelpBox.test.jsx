@@ -202,6 +202,47 @@ describe('HELP1 Help box', () => {
   });
 });
 
+describe('HELP1c what the Help box keeps', () => {
+  const posts = () => fetch.mock.calls.filter(([url]) => url === '/api/help/questions').map(([, init]) => JSON.parse(init.body));
+
+  it('keeps a question without an answer once, when Help is closed', async () => {
+    show();
+    act(() => openHelp());
+    await screen.findAllByRole('option');
+    const input = await type('write a poem for 9876543210');
+    await screen.findByText('I have no answer to this yet.');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(posts()).toEqual([]);
+    fireEvent.keyDown(input, { key: 'Escape' });
+    await waitFor(() => expect(posts()).toEqual([{ text: 'write a poem for', language: 'en', page: '/orders', answerId: null }]));
+  });
+
+  it('keeps no question that was answered, and with No the name of the answer', async () => {
+    show();
+    act(() => openHelp());
+    await screen.findAllByRole('option');
+    await type('bill is not printing');
+    fireEvent.click((await screen.findAllByRole('option'))[0]);
+    fireEvent.click(await screen.findByRole('button', { name: 'No' }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(posts()).toEqual([{ text: 'bill is not printing', language: 'en', page: '/orders', answerId: 'print-bill-not' }]));
+  });
+
+  it('shows an answer that the platform owner has just added', async () => {
+    const usual = globalThis.fetch;
+    vi.stubGlobal('fetch', vi.fn(async (url) => (url === '/api/public/guide/help-answers'
+      ? { ok: true, json: async () => ({ answers: [{ id: 'zebra-mode', q: { en: 'Is there a zebra mode?' }, words: 'stripes', steps: { en: ['Menu -> Zebra', 'You see: stripes.'] }, types: [] }] }) }
+      : usual(url))));
+    show();
+    act(() => openHelp());
+    await screen.findAllByRole('option');
+    await type('zebra');
+    fireEvent.click(await screen.findByRole('option', { name: 'Is there a zebra mode?' }));
+    expect(within(await screen.findByRole('article')).getByText('Zebra').tagName).toBe('STRONG');
+    localStorage.clear();
+  });
+});
+
 describe('HELP1 text for the support line', () => {
   it('has no long number, no mail address and at most 200 letters', () => {
     expect(cleanQuestion('card 4111 1111 1111 1111 of  asha@x.in fails')).toBe('card of fails');

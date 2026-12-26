@@ -9,20 +9,20 @@ import Icon from '../ui/Icon';
 import { loadAbout, telLink } from '../about/about';
 import { search } from './helpSearch';
 import { maySee, pageOf } from './helpRules';
-import { loadHelp, pageBonus, questionsFor } from './helpData';
+import { loadHelp, pageBonus, questionsFor, refreshHelp } from './helpData';
 import { supportLink, supportText } from './helpMessage';
-import { pageWay, stepParts } from './helpSteps';
+import { keepQuestion, sendWaiting } from './helpQuestions';
+import { pageWay, stepsOf } from './helpSteps';
 
 const inLanguage = (texts, lang) => texts[lang] || texts.en;
 
-function Steps({ answer }) {
+export function Steps({ answer }) {
   const { lang, t } = useI18n();
   return (
     <ul className="help-steps">
-      {answer.steps.map((step) => {
-        const text = typeof step === 'string' ? step : inLanguage(step, lang);
-        return <li key={text}>{stepParts(text, t).map((p, n) => (p.bold ? <strong key={`${n}-${p.text}`}>{p.text}</strong> : p.text))}</li>;
-      })}
+      {stepsOf(answer, lang, t).map((parts) => (
+        <li key={parts.map((p) => p.text).join('')}>{parts.map((p, n) => (p.bold ? <strong key={`${n}-${p.text}`}>{p.text}</strong> : p.text))}</li>
+      ))}
     </ul>
   );
 }
@@ -84,7 +84,12 @@ export default function HelpPanel({ start, onClose }) {
   };
   useEffect(() => {
     let alive = true;
-    loadHelp().then((data) => { if (alive) setHelp(data); }, () => { if (alive) setFailed(true); });
+    loadHelp().then((data) => {
+      if (!alive) return;
+      setHelp(data);
+      sendWaiting();
+      refreshHelp().then((newer) => { if (alive && newer) setHelp(newer); }, () => {});
+    }, () => { if (alive) setFailed(true); });
     input.current?.focus();
     return () => { alive = false; };
   }, []);
@@ -103,6 +108,15 @@ export default function HelpPanel({ start, onClose }) {
     return asked ? search(help.index, text, { may, bonus: pageBonus(pathname), limit: 6 }) : questionsFor(help, pathname, may);
   }, [help, text, asked, may, pathname]);
   const list = asked ? found.slice(0, 5) : found;
+  // A question that found nothing is kept once, when the person stops typing it for a moment and later closes Help or asks us.
+  const none = help && asked && !answer && list.length === 0 ? text : null;
+  const unanswered = useRef(null);
+  useEffect(() => {
+    if (none === null) return undefined;
+    const wait = setTimeout(() => { unanswered.current = { text: none, language: lang, page: pathname }; }, 1500);
+    return () => clearTimeout(wait);
+  }, [none, lang, pathname]);
+  useEffect(() => () => { if (unanswered.current) keepQuestion(unanswered.current); }, []);
   const active = Math.min(mark, list.length - 1);
 
   const read = (a) => {
@@ -114,6 +128,10 @@ export default function HelpPanel({ start, onClose }) {
   const toList = () => {
     setAnswer(null);
     setTimeout(() => input.current?.focus(), 0);
+  };
+  const didNotHelp = () => {
+    setVerdict('no');
+    keepQuestion({ text: asked ? text : answer.q.en, language: lang, page: pathname, answerId: answer.id });
   };
   const openPage = () => {
     navigate(page);
@@ -139,7 +157,10 @@ export default function HelpPanel({ start, onClose }) {
     if (e.nativeEvent.isComposing) return;
     if (e.key === 'ArrowDown') setMark(list.length ? (active + 1) % list.length : 0);
     else if (e.key === 'ArrowUp') setMark(list.length ? (active - 1 + list.length) % list.length : 0);
-    else if (e.key === 'Enter') read(list[active]);
+    else if (e.key === 'Enter') {
+      if (none !== null) unanswered.current = { text: none, language: lang, page: pathname };
+      read(list[active]);
+    }
     else return;
     e.preventDefault();
   };
@@ -189,7 +210,7 @@ export default function HelpPanel({ start, onClose }) {
                 <>
                   <span>{t('helpBox.helped')}</span>
                   <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setVerdict('yes')}>{t('helpBox.yes')}</button>
-                  <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setVerdict('no')}>{t('helpBox.no')}</button>
+                  <button type="button" className="btn btn-outline-secondary btn-sm" onClick={didNotHelp}>{t('helpBox.no')}</button>
                 </>
               )}
               {verdict === 'yes' && <span role="status">{t('helpBox.thanks')}</span>}

@@ -67,6 +67,7 @@ import SupportBanner from './ui/SupportBanner';
 import ErrorBoundary from './ui/ErrorBoundary';
 import GlobalKeys from './components/GlobalKeys';
 import HelpBox, { HelpButton } from './help/HelpBox';
+import HelpAnswersPage from './help/HelpAnswersPage';
 import KeyTips from './ui/KeyTips';
 
 // M5: the role lists live in modules/roles.js so the module registry uses the same ones.
@@ -175,6 +176,7 @@ function AppHeader() {
         {can(PLATFORM_ROLES) && <NavLink to="/platform/licences"><Icon name="key" className="me-1" />{t('nav.licences')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/support"><Icon name="headset" className="me-1" />{t('nav.support')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/diagnostics"><Icon name="chart-line" className="me-1" />{t('nav.diagnostics')}</NavLink>}
+        {can(PLATFORM_ROLES) && <NavLink to="/platform/help"><Icon name="headset" className="me-1" />{t('helpAnswers.title')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/account/security"><Icon name="key" className="me-1" />{t('nav.security')}</NavLink>}
       </nav>
       <div className="pos-user">
@@ -261,6 +263,7 @@ function Layout() {
         <Route path="/platform/licences" element={<RequireRole roles={PLATFORM_ROLES}><ShopLicencesPage /></RequireRole>} />
         <Route path="/platform/support" element={<RequireRole roles={PLATFORM_ROLES}><PlatformSupportPage /></RequireRole>} />
         <Route path="/platform/diagnostics" element={<RequireRole roles={PLATFORM_ROLES}><PlatformDiagnosticsPage /></RequireRole>} />
+        <Route path="/platform/help" element={<RequireRole roles={PLATFORM_ROLES}><HelpAnswersPage /></RequireRole>} />
         <Route path="/platform/tenants/:id/activity" element={<RequireRole roles={PLATFORM_ROLES}><PlatformActivityLogPage /></RequireRole>} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/help" element={<HelpPage />} />
