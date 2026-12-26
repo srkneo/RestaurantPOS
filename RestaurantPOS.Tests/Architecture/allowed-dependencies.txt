@@ -205,6 +205,7 @@ uses Core -> Platform AppDbContext.Licence.cs LicenceRecord
 uses Core -> Platform AppDbContext.ShopLicences.cs ShopLicence
 uses Core -> Platform AppDbContext.Subscriptions.cs TenantPayment
 uses Core -> Platform AppDbContext.Support.cs SupportSetting
+uses Core -> Platform AppDbContext.ManualTests.cs ManualTestResult
 uses Core -> Platform AppDbContext.Help.cs HelpAnswer
 uses Core -> Platform AppDbContext.Help.cs HelpQuestion
 uses Core -> Platform AppDbContext.cs OutletLogo

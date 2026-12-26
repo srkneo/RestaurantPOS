@@ -47,6 +47,8 @@
   <!-- GUIDE1: the public user guide pages go out with the app (read by Modules/Platform/UserGuide.cs). -->
   <ItemGroup>
     <None Update="docs/user-guide/*.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- TESTS1: the manual tests, for the page Manual tests of the platform login. -->
+    <None Update="docs/manual-tests/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Never on the server: the platform owner guide, the README and notes. -->
     <None Update="docs/user-guide/11-*.md;docs/user-guide/README.md;docs/user-guide/process-note.md" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
   </ItemGroup>

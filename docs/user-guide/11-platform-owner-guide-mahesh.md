@@ -67,6 +67,15 @@ From v2.5.1 the footer at the bottom of every screen and the About page always s
 - To go back: rollback.req with a version (e.g. 1.9.6) redeploys that version.
 - Once real shops are live, create E:\Projects\tasks\peak-guard.on: releases then wait until after 3 PM / 11 PM India time (write "now" in release.req to override).
 
+## Manual tests – Platform menu → Manual tests
+
+- The tests of every version, on any phone, tablet or PC: sign in with the platform login. All devices show the same results.
+- Choose the version → open a part → do the steps → press **Pass**, **Fail** or **Blocked**. Write what you saw in the note. It is saved at once; pressing the same button again takes the result off.
+- Under each test stands who tested it, on which device, in which version and when. **Older results** shows the earlier ones.
+- **Show** → Fail lists what is still wrong. **Copy failed tests** copies them with their notes, to paste into a chat.
+- **Bring old results** takes over the results file of the old test page (there: **Download results**). A test that already has a result keeps it.
+- The tests are the files `docs/manual-tests/v<version>.json`; a new version brings its own file.
+
 ## Server jobs to remember
 
 - Add TELEGRAM_TOKEN and TELEGRAM_CHAT_ID to ~/pos/.env on the server and run ./[deploy.sh](http://deploy.sh) <version> to switch on the sign-in code and the 10 AM reminders.

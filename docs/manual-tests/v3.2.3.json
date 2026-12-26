@@ -1,0 +1,60 @@
+{"version": "3.2.3", "date": "26 Dec 2026", "title": "Put mistakes right", "sections": [
+    {"title": "Cash instead of UPI, restaurant (PAYFIX1)", "before": "Restaurant test business, demo menu, the till shift is open.", "scope": "restaurant", "tests": [
+      {"id": "323-01-01", "name": "Change to UPI", "steps": "1. POS > Takeaway > tap Thali > Place order > Bill & pay.\n2. Make bill > Cash > Record payment.\n3. Open the same bill: Orders > Bill.\n4. Beside Cash press Change to UPI.\n5. Press Change to UPI in the window.", "expected": "Step 5: 'Payment changed.' The line says UPI. Day close: Cash expected went down by the bill.", "kind": "Positive", "priority": "High"},
+      {"id": "323-01-02", "name": "Cashier needs the PIN", "steps": "1. Sign in as the cashier.\n2. The same on another cash bill.\n3. Type a wrong PIN, then the manager's PIN.", "expected": "The wrong PIN is refused. The right one works.", "kind": "Negative", "priority": "High"},
+      {"id": "323-01-03", "name": "Not on a bill of another day", "steps": "1. Orders > Date: yesterday > Bill of a cash bill.\n2. Change to UPI.", "expected": "'Only a payment of today can be changed. The day of this payment is closed.'", "kind": "Negative", "priority": "Medium"}
+    ]},
+    {"title": "Cash instead of UPI, grocery (PAYFIX1)", "before": "Grocery test shop, cashier with an open shift.", "scope": "grocery", "tests": [
+      {"id": "323-02-01", "name": "On the last bill", "steps": "1. Scan 1 item > Take payment > All cash > Save bill.\n2. Under Paid press Change to UPI, type the manager PIN.", "expected": "The bill says UPI. Expenses & printer or Grocery billing > Shifts: Cash expected is lower by the bill.", "kind": "Positive", "priority": "High"},
+      {"id": "323-02-02", "name": "After the shift is closed", "steps": "1. Make a cash bill.\n2. Close the shift.\n3. Press Change to UPI on this bill.", "expected": "'The shift of this bill is closed and its drawer was counted.'", "kind": "Negative", "priority": "High"}
+    ]},
+    {"title": "Correct an expense (EXPFIX1)", "before": "Any shop with Expenses; the shift is open.", "scope": "both", "tests": [
+      {"id": "323-03-01", "name": "Wrong amount", "steps": "1. Expenses > Category Vegetables, Amount 1200, Paid from Till > Save expense.\n2. Press Correct beside the line.\n3. Amount 120, Why is it corrected: typed one zero too many > Save correction.", "expected": "Three lines: 1200, the correction -1200 and 120. Total 120. Cash expected is lower by 120 only.", "kind": "Positive", "priority": "High"},
+      {"id": "323-03-02", "name": "It did not happen", "steps": "1. Correct on another expense.\n2. Tick This expense did not happen, write why > Save correction.", "expected": "The line and its correction, total 0 for it.", "kind": "Positive", "priority": "Medium"},
+      {"id": "323-03-03", "name": "No reason, twice", "steps": "1. Correct > leave the reason empty > Save correction.\n2. Look at the line that was corrected before.", "expected": "1: 'Write why the expense is corrected.' 2: there is no Correct button any more.", "kind": "Negative", "priority": "Medium"}
+    ]},
+    {"title": "Cash in and out, grocery (GCASH1)", "before": "Grocery billing > Shifts, your shift is open with 500.", "scope": "grocery", "tests": [
+      {"id": "323-04-01", "name": "Cash out and in", "steps": "1. Cash in or out > Cash out, 200, tea > Save.\n2. Cash in or out > Cash in, 1000, change from the bank > Save.", "expected": "Cash expected: 500, then 300, then 1300. Both lines with their reason are on the X report.", "kind": "Positive", "priority": "High"},
+      {"id": "323-04-02", "name": "Expense from the till", "steps": "1. Expenses > Amount 100, Paid from Till > Save expense.", "expected": "Saved. Shifts: Cash expected 1200, the expense is in the list.", "kind": "Positive", "priority": "High"},
+      {"id": "323-04-03", "name": "More than the drawer holds", "steps": "Cash out 99999.", "expected": "'The drawer should hold only ...' Nothing is saved.", "kind": "Negative", "priority": "High"},
+      {"id": "323-04-04", "name": "No open shift", "steps": "Close the shift. Expenses: Paid from Till > Save expense.", "expected": "It asks to open the shift first. Paid from Elsewhere works.", "kind": "Negative", "priority": "Medium"}
+    ]},
+    {"title": "Find an old bill (FIND1)", "before": "Restaurant, owner or cashier.", "scope": "restaurant", "tests": [
+      {"id": "323-05-01", "name": "By number and by mobile", "steps": "1. Orders > Find an old bill.\n2. Type the last digits of a bill number > Find.\n3. Type the last 4 digits of a guest's mobile > Find.\n4. Open.", "expected": "The bills with date, amount and guest. Open shows the bill; Print bill prints it.", "kind": "Positive", "priority": "High"},
+      {"id": "323-05-02", "name": "Nothing found, nothing typed", "steps": "1. Find with an empty box.\n2. Type 000000 > Find.", "expected": "'Type a bill number or a mobile number.' and 'No bill found ...'", "kind": "Negative", "priority": "Medium"}
+    ]},
+    {"title": "Ticket ready by mistake (KBACK1)", "before": "Restaurant, two windows: Orders and Kitchen.", "scope": "restaurant", "tests": [
+      {"id": "323-06-01", "name": "Not ready yet", "steps": "1. Place an order.\n2. Kitchen: Start cooking (or the first button), then Mark ready.\n3. On the ready ticket press Not ready yet.", "expected": "The ticket is cooking again. The token screen does not call it any more.", "kind": "Positive", "priority": "High"}
+    ]},
+    {"title": "Own password (PASS1)", "before": "Cashier login.", "scope": "both", "tests": [
+      {"id": "323-07-01", "name": "Change it", "steps": "1. Press the key button on top.\n2. Current password, new password twice > Change password.\n3. Sign out, sign in with the new one.", "expected": "'Password changed. Other devices are signed out.' The new one works, the old one does not.", "kind": "Positive", "priority": "High"},
+      {"id": "323-07-02", "name": "Wrong old password", "steps": "The same with a wrong current password.", "expected": "A red message; the password stays.", "kind": "Negative", "priority": "High"}
+    ]},
+    {"title": "Khata payment taken back (KHFIX1)", "before": "Grocery, owner. Khata customer with 500 to pay.", "scope": "grocery", "tests": [
+      {"id": "323-08-01", "name": "Take back", "steps": "1. Khata > Take payment 400, cash.\n2. Open the customer > Take back beside the 400.\n3. Reason: was 40 > Yes, take it back.\n4. Take payment 40.", "expected": "After 3 the balance is 500 and the wrong line is crossed out. After 4 it is 460. The drawer of the open shift follows.", "kind": "Positive", "priority": "High"},
+      {"id": "323-08-02", "name": "A cashier can not", "steps": "Cashier login > Khata > open the customer.", "expected": "No Take back button.", "kind": "Negative", "priority": "High"}
+    ]},
+    {"title": "Supplier bill typed wrong (SUPFIX1)", "before": "Grocery, owner. Write down the stock of Salt.", "scope": "grocery", "tests": [
+      {"id": "323-09-01", "name": "Cancel and type again", "steps": "1. Purchases > Enter supplier bill: Salt 100 instead of 10 > Save bill.\n2. Open it > This bill is wrong.\n3. What is wrong: 10, not 100 > Cancel it and type it again.\n4. Change 100 to 10 > Save bill.", "expected": "After 3 the stock is as before, and the same bill is open, filled in. After 4 the stock is 10 higher. The wrong bill stays in the list as Cancelled.", "kind": "Positive", "priority": "High"},
+      {"id": "323-09-02", "name": "A bill from a purchase order", "steps": "Open a bill that came in on a purchase order > This bill is wrong > a reason > Cancel it and type it again.", "expected": "It is refused, with the way to put the stock right.", "kind": "Negative", "priority": "Medium"}
+    ]},
+    {"title": "Two printers and copies (PRN8)", "before": "The Windows app or the Android app, two printers installed.", "scope": "both", "tests": [
+      {"id": "323-10-01", "name": "KOT in the kitchen", "steps": "1. Printer > Printer for the kitchen ticket (KOT): choose the second printer.\n2. Place an order.\n3. Pay a bill.", "expected": "The KOT comes from the second printer, the bill from the first.", "kind": "Positive", "priority": "High"},
+      {"id": "323-10-02", "name": "Two copies", "steps": "Printer > Copies of every bill:\n2. Pay a bill, restaurant and grocery.", "expected": "Two bills each time; one KOT.", "kind": "Positive", "priority": "Medium"}
+    ]},
+    {"title": "Clearer words (WORDS1)", "before": "Restaurant test business, owner login.", "scope": "both", "tests": [
+      {"id": "323-11-01", "name": "Split order", "steps": "Orders > a dine-in order > More.", "expected": "The button says Split order (it moves dishes to a new order); Split bill in the bill window shares the money.", "kind": "Positive", "priority": "Low"},
+      {"id": "323-11-02", "name": "Phone number on Help", "steps": "Help.", "expected": "Your provider: Vyom Solutions, with the phone number to tap.", "kind": "Positive", "priority": "Medium"}
+    ]},
+    {"title": "Shop PC without internet (SHOPOFF1)", "before": "Your laptop with the Shop PC version, updated to v3.2.3, and a few dishes in the menu.", "scope": "both", "tests": [
+      {"id": "323-12-01", "name": "No yellow bar when only the internet is away", "steps": "1. Switch Wi-Fi off on the laptop.\n2. Open the order page, make an order and pay the bill in cash.\n3. Open Orders and Reports.", "expected": "There is no yellow bar No connection. The bill is saved and is in Orders.", "kind": "Positive", "priority": "High"},
+      {"id": "323-12-02", "name": "A page of another website", "steps": "Internet still off. About > press the link to our website or WhatsApp.", "expected": "Only this link does not open. The POS goes on working.", "kind": "Negative", "priority": "Medium"},
+      {"id": "323-12-03", "name": "Internet back", "steps": "Switch Wi-Fi on again and press F5.", "expected": "Everything is as before, and the bill is still there.", "kind": "Positive", "priority": "Medium"}
+    ]},
+    {"title": "Everything fits a laptop (LAPTOP1)", "before": "Your 15 inch laptop, the website in Chrome and the Windows app, window as large as the screen.", "scope": "both", "tests": [
+      {"id": "323-13-01", "name": "Menu in one row", "steps": "1. Open the order page.\n2. Look at the menu on top.\n3. Change the language to Gujarati, then Hindi, then English.\n4. Open Orders, Kitchen and Reports in the menu.", "expected": "The menu is one row in each language. No word lies on another one. Each small menu opens fully.", "kind": "Positive", "priority": "High"},
+      {"id": "323-13-02", "name": "Order page without scroll bar", "steps": "1. Order page with many dishes.\n2. Turn the wheel of the mouse over the dishes.", "expected": "The page itself does not move. Only the dishes move, and the order with its button stays in sight.", "kind": "Positive", "priority": "High"},
+      {"id": "323-13-03", "name": "Set up and sign up", "steps": "Open vyompos.in > Start free trial. Do not send it.", "expected": "Two columns side by side; the button is in sight without scrolling.", "kind": "Positive", "priority": "Medium"},
+      {"id": "323-13-04", "name": "On a phone", "steps": "Open the same pages on your phone.", "expected": "One column, nothing is cut off, and Menu opens the menu.", "kind": "Negative", "priority": "Medium"}
+    ]}
+]}
