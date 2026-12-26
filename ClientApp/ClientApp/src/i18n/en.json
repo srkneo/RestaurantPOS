@@ -2702,6 +2702,8 @@
   "backup.bannerTitle": "Backups need attention.",
   "backup.bannerNoDisk": "Plug in the backup USB disk (POSBACKUP); no copy has been made for more than 2 days.",
   "backup.bannerOld": "Plug in the backup USB disk; the last backup copy is more than 2 days old.",
+  "backup.bannerNever": "Your bills are only on this PC. Plug in a USB stick with the name POSBACKUP, so that nothing is lost when the PC breaks.",
+  "backup.bannerLater": "Later",
   "backup.bannerAction": "Open backups",
   "watch.downTitle": "The POS is restarting",
   "watch.downText": "An update or a restart is running on the shop PC. This usually takes about a minute; this screen comes back by itself.",

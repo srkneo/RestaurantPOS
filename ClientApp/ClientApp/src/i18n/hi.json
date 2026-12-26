@@ -3140,6 +3140,8 @@
   "backup.bannerTitle": "बैकअप पर ध्यान दें।",
   "backup.bannerNoDisk": "बैकअप USB डिस्क (POSBACKUP) लगाएँ; 2 दिन से ज़्यादा से कोई कॉपी नहीं बनी।",
   "backup.bannerOld": "बैकअप USB डिस्क लगाएँ; आखिरी बैकअप कॉपी 2 दिन से ज़्यादा पुरानी है।",
+  "backup.bannerNever": "आपके बिल सिर्फ़ इस PC पर हैं। POSBACKUP नाम की USB स्टिक लगाएं, ताकि PC खराब होने पर कुछ न खोए।",
+  "backup.bannerLater": "बाद में",
   "backup.bannerAction": "बैकअप खोलें",
   "watch.downTitle": "POS रीस्टार्ट हो रहा है",
   "watch.downText": "दुकान के PC पर अपडेट या रीस्टार्ट चल रहा है। इसमें आमतौर पर एक मिनट लगता है; यह स्क्रीन अपने आप वापस आएगी।",

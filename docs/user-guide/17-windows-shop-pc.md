@@ -37,6 +37,7 @@ cloud, and you see them from home.
 ## Backups
 
 - Give a USB disk the name `POSBACKUP`: in Windows Explorer right-click the disk, **Rename**. Leave it plugged in.
+  Without a copy a yellow bar reminds you; **Later** puts it away for a week.
 - Every night at 03:00, or when the PC is switched on again, the POS makes a backup and copies it to that disk. The disk keeps
   the last 14.
 - **Admin → Licence** shows the last copy and has **Back up now**. A yellow bar appears when there was no copy for 2 days.
