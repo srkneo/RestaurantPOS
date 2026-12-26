@@ -53,8 +53,9 @@ cloud, and you see them from home.
 ## Updates
 
 When the PC has internet, the app says at the start that a new version is ready. Click **Yes** when no customer is waiting:
-billing stops for about 3 minutes. The bills are backed up first. If the new version does not start, the old one is
-put back by itself.
+a small window shows how far the download is, and you can go on billing meanwhile. Then Windows asks for permission: press
+**Yes** again (no question? click the shield at the bottom of the screen). Now billing stops for about 3 minutes. The bills are
+backed up first. If the new version does not start, the old one is put back by itself.
 
 Without internet: download the new installer somewhere else, copy it with a USB stick and open it on the shop PC.
 
