@@ -47,6 +47,7 @@ password and the new one twice → **Change password**. Other devices with this 
 - The answer has short steps with the names from your screen. **Open ...** takes you to the page. Open Help again there: the steps are still shown.
 - Nothing found? Tap **Ask us on WhatsApp** or call. WhatsApp gets only your question, the page and the version, never names or bills.
 - Help shows only answers about pages that you may open, and works without internet too.
+- A question without an answer is kept for 90 days, without names and long numbers, so that we can answer it. On a shop PC it stays on the PC: the owner sees the list in **Admin ▾ → Licence** and can send it on WhatsApp.
 
 ## Terms of service and tax records
 
