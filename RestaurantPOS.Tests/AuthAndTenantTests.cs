@@ -94,6 +94,32 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         }
 
+        [Theory]
+        [InlineData("cashier", "Completed", HttpStatusCode.OK, OrderStatus.Completed)]
+        [InlineData("cashier", "Served", HttpStatusCode.OK, OrderStatus.Served)]
+        [InlineData("cashier", "Preparing", HttpStatusCode.Forbidden, OrderStatus.Ready)]
+        [InlineData("waiter", "Completed", HttpStatusCode.Forbidden, OrderStatus.Ready)]
+        public async Task Cashier_HandsReadyFoodOver_AndNothingElse(string role, string status, HttpStatusCode answer, OrderStatus after)
+        {
+            using var f = Build(testAuth: true);
+            SeedOrder(f, 1);
+            using (var scope = f.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                db.CurrentTenantId = 1;
+                (await db.KitchenOrders.FirstAsync()).Status = OrderStatus.Ready;
+                await db.SaveChangesAsync();
+            }
+
+            var response = await As(f, role, "1").PutAsync("/api/orders/1/status", Json($"{{\"status\":\"{status}\"}}"));
+
+            Assert.Equal(answer, response.StatusCode);
+            using var check = f.Services.CreateScope();
+            var read = check.ServiceProvider.GetRequiredService<AppDbContext>();
+            read.CurrentTenantId = 1;
+            Assert.Equal(after, (await read.KitchenOrders.FirstAsync()).Status);
+        }
+
         [Fact]
         public async Task OtherTenant_CannotSeeOrders()
         {

@@ -204,7 +204,7 @@ Example: bill ₹398, guest has ₹395 and you have no coins. Record **Cash ₹3
 ## After the food: Food delivered / Handed over
 
 - Dine-in: when the food reaches the table tap **Food delivered**. The table stays busy until the bill is paid.
-- Takeaway: tap **Handed over** when the customer collects.
+- Takeaway: tap **Handed over** when the customer collects. The cashier, the manager and the owner can tap both.
 - Counter shops without **Kitchen screen** or **Tokens** (dairy, bakery, sweet shop, pan shop, tea stall, ice-cream parlour, fruit and vegetable shop): no **Handed over** or **KOT** button is shown; full payment completes the order automatically.
 
 ## Guests leave: Customer left

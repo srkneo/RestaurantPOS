@@ -131,7 +131,9 @@ namespace POSSystem.Data
                             || path.EndsWith("/move", StringComparison.OrdinalIgnoreCase)
                             || path.EndsWith("/move-items", StringComparison.OrdinalIgnoreCase));
                         if (HttpMethods.IsPost(ctx.Request.Method) && !InAny("cashier", "manager", "admin") && !waiterMay) { ctx.Response.StatusCode = 403; return; }
-                        if (HttpMethods.IsPut(ctx.Request.Method) && !InAny("kitchen", "manager", "admin")) { ctx.Response.StatusCode = 403; return; }
+                        // DONE1 (owner, 26 Dec 2026): a cashier hands food over; the endpoint refuses every other step.
+                        var cashierMay = InAny("cashier") && path.EndsWith("/status", StringComparison.OrdinalIgnoreCase);
+                        if (HttpMethods.IsPut(ctx.Request.Method) && !InAny("kitchen", "manager", "admin") && !cashierMay) { ctx.Response.StatusCode = 403; return; }
                     }
                 }
                 await next();
