@@ -11,6 +11,7 @@ import bills from './bills';
 import office from './office';
 import counter from './counter';
 import grocery from './grocery';
+import { messages, settings } from '../help-coverage.json';
 import { PAGE_QUESTIONS } from './pageQuestions';
 
 // HELP1: every answer once. An answer is { id, for, roles, pages, to, q, words, steps }:
@@ -21,4 +22,7 @@ import { PAGE_QUESTIONS } from './pageQuestions';
 export const ANSWERS = [...signin, ...store, ...print, ...shoppc,
   ...menu, ...orders, ...kitchen, ...bills, ...office, ...counter, ...grocery, ...words, ...start];
 
+// Typing or pasting a red message, or the name of a setting, finds its answer too: [text or text key, answer id].
+export const MESSAGES = messages.map((m) => [m.key ?? m.text, m.answer]);
+export const SETTINGS = settings.filter((s) => s.answer).map((s) => [s.key, s.answer]);
 export { PAGE_QUESTIONS };
