@@ -194,7 +194,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
 }
 
 /* LAPTOP1: from 1280 points on the menu is one row. A laptop (1366 or 1520 points wide) had it in two or three rows. */
-@media (min-width: 901px) and (max-width: 1900px) {
+@media (min-width: 901px) and (max-width: 2100px) {
   .pos-header { gap: 8px 12px; }
   .pos-header .pos-store-brand { max-width: 200px; }
   .pos-nav { gap: 2px; }
@@ -205,7 +205,8 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
   .pos-signout .fa-icon, .pos-signout svg { margin: 0 !important; }
   .pos-signout-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (min-width: 901px) and (max-width: 1450px) {
+/* GROLAP1: up to 1590, because the grocery menu in English is longer and a 15 inch laptop shows 1520. */
+@media (min-width: 901px) and (max-width: 1590px) {
   .pos-header .pos-store-brand { max-width: 150px; }
   .pos-brand { font-size: 18px; }
   .pos-nav a, .pos-nav-toggle { padding: 0 8px; font-size: 15px; }
