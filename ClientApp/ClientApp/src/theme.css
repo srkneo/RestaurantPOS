@@ -38,6 +38,9 @@
 }
 
 html, body { margin: 0; }
+/* LAPTOP1 (owner, 25 Dec 2026): thin, light scroll bars, also in the Windows app on a PC with dark colours. */
+:root { color-scheme: light; }
+* { scrollbar-width: thin; scrollbar-color: var(--pos-border-strong) transparent; }
 body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, .pos-display { font-family: var(--pos-font-display); font-weight: 700; }
 :focus-visible { outline: 3px solid rgba(15, 123, 90, 0.5); outline-offset: 2px; }
@@ -190,6 +193,25 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
   .pos-nav a, .pos-nav-toggle { padding: 0 6px; gap: 4px; font-size: 14px; }
 }
 
+/* LAPTOP1: from 1280 points on the menu is one row. A laptop (1366 or 1520 points wide) had it in two or three rows. */
+@media (min-width: 901px) and (max-width: 1900px) {
+  .pos-header { gap: 8px 12px; }
+  .pos-header .pos-store-brand { max-width: 200px; }
+  .pos-nav { gap: 2px; }
+  .pos-nav a, .pos-nav-toggle { padding: 0 10px; }
+  .pos-user { gap: 6px; }
+  .pos-role { display: none; }
+  .pos-signout { width: 40px; padding: 0 !important; }
+  .pos-signout .fa-icon, .pos-signout svg { margin: 0 !important; }
+  .pos-signout-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-width: 1450px) {
+  .pos-header .pos-store-brand { max-width: 150px; }
+  .pos-brand { font-size: 18px; }
+  .pos-nav a, .pos-nav-toggle { padding: 0 8px; font-size: 15px; }
+  .pos-nav > a > svg, .pos-nav .pos-nav-toggle > svg:not(.pos-nav-chevron), .pos-nav > a > i, .pos-nav .pos-nav-toggle > i:not(.pos-nav-chevron) { display: none; }
+}
+
 /* Language switch */
 .pos-lang { display: flex; gap: 4px; }
 .pos-lang button {
@@ -284,6 +306,25 @@ form.pos-card, details.pos-card { padding: 24px; }
   background: var(--pos-surface); border: 1px solid var(--pos-border);
 }
 .pos-login-card h1 { margin: 0; font-size: 28px; }
+/* LAPTOP1: sign in, set-up and sign-up share the window with the line at the bottom instead of pushing it off the screen. */
+body:has(.pos-login) #root { display: flex; flex-direction: column; min-height: 100vh; }
+body:has(.pos-login) #root > .pos-login { flex: 1 0 auto; min-height: 0; }
+/* LAPTOP1: a long form uses the sides of a PC: two columns, and the button is on the screen without scrolling. */
+@media (min-width: 900px) {
+  .pos-login-card.pos-two-cols { width: min(100%, 880px); display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px 28px; }
+  .pos-two-cols > * { grid-column: 1 / -1; }
+  .pos-two-cols > .pos-col { grid-column: auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .pos-login-card.pos-wide { width: min(100%, 1120px); }
+  .pos-wide > .pos-pairs { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .pos-wide > .pos-pairs > :last-child { grid-column: 1 / -1; }
+  .pos-wide .row > .col-6 { width: 33.3333%; }
+}
+@media (max-width: 899.98px) { .pos-two-cols > .pos-col { display: flex; flex-direction: column; gap: 16px; } }
+/* LAPTOP1: cards beside each other on a wide screen, one under the other on a small one. */
+.pos-side-cards { display: grid; gap: 16px; max-width: 640px; }
+.pos-side-cards > * { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pos-side-cards > :empty { display: none; }
+@media (min-width: 1100px) { .pos-side-cards { grid-template-columns: 1fr 1fr; align-items: start; max-width: 1320px; } }
 
 /* Stacked card tables on phones (UX5/UX6): keep tabular layout on desktop/tablet, convert to readable cards below 768px. */
 .pos-wrap-cell { overflow-wrap: anywhere; }

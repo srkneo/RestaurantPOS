@@ -148,7 +148,8 @@ export default function LicencePage() {
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
       {loadState === 'ready' && !status.required && <StateMessage kind="empty" message={t('licence.notRequired')} />}
       {loadState === 'ready' && status.required && (
-        <div className="d-flex flex-column gap-3" style={{ maxWidth: 640 }}>
+        <div className="pos-side-cards">
+          <div>
           <div className="pos-card p-3 p-md-4">
             <dl className="row mb-2">
               <dt className="col-sm-5">{t('licence.status')}</dt>
@@ -194,8 +195,10 @@ export default function LicencePage() {
               </button>
             </div>
           </form>
+          </div>
+          <div>
           {updates?.available === true && (
-            <div className="pos-card d-flex flex-column gap-2">
+            <div className="pos-card d-flex flex-column gap-2 p-3 p-md-4">
               <h2 className="h5 mb-1">{t('licence.update.title')}</h2>
               <dl className="row mb-0">
                 <dt className="col-sm-5">{t('licence.update.mode')}</dt>
@@ -224,7 +227,7 @@ export default function LicencePage() {
           <ConfirmDialog open={confirmUpdate} title={t('licence.update.confirmTitle')} message={t('licence.update.confirmText')}
             confirmLabel={t('licence.update.confirm')} onConfirm={updateNow} onCancel={() => setConfirmUpdate(false)} />
           {backups?.available === true && (
-            <div className="pos-card d-flex flex-column gap-2">
+            <div className="pos-card d-flex flex-column gap-2 p-3 p-md-4">
               <h2 className="h5 mb-1">{t('backup.title')}</h2>
               {backups.warning && <p className="text-danger fw-semibold mb-0" role="alert">{t('backup.warning')}</p>}
               <dl className="row mb-0">
@@ -243,6 +246,7 @@ export default function LicencePage() {
               </div>
             </div>
           )}
+          </div>
         </div>
       )}
     </main>

@@ -63,13 +63,14 @@ export default function ShopSetupPage() {
   if (!types) return <main className="pos-login"><StateMessage kind="loading" /></main>;
   return (
     <main className="pos-login">
-      <form className="pos-login-card" onSubmit={submit} noValidate>
+      <form className="pos-login-card pos-two-cols" onSubmit={submit} noValidate>
         <div className="d-flex justify-content-between align-items-center gap-2">
           <span className="pos-brand">{t('app.name')}</span>
           <LanguageSwitch />
         </div>
         <h1>{t('shopSetup.title')}</h1>
         <p className="pos-hint mb-0">{t('shopSetup.hint')}</p>
+        <div className="pos-col">
         <Field id="shop-name" label={t('signup.restaurantName')} error={errors.restaurantname}>
           <input id="shop-name" className="form-control" maxLength={200} autoFocus required value={form.restaurantName} onChange={set('restaurantName')} />
         </Field>
@@ -84,6 +85,8 @@ export default function ShopSetupPage() {
         <Field id="shop-owner" label={t('signup.ownerName')} error={errors.ownername}>
           <input id="shop-owner" className="form-control" maxLength={100} autoComplete="name" required value={form.ownerName} onChange={set('ownerName')} />
         </Field>
+        </div>
+        <div className="pos-col">
         <Field id="shop-email" label={t('signup.ownerEmail')} error={errors.owneremail}>
           <input id="shop-email" type="email" className="form-control" autoComplete="username" required value={form.ownerEmail} onChange={set('ownerEmail')} />
         </Field>
@@ -91,6 +94,7 @@ export default function ShopSetupPage() {
           <input id="shop-password" type="password" className="form-control" autoComplete="new-password" required value={form.ownerPassword} onChange={set('ownerPassword')} />
         </Field>
         <p className="small mb-0">{t('shopSetup.password')}</p>
+        </div>
         {errors.general !== undefined && <p className="text-danger mb-0" role="alert">{errors.general || t('common.error')}</p>}
         <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>{busy ? t('signup.creating') : t('shopSetup.submit')}</button>
       </form>

@@ -1,8 +1,19 @@
 /* POS order screen: menu on the left, order panel always visible on the right (tablet and up). */
 .pos-screen { display: grid; grid-template-columns: minmax(0, 1fr) 392px; min-height: calc(100vh - 64px); }
 @media (min-width: 992px) {
-  .pos-screen { height: calc(100vh - 64px); }
+  /* LAPTOP1: the order page takes what the menu and the bars above it leave over, so the page itself never scrolls. */
+  body:has(.pos-screen) #root { display: flex; flex-direction: column; height: 100vh; }
+  body:has(.pos-screen) #root > :not(.pos-screen) { flex-shrink: 0; }
+  .pos-screen { flex: 1 1 0; min-height: 26rem; grid-template-rows: minmax(0, 1fr); }
   .pos-menu { overflow-y: auto; }
+  .pos-screen > .pos-order { overflow-y: auto; }
+  /* Words only for screen readers inside a list scroll with it; without this they made the page longer. */
+  .pos-menu > .pos-items, .pos-order > .pos-order-lines { position: relative; }
+}
+/* LAPTOP1: a laptop is low; less room between the rows gives the dishes a second line. */
+@media (min-width: 992px) and (max-height: 860px) {
+  .pos-screen > .pos-menu { padding: 12px 16px 0; gap: 10px; }
+  .pos-screen > .pos-order { padding: 14px 20px; gap: 10px; }
 }
 @media (max-width: 991.98px) {
   .pos-screen { grid-template-columns: minmax(0, 1fr); }
