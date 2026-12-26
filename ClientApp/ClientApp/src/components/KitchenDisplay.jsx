@@ -4,6 +4,7 @@ import * as signalR from '@microsoft/signalr';
 import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import { HelpButton } from '../help/HelpBox';
 import StateMessage from '../ui/StateMessage';
 import { useCapabilities } from '../CapabilityContext';
 import { formatTimer, kitchenStage, LATE_AFTER_MIN, minutesSince, parseServerDate } from '../ui/format';
@@ -346,6 +347,7 @@ const KitchenDisplay = () => {
           {live ? t('kitchen.live') : t('kitchen.offline')}
         </span>
         <LanguageSwitch />
+        <HelpButton className="" />
         {canUsePos && <Link to="/pos" className="kds-back">{t('kitchen.backToPos')}</Link>}
       </header>
 

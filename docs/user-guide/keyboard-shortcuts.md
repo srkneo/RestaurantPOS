@@ -94,6 +94,7 @@ A key opens only a page that your role and your business's features allow; other
 
 | Key | Does |
 |---|---|
+| **Alt+H** | **Help**: ask a question about the software. **Up** / **Down** pick one, **Enter** opens the answer, **Esc** closes Help |
 | **Ctrl+K** | **Go to**: type a part of a page's name (`stock`, `khata`, `expenses`), **Up** / **Down** mark one, **Enter** opens it. The list has only the pages in your menu, and *Sign out* |
 | **Alt+M** | the menu on top. **Left** / **Right** move between the headings, **Down** opens one and moves in it, **Enter** opens the page, **Esc** closes it |
 | **Alt+N** | the main button of the page: *Add product*, *Add staff*, *New order*; on a page with the form on it, the first box |
@@ -104,7 +105,7 @@ A key opens only a page that your role and your business's features allow; other
 | **Esc** | close the window or list; the cursor goes back to where it was |
 | **F1** or **?** | the list of keys of this page |
 
-On the POS and the kitchen screen **Ctrl+K** and **Alt+M** work too; the other keys there are their own (above). The Windows
+On the POS and the kitchen screen **Alt+H**, **Ctrl+K** and **Alt+M** work too; the other keys there are their own (above). The Windows
 apps have the same keys.
 
 ## Show shortcut hints
@@ -123,4 +124,4 @@ The same list is in the app under **? → Help → Keyboard shortcuts**, in Engl
 | **+ / -** quantity · **Delete** remove · **N** note | **Enter** record payment | **Alt+R** Reports |
 | **F8** place order · **F9** order + print bill | **P** print · **W** WhatsApp | **Esc** close any window |
 | **F10** bill · **F1** help | **Esc** close | **Enter** main button |
-| **Ctrl+K** go to a page | **Ctrl+S** save | **Alt+N** add new · **Alt+M** menu |
+| **Ctrl+K** go to a page · **Alt+H** ask Help | **Ctrl+S** save | **Alt+N** add new · **Alt+M** menu |

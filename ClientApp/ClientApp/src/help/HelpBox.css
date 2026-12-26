@@ -1,0 +1,36 @@
+/* HELP1a: the Help button stands in the bar on top; the panel is on the right side of a PC and fills a phone. */
+.help-open { display: inline-flex; align-items: center; gap: 6px; }
+.kds-header .help-open, .tokens-head .help-open {
+  min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: #1C2622; color: #F2F5F3; font-weight: 600;
+}
+.help-back { position: fixed; inset: 0; z-index: 1300; background: rgba(22, 33, 29, 0.3); }
+.help-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(100%, 440px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px; padding: 0 20px 24px;
+  background: var(--pos-surface); color: var(--pos-text); box-shadow: -8px 0 32px rgba(0, 0, 0, 0.2);
+}
+.help-panel > * { flex-shrink: 0; }
+.help-panel .pos-dialog-header { margin: 0 -20px; padding-left: 20px; }
+.help-panel .pos-dialog-header h2 { font-size: 22px; }
+.help-label { margin: 0; font-size: 13px; font-weight: 600; color: var(--pos-muted); }
+.help-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.help-list li {
+  display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border: 1px solid var(--pos-border); border-radius: 10px;
+  font-weight: 600; cursor: pointer; overflow-wrap: anywhere;
+}
+.help-list li.active { background: var(--pos-accent-soft); border-color: var(--pos-accent); color: var(--pos-new-text); }
+.help-answer { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.help-answer h3 { margin: 0; font-size: 19px; }
+.help-answer h3:focus { outline: none; }
+.help-return { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0; }
+.help-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.5; }
+.help-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 48px; }
+.help-others { margin: 0 0 12px; padding: 0; list-style: none; }
+.help-others .btn { min-height: 44px; padding: 4px 0; text-align: left; white-space: normal; }
+.help-support { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 640px) {
+  .help-panel { width: 100%; padding: 0 16px 24px; }
+  .help-panel .pos-dialog-header { margin: 0 -16px; padding-left: 16px; }
+}
+@media (max-width: 1500px) { .pos-user .help-open-text { display: none; } }
+@media print { .help-back { display: none; } }

@@ -7,7 +7,7 @@ const BUTTONS = 'button:not([disabled]), a[href], input:not([disabled]), select:
 export const PAGE_KEYS = [
   ['Alt', 'pageKeys.tips'],
   ['Ctrl+K', 'pageKeys.goto'], ['Alt+M', 'pageKeys.menu'], ['Alt+N', 'pageKeys.new'], ['/', 'pageKeys.search'], ['Ctrl+S', 'pageKeys.save'],
-  ['↑ ↓', 'pageKeys.rows'], ['Tab, Shift+Tab', 'pageKeys.tab'], ['Enter, Space', 'pageKeys.press'], ['Esc', 'pageKeys.close'], ['F1, ?', 'pageKeys.help'],
+  ['Alt+H', 'helpBox.key'], ['↑ ↓', 'pageKeys.rows'], ['Tab, Shift+Tab', 'pageKeys.tab'], ['Enter, Space', 'pageKeys.press'], ['Esc', 'pageKeys.close'], ['F1, ?', 'pageKeys.help'],
 ];
 export const COUNTER_LIST = [
   ['F2', 'retail.billing.pay'], ['F3', 'retail.till.quantity'], ['F4', 'retail.billing.hold'], ['F7', 'retail.till.discount'], ['F8', 'retail.billing.heldTitle'], ['F9', 'retail.till.reprint'], ['Shift+F9', 'retail.till.sendBill'],

@@ -89,6 +89,7 @@ export function posShortcutList({ hasCodes, canTable, canType, canBill }) {
     canBill && ['Shift+F9', 'keys.billOnly'],
     canBill && ['F10 / Ctrl+B', 'keys.bill'],
     ['F1 / ?', 'keys.help'],
+    ['Alt+H', 'helpBox.key'],
   ].filter(Boolean);
 }
 
