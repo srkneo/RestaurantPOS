@@ -2,6 +2,19 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.3 (26 Dec 2026): Put mistakes right
+
+- **Cash instead of UPI, or the other way round**: press **Change to UPI** on a paid bill of today. A cashier types the manager PIN.
+- **Correct** on an expense, **Take back** on a khata payment and **Cancel** on a supplier bill. The first entry always stays in the list, so nothing is hidden.
+- **Cash in or out** during a shift at the grocery counter, with the reason. An expense paid from the till of a grocery shop now leaves its drawer too.
+- **Find an old bill** on the Orders page, by bill number or mobile number.
+- **Not ready yet** on the kitchen screen brings a ticket back that was marked ready by mistake.
+- Cashiers, waiters and accountants change **their own password** with the key button on top.
+- **Two printers**: bills on the counter printer and KOTs on the kitchen printer, and two copies of each bill if you want them.
+- **Shop PC without internet**: the yellow bar **No connection to the server** no longer comes when only the internet is away. It comes only when the POS itself does not answer, and says what to do.
+- **Fits a laptop**: the menu is one row, the order page has no scroll bar of its own, and the set-up, sign-up and licence pages use the sides of the screen.
+- Clearer words on several buttons, and our phone number on the Help page.
+
 ## v3.2.2 (25 Dec 2026): Shop PC for Windows, billing without internet
 
 - **Shop PC installers** for restaurants and for grocery stores: the POS, the database and all bills on one Windows PC in the shop. Next, Install, Finish. Billing works with the internet cable pulled out.
