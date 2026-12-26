@@ -60,7 +60,7 @@ export default function SignupPage() {
 
   return (
     <main className="pos-login">
-      <form className="pos-login-card" onSubmit={submit} noValidate>
+      <form className={`pos-login-card${closed ? '' : ' pos-two-cols pos-wide'}`} onSubmit={submit} noValidate>
         <div className="d-flex justify-content-between align-items-center gap-2">
           <span className="pos-brand">{t('app.name')}</span>
           <LanguageSwitch />
@@ -77,13 +77,14 @@ export default function SignupPage() {
         ) : (
           <>
             {plans?.types?.length > 0 && (
-              <div ref={typeRef}>
+              <div ref={typeRef} className="pos-col">
                 <div className="form-label" id="signup-type">{t('signup.type')}</div>
                 <BusinessTypePicker types={plans.types} value={form.outletType} labelledBy="signup-type"
                   onPick={(key) => { setForm({ ...form, outletType: key }); setErrors({ ...errors, outlettype: undefined }); }} />
                 {errors.outlettype && <p className="text-danger mb-0 mt-2" role="alert">{errors.outlettype}</p>}
               </div>
             )}
+            <div className="pos-col pos-pairs">
             <Field id="signup-restaurant" label={t('signup.restaurantName')} error={errors.restaurantname}>
               <input id="signup-restaurant" className="form-control" maxLength={200} required value={form.restaurantName} onChange={set('restaurantName')} />
             </Field>
@@ -99,6 +100,7 @@ export default function SignupPage() {
             <Field id="signup-password" label={t('signup.ownerPassword')} hint={t('signup.passwordHint')} error={errors.ownerpassword}>
               <input id="signup-password" type="password" className="form-control" autoComplete="new-password" required value={form.ownerPassword} onChange={set('ownerPassword')} />
             </Field>
+            </div>
             {/* Left empty by people; bots fill every field. */}
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} value={form.website} onChange={set('website')} />
             {errors.general !== undefined && <p className="text-danger mb-0" role="alert">{errors.general || t('common.error')}</p>}
