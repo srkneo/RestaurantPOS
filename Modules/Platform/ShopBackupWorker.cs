@@ -15,7 +15,7 @@ using Npgsql;
 namespace POSSystem.Platform
 {
     // WIN2b: backups on a Windows shop PC (Shop:Backups), made by the server itself; on a Docker shop PC deploy/backup.sh and
-    // copy-backup.sh do this. Every night at 03:00, or as soon as the PC is on again, and within 2 minutes after "Back up
+    // copy-backup.sh do this. Every night at 03:00, or as soon as the PC is on again, and a few seconds after "Back up
     // now". 7 days stay on the PC; each backup is copied to the USB disk named POSBACKUP (or Shop:BackupCopy, a folder), which
     // keeps 14. The Licence page and the yellow bar read the same backup-status.json as before.
     public sealed class ShopBackupWorker : BackgroundService
@@ -23,7 +23,7 @@ namespace POSSystem.Platform
         public const string DiskName = "POSBACKUP";
         private const int KeepHere = 7;
         private const int KeepOnDisk = 14;
-        private static readonly TimeSpan Every = TimeSpan.FromMinutes(2);
+        private static readonly TimeSpan Every = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan Night = TimeSpan.FromHours(3);
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -71,7 +71,7 @@ namespace POSSystem.Platform
                 if (Newest(Folder!) is { } last && File.GetLastWriteTimeUtc(last) >= LastNightUtc()) return false;
                 if (_time.GetUtcNow() - _failed < TryAgain) return false;
             }
-            File.Delete(Request);
+            // BKBAR1: the request stays until the work is done, so that the page can show that it is running.
             try
             {
                 await BackUpAsync(ct);
@@ -81,6 +81,10 @@ namespace POSSystem.Platform
                 _failed = _time.GetUtcNow();
                 _logger.LogError(e, "The backup of this shop PC failed");
                 Write("failed", Newest(Folder!), "", "The backup failed. Contact support.", copied: false);
+            }
+            finally
+            {
+                File.Delete(Request);
             }
             return true;
         }

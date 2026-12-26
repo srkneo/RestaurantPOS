@@ -79,6 +79,27 @@ namespace RestaurantPOS.Tests
             Assert.False(await _worker.CheckAsync(CancellationToken.None));
         }
 
+        // BKBAR1: the page shows the moving bar while the request is there; a failed backup does not leave it there for ever.
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task BKBAR1_The_Request_Stays_Until_The_Backup_Is_Done(bool works)
+        {
+            var request = Path.Combine(In("update"), "backup-request");
+            File.WriteAllText(request, "now");
+            var seen = false;
+            _worker.Dump = async (file, ct) =>
+            {
+                seen = File.Exists(request);
+                if (!works) throw new InvalidOperationException("no");
+                await File.WriteAllTextAsync(file, "bills", ct);
+            };
+            Assert.True(await _worker.CheckAsync(CancellationToken.None));
+            Assert.True(seen);
+            Assert.False(File.Exists(request));
+            Assert.Equal(works ? "copied" : "failed", Text("result"));
+        }
+
         [Fact]
         public async Task WIN2b_Keeps_Seven_Here_And_Fourteen_On_The_Disk()
         {
