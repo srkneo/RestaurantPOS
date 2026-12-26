@@ -1,0 +1,25 @@
+/* TESTS1: the manual tests, for a phone in one hand and for a PC. */
+.tests-bar { display: flex; height: 10px; overflow: hidden; border-radius: 5px; background: var(--pos-border); }
+.tests-bar span { display: block; }
+.tests-bar .Pass { background: var(--pos-accent); }
+.tests-bar .Fail { background: var(--pos-danger); }
+.tests-bar .Blocked { background: #C98A00; }
+.tests-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pos-card.tests-section { padding: 2px 0; }
+.tests-section > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.tests-section > summary::before { content: '▸'; margin-right: 8px; }
+.tests-section[open] > summary::before { content: '▾'; }
+.tests-section > summary > span:first-child { flex: 1; }
+.tests-before { margin: 0 16px 10px; white-space: pre-line; }
+.tests-one { padding: 14px 16px; border-top: 1px solid var(--pos-border); border-left: 4px solid transparent; }
+.tests-one.Pass { border-left-color: var(--pos-accent); }
+.tests-one.Fail { border-left-color: var(--pos-danger); }
+.tests-one.Blocked { border-left-color: #C98A00; }
+.tests-text { display: grid; gap: 4px 24px; }
+.tests-text p { margin: 0 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.tests-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.tests-buttons .btn { flex: 1; max-width: 160px; }
+.tests-buttons .Pass[aria-pressed="true"] { background: var(--pos-accent); color: #FFFFFF; }
+.tests-buttons .Fail[aria-pressed="true"] { background: var(--pos-danger); color: #FFFFFF; }
+.tests-buttons .Blocked[aria-pressed="true"] { background: #8A5F00; color: #FFFFFF; }
+@media (min-width: 900px) { .tests-text { grid-template-columns: 1fr 1fr; } }
