@@ -10,6 +10,8 @@ namespace POSSystem.Data
     {
         public static readonly IReadOnlyList<(string Schema, string[] Tables)> TableSchemas = new List<(string Schema, string[] Tables)>
         {
+            // TESTS1: results of the manual tests, in their own schema (no move needed). Platform-wide.
+            ("tests", new[] { "ManualTestResults" }),
             // HELP1c: the Help box starts in its own schema (no move needed). Platform-wide.
             ("help", new[] { "HelpAnswers", "HelpQuestions" }),
             ("loyalty", new[] { "Customers", "LoyaltyMoves" }),

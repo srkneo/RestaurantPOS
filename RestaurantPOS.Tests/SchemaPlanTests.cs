@@ -17,7 +17,7 @@ namespace RestaurantPOS.Tests
         private static readonly string[] Moved = { "loyalty", "stock", "platform", "core", "menu", "restaurant", "billing", "retail", "catalog" };
 
         // Schemas that never needed a move: their tables were made there.
-        private static readonly string[] InUse = Moved.Append("help").ToArray();
+        private static readonly string[] InUse = Moved.Append("help").Append("tests").ToArray();
 
         private static string RepoRoot()
         {

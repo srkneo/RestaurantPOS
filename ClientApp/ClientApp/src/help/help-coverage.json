@@ -37,6 +37,7 @@
     {"page": "/platform/support", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/platform/diagnostics", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/platform/help", "reason": "A page of the platform owner. Shops never see it."},
+    {"page": "/platform/tests", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/platform/tenants/:id/activity", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/about", "answers": ["get-help", "support-hours"]},
     {"page": "/help", "answers": ["help-box", "find-guide"]},
@@ -103,6 +104,16 @@
     {"page": "/retail/scanner", "answers": ["scanner-test-page", "scanner-first-time"]}
   ],
   "settings": [
+    {"key": "tests.result", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.note", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.bring", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.version", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.allVersions", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.shop", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.allShops", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.show", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.all", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.search", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "activity.when", "answer": "who-did-it"},
     {"key": "activity.who", "answer": "who-did-it"},
     {"key": "activity.what", "answer": "who-did-it"},
@@ -1115,6 +1126,11 @@
     {"text": "Goods of this bill went back to the supplier already, so it can't be cancelled. Put the stock right with a stock count.", "answer": "gb-wrong"}
   ],
   "messagesWithoutAnswer": [
+    {"key": "tests.notSaved", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
+    {"key": "tests.wrongFile", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
+    {"text": "This test is not known.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
+    {"text": "The result is Pass, Fail, Blocked or empty.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
+    {"text": "Keep the note under {LongestNote} letters.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
     {"key": "about.copyFailed", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
     {"key": "discountLimit.invalid", "reason": "The message says itself what to type."},
     {"key": "dueSettings.invalid", "reason": "The message says itself what to do."},
