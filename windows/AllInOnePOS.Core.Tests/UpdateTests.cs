@@ -64,6 +64,50 @@ public class UpdateTests
             Directory.Delete(folder, true);
         }
     }
+
+    // WINUP1: the window shows each part; a complete file is not loaded again; a stopped download leaves nothing.
+    [Fact]
+    public async Task The_download_says_how_far_it_is_and_can_be_stopped()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "winup1-" + Guid.NewGuid().ToString("N"));
+        var file = Path.Combine(folder, "setup.exe");
+        var content = new byte[300 * 1024];
+        new Random(1).NextBytes(content);
+        var offer = new UpdateOffer("3.2.4", Source, "setup.exe", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(content)), content.Length);
+        try
+        {
+            Assert.False(await offer.IsThere(file));
+            var steps = new List<long>();
+            Assert.True(await offer.SaveChecked(new MemoryStream(content), file, default, steps.Add));
+            Assert.Equal([128 * 1024, 256 * 1024, 300 * 1024], steps);
+            Assert.True(await offer.IsThere(file));
+
+            using var stop = new CancellationTokenSource();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => offer.SaveChecked(new MemoryStream(content), file, stop.Token, _ => stop.Cancel()));
+            Assert.False(System.IO.File.Exists(file));
+
+            await System.IO.File.WriteAllBytesAsync(file, content[..100]);
+            Assert.False(await offer.IsThere(file));
+            content[5]++;
+            await System.IO.File.WriteAllBytesAsync(file, content);
+            Assert.False(await offer.IsThere(file));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
+    public void The_window_of_the_update_names_the_version_and_the_size()
+    {
+        foreach (var language in Texts.Languages)
+        {
+            var line = Texts.Get("update.loading", language, "3.2.4", 45, 190);
+            foreach (var part in new[] { "3.2.4", "45", "190" }) Assert.Contains(part, line);
+        }
+        Assert.Contains("Yes", Texts.Get("update.goOnShop", "gu"));
+    }
 }
 
 public class ShopPcAppTests

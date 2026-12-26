@@ -22,6 +22,7 @@ internal sealed class MainForm : Form
     private PrintBridge? _prints;
     private readonly Updater _updater;
     private readonly HttpClient _probe = new() { Timeout = TimeSpan.FromSeconds(4) };
+    private UpdateForm? _update;
     private bool _looked;
     private bool _offline;
     private FormWindowState _before = FormWindowState.Maximized;
@@ -309,8 +310,13 @@ internal sealed class MainForm : Form
     // after No it stays in the menu. On a shop PC the same installer updates the server too.
     private async Task LookForUpdate(bool asked)
     {
+        if (_update is { IsDisposed: false })
+        {
+            _update.Activate();
+            return;
+        }
         var offer = await _updater.Look(Server);
-        if (IsDisposed) return;
+        if (IsDisposed || _update is { IsDisposed: false }) return;
         if (offer is null || (!asked && offer.Version == _settings.SkippedVersion))
         {
             if (asked) MessageBox.Show(this, T("update.none"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -321,11 +327,14 @@ internal sealed class MainForm : Form
             Keep(_settings with { SkippedVersion = offer.Version });
             return;
         }
-        UseWaitCursor = true;
-        var started = await _updater.Install(offer);
-        UseWaitCursor = false;
-        if (started) Close();
-        else if (!IsDisposed) MessageBox.Show(this, T("update.failed"), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        // Yes was pressed: from now on the person sees that something happens (WINUP1).
+        var window = _update = new UpdateForm(Language, Text, offer, _edition.Shop);
+        window.Show(this);
+        var end = await _updater.Install(offer, window.Step, () => window.Ready(_edition.Shop), window.Stop);
+        if (IsDisposed) return;
+        if (!window.IsDisposed) window.Close();
+        if (end == UpdateEnd.Started) Close();
+        else if (end != UpdateEnd.Stopped) MessageBox.Show(this, T(end == UpdateEnd.NotAllowed ? "update.notAllowed" : "update.failed"), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private async void ChangeServer()

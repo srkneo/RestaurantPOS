@@ -36,8 +36,18 @@ public sealed partial record UpdateOffer(string Version, string Url, string File
     public static bool IsNewer(string version, string current) =>
         Number().IsMatch(version) && System.Version.TryParse(version, out var next) && System.Version.TryParse(current, out var now) && next > now;
 
+    // WINUP1: the promised file is on the PC already, for example because Windows was not allowed to install it the first time.
+    public async Task<bool> IsThere(string file)
+    {
+        var here = new FileInfo(file);
+        if (!here.Exists || here.Length != Size) return false;
+        await using var read = here.OpenRead();
+        return Convert.ToHexStringLower(await SHA256.HashDataAsync(read)) == Sha256;
+    }
+
     // Copies the download to the file and says whether it is the promised one. A wrong or longer download is deleted.
-    public async Task<bool> SaveChecked(Stream download, string file, CancellationToken stop = default)
+    // step: how many bytes are there, after each part.
+    public async Task<bool> SaveChecked(Stream download, string file, CancellationToken stop = default, Action<long>? step = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var good = false;
@@ -55,6 +65,7 @@ public sealed partial record UpdateOffer(string Version, string Url, string File
                     if (total > Size) return false;
                     hash.AppendData(buffer, 0, read);
                     await to.WriteAsync(buffer.AsMemory(0, read), stop);
+                    step?.Invoke(total);
                 }
                 good = total == Size && Convert.ToHexStringLower(hash.GetHashAndReset()) == Sha256;
             }
