@@ -2,7 +2,7 @@
 
 This guide explains every part of AllInOne POS (earlier called RestaurantPOS) in plain words: what each screen is for and how to use it step by step. It is written for business owners (restaurant, cafe, bakery, dairy, sweet shop and the other outlet types), managers, cashiers, waiters and kitchen staff, and for Mahesh as the platform owner.
 
-> Version covered: 3.2.2.
+> Version covered: 3.2.3.
 
 Screens, messages and bills say **business**: a restaurant, cafe, bakery or dairy is each one business.
 
@@ -24,6 +24,8 @@ Your provider (the platform owner) sets the **outlet type** of your business and
 | Platform owner (Mahesh) | All businesses, features, subscriptions, support login, support details, shop licences | Businesses, Licences, Support details, Diagnostics |
 
 ## What is new
+
+- **v3.2.3 (26 Dec 2026)**: put mistakes right (Cash or UPI, expenses, khata payments, supplier bills), cash in and out, find an old bill, two printers.
 
 - **v3.2.2 (25 Dec 2026)**: shop PC for Windows, billing without internet.
 
