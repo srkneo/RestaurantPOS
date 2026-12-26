@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import OwnQuestionsCard from '../help/OwnQuestionsCard';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
@@ -226,6 +227,7 @@ export default function LicencePage() {
           )}
           <ConfirmDialog open={confirmUpdate} title={t('licence.update.confirmTitle')} message={t('licence.update.confirmText')}
             confirmLabel={t('licence.update.confirm')} onConfirm={updateNow} onCancel={() => setConfirmUpdate(false)} />
+          <OwnQuestionsCard />
           {backups?.available === true && (
             <div className="pos-card d-flex flex-column gap-2 p-3 p-md-4">
               <h2 className="h5 mb-1">{t('backup.title')}</h2>

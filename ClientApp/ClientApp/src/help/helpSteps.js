@@ -55,4 +55,15 @@ export function stepParts(step, t) {
   return parts;
 }
 
+// The steps of an answer in the language of the person, each as parts. An added answer (HELP1c) is plain text: in a line with
+// arrows every name between them is bold.
+export function stepsOf(answer, lang, t) {
+  if (!answer.added) return answer.steps.map((s) => stepParts(typeof s === 'string' ? s : s[lang] || s.en, t));
+  return answer.lines[lang].map((line) => {
+    const names = line.split(/\s*→\s*/);
+    if (names.length === 1) return [{ text: line, bold: false }];
+    return names.flatMap((text, n) => [...(n > 0 ? [{ text: ' → ', bold: false }] : []), { text, bold: true }]);
+  });
+}
+
 export const plainStep = (step, t) => stepParts(step, t).map((p) => p.text).join('');
