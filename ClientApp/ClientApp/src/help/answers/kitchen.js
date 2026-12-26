@@ -196,10 +196,21 @@ export default [
     q: { en: 'The bill printer is at the counter. How do I print the KOT in the kitchen?', gu: 'બિલ પ્રિન્ટર કાઉન્ટર પર છે. KOT રસોડામાં કેવી રીતે છાપું?', hi: 'बिल प्रिंटर काउंटर पर है। KOT किचन में कैसे छापूँ?' },
     words: { en: 'two printers; separate kot printer; kitchen printer; bill and kot different printer' },
     steps: [
-      { en: 'Each device prints on one printer, so the counter prints both there.', gu: 'દરેક ડિવાઇસ એક પ્રિન્ટર પર છાપે છે, એટલે કાઉન્ટર પર બંને છપાય છે.', hi: 'हर डिवाइस एक प्रिंटर पर छापता है, इसलिए काउंटर पर दोनों छपते हैं।' },
-      { en: 'Best: a kitchen screen on a tablet or TV. No paper is needed.', gu: 'સૌથી સારું: ટેબ્લેટ કે TV પર કિચન સ્ક્રીન. કાગળ નથી જોઈતો.', hi: 'सबसे अच्छा: टैबलेट या TV पर किचन स्क्रीन। काग़ज़ नहीं चाहिए।' },
-      { en: 'Or a phone with its own printer in the kitchen: {@/orders} → {bill.kot}', gu: 'અથવા રસોડામાં પોતાના પ્રિન્ટરવાળો ફોન: {@/orders} → {bill.kot}', hi: 'या रसोई में अपने प्रिंटर वाला फ़ोन: {@/orders} → {bill.kot}' },
-      { en: 'You see: each new order in the kitchen.', gu: 'તમને દેખાશે: રસોડામાં દરેક નવો ઓર્ડર.', hi: 'आपको दिखेगा: रसोई में हर नया ऑर्डर।' },
+      { en: 'In our Windows app or Android app: {@/printer} → {printer.kotPrinter}: choose the kitchen printer', gu: 'અમારી Windows કે Android એપમાં: {@/printer} → {printer.kotPrinter}: રસોડાનું પ્રિન્ટર પસંદ કરો', hi: 'हमारे Windows या Android ऐप में: {@/printer} → {printer.kotPrinter}: किचन का प्रिंटर चुनें' },
+      { en: 'The kitchen printer has to be connected to that device too, for example over Wi-Fi.', gu: 'રસોડાનું પ્રિન્ટર એ ડિવાઇસ સાથે પણ જોડાયેલું હોવું જોઈએ, જેમ કે Wi-Fi થી.', hi: 'किचन का प्रिंटर उस डिवाइस से भी जुड़ा होना चाहिए, जैसे Wi-Fi से।' },
+      { en: 'Choose the paper size too: {printer.kotWidth}', gu: 'કાગળનું માપ પણ પસંદ કરો: {printer.kotWidth}', hi: 'काग़ज़ का माप भी चुनें: {printer.kotWidth}' },
+      { en: 'Without paper: a kitchen screen on a tablet or TV.', gu: 'કાગળ વગર: ટેબ્લેટ કે TV પર કિચન સ્ક્રીન.', hi: 'बिना काग़ज़: टैबलेट या TV पर किचन स्क्रीन।' },
+      { en: 'You see: the bill at the counter, the KOT in the kitchen.', gu: 'તમને દેખાશે: બિલ કાઉન્ટર પર, KOT રસોડામાં.', hi: 'आपको दिखेगा: बिल काउंटर पर, KOT किचन में।' },
+    ],
+  },
+  {
+    id: 'print-two-copies', roles: 'cashier manager admin', pages: '/printer', to: '/printer',
+    q: { en: 'How do I print two copies of every bill?', gu: 'દરેક બિલની બે કોપી કેવી રીતે છાપું?', hi: 'हर बिल की दो कॉपी कैसे छापूँ?' },
+    words: { en: 'two copies; bill copy; duplicate bill every time; second copy for the shop; 2 copies', gu: 'be copy; બે નકલ', hi: 'do copy; दो प्रति' },
+    steps: [
+      '{@/printer} → {printer.copies}: 2',
+      { en: 'It works with a printer chosen on that page. The browser window prints one.', gu: 'એ પેજ પર પસંદ કરેલા પ્રિન્ટરથી ચાલે છે. બ્રાઉઝરની વિન્ડો એક જ છાપે છે.', hi: 'उस पेज पर चुने प्रिंटर से चलता है। ब्राउज़र की विंडो एक ही छापती है।' },
+      { en: 'You see: two bills after each payment.', gu: 'તમને દેખાશે: દરેક ચુકવણી પછી બે બિલ.', hi: 'आपको दिखेगा: हर भुगतान के बाद दो बिल।' },
     ],
   },
   {
@@ -273,10 +284,10 @@ export default [
     q: { en: 'I marked the wrong order ready. How do I undo it?', gu: 'ભૂલથી ખોટો ઓર્ડર તૈયાર કરી દીધો. કેવી રીતે પાછું કરું?', hi: 'गलती से गलत ऑर्डर तैयार कर दिया। वापस कैसे करूँ?' },
     words: { en: 'undo ready; wrong token ready; marked ready by mistake', gu: 'bhulthi ready dabai gayu', hi: 'galti se ready' },
     steps: [
-      { en: 'A ready order can\'t go back to cooking on this screen.', gu: 'તૈયાર ઓર્ડર આ સ્ક્રીન પર પાછો રાંધવામાં જતો નથી.', hi: 'तैयार ऑर्डर इस स्क्रीन पर वापस पकने में नहीं जाता।' },
-      { en: 'Call the counter: they tell the guest to wait.', gu: 'કાઉન્ટરને કહો: તે ગ્રાહકને રાહ જોવા કહે.', hi: 'काउंटर को बताएँ: वे ग्राहक को रुकने को कहें।' },
-      { en: 'Read the dishes on the KOT, or ask the counter for a reprint.', gu: 'વાનગીઓ KOT પર વાંચો, અથવા કાઉન્ટર પાસે ફરી છપાવો.', hi: 'डिश KOT पर पढ़ें, या काउंटर से फिर छपवाएँ।' },
-      { en: 'Food done: press {tokens.callAgain}.', gu: 'ખોરાક તૈયાર: {tokens.callAgain} દબાવો.', hi: 'खाना तैयार: {tokens.callAgain} दबाएँ।' },
+      { en: '{kitchen.notReady} on the same ticket', gu: 'એ જ ટિકિટ પર {kitchen.notReady}', hi: 'उसी टिकट पर {kitchen.notReady}' },
+      { en: 'The guest was called already? Tell the counter to ask for a little patience.', gu: 'ગ્રાહકને બોલાવી લીધો? કાઉન્ટરને કહો કે થોડી રાહ જોવા કહે.', hi: 'ग्राहक को बुला लिया? काउंटर से कहें कि थोड़ा रुकने को कहे।' },
+      { en: 'Food done: mark it ready again.', gu: 'ખોરાક તૈયાર: ફરી તૈયાર કરો.', hi: 'खाना तैयार: फिर तैयार करें।' },
+      { en: 'You see: the ticket among the orders that are cooking.', gu: 'તમને દેખાશે: રંધાતા ઓર્ડરમાં ટિકિટ.', hi: 'आपको दिखेगा: पक रहे ऑर्डरों में टिकट।' },
     ],
   },
   {

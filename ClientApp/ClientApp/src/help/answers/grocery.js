@@ -473,11 +473,11 @@ export default [
     q: { en: 'I entered a wrong supplier bill. How do I correct it?', gu: 'વેપારીનું ખોટું બિલ નખાઈ ગયું. કેવી રીતે સુધારું?', hi: 'सप्लायर का गलत बिल डाल दिया। कैसे ठीक करूँ?' },
     words: { en: 'edit purchase; delete supplier bill; wrong purchase entry; wrong quantity purchase' },
     steps: [
-      { en: 'A saved supplier bill can\'t be changed yet. Correct what it did:', gu: 'સેવ કરેલું સપ્લાયર બિલ હજી બદલાતું નથી. તેની અસર સુધારો:', hi: 'सेव किया सप्लायर बिल अभी बदलता नहीं। उसका असर ठीक करें:' },
-      { en: 'Quantity: {@/retail/stock} → {retail.stock.count}', gu: 'સંખ્યા: {@/retail/stock} → {retail.stock.count}', hi: 'संख्या: {@/retail/stock} → {retail.stock.count}' },
-      { en: 'Cost price or MRP: {@/retail/products} → {retail.products.edit}', gu: 'ખરીદ ભાવ કે MRP: {@/retail/products} → {retail.products.edit}', hi: 'ख़रीद दाम या MRP: {@/retail/products} → {retail.products.edit}' },
-      { en: 'Write on the paper bill what you corrected.', gu: 'શું સુધાર્યું તે કાગળના બિલ પર લખો.', hi: 'क्या ठीक किया, काग़ज़ के बिल पर लिखें।' },
-      { en: 'You see: the right stock and price at the counter.', gu: 'તમને દેખાશે: કાઉન્ટર પર સાચો સ્ટોક અને ભાવ.', hi: 'आपको दिखेगा: काउंटर पर सही स्टॉक और दाम।' },
+      { en: '{@/retail/purchases} → open the bill → {retail.purchases.fix.button}', gu: '{@/retail/purchases} → બિલ ખોલો → {retail.purchases.fix.button}', hi: '{@/retail/purchases} → बिल खोलें → {retail.purchases.fix.button}' },
+      { en: 'Write what is wrong → {retail.purchases.fix.yes}', gu: 'શું ખોટું છે તે લખો → {retail.purchases.fix.yes}', hi: 'क्या ग़लत है लिखें → {retail.purchases.fix.yes}' },
+      { en: 'Its goods leave the stock, and the same bill opens again, filled in.', gu: 'તેનો માલ સ્ટોકમાંથી નીકળે છે, અને એ જ બિલ ભરેલું ફરી ખૂલે છે.', hi: 'उसका माल स्टॉक से निकलता है, और वही बिल भरा हुआ फिर खुलता है।' },
+      { en: 'Correct it and save.', gu: 'સુધારીને સેવ કરો.', hi: 'ठीक करके सेव करें।' },
+      { en: 'You see: the wrong bill as {retail.purchases.fix.cancelled}, and the right one.', gu: 'તમને દેખાશે: ખોટું બિલ {retail.purchases.fix.cancelled}, અને સાચું બિલ.', hi: 'आपको दिखेगा: ग़लत बिल {retail.purchases.fix.cancelled}, और सही बिल।' },
     ],
   },
   {

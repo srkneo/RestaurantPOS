@@ -388,6 +388,7 @@ export default [
     words: { en: 'shortcut keys; keyboard shortcuts; shortcut list; mouse vagar; How do I hide the small key names on the buttons?; hide shortcut hints; f8 text on button; key hints off; My mouse is broken. How do I go on?; mouse not working; mouse kharab; without mouse; only keyboard; Can I change the keys to the ones of my old software?; change shortcut; custom keys; key mapping; list of shortcuts; all keys; keyboard shortcut list', gu: 'બટન પરના નાના કી નામ કેવી રીતે છુપાવું?; માઉસ બગડી ગયું. કેવી રીતે ચલાવું?; કી જૂના સોફ્ટવેર જેવી કરી શકાય?', hi: 'बटन पर छोटे कुंजी नाम कैसे छिपाऊँ?; माउस खराब हो गया। काम कैसे चलाऊँ?; क्या कुंजियाँ पुराने सॉफ़्टवेयर जैसी कर सकते हैं?' },
     steps: [
       { en: 'Press F1 or ? on any page.', gu: 'કોઈ પણ પેજ પર F1 કે ? દબાવો.', hi: 'किसी भी पेज पर F1 या ? दबाएँ।' },
+      { en: 'Press Alt alone: a yellow letter shows on every button. Type the letter.', gu: 'ફક્ત Alt દબાવો: દરેક બટન પર પીળો અક્ષર દેખાય છે. એ અક્ષર લખો.', hi: 'सिर्फ़ Alt दबाएँ: हर बटन पर पीला अक्षर दिखता है। वह अक्षर लिखें।' },
       { en: 'Mouse broken? Tab goes to the next button, Enter presses it.', gu: 'માઉસ બગડ્યું? Tab થી આગલું બટન, Enter થી દબાય.', hi: 'माउस ख़राब? Tab से अगला बटन, Enter से दबता है।' },
       { en: 'Alt+M opens the menu on top; the arrows move in it.', gu: 'Alt+M થી ઉપરનું મેનુ; તીરથી તેમાં ફરો.', hi: 'Alt+M से ऊपर का मेनू; तीर से उसमें चलें।' },
       { en: 'The keys are fixed; you cannot choose your own.', gu: 'કી નક્કી છે; પોતાની પસંદ કરી શકાતી નથી.', hi: 'की तय हैं; अपनी पसंद की नहीं रख सकते।' },

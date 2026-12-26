@@ -205,5 +205,6 @@
   "owner-evening": ["owner checklist", "માલિક તરીકે રોજ સાંજે શું જોવું?"],
   "waiter-no-bill": ["waiter no bill button", "વેઇટર તરીકે બિલ કેમ નથી બનતું?"],
   "order-wrong-type": ["wrong order type", "पार्सल को डाइन-इन कर दिया। कैसे ठीक करूँ?"],
-  "festival-day": ["festival rush", "कल त्योहार है। क्या तैयारी करूँ?"]
+  "festival-day": ["festival rush", "कल त्योहार है। क्या तैयारी करूँ?"],
+  "expense-wrong": ["i wrote expense wrong how to change", "kharch khoto lakhai gayo", "खर्च गलत लिख दिया", "delete expense"]
 }
