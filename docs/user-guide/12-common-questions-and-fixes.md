@@ -16,7 +16,7 @@
 
 **Reports "Today" shows last night after midnight.** Correct: the business day starts at 4 AM.
 
-**The internet went off.** On cloud, the POS keeps orders and sends them when the internet is back (do not close the browser). On a shop PC, billing works fully offline.
+**The internet went off.** On cloud, the POS keeps orders and sends them when the internet is back (do not close the browser). On a shop PC, billing works fully offline. The yellow bar **No connection to the server** comes only when the POS itself does not answer. On a shop PC that means: the shop PC is off or just starting, so wait about a minute.
 
 **Bill prints in the wrong language or size.** Admin ▾ → Billing → Bill and KOT language / Paper width.
 
