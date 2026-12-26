@@ -1249,6 +1249,10 @@ Expected: short codes and Hold work offline.
 
 ## 22. Languages, phones and look (UI)
 
+**UI-00 Everything fits a laptop (LAPTOP1)**
+1. On a 15 inch laptop open POS, Orders and Admin → Licence. 2. Add 10 dishes to the order. 3. Do it in Gujarati and Hindi.
+Expected: the menu is one row. The order page has no scroll bar of its own; only the dishes and the order lines scroll. The cards on the licence page are beside each other.
+
 **UI-01 Language switch**
 1. Switch **Language** to Gujarati, then Hindi.
 Expected: menus, buttons and messages change; dish names stay as typed; bills follow **Bill and KOT language**.
