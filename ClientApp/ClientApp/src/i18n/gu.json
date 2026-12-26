@@ -2702,6 +2702,8 @@
   "backup.bannerTitle": "બેકઅપ પર ધ્યાન આપો.",
   "backup.bannerNoDisk": "બેકઅપ USB ડિસ્ક (POSBACKUP) લગાવો; 2 દિવસથી વધુ સમયથી કૉપી થઈ નથી.",
   "backup.bannerOld": "બેકઅપ USB ડિસ્ક લગાવો; છેલ્લી બેકઅપ કૉપી 2 દિવસથી જૂની છે.",
+  "backup.bannerNever": "તમારાં બિલ ફક્ત આ PC પર છે. POSBACKUP નામની USB સ્ટિક લગાવો, જેથી PC બગડે તો કંઈ ખોવાય નહીં.",
+  "backup.bannerLater": "પછીથી",
   "backup.bannerAction": "બેકઅપ ખોલો",
   "watch.downTitle": "POS ફરી શરૂ થાય છે",
   "watch.downText": "દુકાનના PC પર અપડેટ અથવા રીસ્ટાર્ટ ચાલે છે. સામાન્ય રીતે લગભગ એક મિનિટ લાગે છે; આ સ્ક્રીન આપમેળે પાછી આવશે.",
