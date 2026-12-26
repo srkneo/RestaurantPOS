@@ -39,6 +39,15 @@ password and the new one twice → **Change password**. Other devices with this 
 
 **Need help.** Tap **?** → Help, or call/WhatsApp support (hours shown there).
 
+## The Help box
+
+- Press **Alt+H**, or tap **Help** on top of any page.
+- Type your question in your own words: English, Gujarati or Hindi, also in English letters (*bill chhapatu nathi*).
+- **Up** / **Down** pick a question, **Enter** opens its answer, **Esc** closes Help.
+- The answer has short steps with the names from your screen. **Open ...** takes you to the page. Open Help again there: the steps are still shown.
+- Nothing found? Tap **Ask us on WhatsApp** or call. WhatsApp gets only your question, the page and the version, never names or bills.
+- Help shows only answers about pages that you may open, and works without internet too.
+
 ## Terms of service and tax records
 
 The **Terms of service** and the **Privacy policy** are linked at the bottom of the front page and on the signup and price

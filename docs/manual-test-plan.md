@@ -696,6 +696,18 @@ Expected: 1 the third amount is taken and the change shows. After Enter the paid
 1. On a phone open Khata, Grocery stock, Product offers, Grocery discounts and Supplier bills. 2. In Khata tap **Take payment** on a customer.
 Expected: every entry is a card with its name on top, each value with its label, and all buttons in the card. Nothing has to be moved sideways. 2 the payment window opens. On a PC the same pages are still tables.
 
+**HLP-01 Ask the Help box (HELP1)**
+1. Press **Alt+H** on the Orders page. 2. Type `bill chhapatu nathi`, press **Enter**. 3. Tap **Open Printer**. 4. Press **Alt+H** again. 5. Press **Esc**.
+Expected: 1 Help opens on the right with six questions of this page. 2 short steps with the names of the buttons in bold; the last one starts with "You see:". 3 the page opens. 4 the same steps are there again. 5 Help closes and the cursor is back where it was.
+
+**HLP-02 Something Help does not know**
+1. Type `cricket score`. 2. Look at the buttons. 3. Do it again on a phone, and on a shop PC without internet.
+Expected: 1 "I have no answer to this yet." 2 **Ask us on WhatsApp** opens a message with only the question, the page and the version. 3 on the phone Help fills the screen; without internet only the phone number shows.
+
+**HLP-03 Only your own answers**
+1. Sign in as a waiter of a restaurant and type `add staff`. 2. Sign in at a grocery counter as a cashier and type `move table`.
+Expected: 1 no steps for the staff page. 2 nothing about tables or the kitchen.
+
 ---
 
 ## 9. Bill and bill maths (BILL)
