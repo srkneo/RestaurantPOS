@@ -13,6 +13,18 @@ export default [
     ],
   },
   {
+    id: 'expense-wrong', for: 'expenses', roles: 'cashier manager admin', pages: '/expenses', to: '/expenses',
+    q: { en: 'I wrote a wrong expense. How do I correct it?', gu: 'ખોટો ખર્ચ લખાઈ ગયો. કેવી રીતે સુધારું?', hi: 'गलत खर्च लिख दिया। कैसे ठीक करूँ?' },
+    words: { en: 'wrong expense; edit expense; delete expense; expense amount wrong; remove expense; expense typed twice; expense mistake; kharch khoto lakhai gayo; kharcha galat', gu: 'ખર્ચ કાઢવો છે; ખર્ચ બે વાર લખાયો', hi: 'खर्च हटाना है; खर्च दो बार लिख दिया' },
+    steps: [
+      { en: '{@/expenses} → {expenses.fix.button} beside the line', gu: '{@/expenses} → લાઇન પાસે {expenses.fix.button}', hi: '{@/expenses} → लाइन के पास {expenses.fix.button}' },
+      { en: 'Type it right and write why → {expenses.fix.save}', gu: 'સાચું લખો અને કારણ લખો → {expenses.fix.save}', hi: 'सही लिखें और कारण लिखें → {expenses.fix.save}' },
+      { en: 'It never happened? Tick {expenses.fix.remove}.', gu: 'ખર્ચ થયો જ નથી? {expenses.fix.remove} પર ટિક કરો.', hi: 'खर्च हुआ ही नहीं? {expenses.fix.remove} पर टिक करें।' },
+      { en: 'Only an expense of today can be corrected.', gu: 'ફક્ત આજનો ખર્ચ સુધરે છે.', hi: 'सिर्फ़ आज का खर्च ठीक होता है।' },
+      { en: 'You see: the old line, the correction and the right total.', gu: 'તમને દેખાશે: જૂની લાઇન, સુધારો અને સાચો સરવાળો.', hi: 'आपको दिखेगा: पुरानी लाइन, सुधार और सही जोड़।' },
+    ],
+  },
+  {
     id: 'expense-report', for: 'food expenses', roles: 'admin manager', pages: '/admin/reports', to: '/admin/reports',
     q: { en: 'How much did I spend this month?', gu: 'આ મહિને કેટલો ખર્ચ થયો?', hi: 'इस महीने कितना खर्च हुआ?' },
     words: { en: 'expense report; total kharch; monthly expense; how much i spent; total kharcho; expense of month' },

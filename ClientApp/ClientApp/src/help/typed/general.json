@@ -158,5 +158,6 @@
   "lock-screen": ["lock pos", "એક મિનિટ કાઉન્ટર છોડું છું. POS કેવી રીતે લોક કરું?"],
   "paper-bill-book": ["manual bill", "લાઇટ અને PC બંધ છે. હાથે બિલ લખી શકાય?"],
   "settings-page": ["settings page", "सेटिंग पेज पर क्या है?"],
-  "billing-settings-page": ["billing settings", "બિલિંગ સેટિંગ પેજ પર શું છે?", "What is on the Billing setitngs page?"]
+  "billing-settings-page": ["billing settings", "બિલિંગ સેટિંગ પેજ પર શું છે?", "What is on the Billing setitngs page?"],
+  "print-two-copies": ["print bill 2 copies every time"]
 }

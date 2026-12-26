@@ -109,5 +109,9 @@
   "word-mrp": ["mrp full form", "MRP એટલે શું?"],
   "scanner-first-time": ["connect scanner", "बारकोड स्कैनर कैसे जोड़ूँ?"],
   "scanner-wrong-letters": ["scanner wrong characters", "સ્કેનર ખોટા અક્ષર લખે છે. શું કરું?"],
-  "festival-day-grocery": ["festival grocery", "કાલે તહેવાર છે. કરિયાણામાં શું તૈયાર રાખું?"]
+  "festival-day-grocery": ["festival grocery", "કાલે તહેવાર છે. કરિયાણામાં શું તૈયાર રાખું?"],
+  "gsh-cash": ["owner took cash from grocery counter where to write", "શેઠે ગલ્લામાંથી પૈસા લીધા"],
+  "g-wrong-method": ["grocery bill saved as cash but paid by upi"],
+  "g-camera-scan": ["scan with mobile camera", "મોબાઇલથી સ્કેન"],
+  "scanner-test-page": ["how to test scanner"]
 }

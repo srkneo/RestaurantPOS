@@ -81,6 +81,17 @@ export default [
     ],
   },
   {
+    id: 'my-password', roles: 'cashier waiter', pages: '/account/password', to: '/account/password',
+    q: { en: 'Can I change my own password as a cashier or waiter?', gu: 'શું કેશિયર કે વેઇટર પોતાનો પાસવર્ડ બદલી શકે?', hi: 'क्या कैशियर या वेटर अपना पासवर्ड खुद बदल सकता है?' },
+    words: { en: 'change my password; Can I change my own password as a cashier?; cashier change password; waiter change password; new password for me; somebody knows my password', gu: 'મારો પાસવર્ડ બદલવો છે; કેશિયર પોતાનો પાસવર્ડ બદલી શકે?; password badalvo chhe', hi: 'मुझे अपना पासवर्ड बदलना है; क्या कैशियर अपना पासवर्ड खुद बदल सकता है?; password badalna hai' },
+    steps: [
+      { en: 'Yes: press the key button on top.', gu: 'હા: ઉપરનું ચાવી બટન દબાવો.', hi: 'हाँ: ऊपर का चाबी बटन दबाएँ।' },
+      { en: 'Type the old password, then the new one twice → {sec.changePassword}', gu: 'જૂનો પાસવર્ડ, પછી નવો બે વાર લખો → {sec.changePassword}', hi: 'पुराना पासवर्ड, फिर नया दो बार लिखें → {sec.changePassword}' },
+      { en: 'Old one forgotten? The owner gives you a new one.', gu: 'જૂનો ભૂલી ગયા? માલિક નવો આપે છે.', hi: 'पुराना भूल गए? मालिक नया देता है।' },
+      { en: 'You see: {sec.passwordChanged}', gu: 'તમને દેખાશે: {sec.passwordChanged}', hi: 'आपको दिखेगा: {sec.passwordChanged}' },
+    ],
+  },
+  {
     id: 'two-step', roles: 'admin manager', pages: '/account/security', to: '/account/security',
     q: { en: 'How do I make sign-in safer with a code from my phone?', gu: 'ફોનના કોડથી સાઇન ઇન વધુ સલામત કેવી રીતે કરું?', hi: 'फ़ोन के कोड से साइन इन ज़्यादा सुरक्षित कैसे करूँ?' },
     words: { en: 'authenticator; 2 step; two factor; otp login; google authenticator; How do I switch the 2-step sign-in off?; turn off authenticator; otp band karo; Why is the 6-digit code not right?; that code is not right; authenticator code wrong; code expired', gu: '2-સ્ટેપ સાઇન ઇન કેવી રીતે બંધ કરું?; 6 અંકનો કોડ ખોટો કેમ બતાવે છે?', hi: '2-स्टेप साइन इन कैसे बंद करूँ?; 6 अंक का कोड गलत क्यों बताता है?' },
@@ -153,12 +164,12 @@ export default [
   {
     id: 'staff-reset-password', roles: 'admin', pages: '/admin/staff', to: '/admin/staff',
     q: { en: 'How do I give a staff member a new password?', gu: 'સ્ટાફને નવો પાસવર્ડ કેવી રીતે આપું?', hi: 'स्टाफ़ को नया पासवर्ड कैसे दूँ?' },
-    words: { en: 'reset staff password; cashier password reset; Can I change my own password as a cashier?; cashier change password; waiter change password; staff forgot password; cashier forgot his password', gu: 'કેશિયર પોતાનો પાસવર્ડ બદલી શકે?; waiter password bhuli gayo', hi: 'क्या कैशियर अपना पासवर्ड खुद बदल सकता है?; cashier ka password bhul gaya' },
+    words: { en: 'reset staff password; cashier password reset; staff forgot password; cashier forgot his password', gu: 'waiter password bhuli gayo', hi: 'cashier ka password bhul gaya' },
     steps: [
       '{@/admin/staff} → {staff.resetPassword}',
       { en: 'Type the new password → {staff.save}', gu: 'નવો પાસવર્ડ લખો → {staff.save}', hi: 'नया पासवर्ड लिखें → {staff.save}' },
       { en: 'Tell it to the person yourself.', gu: 'વ્યક્તિને જાતે કહો.', hi: 'व्यक्ति को खुद बताएँ।' },
-      { en: 'Cashiers, waiters and kitchen cannot change it themselves; you do it here.', gu: 'કેશિયર, વેઇટર અને કિચન જાતે બદલી શકતા નથી; તમે અહીં બદલો.', hi: 'कैशियर, वेटर और किचन खुद नहीं बदल सकते; आप यहाँ बदलें।' },
+      { en: 'Cashiers and waiters can change it later themselves, with the key button on top.', gu: 'કેશિયર અને વેઇટર પછી ઉપરના ચાવી બટનથી જાતે બદલી શકે.', hi: 'कैशियर और वेटर बाद में ऊपर के चाबी बटन से खुद बदल सकते हैं।' },
       { en: 'You see: {staff.passwordChanged}', gu: 'તમને દેખાશે: {staff.passwordChanged}', hi: 'आपको दिखेगा: {staff.passwordChanged}' },
     ],
   },

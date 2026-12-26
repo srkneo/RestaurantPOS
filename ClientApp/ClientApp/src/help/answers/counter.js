@@ -3,7 +3,7 @@ export default [
   {
     id: 'what-scanner', for: 'retail', roles: 'admin manager',
     q: { en: 'Which barcode scanner should I buy?', gu: 'કયું બારકોડ સ્કેનર લેવું?', hi: 'कौन सा बारकोड स्कैनर लें?' },
-    words: { en: 'barcode scanner which; scanner kaun sa; usb scanner; bluetooth scanner; wireless scanner; Can I scan barcodes with the phone camera?; camera scan; phone camera barcode', gu: 'ફોનના કેમેરાથી બારકોડ સ્કેન થાય?', hi: 'क्या फ़ोन के कैमरे से बारकोड स्कैन हो सकता है?; mobile se scan' },
+    words: { en: 'barcode scanner which; scanner kaun sa; usb scanner; bluetooth scanner; wireless scanner' },
     steps: [
       { en: 'A simple USB barcode scanner is enough, from about ₹1,000.', gu: 'સાદું USB બારકોડ સ્કેનર પૂરતું છે, આશરે ₹1,000 થી.', hi: 'सादा USB बारकोड स्कैनर काफ़ी है, क़रीब ₹1,000 से।' },
       { en: 'For a tablet or phone buy a Bluetooth scanner.', gu: 'ટેબ્લેટ કે ફોન માટે બ્લૂટૂથ સ્કેનર લો.', hi: 'टैबलेट या फ़ोन के लिए ब्लूटूथ स्कैनर लें।' },
@@ -56,6 +56,28 @@ export default [
       { en: 'Click the box {retail.billing.scan} once and scan.', gu: '{retail.billing.scan} ખાનામાં એક વાર ક્લિક કરી સ્કેન કરો.', hi: '{retail.billing.scan} खाने में एक बार क्लिक करके स्कैन करें।' },
       { en: 'Test it in Notepad: a number must appear, and a new line.', gu: 'Notepad માં તપાસો: નંબર અને નવી લાઇન આવવી જોઈએ.', hi: 'Notepad में जाँचें: नंबर और नई लाइन आनी चाहिए।' },
       { en: 'You see: the product on the bill.', gu: 'તમને દેખાશે: બિલ પર પ્રોડક્ટ.', hi: 'आपको दिखेगा: बिल पर प्रोडक्ट।' },
+    ],
+  },
+  {
+    id: 'g-camera-scan', for: 'retail', roles: 'cashier manager admin', pages: '/retail/billing', to: '/retail/billing',
+    q: { en: 'Can I scan barcodes with the phone camera?', gu: 'શું ફોનના કેમેરાથી બારકોડ સ્કેન થાય?', hi: 'क्या फ़ोन के कैमरे से बारकोड स्कैन होता है?' },
+    words: { en: 'scan with phone; mobile scanner; camera scan; no scanner; without scanner; Can I scan barcodes with the phone camera?; phone camera barcode; scan with mobile camera; camera not opening; camera blocked', gu: 'mobile thi scan; મોબાઇલથી સ્કેન; કેમેરા ખૂલતો નથી', hi: 'mobile se scan; मोबाइल से स्कैन; कैमरा नहीं खुलता' },
+    steps: [
+      { en: 'Yes: at the counter tap the camera button beside the scan box.', gu: 'હા: કાઉન્ટર પર સ્કેન ખાના પાસેનું કેમેરા બટન દબાવો.', hi: 'हाँ: काउंटर पर स्कैन खाने के पास कैमरा बटन दबाएँ।' },
+      { en: 'Hold the barcode on the yellow line until it beeps.', gu: 'બીપ થાય ત્યાં સુધી બારકોડ પીળી લાઇન પર રાખો.', hi: 'बीप होने तक बारकोड पीली लाइन पर रखें।' },
+      { en: 'The phone asks once whether the POS may use the camera: allow it.', gu: 'ફોન એક વાર કેમેરાની મંજૂરી પૂછે છે: આપો.', hi: 'फ़ोन एक बार कैमरे की अनुमति पूछता है: दें।' },
+      { en: 'Dark? Tap {retail.camera.light}. Finished: {retail.camera.done}', gu: 'અંધારું છે? {retail.camera.light} દબાવો. પૂરું: {retail.camera.done}', hi: 'अँधेरा है? {retail.camera.light} दबाएँ। पूरा: {retail.camera.done}' },
+    ],
+  },
+  {
+    id: 'scanner-test-page', for: 'retail', roles: 'cashier manager admin', pages: '/retail/scanner', to: '/retail/scanner',
+    q: { en: 'How do I test my barcode scanner?', gu: 'મારું બારકોડ સ્કેનર કેવી રીતે તપાસું?', hi: 'अपना बारकोड स्कैनर कैसे जाँचूँ?' },
+    words: { en: 'scanner test; check scanner; scanner page; scanner setup page; is my scanner ok', gu: 'સ્કેનર ટેસ્ટ', hi: 'स्कैनर टेस्ट' },
+    steps: [
+      '{@/retail/scanner} → {retail.scanner.box}',
+      { en: 'Scan any pack.', gu: 'કોઈ પણ પેક સ્કેન કરો.', hi: 'कोई भी पैक स्कैन करें।' },
+      { en: 'Is something wrong, the page says what to change.', gu: 'કંઈ ખોટું હોય તો પેજ કહે છે કે શું બદલવું.', hi: 'कुछ ग़लत हो तो पेज बताता है कि क्या बदलना है।' },
+      { en: 'You see: {retail.scanner.good.title}', gu: 'તમને દેખાશે: {retail.scanner.good.title}', hi: 'आपको दिखेगा: {retail.scanner.good.title}' },
     ],
   },
   {
@@ -212,6 +234,16 @@ export default [
       { en: 'Type the UPI part in {retail.billing.upi}, and the cash in {retail.billing.cash}.', gu: '{retail.billing.upi} માં UPI ભાગ અને {retail.billing.cash} માં રોકડ લખો.', hi: '{retail.billing.upi} में UPI हिस्सा और {retail.billing.cash} में नकद लिखें।' },
       '{retail.billing.confirmPay}',
       { en: 'You see: both amounts on the printed bill.', gu: 'તમને દેખાશે: છાપેલા બિલ પર બંને રકમ.', hi: 'आपको दिखेगा: छपे बिल पर दोनों रक़म।' },
+    ],
+  },
+  {
+    id: 'g-wrong-method', for: 'retail', roles: 'cashier manager admin', pages: '/retail/billing', to: '/retail/billing',
+    q: { en: 'I saved a grocery bill as cash but it was UPI. How do I correct it?', gu: 'કરિયાણાનું બિલ રોકડમાં સેવ થયું પણ UPI હતું. કેવી રીતે સુધારું?', hi: 'किराना बिल नकद में सेव हुआ पर UPI था। कैसे ठीक करूँ?' },
+    words: { en: 'grocery bill cash instead of upi; upi instead of cash grocery; wrong payment grocery; change payment of grocery bill; kirana bill cash ki jagah upi', gu: 'રોકડને બદલે UPI કરવું છે કરિયાણા', hi: 'किराना बिल नकद की जगह UPI' },
+    steps: [
+      { en: 'On the last bill at the counter press "Change to UPI" or "Change to Cash".', gu: 'કાઉન્ટર પર છેલ્લા બિલ પર "UPI કરો" કે "રોકડ કરો" દબાવો.', hi: 'काउंटर पर आख़िरी बिल पर "UPI करें" या "नकद करें" दबाएँ।' },
+      { en: 'A cashier types the manager PIN.', gu: 'કેશિયર મેનેજરનો PIN લખે.', hi: 'कैशियर मैनेजर का PIN लिखे।' },
+      { en: 'Only today, while the shift of the bill is open and nothing came back.', gu: 'ફક્ત આજે, બિલની શિફ્ટ ખુલ્લી હોય અને કંઈ પાછું ન આવ્યું હોય ત્યારે.', hi: 'सिर्फ़ आज, जब बिल की शिफ्ट खुली हो और कुछ वापस न आया हो।' },
     ],
   },
   {
@@ -446,10 +478,11 @@ export default [
     q: { en: 'I wrote a khata payment wrong. How do I correct it?', gu: 'ખાતાનું પેમેન્ટ ખોટું લખાઈ ગયું. કેવી રીતે સુધારું?', hi: 'खाते का भुगतान गलत लिख दिया। कैसे ठीक करूँ?' },
     words: { en: 'wrong khata entry; edit khata payment; delete khata payment' },
     steps: [
-      { en: 'A saved payment can\'t be changed or deleted yet.', gu: 'સેવ કરેલી ચુકવણી હજી બદલાતી કે કઢાતી નથી.', hi: 'सेव किया भुगतान अभी बदलता या हटता नहीं।' },
-      { en: 'Typed too little? Take the rest: {retail.khata.pay}', gu: 'ઓછું લખાયું? બાકી ઉમેરો: {retail.khata.pay}', hi: 'कम लिखा? बाकी जोड़ें: {retail.khata.pay}' },
-      { en: 'Typed too much? Write it down and ask us: {@/about}', gu: 'વધુ લખાયું? નોંધી રાખો અને અમને પૂછો: {@/about}', hi: 'ज़्यादा लिखा? नोट कर लें और हमसे पूछें: {@/about}' },
-      { en: 'You see: every payment under {retail.khata.open}.', gu: 'તમને દેખાશે: {retail.khata.open} માં દરેક ચુકવણી.', hi: 'आपको दिखेगा: {retail.khata.open} में हर भुगतान।' },
+      { en: 'Owner or manager: {@/retail/khata} → {retail.khata.open} at the customer', gu: 'માલિક કે મેનેજર: {@/retail/khata} → ગ્રાહક સામે {retail.khata.open}', hi: 'मालिक या मैनेजर: {@/retail/khata} → ग्राहक के सामने {retail.khata.open}' },
+      { en: '{retail.khata.back.button} beside the wrong payment', gu: 'ખોટી ચુકવણી પાસે {retail.khata.back.button}', hi: 'ग़लत भुगतान के पास {retail.khata.back.button}' },
+      { en: 'Write why → {retail.khata.back.yes}', gu: 'કારણ લખો → {retail.khata.back.yes}', hi: 'कारण लिखें → {retail.khata.back.yes}' },
+      { en: 'Then enter the right one: {retail.khata.pay}', gu: 'પછી સાચી ચુકવણી લખો: {retail.khata.pay}', hi: 'फिर सही भुगतान लिखें: {retail.khata.pay}' },
+      { en: 'You see: the wrong line crossed out, and the right balance.', gu: 'તમને દેખાશે: ખોટી લાઇન પર લીટી, અને સાચું બાકી.', hi: 'आपको दिखेगा: ग़लत लाइन कटी हुई, और सही बाकी।' },
     ],
   },
   {
@@ -473,6 +506,18 @@ export default [
       { en: '{retail.shifts.short} or {retail.shifts.over}? Count again, then write the reason.', gu: '{retail.shifts.short} કે {retail.shifts.over}? ફરી ગણો, પછી કારણ લખો.', hi: '{retail.shifts.short} या {retail.shifts.over}? फिर गिनें, तब कारण लिखें।' },
       '{retail.shifts.close} → {retail.shifts.printZ}',
       { en: 'You see: {retail.shifts.zReport}', gu: 'તમને દેખાશે: {retail.shifts.zReport}', hi: 'आपको दिखेगा: {retail.shifts.zReport}' },
+    ],
+  },
+  {
+    id: 'gsh-cash', for: 'retail', roles: 'cashier manager admin', pages: '/retail/shifts', to: '/retail/shifts',
+    q: { en: 'I took cash out of the grocery drawer or put change in. Where do I write it?', gu: 'કરિયાણાના ગલ્લામાંથી પૈસા કાઢ્યા કે છૂટા મૂક્યા. ક્યાં લખું?', hi: 'किराना की दराज़ से पैसे निकाले या छुट्टे डाले। कहाँ लिखूँ?' },
+    words: { en: 'cash in grocery; cash out grocery; owner took cash from counter; change from bank; paid supplier from drawer; drawer less money; grocery expense from till; tea money', gu: 'galla mathi paisa kadhya; શેઠે ગલ્લામાંથી પૈસા લીધા', hi: 'galle se paise; मालिक ने गल्ले से पैसे लिए' },
+    steps: [
+      '{@/retail/shifts} → {retail.cash.button}',
+      { en: 'Choose {retail.cash.out} or {retail.cash.in}, type the amount and the reason.', gu: '{retail.cash.out} કે {retail.cash.in} પસંદ કરો, રકમ અને કારણ લખો.', hi: '{retail.cash.out} या {retail.cash.in} चुनें, रक़म और कारण लिखें।' },
+      { en: 'An expense paid from the till is taken out by itself: {@/expenses}', gu: 'ગલ્લામાંથી ચૂકવેલો ખર્ચ જાતે બાદ થાય છે: {@/expenses}', hi: 'दराज़ से दिया खर्च अपने आप घटता है: {@/expenses}' },
+      { en: 'Your shift has to be open.', gu: 'તમારી શિફ્ટ ખુલ્લી હોવી જોઈએ.', hi: 'आपकी शिफ्ट खुली होनी चाहिए।' },
+      { en: 'You see: the new amount at {retail.shifts.expected}.', gu: 'તમને દેખાશે: {retail.shifts.expected} માં નવી રકમ.', hi: 'आपको दिखेगा: {retail.shifts.expected} में नई रक़म।' },
     ],
   },
   {
