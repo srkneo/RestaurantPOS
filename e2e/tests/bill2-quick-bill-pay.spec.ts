@@ -24,6 +24,8 @@ test('BILL2 Shift+F9 prints the bill with no KOT, then Shift+U in the bill windo
   await page.goto('/pos');
   const takeaway = page.getByRole('button', { name: 'Takeaway', exact: true });
   await expect(takeaway).toBeVisible();
+  // The order type of the shop comes with the menu: F4 before that would switch away from it again.
+  await expect(page.getByText(dish).first()).toBeVisible();
   if ((await takeaway.getAttribute('aria-pressed')) !== 'true') await page.keyboard.press('F4');
   await expect(takeaway).toHaveAttribute('aria-pressed', 'true');
   await addOnPos(page, dish);

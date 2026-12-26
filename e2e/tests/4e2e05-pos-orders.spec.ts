@@ -153,7 +153,7 @@ test('POS-26 the Split window asks to choose an item before splitting', async ({
   const page = await pageAs(browser, biz.email, OWNER_PASSWORD);
   await page.goto('/orders');
   await page.getByRole('button', { name: 'More', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Split bill', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Split order', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: /^Split token/ });
   await dialog.getByRole('button', { name: 'Split', exact: true }).click();
   await expect(page.getByText('Choose at least one item to split off.')).toBeVisible();

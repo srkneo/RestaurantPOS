@@ -42,8 +42,12 @@ export default function OrderDoneButton({ orderId, onDone }) {
   };
 
   return (
-    <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={finish}>
-      {t(dineIn ? 'done.customerLeft' : 'done.handOver')}
-    </button>
+    <>
+      <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={finish}>
+        {t(dineIn ? 'done.customerLeft' : 'done.handOver')}
+      </button>
+      {/* WORDS1: the question every restaurant asks in the first week. */}
+      {dineIn && <p className="pos-hint mb-0">{t('done.stillHere')}</p>}
+    </>
   );
 }
