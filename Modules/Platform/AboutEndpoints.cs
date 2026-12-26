@@ -44,6 +44,7 @@ namespace POSSystem.Platform
             })
                 .WithName("SaveSupportDetails").WithSummary("Change the support details (shop PCs get them with their next licence renewal)");
 
+            app.MapHelpEndpoints();
             return app;
         }
     }

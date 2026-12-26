@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Markdig;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using POSSystem.Data;
 
 namespace POSSystem.Platform
 {
@@ -216,12 +218,13 @@ namespace POSSystem.Platform
                 return Html(Layout(query.Length >= 2 ? "Search" : "How to use AllInOne POS", type, query, Nav(folder, type, null), body.ToString()));
             }).WithName("UserGuideHome").WithSummary("The public user guide: business types, page list and search (HTML, no sign-in)");
 
-            guide.MapGet("/{slug}", (string slug, string? type, IWebHostEnvironment env) =>
+            guide.MapGet("/{slug}", async (string slug, string? type, IWebHostEnvironment env, HttpContext http, AppDbContext db, CancellationToken ct) =>
             {
+                if (slug == HelpAnswerRules.Slug) return await HelpAnswerRules.Public(http, db, ct);
                 var folder = FolderOf(env.ContentRootPath);
                 if (Read(folder, slug) is not { } page) return Results.NotFound();
                 return Html(Layout(page.Title, type, null, Nav(folder, type, slug), page.Html));
-            }).WithName("UserGuidePage").WithSummary("One page of the public user guide (HTML, no sign-in)");
+            }).WithName("UserGuidePage").WithSummary("One page of the public user guide (HTML, no sign-in); help-answers = the added answers of the Help box (JSON)");
 
             return app;
         }
