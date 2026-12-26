@@ -20,6 +20,8 @@ namespace POSSystem.Platform
             services.AddSingleton<ShopBackups>();
             services.AddHostedService<LicenceRenewalWorker>();
             services.AddPosMenuSync();
+            services.AddHttpClient<HelpAnswerSync>(c => c.Timeout = TimeSpan.FromSeconds(30));
+            services.AddHostedService<HelpAnswerWorker>();
             return services;
         }
     }

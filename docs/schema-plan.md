@@ -37,6 +37,12 @@ Grocery billing (RTL01 onwards) starts in its own schema, so it never needs a mo
 | retail | Retail (grocery billing) | RetailProducts, RetailBarcodes, RetailSales, RetailSaleLines, RetailDiscounts, RetailStockMoves, RetailPurchases, RetailPurchaseLines, RetailReturns, RetailReturnLines, RetailCustomers, RetailKhataEntries, RetailOffers, RetailShifts, RetailSettings, RetailVoids, RetailPriceRules, RetailPurchaseOrders, RetailPurchaseOrderLines, RetailStockTakes, RetailStockTakeCounts, RetailBatches, RetailCashMoves |
 | catalog | Retail (shared product catalog, RTL05b; platform-wide, no tenant id) | CatalogItems, CatalogSuggestions |
 
+The Help box (HELP1c onwards) starts in its own schema too:
+
+| Schema | Module | Tables |
+|---|---|---|
+| help | Platform (Help box; platform-wide) | HelpAnswers, HelpQuestions |
+
 ## Order of the moves (M4a to M4e)
 
 Smallest and least used first, so a problem shows up on a small group:
