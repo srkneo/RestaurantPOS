@@ -10,6 +10,8 @@ namespace POSSystem.Data
     {
         public static readonly IReadOnlyList<(string Schema, string[] Tables)> TableSchemas = new List<(string Schema, string[] Tables)>
         {
+            // HELP1c: the Help box starts in its own schema (no move needed). Platform-wide.
+            ("help", new[] { "HelpAnswers", "HelpQuestions" }),
             ("loyalty", new[] { "Customers", "LoyaltyMoves" }),
             ("stock", new[] { "StockItems", "StockMoves", "StockLinks", "RecipeLines" }),
             ("platform", new[] { "ShopLicences", "LicenceRecords", "SupportSettings", "TenantPayments" }),
