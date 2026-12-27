@@ -26,6 +26,12 @@ describe('Backup banner', () => {
     expect(screen.getByRole('link', { name: 'Open backups' })).toHaveAttribute('href', '/admin/licence');
   });
 
+  it.each([[undefined, 2], [1, 2], [2, 3], [7, 8], [30, 31]])('BKEVERY1 names the days that fit the choice (every %s: %i)', async (everyDays, days) => {
+    answer({ available: true, warning: true, result: 'no-disk', lastCopiedAt: '2026-11-01T03:00:00Z', everyDays });
+    renderBanner();
+    expect(await screen.findByText(`Plug in the backup USB disk (POSBACKUP); no copy has been made for more than ${days} days.`)).toBeInTheDocument();
+  });
+
   // BKLATER1: a shop PC of yesterday said "no copy for more than 2 days".
   it('says on a new shop PC that there is no copy yet, not how old it is', async () => {
     answer({ available: true, warning: true, result: 'no-disk', lastCopiedAt: null });

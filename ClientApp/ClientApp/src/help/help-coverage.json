@@ -104,6 +104,7 @@
     {"page": "/retail/scanner", "answers": ["scanner-test-page", "scanner-first-time"]}
   ],
   "settings": [
+    {"key": "backup.every", "answer": "backup-how"},
     {"key": "connect.title", "reason": "The window itself says each step."},
     {"key": "tests.result", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.note", "reason": "A page of the platform owner. Shops never see it."},
@@ -914,6 +915,7 @@
     {"text": "The kitchen screen is set by your provider. Ask them to change it.", "answer": "change-business-type"},
     {"text": "Simple counter is set by your provider. Ask them to change it.", "answer": "change-business-type"},
     {"text": "Backups from here work only on a shop PC.", "answer": "backup-how"},
+    {"text": "Choose every day, every 2 days, every week or every month.", "answer": "backup-how"},
     {"text": "Updates from here work only on a shop PC.", "answer": "shop-pc-update"},
     {"text": "Updates are paused by support. Contact support to update this PC.", "answer": "shop-pc-update"},
     {"text": "The bill header can have at most 2 lines of 48 characters.", "answer": "bill-header"},

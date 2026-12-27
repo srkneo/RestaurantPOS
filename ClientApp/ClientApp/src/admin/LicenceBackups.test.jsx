@@ -106,6 +106,46 @@ describe('Licence page, backups', () => {
     expect(await screen.findByText('The last copy off this PC is too old. Plug in the backup USB disk, then press Back up now.')).toBeInTheDocument();
   });
 
+  // BKEVERY1
+  it('lets the admin choose how often a backup is made', async () => {
+    const calls = [];
+    let now = backups({ everyDays: 1 });
+    vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+      if (url === '/api/licence/backups/every') { calls.push([options.method, JSON.parse(options.body)]); now = backups({ everyDays: 7 }); }
+      const body = url.startsWith('/api/licence/backups') ? now : url === '/api/licence/updates' ? { available: false } : active;
+      return { ok: true, status: 200, json: async () => body };
+    }));
+    renderPage();
+    const list = await screen.findByLabelText('Make a backup');
+    expect(list).toHaveDisplayValue('Every day');
+    expect([...list.options].map((o) => o.textContent)).toEqual(['Every day', 'Every 2 days', 'Every week', 'Every month']);
+    fireEvent.change(list, { target: { value: '7' } });
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(calls).toEqual([['PUT', { days: 7 }]]);
+    expect(list).toHaveDisplayValue('Every week');
+    expect(screen.getByText(/all bills since the last backup are lost/)).toHaveClass('text-danger');
+  });
+
+  it('keeps the old choice when it could not be saved (neg)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (url === '/api/licence/backups/every') return { ok: false, status: 400, json: async () => ({ message: 'Choose every day, every 2 days, every week or every month.' }) };
+      const body = url === '/api/licence/backups' ? backups({ everyDays: 2 }) : url === '/api/licence/updates' ? { available: false } : active;
+      return { ok: true, status: 200, json: async () => body };
+    }));
+    renderPage();
+    const list = await screen.findByLabelText('Make a backup');
+    fireEvent.change(list, { target: { value: '30' } });
+    expect(await screen.findByText(/Choose every day/)).toBeInTheDocument();
+    expect(list).toHaveDisplayValue('Every 2 days');
+  });
+
+  it('has no list on a shop PC with Docker (neg)', async () => {
+    mockApi(backups());
+    renderPage();
+    expect(await screen.findByRole('button', { name: 'Back up now' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Make a backup')).toBeNull();
+  });
+
   it('shows nothing about backups on the cloud server', async () => {
     mockApi({ available: false });
     renderPage();

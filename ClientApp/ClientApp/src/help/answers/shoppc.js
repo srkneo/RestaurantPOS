@@ -137,6 +137,7 @@ export default [
       { en: 'Give a USB disk the name POSBACKUP and leave it plugged in.', gu: 'USB ડિસ્કનું નામ POSBACKUP રાખો અને લગાવેલી રાખો.', hi: 'USB डिस्क का नाम POSBACKUP रखें और लगी रहने दें।' },
       { en: 'Every night at 3 the POS copies all bills to it.', gu: 'દરરોજ રાત્રે 3 વાગ્યે POS બધાં બિલ તેમાં કોપી કરે છે.', hi: 'हर रात 3 बजे POS सब बिल उसमें कॉपी करता है।' },
       { en: 'At once: {@/admin/licence} → {backup.now}', gu: 'તરત: {@/admin/licence} → {backup.now}', hi: 'तुरंत: {@/admin/licence} → {backup.now}' },
+      { en: 'Not every night? {@/admin/licence} → {backup.every}', gu: 'દરરોજ નહીં? {@/admin/licence} → {backup.every}', hi: 'हर रात नहीं? {@/admin/licence} → {backup.every}' },
       { en: 'Take a second disk home once a week.', gu: 'અઠવાડિયે એક વાર બીજી ડિસ્ક ઘરે લઈ જાઓ.', hi: 'हफ़्ते में एक बार दूसरी डिस्क घर ले जाएँ।' },
       { en: 'You see: the date under {backup.lastCopy}.', gu: 'તમને દેખાશે: {backup.lastCopy} માં તારીખ.', hi: 'आपको दिखेगा: {backup.lastCopy} में तारीख।' },
     ],
@@ -146,7 +147,7 @@ export default [
     q: { en: 'It says backups need attention. What do I do?', gu: 'બેકઅપ પર ધ્યાન આપો એવું આવે છે. શું કરું?', hi: '"बैकअप पर ध्यान दें" आता है। क्या करूँ?' },
     words: { en: 'backups need attention; no backup disk found; plug in the backup usb' },
     steps: [
-      { en: 'No copy was made for more than 2 days.', gu: '2 દિવસથી વધારે સમયથી કોપી બની નથી.', hi: '2 दिन से ज़्यादा से कॉपी नहीं बनी।' },
+      { en: 'The copy is a day or more late.', gu: 'કોપી એક દિવસ કે વધારે મોડી છે.', hi: 'कॉपी एक दिन या ज़्यादा लेट है।' },
       { en: 'Plug in the USB disk with the name POSBACKUP.', gu: 'POSBACKUP નામની USB ડિસ્ક લગાવો.', hi: 'POSBACKUP नाम की USB डिस्क लगाएँ।' },
       '{@/admin/licence} → {backup.now}',
       { en: 'Disk full or broken? Take a new one and give it the same name.', gu: 'ડિસ્ક ભરેલી કે ખરાબ? નવી લો અને એ જ નામ આપો.', hi: 'डिस्क भरी या ख़राब? नई लें और वही नाम दें।' },
