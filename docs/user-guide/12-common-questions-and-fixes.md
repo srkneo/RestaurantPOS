@@ -49,6 +49,7 @@ password and the new one twice → **Change password**. Other devices with this 
 - Help shows only answers about pages that you may open, and works without internet too.
 - **Find the answer** (only where the AI helper is on): type a whole sentence and press **Enter**. The AI picks the best of our ready answers, or asks one short question back. It never writes steps of its own. No answer found, or slow internet? Help goes on with the usual list.
 - A question without an answer is kept for 90 days, without names and long numbers, so that we can answer it. On a shop PC it stays on the PC: the owner sees the list in **Admin ▾ → Licence** and can send it on WhatsApp.
+- Something is wrong, or could be better: open **Send feedback** (owner and manager: **Admin ▾ → Send feedback**; everybody: **About → Send feedback**), choose **Problem**, **Idea** or **Other**, write a few words and press **Send**. It goes straight to the people who make the software, with your business, name, mobile number and version. The state (**New**, **In work**, **Done**) and the answer stand below on the same page. On a shop PC without internet it is kept and goes out by itself.
 
 ## Terms of service and tax records
 

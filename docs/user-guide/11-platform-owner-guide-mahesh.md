@@ -60,6 +60,8 @@ Your company name (Vyom Solutions), phone, WhatsApp, email, support hours and we
 
 From v2.5.1 the footer at the bottom of every screen and the About page always show the app name **AllInOne POS**, like the sign-in page, browser tab and installed app (v2.4). The Product name saved here is kept but no longer shown on these screens, so an old "RestaurantPOS" saved earlier does not matter any more.
 
+**Feedback from users** (Platform menu → **Feedback**): every problem, idea or other message that a user sent, from the website and from shop PCs. You get a Telegram message at once. The table shows when, what, business, person, role, mobile, page and version. **Open** shows all of it, a WhatsApp button, the state (**New**, **In work**, **Done**) and a box for your **answer**, which the business reads on its page **Send feedback**.
+
 ## AI helper of the website – Platform menu → Questions without an answer
 
 - **Off** by default: Help shows its ready answers. **On**: Amazon Bedrock in Mumbai picks the best ready answer for a typed question. It never writes an answer. Only the question (without names and long numbers) and the titles of 20 answers are sent.

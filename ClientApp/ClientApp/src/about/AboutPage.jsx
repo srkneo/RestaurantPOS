@@ -103,6 +103,8 @@ export default function AboutPage() {
             {whatsApp && <a className="btn btn-success px-4" href={whatsApp} target="_blank" rel="noreferrer">{t('about.whatsApp')}</a>}
             {about.email && <a className="btn btn-outline-secondary px-4" href={`mailto:${about.email}`}>{t('about.sendEmail')}</a>}
             <button type="button" className="btn btn-primary px-4" onClick={copy}>{t('about.copy')}</button>
+            {/* FEED1: a problem or an idea, straight to the makers. A plain link: this page also opens without sign-in. */}
+            <a className="btn btn-outline-secondary px-4" href="/account/feedback">{t('feed.title')}</a>
           </div>
           <details className="pos-card">
             <summary className="fw-semibold">{t('about.openSource')}</summary>

@@ -13,5 +13,6 @@ export function adminMenuItems(roles, t, licenceRequired) {
     isOwner && licenceRequired === true && { to: '/admin/licence', label: t('nav.licence') },
     isOwner && { to: '/admin/activity', label: t('nav.activity') },
     isMenuRole && { to: '/account/security', label: t('nav.security') },
+    isMenuRole && { to: '/account/feedback', label: t('feed.title') },
   ].filter(Boolean);
 }

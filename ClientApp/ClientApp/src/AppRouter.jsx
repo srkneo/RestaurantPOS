@@ -68,6 +68,9 @@ import ErrorBoundary from './ui/ErrorBoundary';
 import GlobalKeys from './components/GlobalKeys';
 import HelpBox, { HelpButton } from './help/HelpBox';
 import HelpAnswersPage from './help/HelpAnswersPage';
+import SendFeedbackPage from './feedback/SendFeedbackPage';
+import { FEEDBACK_ROLES } from './modules/roles';
+import PlatformFeedbackPage from './feedback/PlatformFeedbackPage';
 import ManualTestsPage from './admin/ManualTestsPage';
 import KeyTips from './ui/KeyTips';
 
@@ -177,6 +180,7 @@ function AppHeader() {
         {can(PLATFORM_ROLES) && <NavLink to="/platform/licences"><Icon name="key" className="me-1" />{t('nav.licences')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/support"><Icon name="headset" className="me-1" />{t('nav.support')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/diagnostics"><Icon name="chart-line" className="me-1" />{t('nav.diagnostics')}</NavLink>}
+        {can(PLATFORM_ROLES) && <NavLink to="/platform/feedback"><Icon name="pen-to-square" className="me-1" />{t('feed.nav')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/help"><Icon name="headset" className="me-1" />{t('nav.questions')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/platform/tests"><Icon name="circle-check" className="me-1" />{t('tests.title')}</NavLink>}
         {can(PLATFORM_ROLES) && <NavLink to="/account/security"><Icon name="key" className="me-1" />{t('nav.security')}</NavLink>}
@@ -260,12 +264,14 @@ function Layout() {
         <Route path="/admin/licence" element={<RequireRole roles={ADMIN_ROLES}><RequireLicence><LicencePage /></RequireLicence></RequireRole>} />
         <Route path="/admin/activity" element={<RequireRole roles={ADMIN_ROLES}><ActivityLogPage /></RequireRole>} />
         <Route path="/account/password" element={<RequireRole roles={PASSWORD_ROLES}><PasswordPage /></RequireRole>} />
+        <Route path="/account/feedback" element={<RequireRole roles={FEEDBACK_ROLES}><SendFeedbackPage /></RequireRole>} />
         <Route path="/account/security" element={<RequireRole roles={[...MENU_ROLES, 'platform']}><SecurityPage /></RequireRole>} />
         <Route path="/platform" element={<RequireRole roles={PLATFORM_ROLES}><PlatformPage /></RequireRole>} />
         <Route path="/platform/licences" element={<RequireRole roles={PLATFORM_ROLES}><ShopLicencesPage /></RequireRole>} />
         <Route path="/platform/support" element={<RequireRole roles={PLATFORM_ROLES}><PlatformSupportPage /></RequireRole>} />
         <Route path="/platform/diagnostics" element={<RequireRole roles={PLATFORM_ROLES}><PlatformDiagnosticsPage /></RequireRole>} />
         <Route path="/platform/help" element={<RequireRole roles={PLATFORM_ROLES}><HelpAnswersPage /></RequireRole>} />
+        <Route path="/platform/feedback" element={<RequireRole roles={PLATFORM_ROLES}><PlatformFeedbackPage /></RequireRole>} />
         <Route path="/platform/tests" element={<RequireRole roles={PLATFORM_ROLES}><ManualTestsPage /></RequireRole>} />
         <Route path="/platform/tenants/:id/activity" element={<RequireRole roles={PLATFORM_ROLES}><PlatformActivityLogPage /></RequireRole>} />
         <Route path="/about" element={<AboutPage />} />
