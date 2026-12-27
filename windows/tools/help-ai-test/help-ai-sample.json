@@ -1,0 +1,10 @@
+{
+  "why": "The server (HelpAiRules.cs) and this measuring program must send exactly the same text. A test on each side compares with this file.",
+  "text": "bill nathi chhapatu",
+  "choices": [
+    { "id": "bill-not-printing", "title": "The bill does not print. What do I do?" },
+    { "id": "ask-print", "title": "Is it the bill or the kitchen ticket?" }
+  ],
+  "prompt": "Answers:\nbill-not-printing: The bill does not print. What do I do?\nask-print: Is it the bill or the kitchen ticket?\nnone: no answer fits, or the question is not about the software\n\nQuestion: bill nathi chhapatu",
+  "grammar": "root ::= \"bill-not-printing\" | \"ask-print\" | \"none\""
+}
