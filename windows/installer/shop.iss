@@ -2,6 +2,13 @@
 ; One script, two editions (build-shop.ps1 calls it for each). Next, Install, Finish; Windows asks for the administrator once.
 ; The same file installs, updates and repairs. Each version has its own folder, so an update that does not start goes back by itself.
 ; ISCC /DEdition=grocery /DAppVersion=3.2.2 /DFiles=<server, pgsql, app> /DIcon=<pos.ico> /DWebView2=<bootstrapper> /DSetupName=<name> shop.iss
+; HELP2: POS_AI_GB, POS_AI_MODEL, POS_AI_PROGRAM, POS_AI_MEMORY_GB and POS_AI_DISK_GB come from build-shop.ps1, only when the AI helper is released.
+
+#define AiGb GetEnv("POS_AI_GB")
+#define AiModel GetEnv("POS_AI_MODEL")
+#define AiProgram GetEnv("POS_AI_PROGRAM")
+#define AiMemoryGb GetEnv("POS_AI_MEMORY_GB")
+#define AiDiskGb GetEnv("POS_AI_DISK_GB")
 
 #if Edition == "grocery"
   #define AppName "AllInOne POS Grocery Shop PC"
@@ -50,6 +57,12 @@ ClickNext=Click Next, then Install. There is nothing to choose.
 Source: "{#Files}\*"; DestDir: "{app}\{#AppVersion}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#WebView2}"; DestName: "webview2.exe"; Flags: dontcopy
 
+#if AiGb != ""
+; No internet at the shop: both files may lie next to this installer on the USB disk. The server checks them before it uses them.
+Source: "{src}\{#AiProgram}"; DestDir: "{commonappdata}\AllInOnePOS\help-ai"; Flags: external skipifsourcedoesntexist ignoreversion uninsneveruninstall; Check: WantsAi
+Source: "{src}\{#AiModel}"; DestDir: "{commonappdata}\AllInOnePOS\help-ai"; Flags: external skipifsourcedoesntexist ignoreversion uninsneveruninstall; Check: WantsAi
+#endif
+
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppVersion}\app\AllInOnePOS.exe"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppVersion}\app\AllInOnePOS.exe"
@@ -68,6 +81,58 @@ const
 
 var
   SetupCode: Integer;
+
+#if AiGb != ""
+{ HELP2: one tick on the page before Install; not on a weak PC, and never again after the first choice (then it is in Admin). }
+var
+  AiBox: TNewCheckBox;
+
+function GetPhysicallyInstalledSystemMemory(var Kilobytes: Int64): Integer;
+  external 'GetPhysicallyInstalledSystemMemory@kernel32.dll stdcall';
+
+function MayHaveAi: Boolean;
+var
+  Kilobytes, Free, Total: Int64;
+begin
+  Result := not FileExists(ExpandConstant('{commonappdata}\AllInOnePOS\help-ai\state.json'))
+    and (GetPhysicallyInstalledSystemMemory(Kilobytes) <> 0) and (Kilobytes div 1048576 >= {#AiMemoryGb})
+    and GetSpaceOnDisk64(ExpandConstant('{sd}\'), Free, Total) and (Free div 1073741824 >= {#AiDiskGb});
+end;
+
+procedure InitializeWizard;
+begin
+  { An update that the app starts itself asks nothing, so it adds nothing. }
+  if WizardSilent or not MayHaveAi then exit;
+  AiBox := TNewCheckBox.Create(WizardForm);
+  AiBox.Parent := WizardForm.ReadyPage;
+  AiBox.Left := WizardForm.ReadyMemo.Left;
+  AiBox.Width := WizardForm.ReadyMemo.Width;
+  AiBox.Height := ScaleY(20);
+  AiBox.Top := WizardForm.ReadyMemo.Top + WizardForm.ReadyMemo.Height - AiBox.Height;
+  AiBox.Caption := 'Help with AI (about {#AiGb} GB, needs internet once)';
+  AiBox.Checked := True;
+  WizardForm.ReadyMemo.Height := WizardForm.ReadyMemo.Height - AiBox.Height - ScaleY(8);
+end;
+
+{ Without windows only when asked: /helpai=yes }
+function WantsAi: Boolean;
+begin
+  if AiBox <> nil then Result := AiBox.Checked
+  else Result := WizardSilent and (ExpandConstant('{param:helpai|no}') = 'yes') and MayHaveAi;
+end;
+
+function AiArgument: String;
+begin
+  Result := '';
+  if WantsAi then Result := ' --help-ai yes'
+  else if AiBox <> nil then Result := ' --help-ai no';
+end;
+#else
+function AiArgument: String;
+begin
+  Result := '';
+end;
+#endif
 
 function IsReady: Boolean;
 begin
@@ -122,7 +187,7 @@ begin
   WizardForm.FilenameLabel.Caption := '';
   MessageFile := ExpandConstant('{tmp}\message.txt');
   if not Exec(ExpandConstant('{app}\{#AppVersion}\server\pos-shop.exe'),
-    'install --edition {#Edition} --version {#AppVersion} --app "' + ExpandConstant('{app}') + '" --message "' + MessageFile + '"',
+    'install --edition {#Edition} --version {#AppVersion} --app "' + ExpandConstant('{app}') + '" --message "' + MessageFile + '"' + AiArgument,
     '', SW_HIDE, ewWaitUntilTerminated, SetupCode) then SetupCode := 1;
   if SetupCode = 0 then exit;
   if SetupCode <> 2 then SetupCode := 1;

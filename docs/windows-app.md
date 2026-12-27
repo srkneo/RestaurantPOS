@@ -80,6 +80,18 @@ A Windows app that opens the business's POS in its own window. There are two edi
 - Removing it keeps the bills; deleting them needs Yes twice.
 - Known limits: no second edition on the same PC; the licence does not know the edition yet; a PC without WebView2 needs the internet once for the window (the browser works at once).
 
+## Shop PC: help with AI (HELP2)
+
+- The Help box works without it. With it, a small model on the PC picks the right ready answer for a question in the user's own words. It gives back only the id of an answer (llama.cpp grammar), never a text. Nothing leaves the PC.
+- **Off until it was measured.** Everything about it is in `Modules/Platform/help-ai.json`: the program (llama.cpp, MIT) and the model (Apache-2.0 or MIT) with address, size and SHA-256, memory, disk, seconds and the instructions. Steps to release it:
+  1. Unpack the llama.cpp zip for Windows (CPU) and put the model in one folder. Measure: `node windows\tools\help-ai-test\help-ai-test.mjs --folder C:\help-ai --show`. Goal: 95 of 100 right, and no answer to a question about something else. Try `--titles 40` and a bigger model before anything else.
+  2. `--file-info` prints size and SHA-256. Write them and both https addresses into `help-ai.json`. Use addresses that never change (a release of llama.cpp, a commit on Hugging Face).
+  3. `"released": true`. `HelpAiTests` then checks that nothing is missing, and the next installers have the tick.
+- The tick is on the page before **Install**, on by default, only with 8 GB memory and 10 GB free disk, and only the first time. Later: **Admin > Licence > Help with AI** adds or removes it. Silent: `/helpai=yes`.
+- The server downloads after the POS works, in the background, goes on after a break and checks the SHA-256 (`HelpAiFiles.cs`, folder `C:\ProgramData\AllInOnePOS\help-ai`). On a mobile hotspot, or when Windows does not know, it waits for a yes in Admin. Without internet: put both files next to the installer on the USB disk.
+- It runs only while Help is used (closed after 10 minutes), with low priority and half of the processor. An order, a bill or a payment stops it at once for 3 seconds (`HelpAiPause`).
+- An update keeps the files; only another model in `help-ai.json` is downloaded again. Removing the POS removes them.
+
 ## GitHub
 
 `.github/workflows/windows.yml` runs on a real Windows machine when `windows/` changes: Core tests, vulnerable packages, both editions built, and both started against a small test page. It also builds the installers and tries them. The job `shop-pc` builds both shop PC installers, installs each one and uses it (`windows/tests/try-shop-installers.ps1`). These parts only warn until they have been seen green once; then remove `continue-on-error` from them. The release workflow leaves shop PC installers out that fail the same test; the two normal apps still go out.
