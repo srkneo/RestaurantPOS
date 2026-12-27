@@ -16,6 +16,12 @@ import './StaffPage.css';
 import './PlatformPage.css';
 
 const EMPTY_FORM = { restaurantName: '', outletName: '', ownerName: '', ownerEmail: '', ownerPassword: '', outletType: '', capabilities: [] };
+const NO_PRICES = { priceMonthly: '', priceQuarterly: '', priceYearly: '' };
+// OWNPRICE1: 3 months have no normal price; without an own one they are 3 single months.
+const withOwn = (tenant, normal) => {
+  const monthly = tenant.priceMonthly ?? normal.monthly;
+  return { monthly, quarterly: tenant.priceQuarterly ?? monthly * 3, yearly: tenant.priceYearly ?? normal.yearly };
+};
 const rupees = (value) => '₹' + Number(value ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 const formatDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const PAY_STATUS_BADGE = {
@@ -43,9 +49,11 @@ export default function PlatformPage() {
     const [paymentsBusy, setPaymentsBusy] = useState(false);
     const [rejectingPayment, setRejectingPayment] = useState(null);
     const [payForm, setPayForm] = useState({ plan: 'monthly', amount: '', reference: '' });
-    const [prices, setPrices] = useState({ monthly: 500, yearly: 5000 });
+    const [prices, setPrices] = useState({ monthly: 500, quarterly: 1500, yearly: 5000 });
     const [editingSub, setEditingSub] = useState(null);
-    const [subForm, setSubForm] = useState({ plan: 'monthly', paidUntil: '', graceDays: '', autoSuspend: true, priceTier: '' });
+    const [subForm, setSubForm] = useState({ plan: 'monthly', paidUntil: '', graceDays: '', autoSuspend: true, priceTier: '', ...NO_PRICES });
+    // OWNPRICE1: the normal prices of both tiers, shown in the empty fields.
+    const [tiers, setTiers] = useState([]);
     const [types, setTypes] = useState(null);
     const [typesState, setTypesState] = useState('idle');
     const [editing, setEditing] = useState(null);
@@ -198,7 +206,7 @@ export default function PlatformPage() {
             if (plansRes?.ok) {
                 const data = await plansRes.json();
                 const tierPrices = Array.isArray(data?.tiers) ? data.tiers.find((x) => x.key === (tenant.tier || 'full')) : null;
-                current = { monthly: tierPrices?.monthly ?? data.monthly, yearly: tierPrices?.yearly ?? data.yearly };
+                current = withOwn(tenant, { monthly: tierPrices?.monthly ?? data.monthly, yearly: tierPrices?.yearly ?? data.yearly });
                 setPrices(current);
             }
         } catch {
@@ -241,7 +249,7 @@ export default function PlatformPage() {
         }
     };
 
-    const changePlan = (plan) => setPayForm({ ...payForm, plan, amount: String(plan === 'yearly' ? prices.yearly : prices.monthly) });
+    const changePlan = (plan) => setPayForm({ ...payForm, plan, amount: String(prices[plan]) });
 
     const savePay = async () => {
         setBusy(true);
@@ -269,8 +277,18 @@ export default function PlatformPage() {
             graceDays: tenant.graceDays ?? '',
             autoSuspend: tenant.autoSuspend !== false,
             priceTier: tenant.priceTier || '',
+            priceMonthly: tenant.priceMonthly ?? '',
+            priceQuarterly: tenant.priceQuarterly ?? '',
+            priceYearly: tenant.priceYearly ?? '',
         });
+        fetch('/api/signup/plans')
+            .then((res) => (res?.ok ? res.json() : null))
+            .then((data) => { if (Array.isArray(data?.tiers)) setTiers(data.tiers); })
+            .catch(() => {});
     };
+
+    const normal = tiers.find((x) => x.key === (subForm.priceTier || editingSub?.tier || 'full'));
+    const priceOrNull = (value) => (String(value).trim() === '' ? null : Number(value));
 
     const saveSub = async () => {
         const tenant = editingSub;
@@ -284,6 +302,9 @@ export default function PlatformPage() {
                 graceDays: graceText === '' ? null : Number(graceText),
                 autoSuspend: subForm.autoSuspend,
                 priceTier: subForm.priceTier || null,
+                priceMonthly: priceOrNull(subForm.priceMonthly),
+                priceQuarterly: priceOrNull(subForm.priceQuarterly),
+                priceYearly: priceOrNull(subForm.priceYearly),
             });
             if (!res.ok) {
                 setErrors(await readErrors(res));
@@ -416,7 +437,9 @@ export default function PlatformPage() {
                                         <td className="pos-platform-num" data-label={t('platform.outlets')}>{tenant.outletCount}</td>
                                         <td className="pos-platform-num" data-label={t('platform.staff')}>{tenant.staffCount}</td>
                                         <td className="pos-platform-date" data-label={t('platform.lastOrder')}>{lastOrder(tenant.lastOrderAt)}</td>
-                                        <td data-label={t('platform.subscription')} className={`pos-platform-sub${tenant.state === 'suspended' ? ' text-danger fw-semibold' : tenant.state === 'overdue' ? ' text-warning fw-semibold' : ''}`}>{subscriptionText(tenant)}</td>
+                                        <td data-label={t('platform.subscription')} className={`pos-platform-sub${tenant.state === 'suspended' ? ' text-danger fw-semibold' : tenant.state === 'overdue' ? ' text-warning fw-semibold' : ''}`}>{subscriptionText(tenant)}
+                                            {(tenant.priceMonthly || tenant.priceQuarterly || tenant.priceYearly) && <small className="d-block text-body-secondary fw-normal">{t('platform.ownPrice')}</small>}
+                                        </td>
                                         <td data-label={t('staff.status')}>
                                             <span className={`pos-status ${tenant.isActive ? 'pos-status-active' : 'pos-status-inactive'}`}>
                                                 {tenant.isActive ? t('platform.active') : t('platform.disabled')}
@@ -497,6 +520,7 @@ export default function PlatformPage() {
                 <Field id="pay-plan" label={t('platform.plan')} error={errors.plan}>
                     <select id="pay-plan" className="form-select" value={payForm.plan} onChange={(e) => changePlan(e.target.value)}>
                         <option value="monthly">{t('platform.planMonthly', { price: prices.monthly })}</option>
+                        <option value="quarterly">{t('platform.planQuarterly', { price: prices.quarterly })}</option>
                         <option value="yearly">{t('platform.planYearly', { price: prices.yearly })}</option>
                     </select>
                 </Field>
@@ -516,6 +540,7 @@ export default function PlatformPage() {
                     <select id="sub-plan" className="form-select" value={subForm.plan} onChange={(e) => setSubForm({ ...subForm, plan: e.target.value })}>
                         <option value="trial">{t('platform.subPlanTrial')}</option>
                         <option value="monthly">{t('platform.subPlanMonthly')}</option>
+                        <option value="quarterly">{t('platform.subPlanQuarterly')}</option>
                         <option value="yearly">{t('platform.subPlanYearly')}</option>
                     </select>
                 </Field>
@@ -540,6 +565,21 @@ export default function PlatformPage() {
                         <option value="shop">{t('platform.subTierShop')}</option>
                     </select>
                 </Field>
+                <fieldset>
+                    <legend className="form-label mb-1 fs-6">{t('platform.ownPriceTitle')}</legend>
+                    <p className="pos-hint mt-0">{t('platform.ownPriceHint')}</p>
+                    <div className="row g-2">
+                        {[['priceMonthly', normal?.monthly], ['priceQuarterly', null], ['priceYearly', normal?.yearly]].map(([name, price]) => (
+                            <div className="col-sm-4" key={name}>
+                                <Field id={`sub-${name}`} label={t(`platform.${name}`)} error={errors[name.toLowerCase()]}>
+                                    <input id={`sub-${name}`} type="number" min="1" step="1" inputMode="numeric" className="form-control" value={subForm[name]}
+                                        placeholder={price == null ? t('platform.ownPriceNotOffered') : t('platform.ownPriceNormal', { price })}
+                                        onChange={(e) => setSubForm({ ...subForm, [name]: e.target.value })} />
+                                </Field>
+                            </div>
+                        ))}
+                    </div>
+                </fieldset>
             </FormDialog>
             <ConfirmDialog open={rejectingPayment !== null} title={t('platform.payRejectTitle')}
                 message={rejectingPayment && paying ? t('platform.payRejectMessage', { amount: rupees(rejectingPayment.amount), name: paying.name }) : ''}
