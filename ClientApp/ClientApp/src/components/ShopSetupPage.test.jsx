@@ -35,6 +35,7 @@ const show = (at) => render(
         <Route path="/login" element={<Login />} />
         <Route path="/setup" element={<ShopSetupPage />} />
         <Route path="/admin/setup" element={<h1>Setup checklist</h1>} />
+        <Route path="/admin/licence" element={<h1>Shop licence</h1>} />
       </Routes>
     </AuthProvider></I18nProvider>
   </MemoryRouter>,
@@ -51,10 +52,11 @@ describe('WIN2a first start on a Windows shop PC', () => {
     type('Business name', 'Shree Kirana');
     type('Your name', 'Asha');
     type('Email (you sign in with it)', ' asha@example.com ');
+    type('Mobile number', '98250 12345');
     type('Password', 'Shop#12345');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     await screen.findByRole('heading', { name: 'Setup checklist' });
-    expect(calls.find((c) => c.url === '/api/setup' && c.body).body).toMatchObject({ restaurantName: 'Shree Kirana', outletType: 'grocery', ownerPassword: 'Shop#12345' });
+    expect(calls.find((c) => c.url === '/api/setup' && c.body).body).toMatchObject({ restaurantName: 'Shree Kirana', outletType: 'grocery', ownerPhone: '98250 12345', ownerPassword: 'Shop#12345' });
     expect(calls.find((c) => c.url === '/api/auth/login').body.email).toBe('asha@example.com');
   });
 
@@ -63,8 +65,21 @@ describe('WIN2a first start on a Windows shop PC', () => {
     show('/setup');
     const select = await screen.findByLabelText('What kind of business is it?');
     expect([...select.options].map((o) => o.textContent)).toEqual(['-', 'Restaurant', 'Bakery']);
+    // SELF1: without a mobile number there is no free trial, so nothing is sent.
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByText('Enter your 10-digit mobile number.')).toBeInTheDocument();
+    type('Mobile number', '9825012345');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(await screen.findByText('Choose a known outlet type.')).toBeInTheDocument();
+  });
+
+  it('SELF1 without internet the owner lands on the page Licence, where the trial starts later', async () => {
+    server({ types: ['grocery'], post: answer(200, { trial: false }) });
+    show('/setup');
+    await screen.findByRole('heading', { name: 'Set up your shop' });
+    for (const [label, value] of [['Business name', 'Shree Kirana'], ['Your name', 'Asha'], ['Email (you sign in with it)', 'asha@example.com'], ['Mobile number', '9825012345'], ['Password', 'Shop#12345']]) type(label, value);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByRole('heading', { name: 'Shop licence' })).toBeInTheDocument();
   });
 
   it('a POS that is set up, and the cloud, go to sign in (neg)', async () => {

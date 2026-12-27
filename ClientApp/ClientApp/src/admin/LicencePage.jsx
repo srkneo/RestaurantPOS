@@ -9,11 +9,17 @@ import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import '../components/OrderHistory.css';
+import StartTrialCard from '../licence/StartTrialCard';
+import BuyYearCard from '../licence/BuyYearCard';
+import RemoteHelpCard from '../licence/RemoteHelpCard';
 
 const dateText = (value) => {
   const date = parseServerDate(value);
   return date ? date.toLocaleDateString() : '–';
 };
+
+// 14 days before the end the payment is shown at once.
+const endsSoon = (status) => (parseServerDate(status.paidUntil)?.getTime() ?? Infinity) - Date.now() < 14 * 86400000;
 
 // The owner's licence page on a shop PC: see the licence, enter the key, refresh it from the licence server.
 export default function LicencePage() {
@@ -153,6 +159,11 @@ export default function LicencePage() {
             </dl>
             <p className={`mb-0 ${status.locked ? 'text-danger' : ''}`}>{status.message}</p>
           </div>
+          {/* SELF1: the trial and the year without anybody's help. Before there is a key only the trial; a stopped or unreadable licence is a case for support. */}
+          {status.state === 'Missing' && <StartTrialCard onStatus={setStatus} />}
+          {['Active', 'ExpiringSoon', 'LeaseExpired', 'PaidUntilExpired'].includes(status.state)
+            && <BuyYearCard open={status.state === 'PaidUntilExpired' || (status.state === 'ExpiringSoon' && endsSoon(status))} onStatus={setStatus} />}
+          <RemoteHelpCard />
           <form className="pos-card d-flex flex-column gap-3" onSubmit={activate} noValidate>
             <Field id="licence-key" label={t('licence.keyLabel')} hint={t('licence.keyHint')} error={keyError}>
               <input className="form-control" id="licence-key" value={key} onChange={(e) => setKey(e.target.value)}

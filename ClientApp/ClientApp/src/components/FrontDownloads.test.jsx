@@ -27,6 +27,8 @@ describe('INSTMAIN1 every installer on the main page', () => {
     const shop = within(await screen.findByTestId('front-download-shop'));
     expect(shop.getByRole('link', { name: 'Restaurant or cafe (260 MB)' })).toHaveAttribute('href', '/app/windows/AllInOnePOS-Restaurant-ShopPC-Setup-3.2.4.exe');
     expect(shop.getByRole('link', { name: 'Grocery store (260 MB)' })).toHaveAttribute('href', '/app/windows/AllInOnePOS-Grocery-ShopPC-Setup-3.2.4.exe');
+    // SELF1b: the trial needs no key.
+    expect(shop.getByText(/it starts with your mobile number, no licence key/)).toBeInTheDocument();
     expect(shop.getByRole('link', { name: 'How to install it' })).toHaveAttribute('href', '/api/public/guide/17-windows-shop-pc');
     const web = within(screen.getByTestId('front-download-web'));
     expect(web.getByRole('link', { name: 'Grocery store (35 MB)' })).toHaveAttribute('href', '/app/windows/AllInOnePOS-Grocery-Setup-3.2.4.exe');
