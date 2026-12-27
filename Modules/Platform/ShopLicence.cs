@@ -1,4 +1,6 @@
 using System;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace POSSystem.Models
 {
@@ -25,5 +27,29 @@ namespace POSSystem.Models
         public DateTime CreatedAt { get; set; }
         // Cloud restaurant whose menu this shop PC copies (the cloud is the boss); empty = the shop edits its own menu.
         public int? TenantId { get; set; }
+        // SELF1 (owner, 25 Dec 2026): a shop that started its free trial by itself. Type decides the price of a year.
+        [MaxLength(20)] public string? Phone { get; set; }
+        [MaxLength(200)] public string? OwnerName { get; set; }
+        [MaxLength(200)] public string? Email { get; set; }
+        [MaxLength(30)] public string? Type { get; set; }
+        public bool SelfStarted { get; set; }
+        // A fingerprint of the Windows installation: one free trial for a PC.
+        [MaxLength(64)] public string? Machine { get; set; }
+    }
+
+    // SELF1: a year that a shop PC paid by UPI. "claimed" counts at once; the platform owner confirms or rejects it.
+    [Index(nameof(LicenceId))]
+    public class ShopLicencePayment
+    {
+        public int Id { get; set; }
+        public int LicenceId { get; set; }
+        [Precision(12, 2)] public decimal Amount { get; set; }
+        [MaxLength(10)] public string Status { get; set; } = "claimed";
+        public DateTime ClaimedAt { get; set; }
+        public DateTime? DecidedAt { get; set; }
+        public DateTime PaidTo { get; set; }
+        // What a rejected payment goes back to.
+        public DateTime PreviousPaidUntil { get; set; }
+        [MaxLength(20)] public string PreviousPlan { get; set; } = "trial";
     }
 }

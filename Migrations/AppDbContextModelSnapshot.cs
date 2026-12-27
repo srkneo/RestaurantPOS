@@ -3425,6 +3425,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -3437,6 +3441,14 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<string>("Machine")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("OwnerName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<DateTime?>("OwnerResetExpires")
                         .HasColumnType("timestamp with time zone");
 
@@ -3446,6 +3458,10 @@ namespace RestaurantPOS.Migrations
 
                     b.Property<DateTime>("PaidUntil")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("PinnedVersion")
                         .HasMaxLength(20)
@@ -3459,8 +3475,15 @@ namespace RestaurantPOS.Migrations
                     b.Property<bool>("Revoked")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("SelfStarted")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<string>("UpdateMode")
                         .IsRequired()
@@ -3473,6 +3496,50 @@ namespace RestaurantPOS.Migrations
                         .IsUnique();
 
                     b.ToTable("ShopLicences", "platform");
+                });
+
+            modelBuilder.Entity("POSSystem.Models.ShopLicencePayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTime>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LicenceId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("PaidTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("PreviousPaidUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousPlan")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LicenceId");
+
+                    b.ToTable("ShopLicencePayments", "service");
                 });
 
             modelBuilder.Entity("POSSystem.Models.SoftwareFeedback", b =>
