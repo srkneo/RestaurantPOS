@@ -101,7 +101,9 @@
     {"page": "/pharmacy/register", "reason": "Comes with a later version, and its answer with it."},
     {"page": "/admin/delivery-apps", "reason": "Comes with a later version, and its answer with it."},
     {"page": "/account/password", "answers": ["my-password"]},
-    {"page": "/retail/scanner", "answers": ["scanner-test-page", "scanner-first-time"]}
+    {"page": "/retail/scanner", "answers": ["scanner-test-page", "scanner-first-time"]},
+    {"page": "/account/feedback", "reason": "The page says itself what to write and what goes with it."},
+    {"page": "/platform/feedback", "reason": "Only the platform owner sees this page."}
   ],
   "settings": [
     {"key": "backup.every", "answer": "backup-how"},
@@ -1697,7 +1699,8 @@
     {"text": "Choose new, work or done.", "reason": "Only the platform owner answers feedback, and the page offers a list to choose from."},
     {"text": "Keep it under 1,000 letters.", "reason": "The message says itself what to do."},
     {"text": "Choose problem, idea or other.", "reason": "The page has three buttons; one is always chosen."},
-    {"text": "Write a few words more, so that we understand it.", "reason": "The message says itself what to do."}
+    {"text": "Write a few words more, so that we understand it.", "reason": "The message says itself what to do."},
+    {"key": "feed.tooShort", "reason": "The message says itself what to do."}
   ],
   "manualTests": [
     {"part": "manual-test-plan: 0. Setup before testing", "reason": "Test data for testers."},
