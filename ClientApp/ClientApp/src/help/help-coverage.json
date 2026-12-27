@@ -1129,6 +1129,11 @@
     {"text": "Goods of this bill went back to the supplier already, so it can't be cancelled. Put the stock right with a stock count.", "answer": "gb-wrong"}
   ],
   "messagesWithoutAnswer": [
+    {"text": "It took longer than 4 seconds.", "reason": "The message says itself what to do."},
+    {"text": "{f.Name}: only Apache-2.0 or MIT.", "reason": "Checks of the program itself: a person has nothing to do there."},
+    {"text": "{f.Name}: no https address.", "reason": "Checks of the program itself: a person has nothing to do there."},
+    {"text": "{f.Name}: size or SHA-256 is missing.", "reason": "Checks of the program itself: a person has nothing to do there."},
+    {"text": "{f.Name}: the file has no plain name.", "reason": "Checks of the program itself: a person has nothing to do there."},
     {"key": "connect.none", "reason": "The message says what to do."},
     {"key": "tests.notSaved", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
     {"key": "tests.wrongFile", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
