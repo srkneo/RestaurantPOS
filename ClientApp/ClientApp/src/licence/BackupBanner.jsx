@@ -10,7 +10,7 @@ const hiddenUntil = () => {
   try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; }
 };
 
-// For the owner of a shop PC: a bar when the last backup, or the last copy to the USB disk or NAS, is more than 2 days old.
+// For the owner of a shop PC: a bar when the last backup, or the last copy to the USB disk or NAS, is a day later than chosen (2 days, when a backup is made every day).
 export default function BackupBanner() {
   const t = useT();
   const [status, setStatus] = useState(null);
@@ -48,7 +48,7 @@ export default function BackupBanner() {
   return (
     <div className="alert alert-warning rounded-0 mb-0 py-2 d-flex flex-wrap align-items-center gap-2" role="status">
       <strong>{t('backup.bannerTitle')}</strong>
-      <span>{t(never ? 'backup.bannerNever' : status.result === 'no-disk' ? 'backup.bannerNoDisk' : 'backup.bannerOld')}</span>
+      <span>{t(never ? 'backup.bannerNever' : status.result === 'no-disk' ? 'backup.bannerNoDisk' : 'backup.bannerOld', { days: (status.everyDays ?? 1) + 1 })}</span>
       <Link to="/admin/licence" className="btn btn-sm btn-outline-dark">{t('backup.bannerAction')}</Link>
       <button type="button" className="btn btn-sm btn-outline-dark" onClick={later}>{t('backup.bannerLater')}</button>
     </div>

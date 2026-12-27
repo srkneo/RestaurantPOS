@@ -5,6 +5,7 @@ import { readErrors, send } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
 
 const LOOK_EVERY = 2000;
+const EVERY = [1, 2, 7, 30];
 // A shop PC with Docker takes the request within 2 minutes and does not say that it has begun; after this the page stops waiting.
 const WAIT_AT_MOST = 5 * 60 * 1000;
 
@@ -63,6 +64,24 @@ export default function BackupCard() {
     }
   };
 
+  // BKEVERY1: how often the PC makes a backup by itself. The list shows the new choice only when it is saved.
+  const [saving, setSaving] = useState(false);
+  const changeEvery = async (days) => {
+    setSaving(true);
+    try {
+      const res = await send('/api/licence/backups/every', 'PUT', { days });
+      if (res.ok) {
+        setBackups(await res.json());
+        showToast(t('backup.everySaved'));
+        window.dispatchEvent(new Event('backups-changed'));
+      } else showToast((await readErrors(res)).general || t('common.error'), 'error');
+    } catch {
+      showToast(t('common.error'), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const timeText = (value) => parseServerDate(value)?.toLocaleString() ?? t('backup.never');
   if (backups?.available !== true) return null;
   return (
@@ -83,6 +102,16 @@ export default function BackupCard() {
           </div>
         </div>
       ) : backups.message && <p className="small text-body-secondary mb-0">{backups.message}</p>}
+      {backups.everyDays && (
+        <div>
+          <label htmlFor="backup-every" className="form-label mb-1">{t('backup.every')}</label>
+          <select id="backup-every" className="form-select" style={{ maxWidth: 260 }} disabled={saving} value={backups.everyDays} aria-describedby="backup-every-hint"
+            onChange={(e) => changeEvery(Number(e.target.value))}>
+            {EVERY.map((days) => <option key={days} value={days}>{t(`backup.every.${days}`)}</option>)}
+          </select>
+          <p id="backup-every-hint" className={`small mb-0 mt-1 ${backups.everyDays > 1 ? 'text-danger' : 'text-body-secondary'}`}>{t('backup.everyHint')}</p>
+        </div>
+      )}
       <p className="small text-body-secondary mb-0">{t('backup.howTo')}</p>
       <div>
         <button type="button" className="btn btn-outline-primary px-4" disabled={running} onClick={backUpNow}>
