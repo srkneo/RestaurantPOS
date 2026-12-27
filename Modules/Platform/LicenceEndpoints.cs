@@ -42,6 +42,11 @@ namespace POSSystem.Platform
                 .RequireAuthorization(p => p.RequireRole("admin"))
                 .WithName("GetShopBackups").WithSummary("Backups on this shop PC: the newest backup, the newest copy to the USB disk or NAS, and a warning when they are old");
 
+            group.MapGet("/address", (LicenceService service, Microsoft.Extensions.Configuration.IConfiguration config) =>
+                Results.Ok(ShopAddress.Describe(config, service.Required, ShopAddress.OfThisPc())))
+                .RequireAuthorization(p => p.RequireRole("admin"))
+                .WithName("GetShopAddress").WithSummary("The address of this shop PC in the shop's network, with QR codes for a till and for a kitchen screen");
+
             group.MapPost("/backups/run", (ShopBackups backups) => Run(() => Task.FromResult(Results.Ok(backups.RequestNow()))))
                 .RequireAuthorization(p => p.RequireRole("admin"))
                 .WithName("RunShopBackup").WithSummary("Back up now: a fresh backup is made and copied within 2 minutes");

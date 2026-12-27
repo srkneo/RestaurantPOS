@@ -29,7 +29,9 @@ cloud, and you see them from home.
 
 - A till with Windows: install the normal **Windows app** (see [Windows app](16-windows-app.md)). In the menu of its small icon
   next to the clock choose **POS address**, then **Find the shop PC**, then **Save**.
-- A tablet or phone: open the address of the shop PC in the browser, for example `http://192.168.1.20`. You find the
+- A tablet or phone, the easy way: on the shop PC **Admin → Staff → Connect a device**, choose **Kitchen screen** or **Orders and
+  bills**, and point the camera of the phone at the code. Nothing to type. The device must be in the same Wi-Fi.
+- By hand: open the address of the shop PC in the browser, for example `http://192.168.1.20`. You find the
   address on the shop PC under Windows **Settings → Network → Properties → IPv4 address**.
 - In the router, give the shop PC a fixed address, so it never changes.
 - Leave the shop PC on while the shop is open. It must not go to sleep: Windows **Settings → System → Power → Never**.

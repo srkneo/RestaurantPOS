@@ -8,6 +8,7 @@ import './StaffPage.css';
 import StaffPinDialog from './StaffPinDialog';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { useCapabilities, useGroceryOnly } from '../CapabilityContext';
+import ConnectDevice from './ConnectDevice';
 
 const ROLES = ['admin', 'manager', 'cashier', 'waiter', 'kitchen'];
 // GROCUI6 (22 Dec 2026): a grocery-only store has no captain and no kitchen (one it already has keeps the role).
@@ -242,6 +243,7 @@ export default function StaffPage() {
       <div className="pos-page-head">
         <h1>{t('staff.title')}</h1>
         <div className="d-flex gap-2 flex-wrap">
+          <ConnectDevice kitchen={has('kitchen-screen')} onTypeCode={() => openPair()} />
           {has('kitchen-screen') && (
             <button type="button" className="btn btn-outline-primary px-3" onClick={() => openPair()}>{t('staff.pairButton')}</button>
           )}
