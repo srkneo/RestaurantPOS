@@ -17,7 +17,7 @@ namespace POSSystem.Platform
     public record PlatformTenantDto(int Id, string Name, bool IsActive, DateTime CreatedAt, int OutletCount, int StaffCount, DateTime? LastOrderAt,
         string? Plan = null, DateOnly? PaidUntil = null, string State = "none", string? OwnerPhone = null, string? OutletType = null,
         IReadOnlyList<string>? Capabilities = null, int? GraceDays = null, bool AutoSuspend = true, string? PriceTier = null, string Tier = "full",
-        DateTimeOffset? OwnerLockedUntil = null);
+        DateTimeOffset? OwnerLockedUntil = null, decimal? PriceMonthly = null, decimal? PriceQuarterly = null, decimal? PriceYearly = null);
 
     // C9: OutletType and Capabilities are optional. No type = restaurant (older callers); no list = the type's features.
     public record CreateTenantRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPassword,
@@ -317,7 +317,8 @@ namespace POSSystem.Platform
                 t.Plan, t.PaidUntil, Subscription.StateOf(t, grace), t.OwnerPhone,
                 t.OutletType ?? OutletTypes.Custom, TenantCapabilities.Parse(t.Capabilities),
                 t.GraceDays, t.AutoSuspend, t.PriceTier, SubscriptionPricing.TierOf(t),
-                lockedOwners.TryGetValue(t.Id, out var lockedUntil) ? lockedUntil : (DateTimeOffset?)null)).ToList();
+                lockedOwners.TryGetValue(t.Id, out var lockedUntil) ? lockedUntil : (DateTimeOffset?)null,
+                t.PriceMonthly, t.PriceQuarterly, t.PriceYearly)).ToList();
         }
 
         // All checks before anything is saved, so a bad form never leaves a half-made restaurant.

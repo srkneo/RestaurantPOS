@@ -38,7 +38,8 @@ namespace POSSystem.Platform
     }
 
     public record SubscriptionDto(string? Plan, DateOnly? PaidUntil, string State, int? DaysLeft, int GraceDays, decimal Monthly, decimal Yearly, string Tier, DateOnly? StopsOn,
-        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null, bool LaunchOfferKept = false, string? OutletType = null);
+        bool UpiReady, string? UpiName, PendingClaimDto? PendingClaim, DateOnly? LaunchOfferUntil = null, decimal? RegularMonthly = null, decimal? RegularYearly = null, bool LaunchOfferKept = false, string? OutletType = null,
+        decimal? Quarterly = null, bool OwnPrice = false);
     public record PlanTierDto(string Key, decimal Monthly, decimal Yearly);
     // Monthly and Yearly are the full tier, kept for screens that still show one price (platform payment dialog until SUB1c).
     public record PlansDto(int TrialDays, bool SignupOpen, IReadOnlyList<PlanTierDto> Tiers, decimal Monthly, decimal Yearly, LaunchOfferDto? Launch = null,
@@ -48,7 +49,8 @@ namespace POSSystem.Platform
     public record ChangeTypeRequest(string? OutletType);
     public record SignupRequest(string? RestaurantName, string? OutletName, string? OwnerName, string? OwnerEmail, string? OwnerPhone, string? OwnerPassword, string? Website, string? OutletType = null);
     public record RecordPaymentRequest(string? Plan, decimal? Amount, string? Reference);
-    public record SetSubscriptionRequest(string? Plan, DateOnly? PaidUntil, int? GraceDays, bool? AutoSuspend, string? PriceTier);
+    public record SetSubscriptionRequest(string? Plan, DateOnly? PaidUntil, int? GraceDays, bool? AutoSuspend, string? PriceTier,
+        decimal? PriceMonthly = null, decimal? PriceQuarterly = null, decimal? PriceYearly = null);
     public record TenantPaymentDto(int Id, string Plan, decimal Amount, string? Reference, DateOnly PeriodFrom, DateOnly PeriodTo, DateTime RecordedAt, string? RecordedBy,
         string Status, DateTime? ClaimedAt, DateTime? DecidedAt);
 
@@ -62,7 +64,7 @@ namespace POSSystem.Platform
         public const int TrialDays = 30;
         public const int DefaultGraceDays = 10;
         public const int MaxGraceDays = 60;
-        public static readonly string[] Plans = { "trial", "monthly", "yearly" };
+        public static readonly string[] Plans = { "trial", "monthly", SubscriptionPricing.Quarterly, "yearly" };
 
         private static readonly TimeZoneInfo India = ResolveIndia();
         private static TimeZoneInfo ResolveIndia()
@@ -101,12 +103,28 @@ namespace POSSystem.Platform
     {
         public const string Full = "full";
         public const string Shop = "shop";
+        public const string Quarterly = "quarterly"; // 3 months, OWNPRICE1
+        public const decimal MaxOwnPrice = 1_000_000m;
         public static readonly string[] Tiers = { Full, Shop };
 
         // Outlet types that pay the full price; every other type (bakery, takeaway counter, dairy, sweets, juice, tea,
         // ice cream, pan, fruit and veg, food truck and any type added later) pays the shop price.
         // RTL06 (Mahesh, 15 Dec 2026): a grocery store or supermarket pays the full price, Rs 500 a month or Rs 5,000 a year.
         public static readonly string[] FullTypes = { OutletTypes.Restaurant, OutletTypes.Cafe, OutletTypes.CloudKitchen, OutletTypes.Grocery, OutletTypes.Custom };
+
+        // The price agreed with this business for this plan; null = it pays the normal price.
+        public static decimal? OwnPrice(Tenant t, string plan) => plan switch
+        {
+            "monthly" => t.PriceMonthly,
+            Quarterly => t.PriceQuarterly,
+            "yearly" => t.PriceYearly,
+            _ => null
+        };
+
+        public static bool HasOwnPrice(Tenant t) => t.PriceMonthly != null || t.PriceQuarterly != null || t.PriceYearly != null;
+
+        // Whole rupees, because the pages and the UPI payment show no paise. Free use is an empty paid-up date, not a price of 0.
+        public static bool IsOwnPrice(decimal? price) => price is null || (price >= 1 && price <= MaxOwnPrice && price == decimal.Truncate(price.Value));
 
         public static string TierOf(Tenant t)
         {
@@ -246,7 +264,8 @@ namespace POSSystem.Platform
                     Subscription.GraceOf(tenant, grace), LaunchOffer.PriceOf(config, tenant, "monthly"), LaunchOffer.PriceOf(config, tenant, "yearly"),
                     tier, Subscription.StopsOn(tenant, grace), !string.IsNullOrWhiteSpace(settings?.UpiId), settings?.UpiName, pending,
                     tenant.LaunchOfferUntil, SubscriptionPricing.Price(config, tier, "monthly"), SubscriptionPricing.Price(config, tier, "yearly"),
-                    tenant.LaunchOfferUntil != null && await LaunchOffer.IsPayerAsync(db, tenant.Id), tenant.OutletType));
+                    tenant.LaunchOfferUntil != null && await LaunchOffer.IsPayerAsync(db, tenant.Id), tenant.OutletType,
+                    tenant.PriceQuarterly, SubscriptionPricing.HasOwnPrice(tenant)));
             }).RequireAuthorization(p => p.RequireRole("admin", "manager")).WithTags("Subscriptions")
               .WithName("GetSubscription").WithSummary("This restaurant's plan, paid-up date and state");
 
@@ -268,16 +287,16 @@ namespace POSSystem.Platform
                     return Results.Json(new { message = OpenOrdersMessage, code = "open-orders" }, statusCode: StatusCodes.Status409Conflict);
 
                 var before = OutletTypes.Find(tenant.OutletType)?.Name ?? "Custom";
-                var oldPrice = SubscriptionPricing.Price(config, SubscriptionPricing.TierOf(tenant), "monthly");
+                var oldPrice = tenant.PriceMonthly ?? SubscriptionPricing.Price(config, SubscriptionPricing.TierOf(tenant), "monthly");
                 foreach (var outlet in await db.Outlets.IgnoreQueryFilters().Where(o => o.TenantId == tenant.Id).ToListAsync())
                     outlet.Settings = OutletTypes.ApplyPreset(type.Key, outlet.GetSettings()).ToJson();
                 await PlatformEndpoints.UpdateFeaturesAsync(tenant, change, db);
 
                 var tier = SubscriptionPricing.TierOf(tenant);
-                var monthly = SubscriptionPricing.Price(config, tier, "monthly");
+                var monthly = tenant.PriceMonthly ?? SubscriptionPricing.Price(config, tier, "monthly");
                 var text = $"{tenant.Name} (#{tenant.Id}) changed its type of business from {before} to {type.Name}. Price from the next payment: Rs {monthly:0} a month (was Rs {oldPrice:0}).";
                 _ = Task.Run(() => telegram.SendAsync(text));
-                return Results.Ok(new { outletType = tenant.OutletType, tier, monthly, yearly = SubscriptionPricing.Price(config, tier, "yearly") });
+                return Results.Ok(new { outletType = tenant.OutletType, tier, monthly, yearly = tenant.PriceYearly ?? SubscriptionPricing.Price(config, tier, "yearly") });
             }).RequireAuthorization(p => p.RequireRole("admin")).WithTags("Subscriptions")
               .WithName("ChangeBusinessType").WithSummary("The owner changes the type of business: features now, price from the next payment");
 
@@ -289,16 +308,14 @@ namespace POSSystem.Platform
                 if (tenant == null) return Results.NotFound();
                 var plan = (req.Plan ?? string.Empty).Trim().ToLowerInvariant();
                 var errors = new Dictionary<string, string[]>();
-                if (plan != "monthly" && plan != "yearly") errors["plan"] = new[] { "Choose monthly or yearly." };
+                if (plan is not ("monthly" or SubscriptionPricing.Quarterly or "yearly")) errors["plan"] = new[] { "Choose monthly, 3 months or yearly." };
                 if (req.Amount is < 0 or > 1_000_000) errors["amount"] = new[] { "Enter an amount from 0 to 10,00,000." };
                 var reference = req.Reference?.Trim();
                 if (reference is { Length: > 60 }) errors["reference"] = new[] { "The reference can be at most 60 characters." };
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
 
                 // The new period starts the day after the paid-up date, or today when that date has passed.
-                var today = Subscription.Today();
-                var from = tenant.PaidUntil is { } until && until >= today ? until.AddDays(1) : today;
-                var to = (plan == "yearly" ? from.AddYears(1) : from.AddMonths(1)).AddDays(-1);
+                var (from, to) = SubscriptionPayments.Period(tenant.PaidUntil, plan);
                 db.TenantPayments.Add(new TenantPayment
                 {
                     TenantId = id, Plan = plan, Amount = req.Amount ?? LaunchOffer.PriceOf(config, tenant, plan),
@@ -311,7 +328,7 @@ namespace POSSystem.Platform
                 await LaunchOffer.CloseIfFullAsync(db, config);
                 gate.Forget(id);
                 return Results.Ok(new { plan, paidUntil = to, state = Subscription.StateOf(tenant, await Subscription.DefaultGraceAsync(db)) });
-            }).WithName("RecordTenantPayment").WithSummary("Record a monthly or yearly payment; extends the paid-up date");
+            }).WithName("RecordTenantPayment").WithSummary("Record a payment for a month, 3 months or a year; extends the paid-up date");
 
             platform.MapGet("/payments", async (int id, AppDbContext db) =>
                 Results.Ok(await db.TenantPayments.AsNoTracking().Where(p => p.TenantId == id).OrderByDescending(p => p.Id)
@@ -329,15 +346,18 @@ namespace POSSystem.Platform
                 var plan = req.Plan?.Trim().ToLowerInvariant();
                 var tier = string.IsNullOrWhiteSpace(req.PriceTier) ? null : req.PriceTier.Trim().ToLowerInvariant();
                 var errors = new Dictionary<string, string[]>();
-                if (plan != null && Array.IndexOf(Subscription.Plans, plan) < 0) errors["plan"] = new[] { "Choose trial, monthly or yearly." };
+                if (plan != null && Array.IndexOf(Subscription.Plans, plan) < 0) errors["plan"] = new[] { "Choose trial, monthly, 3 months or yearly." };
                 if (req.GraceDays is < 0 or > Subscription.MaxGraceDays) errors["graceDays"] = new[] { "Grace days must be from 0 to 60." };
                 if (tier != null && Array.IndexOf(SubscriptionPricing.Tiers, tier) < 0) errors["priceTier"] = new[] { "Choose full, shop or leave it empty." };
+                foreach (var (field, price) in new[] { ("priceMonthly", req.PriceMonthly), ("priceQuarterly", req.PriceQuarterly), ("priceYearly", req.PriceYearly) })
+                    if (!SubscriptionPricing.IsOwnPrice(price)) errors[field] = new[] { "Enter whole rupees from 1 to 10,00,000, or leave it empty for the normal price." };
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
                 tenant.Plan = req.PaidUntil == null ? null : plan ?? tenant.Plan ?? "monthly";
                 tenant.PaidUntil = req.PaidUntil;
                 tenant.GraceDays = req.GraceDays;
                 tenant.AutoSuspend = req.AutoSuspend ?? true;
                 tenant.PriceTier = tier;
+                (tenant.PriceMonthly, tenant.PriceQuarterly, tenant.PriceYearly) = (req.PriceMonthly, req.PriceQuarterly, req.PriceYearly);
                 await db.SaveChangesAsync();
                 gate.Forget(id);
                 var grace = await Subscription.DefaultGraceAsync(db);
@@ -345,9 +365,10 @@ namespace POSSystem.Platform
                 {
                     plan = tenant.Plan, paidUntil = tenant.PaidUntil, state = Subscription.StateOf(tenant, grace),
                     graceDays = tenant.GraceDays, autoSuspend = tenant.AutoSuspend, priceTier = tenant.PriceTier,
+                    priceMonthly = tenant.PriceMonthly, priceQuarterly = tenant.PriceQuarterly, priceYearly = tenant.PriceYearly,
                     tier = SubscriptionPricing.TierOf(tenant), stopsOn = Subscription.StopsOn(tenant, grace)
                 });
-            }).WithName("SetTenantSubscription").WithSummary("Set the plan, paid-up date, grace days, automatic stop and price tier by hand (empty date = free use)");
+            }).WithName("SetTenantSubscription").WithSummary("Set the plan, paid-up date, grace days, automatic stop, price tier and own prices by hand (empty date = free use)");
 
             // LCH1a: places taken and the businesses that have the launch offer, for the line on /platform.
             app.MapGet("/api/platform/launch-offer", async (AppDbContext db, IConfiguration config) => Results.Ok(await LaunchOffer.StatusAsync(db, config)))
