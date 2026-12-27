@@ -1,0 +1,27 @@
+{
+  "released": false,
+  "program": {
+    "name": "llama.cpp",
+    "licence": "MIT",
+    "url": "",
+    "file": "llama-win-cpu-x64.zip",
+    "bytes": 0,
+    "sha256": ""
+  },
+  "model": {
+    "name": "Qwen3.5 2B",
+    "licence": "Apache-2.0",
+    "url": "",
+    "file": "Qwen3.5-2B-Q4_K_M.gguf",
+    "bytes": 0,
+    "sha256": ""
+  },
+  "start": "llama-server.exe",
+  "arguments": ["--ctx-size", "4096", "--parallel", "1", "--prio", "-1", "--no-webui", "--offline", "--reasoning", "off"],
+  "minMemoryGb": 8,
+  "minFreeDiskGb": 10,
+  "titles": 20,
+  "seconds": 8,
+  "stopAfterMinutes": 10,
+  "instructions": "You help people who work in a shop or a restaurant with their billing software. You get one question and a list of ready answers. The question is in English, Hindi or Gujarati, often typed in English letters and with mistakes. Each line of the list is the id of an answer, then the question that it answers. Reply with the id of the one answer that solves the question. An id that starts with ask- asks the person which one they mean: choose it only when the question fits more than one answer equally well. Reply none when no line fits, or when the question is about something else than this software: weather, sport, films, recipes, news, prices of goods, medicine, law, how to pay less tax. Reply with the id only, nothing else."
+}

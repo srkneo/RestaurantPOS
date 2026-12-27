@@ -44,6 +44,14 @@
     <None Remove="windows\**" />
   </ItemGroup>
 
+  <!-- HELP2: Amazon Bedrock for the AI helper of the website; the settings of the AI helper are inside the program. -->
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.BedrockRuntime" Version="4.1.100.1" />
+    <PackageReference Include="AWSSDK.SecurityToken" Version="4.1.100.1" />
+    <Content Remove="Modules\Platform\help-ai.json" />
+    <EmbeddedResource Include="Modules\Platform\help-ai.json" LogicalName="help-ai.json" />
+  </ItemGroup>
+
   <!-- GUIDE1: the public user guide pages go out with the app (read by Modules/Platform/UserGuide.cs). -->
   <ItemGroup>
     <None Update="docs/user-guide/*.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

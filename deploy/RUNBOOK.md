@@ -50,6 +50,20 @@ Never release during restaurant peak hours (lunch 12-15, dinner 19-23). Releases
 - Update failed: it rolls back by itself; the status is on the About page. Pause updates for that shop from /platform if needed.
 - Backup copy warning (USB/NAS): plug the disk back in; the next copy runs that night.
 
+## AI helper of the Help box (set up once, only when it is wanted)
+
+Off until the platform owner switches it on (Platform -> Questions without an answer). The server signs in at Amazon with a role, there is no key.
+A Lightsail server has only Amazon's own role; that one gets the right to take over a role of our account. In AWS CloudShell, with the name of the server:
+
+1. `CODE=$(aws lightsail get-instance --instance-name <server> --query instance.supportCode --output text)`
+2. `aws iam create-role --role-name pos-help-ai --assume-role-policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:sts::${CODE%%/*}:assumed-role/AmazonLightsailInstance/${CODE##*/}\"},\"Action\":\"sts:AssumeRole\"}]}"`
+3. `aws iam put-role-policy --role-name pos-help-ai --policy-name bedrock-gemma --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"bedrock:InvokeModel","Resource":"arn:aws:bedrock:ap-south-1::foundation-model/google.gemma-3-*"}]}'`
+4. `aws lightsail update-instance-metadata-options --instance-name <server> --http-put-response-hop-limit 2` (the API runs in a container, one step further away).
+5. `HELP_AI_ROLE_ARN=arn:aws:iam::<our account number>:role/pos-help-ai` in `~/pos/.env`, then `./deploy.sh <current version>`.
+6. **Test** on the settings card. "Not authorized to perform sts:AssumeRole": check step 2 (a new server has a new number). An answer about the model: step 3.
+
+A new server needs steps 1, 2 (`update-assume-role-policy`) and 4 again. On EC2 give the server the policy of step 3 and leave `HELP_AI_ROLE_ARN` empty.
+
 ## Platform sign-in code does not arrive
 
 1. Normal case: the authenticator app is on for the platform account (/account/security), so sign-in asks for the app code, not Telegram.
