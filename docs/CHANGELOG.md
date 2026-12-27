@@ -2,6 +2,25 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.4 (27 Dec 2026): Help box
+
+- **Help** on every page after sign-in: press **Alt+H** or tap **Help** on top, and type your question in your own words, in English, Gujarati or Hindi, also in English letters.
+- **Short steps** with the names from your screen, and a button that opens the page. Help shows only what you may use: a grocery store sees no tables, a restaurant no grocery counter.
+- **478 ready answers**: first steps, menu, orders, kitchen, bills, day close, stock, grocery counter, khata, printers, scanners and the shop PC. A red message finds its answer too.
+- **Works without internet.** What Help does not know, you can ask us on WhatsApp or by phone.
+- Platform login: the new page **Questions without an answer** shows what shops asked, and an answer written there is in every shop without a new version.
+- Platform login: **Manual tests**. Test on any phone or PC; every device shows the same results, with who tested, where and when.
+- A **cashier** can press **Handed over** and **Food delivered** on the Orders page. Before, an error came.
+- **Windows app**: after **Yes** to an update a small window shows how far the download is. Before, nothing was seen.
+- **Shop PC**: the yellow bar about the backup has a button **Later**, and a new shop is told that there is no copy yet.
+- **Grocery on a laptop**: the menu stays in one row in English too, and the product list begins higher on its page.
+- **Shop PC**: **Back up now** shows a moving bar until the backup is done, and then says how it went.
+- **Shop PC**: **Admin > Licence > Make a backup**: every day, every 2 days, every week or every month. Every day stays the normal choice.
+- **Shop PC**: **Admin > Staff > Connect a device** shows a code. Scan it with the camera of a phone or tablet to open the kitchen screen or the till: no address to type.
+- **Order status screen**: a button **Back to POS** (a kitchen login sees **Back to kitchen**).
+- **Android and TV app**: it finds the shop PC on the Wi-Fi by itself and shows a button with the name of your business: no address to type with a TV remote.
+- **Main page of the website**: a part **Download the app** with every Windows installer and the Android app.
+
 ## v3.2.3 (26 Dec 2026): Put mistakes right
 
 - **Cash instead of UPI, or the other way round**: press **Change to UPI** on a paid bill of today. A cashier types the manager PIN.
