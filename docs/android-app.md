@@ -5,6 +5,7 @@ A small Android app that opens the business's POS full screen and prints to Blue
 ## What it does
 
 - Start screen: **POS address** (cloud `https://vyompos.in`, or the shop PC address like `http://192.168.1.20`), then **Open**. The address is saved; the app opens it every time.
+- **Find my shop PC** (TVFIND1): the app asks the Wi-Fi which shop PC is there (UDP port 47815, the same question as the Windows app, answered by `ShopAnswer.cs`) and shows a button **Open <business name>**: no address to type. It looks by itself when nothing is saved yet, and when the saved address of a shop PC no longer answers but another one does (the router gave it a new address). Code: `ShopSearch.kt` (JUnit `ShopSearchTest`), `start.html`. Needs a Windows shop PC of v3.2.2 or newer on the same Wi-Fi; the cloud address is typed as before.
 - The POS runs inside the app exactly as in Chrome (offline queue included). Links to other sites open in the phone's browser.
 - The page keeps clear of the phone's status bar, gesture bar and camera cutout (FIX14; Android 15 draws apps edge to edge).
 - Printing: the app gives the page `window.AioPrinter`, used by **Print with → This app's printer** (web side: APP1a1, `src/print/routes/app.js`). It prints to printers paired in Android Bluetooth settings: Bluetooth Classic (SPP) and Bluetooth LE. The bridge answers only on the saved POS address.
@@ -46,7 +47,7 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 
 ## Install on an Android TV or TV stick (KDS3)
 
-- The same APK installs on Android TV / Fire-style TV sticks running Android TV (no touch screen needed): copy it with a USB stick or a file-sharing app, allow unknown apps, open it. It shows on the TV home screen with the AllInOne POS banner.
+- The same APK installs on Android TV / Fire-style TV sticks running Android TV (no touch screen needed): copy it with a USB stick or a file-sharing app, allow unknown apps, open it. It shows on the TV home screen with the AllInOne POS banner. With a shop PC press **Find my shop PC** and then **Open <business name>**; nothing has to be typed.
 - On a TV the app keeps the screen on, and when nobody is signed in the POS opens the **pairing code** screen (/pair). On the owner's phone: **Admin ▾ → Staff → Pair kitchen screen**, type the code: the TV becomes the kitchen screen. The TV remote works on it (arrows, OK, 1-9; KDS2).
 - Google Play for TV: not now (STOP line APP1-publish).
 

@@ -387,6 +387,18 @@ class MainActivity : Activity() {
             return "asking"
         }
 
+        // TVFIND1: looks for the shop PC on this Wi-Fi; the answer comes with window.aioShopsFound(list).
+        @JavascriptInterface
+        fun findShops(milliseconds: Int) {
+            if (!onStart()) return
+            Thread {
+                val list = ShopSearch.json(ShopSearch.find(milliseconds.coerceIn(300, 5000)))
+                runOnUiThread {
+                    if (onStart()) web.evaluateJavascript("window.aioShopsFound && window.aioShopsFound($list)", null)
+                }
+            }.start()
+        }
+
         // KDS3: the POS opens the pairing screen on a TV when nobody is signed in.
         @JavascriptInterface
         fun isTv(): Boolean = this@MainActivity.isTv
