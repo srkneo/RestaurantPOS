@@ -203,6 +203,7 @@ uses Core -> Orders AppDbContext.cs RestaurantTable
 uses Core -> Platform AppDbContext.Audit.cs OutletLogo
 uses Core -> Platform AppDbContext.Licence.cs LicenceRecord
 uses Core -> Platform AppDbContext.ShopLicences.cs ShopLicence
+uses Core -> Platform AppDbContext.ShopLicences.cs ShopLicencePayment
 uses Core -> Platform AppDbContext.Subscriptions.cs TenantPayment
 uses Core -> Platform AppDbContext.Support.cs SupportSetting
 uses Core -> Platform AppDbContext.Help.cs HelpAiSetup
@@ -240,8 +241,10 @@ uses Platform -> Billing DemoData.cs AddPaymentRequest
 uses Platform -> Billing DemoData.cs BillService
 uses Platform -> Billing DemoData.cs CreateBillRequest
 uses Platform -> Billing Platform.cs TaxMode
+uses Platform -> Billing LicenceSelfService.cs BillService
 uses Platform -> Billing SubscriptionPayments.cs BillService
 uses Platform -> Core FeedbackEndpoints.cs IOtpSender
+uses Platform -> Core LicenceSelfService.cs IOtpSender
 uses Platform -> Core SubscriptionPayments.cs IOtpSender
 uses Platform -> Core SubscriptionReminders.cs IOtpSender
 uses Platform -> Core Subscriptions.cs IOtpSender

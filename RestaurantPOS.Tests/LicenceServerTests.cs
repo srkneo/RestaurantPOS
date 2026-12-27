@@ -309,9 +309,9 @@ namespace RestaurantPOS.Tests
             Assert.NotEqual(JsonValueKind.Null, item.GetProperty("lastSeenAt").ValueKind);
         }
 
-        // WIN2a: a Windows shop PC asks once and then works for the whole paid time without internet; it never gets more.
+        // WIN2a and SELF1 (owner, 25 Dec 2026): a Windows shop PC works a month and 15 days without internet, never longer than it is paid.
         [Fact]
-        public async Task WIN2a_A_Windows_Shop_Pc_Gets_A_Lease_For_The_Paid_Time()
+        public async Task WIN2a_A_Windows_Shop_Pc_Gets_A_Lease_Of_45_Days()
         {
             var f = Build();
             var created = await Create(f, new { customer = "Shree Kirana", plan = "yearly" });
@@ -324,8 +324,8 @@ namespace RestaurantPOS.Tests
                 return Licence.Verify(new LicenceFile(file.GetProperty("payload").GetString()!, file.GetProperty("signature").GetString()!), _key)!;
             }
             var offline = await Lease(new { key, deviceId = "pc", version = "3.2.2", offline = true });
-            Assert.Equal(offline.PaidUntil, offline.LeaseUntil);
-            Assert.True(offline.LeaseUntil > DateTime.UtcNow.AddDays(300));
+            Assert.InRange((offline.LeaseUntil - DateTime.UtcNow).TotalDays, 44.9, 45.1);
+            Assert.True(offline.PaidUntil > DateTime.UtcNow.AddDays(300));
             var docker = await Lease(new { key, deviceId = "pc", version = "3.2.2" });
             Assert.True(docker.LeaseUntil < DateTime.UtcNow.AddDays(8));
         }

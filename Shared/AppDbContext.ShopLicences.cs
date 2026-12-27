@@ -7,6 +7,7 @@ namespace POSSystem.Data
     public partial class AppDbContext
     {
         public DbSet<ShopLicence> ShopLicences { get; set; }
+        public DbSet<ShopLicencePayment> ShopLicencePayments { get; set; }
 
         private void ConfigureShopLicences(ModelBuilder modelBuilder)
         {

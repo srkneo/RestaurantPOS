@@ -1700,7 +1700,16 @@
     {"text": "Keep it under 1,000 letters.", "reason": "The message says itself what to do."},
     {"text": "Choose problem, idea or other.", "reason": "The page has three buttons; one is always chosen."},
     {"text": "Write a few words more, so that we understand it.", "reason": "The message says itself what to do."},
-    {"key": "feed.tooShort", "reason": "The message says itself what to do."}
+    {"key": "feed.tooShort", "reason": "The message says itself what to do."},
+    {"text": "The licence server address is not set up on this PC.", "reason": "Only a wrong installation; the installer always sets the address."},
+    {"text": "The licence server answered {(int)response.StatusCode}.", "reason": "The message says that our server has a problem; there is nothing the shop can change."},
+    {"text": "This PC has a licence key already.", "reason": "The button is not there any more when a key is in."},
+    {"text": "Enter the business name first (Admin → Store).", "reason": "The message says itself what to do."},
+    {"text": "This mobile number already had a free trial on another PC. Enter its licence key, or call support.", "reason": "The message says itself what to do."},
+    {"text": "This PC already had a free trial. Enter its licence key, or call support.", "reason": "The message says itself what to do."},
+    {"text": "No more free trials today. Try again tomorrow, or call support.", "reason": "The message says itself what to do."},
+    {"text": "Payment not found.", "reason": "Only the platform owner decides payments."},
+    {"text": "This payment is decided already.", "reason": "Only the platform owner decides payments."}
   ],
   "manualTests": [
     {"part": "manual-test-plan: 0. Setup before testing", "reason": "Test data for testers."},

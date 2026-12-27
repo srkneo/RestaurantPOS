@@ -129,6 +129,18 @@ namespace RestaurantPOS.Tests
             Assert.Contains("internet", status.Message);
         }
 
+        [Theory]
+        [InlineData(29, LicenceState.Active)]
+        [InlineData(31, LicenceState.ExpiringSoon)]
+        [InlineData(45, LicenceState.ExpiringSoon)]
+        [InlineData(46, LicenceState.LeaseExpired)]
+        public void SELF1_A_Lease_Of_45_Days_Warns_After_A_Month(int days, LicenceState expected)
+        {
+            var status = Licence.Evaluate(Make(leaseDays: 45), _key, Now.AddDays(days), Now);
+            Assert.Equal(expected, status.State);
+            Assert.Equal(expected == LicenceState.LeaseExpired, status.Locked);
+        }
+
         [Fact]
         public void Keys_CanBeSavedAsText_AndUsedAgain()
         {

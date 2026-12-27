@@ -15,7 +15,7 @@ using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
-    // Offline (WIN2a): a Windows shop PC works for the whole paid time without internet, so it asks for a lease that long.
+    // Offline (WIN2a): a Windows shop PC has to work long without internet, so it asks for a lease of a month and 15 days (SELF1).
     public record RenewRequest(string Key, string DeviceId, string Version, bool Offline = false);
     // Support carries the support details from the cloud, so a shop PC shows the same footer and About page.
     // Updates carries support's update setting for this shop (auto, paused or pinned).

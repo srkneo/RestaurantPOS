@@ -1,26 +1,19 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using POSSystem.Data;
 using POSSystem.Models;
 using POSSystem.Platform;
 using Xunit;
+using static RestaurantPOS.Tests.CloudAndShopPc;
 
 namespace RestaurantPOS.Tests
 {
@@ -28,91 +21,14 @@ namespace RestaurantPOS.Tests
     // the Telegram message, the table of the platform owner and the answer.
     public class SoftwareFeedbackTests : IClassFixture<WebApplicationFactory<Program>>, IDisposable
     {
-        private sealed class Phone : IOtpSender
-        {
-            public ConcurrentQueue<string> Texts { get; } = new();
-            public bool Broken { get; set; }
-            public bool Ready => false;
-            public Task<bool> SendAsync(string text, CancellationToken ct = default)
-            {
-                if (Broken) throw new HttpRequestException("no telegram");
-                Texts.Enqueue(text);
-                return Task.FromResult(true);
-            }
-        }
+        private readonly CloudAndShopPc _both;
+        private CloudAndShopPc.Phone _phone => _both.Telegram;
 
-        // The internet between the shop PC and the cloud.
-        private sealed class Line(Func<HttpMessageHandler> cloud) : DelegatingHandler
-        {
-            public bool Cut { get; set; }
-            public bool LoseAnswer { get; set; }
-            private HttpMessageInvoker? _to;
-            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-            {
-                if (Cut) throw new HttpRequestException("no internet");
-                var answer = await (_to ??= new HttpMessageInvoker(cloud())).SendAsync(request, ct);
-                if (LoseAnswer) throw new HttpRequestException("connection lost");
-                return answer;
-            }
-        }
+        public SoftwareFeedbackTests(WebApplicationFactory<Program> factory) => _both = new CloudAndShopPc(factory);
 
-        private readonly WebApplicationFactory<Program> _factory;
-        private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        private readonly Phone _phone = new();
+        public void Dispose() => _both.Dispose();
 
-        public SoftwareFeedbackTests(WebApplicationFactory<Program> factory) => _factory = factory;
-
-        public void Dispose() => _key.Dispose();
-
-        private WebApplicationFactory<Program> Build(Dictionary<string, string?> settings, HttpMessageHandler? line = null)
-        {
-            var dbName = Guid.NewGuid().ToString();
-            return _factory.WithWebHostBuilder(builder =>
-            {
-                builder.UseSetting("App:Version", "3.2.8");
-                builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
-                builder.ConfigureServices(services =>
-                {
-                    services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
-                    services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
-                    services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(dbName));
-                    services.RemoveAll<IOtpSender>();
-                    services.AddSingleton<IOtpSender>(_phone);
-                    if (line is not null)
-                    {
-                        services.AddHttpClient<FeedbackSync>().ConfigurePrimaryHttpMessageHandler(() => line);
-                        services.AddHttpClient<ILicenceCloud, HttpLicenceCloud>().ConfigurePrimaryHttpMessageHandler(() => line);
-                    }
-                    foreach (var worker in services.Where(d => d.ImplementationType == typeof(LicenceRenewalWorker) || d.ImplementationType == typeof(FeedbackWorker)).ToList()) services.Remove(worker);
-                    services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
-                    services.PostConfigure<AuthenticationOptions>(o => { o.DefaultScheme = "Test"; o.DefaultAuthenticateScheme = "Test"; o.DefaultChallengeScheme = "Test"; });
-                });
-            });
-        }
-
-        private WebApplicationFactory<Program> Cloud() => Build(new() { ["Licence:PrivateKey"] = Convert.ToBase64String(_key.ExportPkcs8PrivateKey()) });
-
-        private WebApplicationFactory<Program> ShopPc(HttpMessageHandler line) => Build(new()
-        {
-            ["Licence:Required"] = "true", ["Licence:PublicKey"] = Convert.ToBase64String(_key.ExportSubjectPublicKeyInfo()), ["Licence:ServerUrl"] = "http://cloud.test"
-        }, line);
-
-        private static HttpClient As(WebApplicationFactory<Program> f, string role, int tenant = 1)
-        {
-            var client = f.CreateClient();
-            client.DefaultRequestHeaders.Add("X-Test-Role", role);
-            client.DefaultRequestHeaders.Add("X-Test-Tenant", tenant.ToString());
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0");
-            return client;
-        }
-
-        private static void Change(WebApplicationFactory<Program> f, Action<AppDbContext> change)
-        {
-            using var scope = f.Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            change(db);
-            db.SaveChanges();
-        }
+        private WebApplicationFactory<Program> Cloud() => _both.Cloud();
 
         private static void Name(WebApplicationFactory<Program> f, string name, string type, string? phone) => Change(f, db =>
         {
@@ -233,11 +149,11 @@ namespace RestaurantPOS.Tests
             Assert.Single((await Table(cloud)).Lines);
         }
 
-        private async Task<(WebApplicationFactory<Program> Cloud, WebApplicationFactory<Program> Shop, Line Line, ShopLicence Licence)> ShopWithKey()
+        private async Task<(WebApplicationFactory<Program> Cloud, WebApplicationFactory<Program> Shop, CloudAndShopPc.Line Line, ShopLicence Licence)> ShopWithKey()
         {
             var cloud = Cloud();
-            var line = new Line(() => cloud.Server.CreateHandler());
-            var shop = ShopPc(line);
+            var line = new CloudAndShopPc.Line(cloud);
+            var shop = _both.ShopPc(line);
             Name(shop, "Maruti Mart", "grocery", null);
             Change(shop, db => db.Outlets.IgnoreQueryFilters().First(o => o.TenantId == 1).Phone = "9876543210");
             var made = await As(cloud, "platform").PostAsJsonAsync("/api/platform/licences", new { customer = "Maruti Mart", plan = "yearly" });
@@ -315,7 +231,7 @@ namespace RestaurantPOS.Tests
         [Fact]
         public async Task A_server_without_licences_takes_no_shop_pc()
         {
-            var f = Build(new() { ["Licence:PrivateKey"] = "" });
+            var f = _both.Build(new() { ["Licence:PrivateKey"] = "" });
             Assert.Equal(HttpStatusCode.NotFound, (await f.CreateClient().PostAsJsonAsync("/api/licence/feedback", new { key = "a", deviceId = "b" })).StatusCode);
         }
     }

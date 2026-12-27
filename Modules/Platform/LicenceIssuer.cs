@@ -12,7 +12,11 @@ using POSSystem.Models;
 namespace POSSystem.Platform
 {
     public record ShopLicenceDto(int Id, string Key, string Customer, string Plan, string State, DateTime PaidUntil, bool Revoked,
-        bool DeviceBound, DateTime? LastSeenAt, string? LastVersion, DateTime CreatedAt, string UpdateMode, string? PinnedVersion, int? TenantId = null);
+        bool DeviceBound, DateTime? LastSeenAt, string? LastVersion, DateTime CreatedAt, string UpdateMode, string? PinnedVersion, int? TenantId = null,
+        string? Phone = null, string? OwnerName = null, string? Email = null, string? Type = null, bool SelfStarted = false, ShopPaymentDto? Payment = null);
+
+    // SELF1: the newest payment of a licence.
+    public record ShopPaymentDto(int Id, decimal Amount, string Status, DateTime ClaimedAt);
 
     public record ShopLicenceUpdatesRequest(string? Mode, string? Version);
 
@@ -61,16 +65,21 @@ namespace POSSystem.Platform
             return errors;
         }
 
-        public ShopLicenceDto Describe(ShopLicence l)
+        public ShopLicenceDto Describe(ShopLicence l, ShopLicencePayment? payment = null)
         {
             var now = Now;
             var state = l.Revoked ? "Revoked" : now > l.PaidUntil ? "Expired" : l.Plan == "trial" ? "Trial" : "Active";
             return new ShopLicenceDto(l.Id, l.Key, l.Customer, l.Plan, state, l.PaidUntil, l.Revoked, l.DeviceId is not null, l.LastSeenAt, l.LastVersion, l.CreatedAt,
-                UpdateModeOf(l), l.PinnedVersion, l.TenantId);
+                UpdateModeOf(l), l.PinnedVersion, l.TenantId, l.Phone, l.OwnerName, l.Email, l.Type, l.SelfStarted,
+                payment is null ? null : new ShopPaymentDto(payment.Id, payment.Amount, payment.Status, payment.ClaimedAt));
         }
 
-        public async Task<List<ShopLicenceDto>> List(CancellationToken ct) =>
-            (await _db.ShopLicences.AsNoTracking().OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).ToListAsync(ct)).Select(Describe).ToList();
+        public async Task<List<ShopLicenceDto>> List(CancellationToken ct)
+        {
+            var newest = (await _db.ShopLicencePayments.AsNoTracking().ToListAsync(ct)).GroupBy(p => p.LicenceId).ToDictionary(g => g.Key, g => g.MaxBy(p => p.Id));
+            return (await _db.ShopLicences.AsNoTracking().OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).ToListAsync(ct))
+                .Select(l => Describe(l, newest.GetValueOrDefault(l.Id))).ToList();
+        }
 
         public async Task<ShopLicenceDto> Create(CreateShopLicenceRequest request, CancellationToken ct)
         {
@@ -161,8 +170,11 @@ namespace POSSystem.Platform
             if (licence.Revoked) throw new LicenceRefusedException("This licence has been stopped. Contact support.");
 
             var now = Now;
-            if (now > licence.PaidUntil)
-                throw new LicenceRefusedException($"This licence ended on {licence.PaidUntil.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}. Contact support to renew.");
+            var payment = await LicenceSelfService.Newest(_db, licence.Id, ct);
+            // SELF1: after a rejected payment the PC must hear its old end date, also when that is over; otherwise it would go on with
+            // the year it was given.
+            if (now > licence.PaidUntil && payment is not { Status: SubscriptionPayments.Rejected })
+                throw new LicenceRefusedException($"This licence ended on {licence.PaidUntil.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}. Open Admin → Licence and pay for a year.");
 
             if (licence.DeviceId is null) licence.DeviceId = deviceId;
             else if (licence.DeviceId != deviceId) throw new LicenceRefusedException("This licence key is already used on another PC. Contact support.");
@@ -181,7 +193,8 @@ namespace POSSystem.Platform
                 if (tenant != null) capabilities = PlanCapabilities.Effective(tenant, _config).ToArray();
             }
 
-            var lease = request.Offline ? licence.PaidUntil : now.AddDays(LeaseDays);
+            // A Windows shop PC checks once a month by itself and has 15 days more without internet (owner, 25 Dec 2026).
+            var lease = now.AddDays(!request.Offline ? LeaseDays : LicenceSelfService.Waits(payment, now) ? LicenceSelfService.PendingLeaseDays : LicenceSelfService.MonthLeaseDays);
             // The support secret is made from the private key, the licence and this PC, so the platform can show the same day code later.
             var payload = new LicencePayload(licence.Id.ToString(), licence.Customer, licence.Plan, now, lease < licence.PaidUntil ? lease : licence.PaidUntil, licence.PaidUntil,
                 SupportDayCode.SecretFor(privateKeyText, licence.Id, deviceId), capabilities);
@@ -193,6 +206,8 @@ namespace POSSystem.Platform
 
         private async Task<ShopLicence> Find(int id, CancellationToken ct) =>
             await _db.ShopLicences.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException("Licence not found.");
+
+        public string MakeKey() => NewKey();
 
         private static string NewKey()
         {
