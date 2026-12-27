@@ -12,14 +12,14 @@ Grocery** for kirana stores and supermarkets. They only differ in their name, ic
 
 ## Install it
 
-1. Sign in to AllInOne POS in the browser on that PC and open **About** (at the bottom of every page).
+1. On that PC open vyompos.in and press **Download** on top. When you are signed in: open **About** (at the bottom of every page).
 2. Under **Windows app**, click the green button. It is the app made for your business.
 3. Open the downloaded file. Click **Next**, **Install** and **Finish**. There is nothing to choose, and you do not need
    the administrator password.
 4. The POS opens. Sign in once; the app remembers it.
 
 Windows may show a blue window, **Windows protected your PC**, because the app is new. Click **More info**, then **Run
-anyway**. Only do this for the file you downloaded from the About page.
+anyway**. Only do this for the file you downloaded from vyompos.in.
 
 ## Printer
 
