@@ -31,6 +31,8 @@ cloud, and you see them from home.
   next to the clock choose **POS address**, then **Find the shop PC**, then **Save**.
 - A tablet or phone, the easy way: on the shop PC **Admin → Staff → Connect a device**, choose **Kitchen screen** or **Orders and
   bills**, and point the camera of the phone at the code. Nothing to type. The device must be in the same Wi-Fi.
+- An Android TV or TV stick: install our Android app on it (the same one as for tablets). It finds the shop PC by itself: press **Open** with
+  the name of your business, then type the 6 digits from the TV under **Admin → Staff → Pair kitchen screen**.
 - By hand: open the address of the shop PC in the browser, for example `http://192.168.1.20`. You find the
   address on the shop PC under Windows **Settings → Network → Properties → IPv4 address**.
 - In the router, give the shop PC a fixed address, so it never changes.

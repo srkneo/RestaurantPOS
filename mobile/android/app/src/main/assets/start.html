@@ -13,6 +13,11 @@
   button { font-size: 18px; padding: 12px; border-radius: 10px; border: 0; background: #5fd9a6; color: #0f1714; font-weight: 700; }
   .hint { font-size: 14px; color: #b9c7c0; margin: 0; }
   .error { color: #ff9c8a; margin: 0; min-height: 1em; }
+  .find { background: none; border: 1px solid #5fd9a6; color: #5fd9a6; }
+  .find[hidden], .shops:empty { display: none; }
+  .shops { display: flex; flex-direction: column; gap: 10px; }
+  .shops small { display: block; font-weight: 400; }
+  button:focus { outline: 3px solid #f2f5f3; outline-offset: 2px; }
   .link { background: none; color: #5fd9a6; padding: 4px; font-weight: 400; }
   .lock { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #2b3a34; padding-top: 14px; }
   .lock[hidden] { display: none; }
@@ -28,7 +33,9 @@
   <input id="address" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p class="hint" id="hint"></p>
   <p class="error" id="error" role="alert"></p>
+  <div class="shops" id="shops"></div>
   <button id="open" type="button"></button>
+  <button id="find" class="find" type="button" hidden></button>
   <button id="change" class="link" type="button" hidden></button>
   <section class="lock" id="lock" hidden>
     <label class="row"><input type="checkbox" id="lockOn"> <span id="lockLabel">Lock the app with fingerprint</span></label>
@@ -127,8 +134,63 @@
     lockBox.addEventListener('focusin', stopAutoOpen);
   }
 
+  // TVFIND1: the app looks for the shop PC on this Wi-Fi, so nobody types its address (a TV has no camera and no keyboard).
+  const FIND_TEXT = {
+    en: { find: 'Find my shop PC', looking: 'Looking for the shop PC on this Wi-Fi ...', none: 'No shop PC found. Switch the shop PC on, connect this device to the same Wi-Fi and try again.', open: 'Open {n}', shop: 'my shop', moved: 'The shop PC has a new address. Press the button to open it.' },
+    gu: { find: 'મારું દુકાનનું PC શોધો', looking: 'આ Wi-Fi પર દુકાનનું PC શોધી રહ્યા છીએ ...', none: 'દુકાનનું PC મળ્યું નહીં. દુકાનનું PC ચાલુ કરો, આ ડિવાઇસને એ જ Wi-Fi સાથે જોડો અને ફરી પ્રયત્ન કરો.', open: '{n} ખોલો', shop: 'મારી દુકાન', moved: 'દુકાનના PC નું સરનામું બદલાયું છે. ખોલવા માટે બટન દબાવો.' },
+    hi: { find: 'मेरी दुकान का PC खोजें', looking: 'इस Wi-Fi पर दुकान का PC खोज रहे हैं ...', none: 'दुकान का PC नहीं मिला। दुकान का PC चालू करें, इस डिवाइस को उसी Wi-Fi से जोड़ें और फिर कोशिश करें।', open: '{n} खोलें', shop: 'मेरी दुकान', moved: 'दुकान के PC का पता बदल गया है। खोलने के लिए बटन दबाएँ।' }
+  };
+  const F = FIND_TEXT[lang] || FIND_TEXT.en;
+  const findButton = document.getElementById('find');
+  const shops = document.getElementById('shops');
+  const changing = location.search.indexOf('change=1') >= 0;
+  const savedInShop = /^http:\/\/(10|172|192)\./.test(saved);
+  let search = ''; // 'asked' by a person, 'first' when nothing is saved yet, 'saved' while the saved address waits to open
+
+  function find(why, milliseconds) {
+    search = why;
+    findButton.disabled = true;
+    if (why !== 'saved') error.textContent = F.looking;
+    app.findShops(milliseconds);
+  }
+
+  function shopButton(shop) {
+    const button = document.createElement('button');
+    const small = document.createElement('small');
+    button.type = 'button';
+    button.textContent = F.open.replace('{n}', () => shop.name || F.shop);
+    small.textContent = shop.address.replace('http://', '');
+    button.appendChild(small);
+    button.addEventListener('click', function () { input.value = shop.address; open(); });
+    return button;
+  }
+
+  // Called by the app with [{ name, address }].
+  window.aioShopsFound = function (list) {
+    const why = search;
+    search = '';
+    findButton.disabled = false;
+    if (why === 'saved') {
+      if (!timer || list.length === 0 || list.some((shop) => shop.address === saved)) return;
+      stopAutoOpen();
+      change.hidden = true;
+    }
+    shops.replaceChildren(...list.map(shopButton));
+    if (why === 'saved') error.textContent = F.moved;
+    else error.textContent = list.length === 0 && why === 'asked' ? F.none : '';
+    if (list.length > 0 && document.activeElement !== input) shops.firstChild.focus();
+  };
+
+  if (app && app.findShops) {
+    findButton.textContent = F.find;
+    findButton.hidden = false;
+    findButton.addEventListener('click', function () { stopAutoOpen(); find('asked', 3000); });
+    if (!saved) find('first', 3000);
+    else if (savedInShop && !changing) find('saved', 900);
+  }
+
   // A saved address opens by itself after a moment, unless the owner wants to change it (back button from the POS).
-  if (saved && location.search.indexOf('change=1') < 0) {
+  if (saved && !changing) {
     error.textContent = T.opening.replace('{a}', saved);
     change.hidden = false;
     timer = setTimeout(open, 1200);
