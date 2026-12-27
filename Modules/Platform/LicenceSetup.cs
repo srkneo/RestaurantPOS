@@ -23,6 +23,8 @@ namespace POSSystem.Platform
             services.AddHttpClient<HelpAnswerSync>(c => c.Timeout = TimeSpan.FromSeconds(30));
             services.AddHostedService<HelpAnswerWorker>();
             services.AddHelpAi();
+            services.AddHttpClient<FeedbackSync>(c => c.Timeout = TimeSpan.FromSeconds(6));
+            services.AddHostedService<FeedbackWorker>();
             return services;
         }
     }
