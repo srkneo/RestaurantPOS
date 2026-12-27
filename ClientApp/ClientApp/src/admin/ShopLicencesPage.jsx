@@ -8,6 +8,8 @@ import FormDialog from '../ui/FormDialog';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { readErrors, send, Field } from '../ui/forms';
 import { parseServerDate } from '../ui/format';
+import { whatsAppLink } from '../about/about';
+import { outletTypeName } from './outletTypeName';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -28,6 +30,8 @@ export default function ShopLicencesPage() {
   const [busy, setBusy] = useState(false);
   const [confirmStop, setConfirmStop] = useState(null);
   const [confirmReset, setConfirmReset] = useState(null);
+  // SELF1: the payment whose money did not come.
+  const [rejecting, setRejecting] = useState(null);
   const [updating, setUpdating] = useState(null);
   const [resetCode, setResetCode] = useState(null);
   const [dayCode, setDayCode] = useState(null);
@@ -176,6 +180,20 @@ export default function ShopLicencesPage() {
     }
   };
 
+  // SELF1: a shop PC said it paid by UPI. "It came" keeps the year; "Reject" puts the old end date back.
+  const decide = async (licence, came) => {
+    setRejecting(null);
+    try {
+      const res = await send(`/api/platform/licences/${licence.id}/payments/${licence.payment.id}/${came ? 'confirm' : 'reject'}`, 'POST');
+      if (res.ok) showToast(t('licences.pay.done', { name: licence.customer }));
+      else showToast((await readErrors(res)).general || t('common.error'), 'error');
+      load();
+    } catch {
+      showToast(t('common.error'), 'error');
+    }
+  };
+  const payment = ({ amount, claimedAt, status }) => t(`licences.pay.${status}`, { amount: `₹${Number(amount).toLocaleString('en-IN')}`, date: dateText(claimedAt, 'licences.never') });
+
   const copyKey = async (licence) => {
     try {
       await navigator.clipboard.writeText(licence.key);
@@ -195,10 +213,10 @@ export default function ShopLicencesPage() {
   const setExtendField = (name) => (e) => setExtendForm({ ...extendForm, [name]: e.target.value });
   const active = (licence) => licence.state === 'Trial' || licence.state === 'Active';
 
-  // Search by customer name or licence key.
+  // Search by customer name, licence key, mobile number or owner.
   const query = search.trim().toLowerCase();
   const shown = query
-    ? licences.filter((l) => `${l.customer ?? ''} ${l.key ?? ''}`.toLowerCase().includes(query))
+    ? licences.filter((l) => `${l.customer ?? ''} ${l.key ?? ''} ${l.phone ?? ''} ${l.ownerName ?? ''} ${l.email ?? ''}`.toLowerCase().includes(query))
     : licences;
   const { page, pageCount, pageItems, setPage, total } = usePaged(shown, 50);
 
@@ -239,7 +257,14 @@ export default function ShopLicencesPage() {
             <tbody>
               {pageItems.map((licence) => (
                 <tr key={licence.id}>
-                  <td className="fw-semibold pos-cards-head-cell pos-wrap-cell">{licence.customer}</td>
+                  <td className="pos-cards-head-cell pos-wrap-cell">
+                    <span>
+                      <span className="fw-semibold">{licence.customer}</span>
+                      {licence.selfStarted && <span className="badge bg-info-subtle text-info-emphasis ms-1">{t('licences.self')}</span>}
+                      <small className="d-block text-body-secondary fw-normal">{[licence.type && outletTypeName(t, licence.type, licence.type), licence.ownerName, licence.email].filter(Boolean).join(' · ')}</small>
+                      {licence.phone && <a className="small fw-normal" href={whatsAppLink(licence.phone)} target="_blank" rel="noopener noreferrer">{licence.phone}</a>}
+                    </span>
+                  </td>
                   <td className="pos-wrap-cell" data-label={t('licences.key')}>
                     <span>
                       <code>{licence.key}</code>{' '}
@@ -252,7 +277,18 @@ export default function ShopLicencesPage() {
                       {t(`licences.state.${licence.state}`)}
                     </span>
                   </td>
-                  <td className="text-nowrap" data-label={t('licences.paidUntil')}>{dateText(licence.paidUntil, 'licences.never')}</td>
+                  <td data-label={t('licences.paidUntil')}>
+                    <span>
+                      <span className="text-nowrap">{dateText(licence.paidUntil, 'licences.never')}</span>
+                      {licence.payment && <small className={`d-block ${licence.payment.status === 'claimed' ? 'text-danger fw-semibold' : 'text-body-secondary'}`}>{payment(licence.payment)}</small>}
+                      {licence.payment?.status === 'claimed' && (
+                        <span className="d-flex flex-wrap gap-1 mt-1">
+                          <button type="button" className="btn btn-success btn-sm" onClick={() => decide(licence, true)}>{t('licences.pay.came')}</button>
+                          <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => setRejecting(licence)}>{t('licences.pay.reject')}</button>
+                        </span>
+                      )}
+                    </span>
+                  </td>
                   <td className="text-nowrap" data-label={t('licences.lastSeen')}>{dateText(licence.lastSeenAt, 'licences.never')}</td>
                   <td className="text-nowrap" data-label={t('licences.version')}>{licence.lastVersion || '–'}</td>
                   <td className="pos-wrap-cell" data-label={t('licences.updates')}>{updatesText(licence)}</td>
@@ -334,6 +370,8 @@ export default function ShopLicencesPage() {
       </FormDialog>
       <ConfirmDialog open={confirmStop !== null} title={t('licences.stopTitle', { name: confirmStop?.customer ?? '' })} message={t('licences.stopHint')}
         confirmLabel={t('licences.stopConfirm')} danger onConfirm={() => act(confirmStop, 'revoke', 'licences.stopped')} onCancel={() => setConfirmStop(null)} />
+      <ConfirmDialog open={rejecting !== null} title={t('licences.pay.rejectTitle', { name: rejecting?.customer ?? '' })} message={t('licences.pay.rejectText')}
+        confirmLabel={t('licences.pay.reject')} danger onConfirm={() => decide(rejecting, false)} onCancel={() => setRejecting(null)} />
       <ConfirmDialog open={confirmReset !== null} title={t('licences.resetTitle', { name: confirmReset?.customer ?? '' })} message={t('licences.resetHint')}
         confirmLabel={t('licences.resetConfirm')} onConfirm={() => act(confirmReset, 'reset-device', 'licences.resetDone')} onCancel={() => setConfirmReset(null)} />
     </main>

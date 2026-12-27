@@ -4,7 +4,7 @@ import { versionText } from '../about/about';
 const KINDS = { restaurant: 'Restaurant or cafe', grocery: 'Grocery store' };
 const TITLE = "600 19px 'Space Grotesk', sans-serif";
 const size = (bytes) => `${Math.max(1, Math.round(bytes / 1048576))} MB`;
-const SHOP_PC_START = 'Write to us on WhatsApp for your licence key: free for 30 days.';
+const SHOP_PC_START = 'Free for 30 days: it starts with your mobile number, no licence key.';
 
 // INSTMAIN1 (owner, 26 Dec 2026: "all installers should show on the main page"): every app of this server with its download.
 // windows and android come from GET /api/app/windows and /api/app/android; a card without a file on the server is not shown.

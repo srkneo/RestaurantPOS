@@ -7,8 +7,8 @@ For businesses that keep bills on their own PC (no internet needed for billing).
 - Only on a shop PC. The cloud (online) edition needs no licence, so its Admin menu has no **Licence** entry and the address /admin/licence opens the start page.
 
 - Shows the licence status, customer, plan and expiry, and the **device code** of this PC.
-- A new install has a **30-day trial**. To activate, send the device code to support; enter the licence key you get back.
-- The licence renews itself whenever the PC is online. A **Windows shop PC** works without internet for the whole time that is paid: it needs the internet once for the licence key, and again after each payment. A shop PC with Docker works **7 days without internet**. Warnings start 15 days before expiry; after expiry no new orders, but old bills stay viewable and exportable.
+- A new install has a **30-day free trial**: type your mobile number and press **Start 30-day free trial**. **Buy 1 year** shows the price and a UPI QR code; **I have paid** starts the year at once. A key that support gave you goes under **I have a licence key**.
+- The licence renews itself whenever the PC is online. A **Windows shop PC** checks its licence once a month by itself: a yellow line after 30 days without internet, and billing stops after 45 days until the PC was online for a moment. A shop PC with Docker works **7 days without internet**. Warnings start 15 days before expiry; after expiry no new orders, but old bills stay viewable and exportable.
 - **Support day code (v2.3.3):** when support has to help on this PC, they give you today's code. On the sign-in page tap **Support: sign in with today's code** and type it. The code works only today (India time) and only on this PC, also without internet. The support session ends after 2 hours; payments, refunds, staff and passwords stay blocked, and it is written to the audit log. After updating to v2.3.3 the PC needs one licence renewal (internet once) before day codes work. You can switch support access off in Settings.
 
 ## Menu from the cloud

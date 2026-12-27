@@ -12,18 +12,40 @@ cloud, and you see them from home.
 - A Windows 10 or Windows 11 PC (64-bit) with 4 GB memory, better 8 GB, and 5 GB free space on an SSD.
 - A UPS, so a power cut does not switch the PC off in the middle of a bill.
 - A USB disk or pen drive for the backups.
-- A licence key from support. The PC needs internet once, to enter the key.
+- Internet while you install. No licence key is needed: the first 30 days are free.
 
 ## Install it
 
-1. Open vyompos.in, press **Download** on top and download the **Shop PC** installer for your kind of business. You can also
-   copy it with a USB stick.
+1. On the PC open **vyompos.in**, press **Download** on top and choose your kind of business under **Windows PC, works without internet**.
+   You can also copy the file with a
+   USB stick.
 2. Open the file. When Windows says **Windows protected your PC**, click **More info**, then **Run anyway**. Then Windows
    asks for the administrator: click **Yes**.
 3. Click **Next**, **Install** and **Finish**. It takes a few minutes. There is nothing to choose.
-4. The POS opens and asks for the name of your shop, the kind of business, your name, email and a password. Write the
-   password down.
-5. Open **Admin → Licence** and enter the licence key. Billing starts after that.
+4. The POS opens and asks for the name of your shop, the kind of business, your name, email, mobile number and a password. Write
+   the password down. Press **Start**.
+5. The **30-day free trial** starts by itself and you can make bills. No internet at that moment? Press **Start 30-day free trial**
+   under **Admin → Licence** later.
+6. The page **Setup** shows what is left: items, printer, staff. Go through it from the top.
+
+## Pay for a year
+
+1. Open **Admin → Licence → Buy 1 year**. From 14 days before the end it is open already. It shows the price for your kind of business
+   and a QR code.
+2. Scan the code with any UPI app and pay. Come back and press **I have paid**, then **Yes, I paid**.
+3. The year starts at once, after the days you still have. We compare it with our bank. If no money came, the licence goes back to
+   its old end date.
+
+When the time is over the PC makes no new bills. All old bills, reports and backups stay, and you can still pay.
+
+**The PC checks its licence once a month** by itself, whenever there is internet. After 30 days without internet you see a yellow
+line, and after 45 days billing stops until the PC was online for a moment. A phone hotspot is enough.
+
+## Help from far
+
+You can do all of it yourself. When you are stuck: **Admin → Licence → Need help**. Call us or write on WhatsApp, press
+**Ctrl + Windows + Q** on the PC, type the code that we give you and press **Allow**. We see your screen and help. You can stop it at
+any time. Do this only when you called us yourself, and never tell anybody a password, a PIN or an OTP.
 
 ## Other tills, tablets and the kitchen screen
 

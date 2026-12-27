@@ -119,6 +119,7 @@
     {"key": "tests.all", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.search", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "activity.when", "answer": "who-did-it"},
+    {"key": "signup.ownerPhone", "reason": "The label says it: the mobile number of the owner."},
     {"key": "activity.who", "answer": "who-did-it"},
     {"key": "activity.what", "answer": "who-did-it"},
     {"key": "activity.details", "answer": "who-did-it"},
@@ -636,7 +637,9 @@
     {"part": "14-grocery-billing: Scanning with the phone's camera", "answer": "g-camera-scan"},
     {"part": "14-grocery-billing: Paid by UPI but saved as cash (or the other way round)?", "answer": "g-wrong-method"},
     {"part": "14-grocery-billing: A bill typed wrong?", "answer": "gb-wrong"},
-    {"part": "12-common-questions-and-fixes: Change my own password.", "answer": "my-password"}
+    {"part": "12-common-questions-and-fixes: Change my own password.", "answer": "my-password"},
+    {"part": "17-windows-shop-pc: Pay for a year", "reason": "Comes with a later version, and its answer with it."},
+    {"part": "17-windows-shop-pc: Help from far", "reason": "Comes with a later version, and its answer with it."}
   ],
   "messages": [
     {"key": "common.error", "answer": "screen-stuck"},
