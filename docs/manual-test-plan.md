@@ -708,6 +708,14 @@ Expected: 1 "I have no answer to this yet." 2 **Ask us on WhatsApp** opens a mes
 1. Sign in as a waiter of a restaurant and type `add staff`. 2. Sign in at a grocery counter as a cashier and type `move table`.
 Expected: 1 no steps for the staff page. 2 nothing about tables or the kitchen.
 
+**HLP-04 The AI helper picks an answer (HELP2, only where it is switched on)**
+1. Platform login → **Questions without an answer** → **AI helper of the website**: tap **Test**, switch it on, **Save**. 2. In a shop press **Alt+H**, type `chef gets no paper from the machine`, press **Enter**. 3. Type `who won the match yesterday`, press **Enter**. 4. Switch the internet off and ask again.
+Expected: 1 "It works". 2 our own steps for the kitchen ticket, or a short question back with buttons; under the steps "The AI helper chose this answer". 3 "I have no answer to this yet." 4 the usual list, no error message.
+
+**HLP-05 Help with AI on a shop PC (HELP2, only when it is released)**
+1. Install the Shop PC on a PC with 8 GB: look at the tick on the page before **Install**. 2. **Admin ▾ → Licence → Help with AI** while it downloads: pull the network cable, put it in again. 3. When it is ready, pull the cable and ask a whole sentence. 4. Make bills on another till while someone asks. 5. **Remove from this PC**.
+Expected: 1 the size is in the text. 2 billing goes on, the download goes on where it stopped. 3 an answer without internet. 4 bills are as fast as before; the question may show the usual list instead. 5 the disk space is back.
+
 ---
 
 ## 9. Bill and bill maths (BILL)

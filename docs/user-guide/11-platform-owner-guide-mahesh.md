@@ -60,6 +60,12 @@ Your company name (Vyom Solutions), phone, WhatsApp, email, support hours and we
 
 From v2.5.1 the footer at the bottom of every screen and the About page always show the app name **AllInOne POS**, like the sign-in page, browser tab and installed app (v2.4). The Product name saved here is kept but no longer shown on these screens, so an old "RestaurantPOS" saved earlier does not matter any more.
 
+## AI helper of the website – Platform menu → Questions without an answer
+
+- **Off** by default: Help shows its ready answers. **On**: Amazon Bedrock in Mumbai picks the best ready answer for a typed question. It never writes an answer. Only the question (without names and long numbers) and the titles of 20 answers are sent.
+- **Test** asks one question and says what is wrong. Do this first. The server needs a role at Amazon that may use the model; there is no key to type. The steps are in `deploy/RUNBOOK.md`, "AI helper of the Help box".
+- **Questions per shop and day** (30) and **Most dollars per month** (5) keep the cost small. At a limit Help goes on with the ready answers. The page shows the questions and the cost of this month.
+
 ## Releasing a new version (from your phone)
 
 - Claude writes task files; the **POS queue** on your PC builds, tests and merges them.
