@@ -13,7 +13,7 @@ namespace POSSystem.Data
             // TESTS1: results of the manual tests, in their own schema (no move needed). Platform-wide.
             ("tests", new[] { "ManualTestResults" }),
             // HELP1c: the Help box starts in its own schema (no move needed). Platform-wide.
-            ("help", new[] { "HelpAnswers", "HelpQuestions" }),
+            ("help", new[] { "HelpAnswers", "HelpQuestions", "HelpAiSetups", "HelpAiUses" }),
             ("loyalty", new[] { "Customers", "LoyaltyMoves" }),
             ("stock", new[] { "StockItems", "StockMoves", "StockLinks", "RecipeLines" }),
             ("platform", new[] { "ShopLicences", "LicenceRecords", "SupportSettings", "TenantPayments" }),

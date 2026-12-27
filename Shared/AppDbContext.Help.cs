@@ -9,5 +9,8 @@ namespace POSSystem.Data
     {
         public DbSet<HelpAnswer> HelpAnswers { get; set; }
         public DbSet<HelpQuestion> HelpQuestions { get; set; }
+        // HELP2: the AI helper of the website.
+        public DbSet<HelpAiSetup> HelpAiSetups { get; set; }
+        public DbSet<HelpAiUse> HelpAiUses { get; set; }
     }
 }
