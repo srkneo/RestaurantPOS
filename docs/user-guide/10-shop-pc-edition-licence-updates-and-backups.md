@@ -41,6 +41,8 @@ When the platform owner links this shop PC's licence to a business in the cloud,
 - A backup is made every night. Copy backups to a USB drive or network folder from the Licence page.
 - A warning shows if the last copy is too old.
 
+- **Help with AI** (only on a PC with 8 GB memory, when your version offers it): **Admin ▾ → Licence → Help with AI → Add**. It is downloaded once in the background; you can go on billing. After that it works without internet and sends nothing. On a mobile hotspot the POS asks first. **Remove from this PC** gives the disk space back.
+
 ## Power cut
 
 The app starts by itself when the PC is switched on again. Orders placed on the tablets while the PC was off wait and are sent when it is back.

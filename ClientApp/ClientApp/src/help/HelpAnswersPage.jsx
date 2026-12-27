@@ -6,6 +6,7 @@ import { useToast } from '../ui/ToastContext';
 import { parseServerDate } from '../ui/format';
 import { Field, readErrors, send } from '../ui/forms';
 import { toAnswer } from './helpAdded';
+import HelpAiCard from './HelpAiCard';
 import { Steps } from './HelpPanel';
 
 // HELP1c: platform login > "Questions without an answer". What shops asked and Help could not answer, most asked first, and the
@@ -193,6 +194,7 @@ export default function HelpAnswersPage() {
               </ul>
             )}
           </section>
+          <HelpAiCard />
           {data.log.length > 0 && (
             <section className="pos-card" aria-labelledby="help-log">
               <h2 id="help-log" className="h5">{t('helpAnswers.log')}</h2>

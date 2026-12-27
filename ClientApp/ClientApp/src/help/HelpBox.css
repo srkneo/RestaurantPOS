@@ -27,6 +27,8 @@
 .help-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 48px; }
 .help-others { margin: 0 0 12px; padding: 0; list-style: none; }
 .help-others .btn { min-height: 44px; padding: 4px 0; text-align: left; white-space: normal; }
+.help-ask { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.help-ask .btn { min-height: 48px; text-align: left; white-space: normal; }
 .help-support { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 640px) {
   .help-panel { width: 100%; padding: 0 16px 24px; }
