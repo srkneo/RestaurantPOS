@@ -1692,7 +1692,12 @@
     {"text": "Write why the bill is cancelled.", "reason": "The message says itself what to type."},
     {"text": "This expense was not found.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
     {"text": "This bill was not found.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
-    {"text": "This payment is {Name(method)} already.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."}
+    {"text": "This payment is {Name(method)} already.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
+    {"text": "That is a lot for one day. Please call or message us instead.", "reason": "The message says itself what to do."},
+    {"text": "Choose new, work or done.", "reason": "Only the platform owner answers feedback, and the page offers a list to choose from."},
+    {"text": "Keep it under 1,000 letters.", "reason": "The message says itself what to do."},
+    {"text": "Choose problem, idea or other.", "reason": "The page has three buttons; one is always chosen."},
+    {"text": "Write a few words more, so that we understand it.", "reason": "The message says itself what to do."}
   ],
   "manualTests": [
     {"part": "manual-test-plan: 0. Setup before testing", "reason": "Test data for testers."},
