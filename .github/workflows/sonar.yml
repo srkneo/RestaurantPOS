@@ -9,20 +9,60 @@ on:
 permissions:
   contents: read
   pull-requests: read
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
+  # CI5 (28 Dec 2026): the server tests with coverage took over 40 minutes in one piece and were stopped. Now 4 machines at the
+  # same time; the job sonar joins their coverage files.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        rounds: ['1 2', '3 4', '5 6', '7 8']
+    steps:
+      - uses: actions/checkout@v7
+        if: env.SONAR_TOKEN != ''
+      - uses: actions/setup-dotnet@v6
+        if: env.SONAR_TOKEN != ''
+        with:
+          dotnet-version: 10.0.x
+      # CI4: each round writes its own coverage.opencover.xml, and the scanner joins them all through the
+      # **/coverage.opencover.xml path.
+      - name: Build and test with coverage (server)
+        if: env.SONAR_TOKEN != ''
+        timeout-minutes: 40
+        run: |
+          dotnet build RestaurantPOS.Tests
+          bash scripts/test-rounds.sh --rounds "${{ matrix.rounds }}" --collect "XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+      - uses: actions/upload-artifact@v7
+        if: env.SONAR_TOKEN != ''
+        with:
+          name: coverage-${{ strategy.job-index }}
+          path: TestResults/rounds/**/coverage.opencover.xml
+          if-no-files-found: error
+          retention-days: 1
+
   sonar:
     runs-on: ubuntu-latest
-    timeout-minutes: 65
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    needs: coverage
+    if: always()
+    timeout-minutes: 45
     steps:
       # Dependabot and fork pull requests get no secrets: skip and pass, so they are not blocked.
       - name: Sonar skipped without a token
         if: env.SONAR_TOKEN == ''
         run: |
           echo "Sonar skipped: no token"
+      - name: Server tests failed
+        if: env.SONAR_TOKEN != '' && needs.coverage.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v7
         if: env.SONAR_TOKEN != ''
         with:
@@ -57,14 +97,17 @@ jobs:
           /d:sonar.javascript.lcov.reportPaths="ClientApp/ClientApp/coverage/lcov.info"
           /d:sonar.exclusions="**/Migrations/**,**/wwwroot/**,**/node_modules/**,**/bin/**,**/obj/**,e2e/**,docs/**,ClientApp/ClientApp/coverage/**"
           /d:sonar.coverage.exclusions="**/*.test.*,RestaurantPOS.Tests/**,mobile/**,windows/**,scripts/**,deploy/**,infra/**,loadtest/**,.github/**,**/*.ps1"
-      # CI4: the server tests in the same 8 rounds as build-test. Each round writes its own
-      # coverage.opencover.xml, and the scanner joins them all through the **/coverage.opencover.xml path.
-      - name: Build and test with coverage (server)
+      - name: Build
         if: env.SONAR_TOKEN != ''
-        timeout-minutes: 40
-        run: |
-          dotnet build RestaurantPOS.Tests
-          bash scripts/test-rounds.sh --collect "XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+        timeout-minutes: 15
+        run: dotnet build RestaurantPOS.Tests
+      - name: Coverage of the server tests
+        if: env.SONAR_TOKEN != ''
+        timeout-minutes: 5
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: TestResults/coverage
       - name: Screens tests with coverage
         if: env.SONAR_TOKEN != ''
         timeout-minutes: 10

@@ -3,9 +3,13 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [master, 'feature/**']
+    branches: [master]
 permissions:
   contents: read
+# CI5 (28 Dec 2026): a branch is tested through its pull request only; a newer start on master stops the older one.
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   e2e-shard:

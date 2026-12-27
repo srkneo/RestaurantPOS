@@ -102,7 +102,10 @@ namespace RestaurantPOS.Tests
 
         private static HttpClient Till(WebApplicationFactory<Program> f, Shop shop, string role = "cashier")
         {
-            var client = f.CreateClient();
+            // CI5 (28 Dec 2026): the factory keeps its clients in a plain list. Tills made at the same moment could leave an empty place in it,
+            // and closing the test server then failed.
+            HttpClient client;
+            lock (f) client = f.CreateClient();
             client.DefaultRequestHeaders.Add("X-Test-Role", role);
             client.DefaultRequestHeaders.Add("X-Test-Tenant", shop.Tenant.ToString());
             client.DefaultRequestHeaders.Add("X-Test-Outlet", shop.Outlet.ToString());
