@@ -104,6 +104,7 @@
     {"page": "/retail/scanner", "answers": ["scanner-test-page", "scanner-first-time"]}
   ],
   "settings": [
+    {"key": "connect.title", "reason": "The window itself says each step."},
     {"key": "tests.result", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.note", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.bring", "reason": "A page of the platform owner. Shops never see it."},
@@ -1126,6 +1127,7 @@
     {"text": "Goods of this bill went back to the supplier already, so it can't be cancelled. Put the stock right with a stock count.", "answer": "gb-wrong"}
   ],
   "messagesWithoutAnswer": [
+    {"key": "connect.none", "reason": "The message says what to do."},
     {"key": "tests.notSaved", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
     {"key": "tests.wrongFile", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
     {"text": "This test is not known.", "reason": "Seen only by the provider or after a fault: the message is complete, there is no other step."},
