@@ -49,7 +49,7 @@ What it is for: a TV or tablet facing guests showing which tokens are ready to c
 - Tap **Tap to turn on sound** once after opening the page on a TV or tablet (browsers block sound until tapped), and check your TV or speaker volume.
 - Staff can tap **Call again** on the kitchen screen or on Ready takeaway orders on the **Orders** page to repeat the call (up to once every 10 seconds per order).
 - They disappear when staff tap Food delivered / Handed over, or automatically after 15 minutes.
-- Put it full-screen on a spare screen near the counter.
+- Put it full-screen on a spare screen near the counter. **Back to POS** at the top goes back (a kitchen login sees **Back to kitchen**).
 
 > 📷 Screenshot: token screen
 >

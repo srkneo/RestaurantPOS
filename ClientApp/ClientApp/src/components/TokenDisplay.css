@@ -3,6 +3,8 @@
 .tokens-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .tokens-head h1 { margin: 0; flex-grow: 1; font-size: 36px; }
 .tokens-live { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; background: #1C2622; font-weight: 600; }
+.tokens-back { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid #3A4A43; border-radius: 10px; color: #C9D6D0; font-weight: 600; text-decoration: none; }
+.tokens-back:hover, .tokens-back:focus-visible { color: #FFFFFF; background: #26332E; }
 .tokens-dot { width: 12px; height: 12px; border-radius: 50%; background: #5FD9A6; }
 .tokens-live.off .tokens-dot { background: #FF9C8A; }
 .tokens-board { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex-grow: 1; }

@@ -2041,6 +2041,8 @@
   "tips.total": "कुल",
   "tips.hint": "टिप बिक्री या GST में नहीं गिनी जाती। नकद टिप टिल शिफ्ट में नकद आमद के रूप में गिनी जाती है।",
   "nav.tokens": "टोकन स्क्रीन",
+  "tokens.backToPos": "POS पर वापस",
+  "tokens.backToKitchen": "किचन पर वापस",
   "tokens.title": "ऑर्डर की स्थिति",
   "tokens.preparing": "बन रहा है",
   "tokens.ready": "ले जाने के लिए तैयार",

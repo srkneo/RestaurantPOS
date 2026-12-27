@@ -2881,6 +2881,8 @@
   "tips.total": "કુલ",
   "tips.hint": "ટિપ વેચાણ કે GST માં નથી. રોકડ ટિપ શિફ્ટમાં રોકડ આવક તરીકે ગણાય છે.",
   "nav.tokens": "ટોકન સ્ક્રીન",
+  "tokens.backToPos": "POS પર પાછા",
+  "tokens.backToKitchen": "કિચન પર પાછા",
   "tokens.title": "ઓર્ડરની સ્થિતિ",
   "tokens.preparing": "બની રહ્યું છે",
   "tokens.ready": "લઈ જવા તૈયાર",

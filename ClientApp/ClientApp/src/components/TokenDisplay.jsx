@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import * as signalR from '@microsoft/signalr';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
 import { parseServerDate } from '../ui/format';
 import { HelpButton } from '../help/HelpBox';
 import { useWakeLock } from '../ui/useWakeLock';
+import { useAuth } from '../AuthContext';
+import { KITCHEN_ROLES, POS_ROLES } from '../modules/roles';
 import './TokenDisplay.css';
 
 const COOKING = ['Received', 'Preparing'];
@@ -95,6 +98,7 @@ async function playChime(ctxRef) {
 
 // Customer-facing screen (a TV near the counter): tokens being prepared and tokens ready to collect, updated live.
 export default function TokenDisplay() {
+  const auth = useAuth();
   const t = useT();
   useWakeLock();
   const [orders, setOrders] = useState([]);
@@ -272,6 +276,9 @@ export default function TokenDisplay() {
     .filter((o) => o.status === 'Ready' && !(o.readyAt && now - parseServerDate(o.readyAt).getTime() > readyMs))
     .sort(byToken);
 
+  // TOKBACK1 (owner, 26 Dec 2026): the way back; in the Windows app there is no other one.
+  const back = [[POS_ROLES, '/pos', 'tokens.backToPos'], [KITCHEN_ROLES, '/kitchen', 'tokens.backToKitchen']].find(([roles]) => roles.some((r) => auth?.user?.roles.includes(r)));
+
   return (
     <div className="tokens">
       <header className="tokens-head">
@@ -285,6 +292,7 @@ export default function TokenDisplay() {
         </span>
         <LanguageSwitch />
         <HelpButton className="" />
+        {back && <Link to={back[1]} className="tokens-back">{t(back[2])}</Link>}
       </header>
       <div className="tokens-board">
         <section className="tokens-col" aria-labelledby="tokens-cooking">
