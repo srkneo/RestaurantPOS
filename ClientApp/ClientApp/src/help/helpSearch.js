@@ -208,8 +208,12 @@ function fits({ asked, count }, all, score, strange) {
   return count > 1 && strange <= count && asked >= LIMITS.someKnown && score >= LIMITS.someScore;
 }
 
+// Is this, word for word, a question that an answer knows? Then nobody has to think about it.
+export const isKnown = (index, text) => index.exact.has(wholeOf(text));
+
 // The best answers, best first. may(answer): is this answer for this person; bonus(answer): a little extra for the page they are on.
-export function search(index, text, { may = () => true, bonus = () => 0, limit = 5 } = {}) {
+// loose: also what fits badly, for the AI helper that chooses between them.
+export function search(index, text, { may = () => true, bonus = () => 0, limit = 5, loose = false } = {}) {
   const words = wordsOf(text);
   const same = index.exact.get(wholeOf(text)) ?? new Set();
   if (words.length === 0) return [...same].map((n) => index.answers[n]).filter(may).slice(0, limit);
@@ -219,7 +223,7 @@ export function search(index, text, { may = () => true, bonus = () => 0, limit =
     const all = found.answers.get(n) / found.total;
     const score = 0.65 * best.score + 0.35 * all * all;
     const answer = index.answers[n];
-    if (fits(best, all, score, found.strange) && may(answer)) list.push({ answer, score: score + bonus(answer) + (same.has(n) ? 0.2 : 0), n });
+    if ((loose || fits(best, all, score, found.strange)) && may(answer)) list.push({ answer, score: score + bonus(answer) + (same.has(n) ? 0.2 : 0), n });
   }
   list.sort((a, b) => b.score - a.score || a.n - b.n);
   return list.slice(0, limit).map((x) => x.answer);

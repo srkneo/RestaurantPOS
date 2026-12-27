@@ -7,7 +7,8 @@ import useLicenceRequired from '../licence/useLicenceRequired';
 import DialogHeader from '../ui/DialogHeader';
 import Icon from '../ui/Icon';
 import { loadAbout, telLink } from '../about/about';
-import { search } from './helpSearch';
+import { isKnown, search, wordsOf } from './helpSearch';
+import { aiTitles, askAi } from './helpAi';
 import { maySee, pageOf } from './helpRules';
 import { loadHelp, pageBonus, questionsFor, refreshHelp } from './helpData';
 import { supportLink, supportText } from './helpMessage';
@@ -59,6 +60,29 @@ function Questions({ list, active, onMark, onOpen, label }) {
   );
 }
 
+// HELP2: what the AI helper said. It chose an answer of ours (then the answer itself is open), asks back, or found none.
+function AiSays({ pick, may, help, onOpen, question, page, near }) {
+  const { lang, t } = useI18n();
+  if (pick.busy) return <p className="pos-hint mb-0" role="status">{t('helpAi.busy')}</p>;
+  if (pick.none) {
+    return (
+      <div role="status">
+        <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
+        <Support question={question} page={page} />
+        {near && <p className="help-label mt-3">{t('helpBox.others')}</p>}
+      </div>
+    );
+  }
+  return (
+    <fieldset className="help-ask">
+      <legend className="fs-6 fw-semibold">{inLanguage(pick.ask.q, lang)}</legend>
+      {pick.options.map((o) => ({ ...o, answer: help.byId.get(o.id) })).filter((o) => may(o.answer)).map((o, n) => (
+        <button key={o.id} type="button" className="btn btn-outline-secondary" ref={n === 0 ? (b) => b?.focus() : undefined} onClick={() => onOpen(o.answer)}>{inLanguage(o.label, lang)}</button>
+      ))}
+    </fieldset>
+  );
+}
+
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), [tabindex="0"]';
 
 export default function HelpPanel({ start, onClose }) {
@@ -77,6 +101,12 @@ export default function HelpPanel({ start, onClose }) {
   const [mark, setMark] = useState(0);
   const [answer, setAnswer] = useState(start);
   const [verdict, setVerdict] = useState(null);
+  // HELP2: null, or { busy }, { none }, { ask, options }; chosen: the answer on the screen was picked by the AI.
+  const [titles, setTitles] = useState(0);
+  const [pick, setPick] = useState(null);
+  const [chosen, setChosen] = useState(false);
+  const thinking = useRef(null);
+  const moved = useRef(false);
 
   const load = () => {
     setFailed(false);
@@ -90,8 +120,12 @@ export default function HelpPanel({ start, onClose }) {
       sendWaiting();
       refreshHelp().then((newer) => { if (alive && newer) setHelp(newer); }, () => {});
     }, () => { if (alive) setFailed(true); });
+    aiTitles().then((most) => { if (alive) setTitles(most); });
     input.current?.focus();
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+      thinking.current?.abort();
+    };
   }, []);
 
   const who = useMemo(() => ({ roles: auth?.user?.roles ?? [], keys, has, pc, path: pathname }), [auth, keys, has, pc, pathname]);
@@ -119,12 +153,35 @@ export default function HelpPanel({ start, onClose }) {
   useEffect(() => () => { if (unanswered.current) keepQuestion(unanswered.current); }, []);
   const active = Math.min(mark, list.length - 1);
 
-  const read = (a) => {
+  const quiet = () => {
+    thinking.current?.abort();
+    thinking.current = null;
+    setPick(null);
+  };
+  const read = (a, byAi = false) => {
     if (!a) return;
+    quiet();
+    setChosen(byAi);
     setAnswer(a);
     setVerdict(null);
     setTimeout(() => title.current?.focus(), 0);
   };
+  // One question to the AI at a time; typing on, or opening an answer, forgets it.
+  const think = async () => {
+    const mine = new AbortController();
+    quiet();
+    thinking.current = mine;
+    setPick({ busy: true });
+    const said = await askAi(help, text, { may, bonus: pageBonus(pathname), titles, signal: mine.signal });
+    if (thinking.current !== mine) return;
+    thinking.current = null;
+    // Without help from the AI the list stays, and Enter opens its first question.
+    moved.current = true;
+    if (said?.answer) read(said.answer, true);
+    else setPick(said);
+    if (said?.none) unanswered.current = { text, language: lang, page: pathname };
+  };
+  const canThink = titles > 0 && help && asked && !answer && wordsOf(text).length > 1 && !isKnown(help.index, text);
   const toList = () => {
     setAnswer(null);
     setTimeout(() => input.current?.focus(), 0);
@@ -155,13 +212,14 @@ export default function HelpPanel({ start, onClose }) {
   };
   const onBoxKey = (e) => {
     if (e.nativeEvent.isComposing) return;
-    if (e.key === 'ArrowDown') setMark(list.length ? (active + 1) % list.length : 0);
-    else if (e.key === 'ArrowUp') setMark(list.length ? (active - 1 + list.length) % list.length : 0);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      moved.current = true;
+      setMark(list.length ? (active + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length : 0);
+    } else if (e.key === 'Enter' && canThink && !moved.current) think();
     else if (e.key === 'Enter') {
       if (none !== null) unanswered.current = { text: none, language: lang, page: pathname };
       read(list[active]);
-    }
-    else return;
+    } else return;
     e.preventDefault();
   };
 
@@ -174,7 +232,7 @@ export default function HelpPanel({ start, onClose }) {
         <DialogHeader id="help-box-title" title={t('helpBox.title')} onClose={() => onClose()} />
         <input ref={input} id="help-question" className="form-control" role="combobox" aria-expanded={!answer && list.length > 0} aria-controls="help-list" aria-autocomplete="list" aria-label={t('helpBox.ask')}
           aria-activedescendant={!answer && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={200} value={text}
-          onChange={(e) => { setText(e.target.value); setMark(0); setAnswer(null); }} onKeyDown={onBoxKey} />
+          onChange={(e) => { setText(e.target.value); setMark(0); setAnswer(null); quiet(); moved.current = false; }} onKeyDown={onBoxKey} />
         {failed && (
           <div role="alert">
             <p className="mb-2">{t('helpBox.notLoaded')}</p>
@@ -182,13 +240,15 @@ export default function HelpPanel({ start, onClose }) {
           </div>
         )}
         {!help && !failed && <p className="pos-hint mb-0" role="status">{t('common.loading')}</p>}
-        {help && !answer && list.length > 0 && (
+        {canThink && !pick && <button type="button" className="btn btn-primary" onClick={think}>{t('helpAi.find')}</button>}
+        {pick && !answer && <AiSays pick={pick} may={may} help={help} onOpen={read} question={text} page={here} near={list.length > 0} />}
+        {help && !answer && list.length > 0 && !pick?.ask && (
           <>
-            <p className="help-label">{t(asked ? 'helpBox.found' : 'helpBox.often')}</p>
+            {!pick?.none && <p className="help-label">{t(asked ? 'helpBox.found' : 'helpBox.often')}</p>}
             <Questions list={list} active={active} onMark={setMark} onOpen={read} label={t(asked ? 'helpBox.found' : 'helpBox.often')} />
           </>
         )}
-        {help && !answer && asked && list.length === 0 && (
+        {help && !answer && asked && list.length === 0 && !pick && (
           <div role="status">
             <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
             <p className="pos-hint">{t('helpBox.noneHint')}</p>
@@ -200,6 +260,7 @@ export default function HelpPanel({ start, onClose }) {
             <button type="button" className="btn btn-link help-return" onClick={toList}><Icon name="chevron-left" />{t('helpBox.back')}</button>
             <h3 id="help-answer-title" ref={title} tabIndex={-1}>{inLanguage(answer.q, lang)}</h3>
             <Steps answer={answer} />
+            {chosen && <p className="pos-hint mb-0">{t('helpAi.chosen')}</p>}
             {page && (
               <button type="button" className="btn btn-primary" onClick={openPage}>
                 {t('helpBox.openPage', { page: pageWay(page, t).at(-1) })}

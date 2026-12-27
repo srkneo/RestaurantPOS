@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import HelpAiPcCard from '../help/HelpAiPcCard';
 import BackupCard from '../licence/BackupCard';
 import OwnQuestionsCard from '../help/OwnQuestionsCard';
 import StateMessage from '../ui/StateMessage';
@@ -197,6 +198,7 @@ export default function LicencePage() {
           )}
           <ConfirmDialog open={confirmUpdate} title={t('licence.update.confirmTitle')} message={t('licence.update.confirmText')}
             confirmLabel={t('licence.update.confirm')} onConfirm={updateNow} onCancel={() => setConfirmUpdate(false)} />
+          <HelpAiPcCard />
           <OwnQuestionsCard />
           <BackupCard />
           </div>

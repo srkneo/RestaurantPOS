@@ -2,7 +2,7 @@
 // keeps. Right: every way people write it. A word may stand in one line only (tested).
 const LINES = `
 not: nathi nahi nahin nai nhi nay cant cannot dont doesnt didnt wont isnt no without vagar bina નથી નહીં નહિ વગર ન नहीं नही बिना न
-print: chhapatu chhaptu chapatu chaptu chhapvu chhapavvu chhapay chhapayu chapta chhapta chhapna chapna chhape chhapo chhapu prnt prints છાપવું છપાતું છાપું છપાય છાપે છપાયું છાપવા છાપ પ્રિન્ટ प्रिंट छापूँ छापना छपता छपा छापें छापने छप छपे छपते છપાતા
+print: chhapatu chhaptu chapatu chaptu chhapvu chhapavvu chhapay chhapayu chapta chhapta chhapna chapna chhape chhapo chhapu prnt prints છાપવું છપાતું છાપું છપાય છાપે છપાયું છાપવા છાપ પ્રિન્ટ प्रिंट छापूँ छापना छपता छपा छापें छापने छप छपे छपते છપાતા chitthi chithi chitti chithhi parchi parchy ચિઠ્ઠી पर्ची
 bill: bil bills biil બિલ બીલ बिल
 printer: પ્રિન્ટર प्रिंटर printar
 order: ઓર્ડર આર્ડર ऑर्डर आर्डर odar ordar
@@ -14,8 +14,8 @@ password: pswd pwd pasword passwrd પાસવર્ડ पासवर्ड
 rupee: rs ₹ rupees rupaya rupiya રૂપિયા रुपये रुपए
 signin: login લોગિન लॉगिन
 signout: logout
-price: rate rates bhav kimat kimmat daam dam ભાવ કિંમત दाम कीमत भाव रेट
-item: items item's આઇટમ आइटम vastu vastuo વસ્તુ vastuo chij chiz cheez cheej चीज चीज़ चीजें dish dishes dishe વાનગી વાનગીઓ डिश डिशें vangi product products પ્રોડક્ટ प्रोडक्ट saman samaan સામાન सामान
+price: rate rates bhav kimat kimmat daam dam ભાવ કિંમત दाम कीमत भाव रेट mehnga mehngi sasta sasti cheaper costlier
+item: items item's આઇટમ आइटम vastu vastuo વસ્તુ vastuo chij chiz cheez cheej चीज चीज़ चीजें dish dishes dishe વાનગી વાનગીઓ डिश डिशें vangi product products પ્રોડક્ટ प्रोडक्ट saman samaan સામાન सामान poha samosa pizza burger dosa idli khaman dhokla fafda jalebi puri bhaji coffee maggi soap shampoo biscuit biscuits almond almonds
 goods: mal maal માલ माल
 pc: computer કમ્પ્યુટર कंप्यूटर कम्प्यूटर laptop
 phone: fone mobile mobail મોબાઇલ ફોન मोबाइल फ़ोन फोन
@@ -31,14 +31,14 @@ finish: finished khatam khatm khtm puru puro pur khalas khallas over ખલા�
 today: aaj aaje aajnu aajno aajni aajna aajka todays આજે આજનું આજનો આજની आज
 yesterday: kaale gaikale gaikal gaikalnu ગઈકાલે ગઈકાલના ગઈકાલનું
 tomorrow: kal kale aavtikale આવતીકાલે કાલે कल
-sale: sales vakro vakaro vechan bikri vikri becha વકરો વેચાણ बिक्री
+sale: sales vakro vakaro vechan bikri vikri becha વકરો વેચાણ बिक्री earn earned earning earnings kamai kamani dhandho dhandha ધંધો કમાઈ કમાણી कमाई
 sell: vechvu vechu vecho bechna bechu beche વેચું વેચવું વેચાય बेचूँ बेचना बिकने
 money: paisa paise paiso paesa rupya પૈસા પૈસો पैसे पैसा
 cash: rokda rokad rokdi nakad nagad રોકડ રોકડા રોકડી नकद कैश કેશ
-customer: customers grahak graahak grahako gharak guest guests mehman maheman party ગ્રાહક ગ્રાહકો મહેમાન ग्राहक ग्राहकों मेहमान कस्टमर કસ્ટમર khatedar
-staff: karigar karmachari worker workers employee employees manas manaso સ્ટાફ કર્મચારી માણસ માણસો स्टाफ कर्मचारी आदमी
+customer: customers grahak graahak grahako gharak guest guests mehman maheman party ગ્રાહક ગ્રાહકો મહેમાન ग्राहक ग्राहकों मेहमान कस्टमर કસ્ટમર khatedar buyer buyers shopper
+staff: karigar karmachari worker workers employee employees manas manaso સ્ટાફ કર્મચારી માણસ માણસો स्टाफ कर्मचारी आदमी boy girl ladka ladki chhokro chhokri chhokra છોકરો છોકરી लड़का लड़की
 waiter: વેઇટર वेटर vetar veiter
-kitchen: rasodu rasoda rasoda rasoi kichan રસોડું રસોડા રસોડાની રસોડાનું રસોડામાં કિચન किचन रसोई
+kitchen: rasodu rasoda rasoda rasoi kichan રસોડું રસોડા રસોડાની રસોડાનું રસોડામાં કિચન किचन रसोई chef cooks rasoiyo rasoiya રસોઈયા રસોઇયા રસોઈયાને रसोइया रसोइये
 table: tables tebal tebel ટેબલ टेबल
 menu: મેનુ મેનૂ मेनू मेन्यू
 discount: discounts vatav valtar chhoot chhut chhutchhat ડિસ્કાઉન્ટ વળતર छूट डिस्काउंट
@@ -84,7 +84,7 @@ write: writing lakhvu lakhva lakho lakhu likhna likho likhu likhvu likhvanu lakh
 find: search shodhvu shodhu dhundhna dhoondhna dhundu khojna શોધું શોધવું ढूँढूँ ढूंढना खोजना milta malto maltu maltu malti mile male મળતું મળે मिले मिलता
 lost: lose khovai khovayu khovayo gum kho ખોવાઈ ખોવાયું खो
 left: chhodi chhodine chhod chhodi chhodyu leave છોડી છોડ્યું छोड़ छोड़ा छोडकर छोडी
-damaged: damage broken kharab bagdi bagdelu bagdyu tuteli tutelu bagad ખરાબ બગડી બગાડ ખરાબ खराब बर्बादी टूटा waste wastage spoiled spoilt
+damaged: damage broken kharab bagdi bagdelu bagdyu tuteli tutelu bagad ખરાબ બગડી બગાડ ખરાબ खराब बर्बादी टूटा waste wastage spoiled spoilt rotten rot fell tuti tutyu tuta તૂટી તૂટ્યું તૂટેલું टूट ख़राब
 expiry: expired expire expires expiring એક્સપાયરી એક્સપાયર एक्सपायरी एक्सपायर
 free: mafat muft મફત मुफ्त मुफ़्त complimentary
 owe: due owes baki baaki bakaya બાકી बाकी बकाया
@@ -96,7 +96,7 @@ shop: dukan dukaan store દુકાન દુકાનનું दुका�
 grocery: kirana kariyana kariyanu કરિયાણા કરિયાણાની કરિયાણાનું किराना ગ્રોસરી ग्रोसरी
 restaurant: hotel hotal રેસ્ટોરન્ટ હોટેલ रेस्टोरेंट होटल
 quantity: qty matra જથ્થો मात्रा
-weight: vajan vajan weigh વજન वजन
+weight: vajan vajan weigh વજન वजन kilo kilos gram grams litre litres liter કિલો ગ્રામ લિટર किलो ग्राम लीटर
 scale: kanto kaanta kata tarazu trajvu ત્રાજવું કાંટો तराजू काँटा
 paper: kagal kagaj kagad roll કાગળ कागज
 name: naam nam નામ नाम
@@ -132,6 +132,17 @@ less: ochhu ochho ochha ochhi kam short ઓછા ઓછો ઓછું कम
 one: ek એક एक
 two: be do બે दो
 all: badha badhu badhi sab sabhi saara બધા બધી બધું सब सभी
+equal: equally sarkha sarkhu sarkho sarkhi barabar સરખા સરખું સરખો बराबर
+friend: friends dost dosto mitra mitro મિત્ર મિત્રો दोस्त दोस्तों
+old: older juna junu juno juni purana purani purane જૂના જૂનું જૂનો જૂની पुराना पुराने पुरानी
+part: parts partly thoda thodu thodi thode થોડા થોડું થોડી थोड़ा थोड़े कुछ
+date: dates tarikh tareekh tarik તારીખ तारीख
+hold: aside wait waits waiting waited ruk ruka ruko ruki intezar rah રાહ रुका रुक रुको इंतज़ार इंतजार
+morning: savar savare subah સવાર સવારે सुबह
+tv: television ટીવી टीवी
+loose: chhutu chhuto chhuti chhuta khullu khullo khuli khula છૂટું છૂટો છૂટી છૂટા खुला खुली
+excel: sheet spreadsheet xls xlsx એક્સેલ एक्सेल
+forgot: forget forgotten bhuli bhuly bhulya bhulo bhula remember yaad yad ભૂલી યાદ भूल याद
 `;
 
 export const SAME_WORDS = LINES.trim().split('\n').flatMap((line) => {
