@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using POSSystem.Data;
+using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
@@ -66,6 +67,10 @@ namespace POSSystem.Platform
             return s.Length > 3900 ? s[..3900] + "…" : s;
         }
 
+        // SELF1: shop PCs stop on their last day, without days of grace.
+        public static IEnumerable<ReminderTenant> ShopPcs(IEnumerable<ShopLicence> licences) =>
+            licences.Select(l => new ReminderTenant(l.Customer + " (shop PC)", l.Plan, DateOnly.FromDateTime(l.PaidUntil.AddMinutes(330)), l.Phone, 0));
+
         private static string Left(int days) => days == 0 ? "today" : days == 1 ? "1 day" : $"{days} days";
 
         private static string Day(DateOnly d) => d.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
@@ -117,11 +122,13 @@ namespace POSSystem.Platform
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 // SUB1b: claims nobody rejected within 7 days count as confirmed.
                 await SubscriptionPayments.AutoConfirmAsync(db, DateTime.UtcNow);
+                await LicenceSelfService.AutoConfirm(db, DateTime.UtcNow, stop);
                 var grace = await Subscription.DefaultGraceAsync(db);
                 var list = (await db.Tenants.IgnoreQueryFilters().AsNoTracking()
                     .Where(t => t.IsActive && t.PaidUntil != null)
                     .ToListAsync(stop))
                     .Select(t => new ReminderTenant(t.Name, t.Plan, t.PaidUntil, t.OwnerPhone, Subscription.GraceOf(t, grace), t.AutoSuspend))
+                    .Concat(SubscriptionReminders.ShopPcs(await db.ShopLicences.AsNoTracking().Where(l => !l.Revoked).ToListAsync(stop)))
                     .ToList();
                 var text = SubscriptionReminders.Compose(list, Subscription.Today());
                 if (text != null) await _sender.SendAsync(text, stop);

@@ -14,7 +14,7 @@ using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
-    public record ShopSetupRequest(string? RestaurantName, string? OutletType, string? OwnerName, string? OwnerEmail, string? OwnerPassword);
+    public record ShopSetupRequest(string? RestaurantName, string? OutletType, string? OwnerName, string? OwnerEmail, string? OwnerPassword, string? OwnerPhone = null);
 
     public record ShopSetupDto(bool Needed, IReadOnlyList<string> Types);
 
@@ -47,7 +47,7 @@ namespace POSSystem.Platform
                 .WithName("GetShopSetup").WithSummary("A new Windows shop PC: the business types to choose from (404 when it is set up)");
 
             app.MapPost("/api/setup", async (ShopSetupRequest req, HttpContext http, IConfiguration config, AppDbContext db,
-                UserManager<AppUser> users, SignInManager<AppUser> signIn, CancellationToken ct) =>
+                UserManager<AppUser> users, SignInManager<AppUser> signIn, LicenceDesk desk, CancellationToken ct) =>
             {
                 await One.WaitAsync(ct);
                 try
@@ -57,11 +57,14 @@ namespace POSSystem.Platform
                     var errors = await PlatformEndpoints.ValidateAsync(new CreateTenantRequest(
                         req.RestaurantName, "Main", req.OwnerName, req.OwnerEmail, req.OwnerPassword, type), users);
                     if (type is null || !TypesOf(config["Shop:Edition"]).Contains(type)) errors["outlettype"] = new[] { "Choose a known outlet type." };
+                    // SELF1: with the mobile number the 30-day free trial starts by itself.
+                    var phone = req.OwnerPhone?.Trim();
+                    if (!string.IsNullOrEmpty(phone) && !SubscriptionEndpoints.IsMobile(phone)) errors["ownerphone"] = new[] { "Enter a 10-digit mobile number." };
                     if (errors.Count > 0) return Results.ValidationProblem(errors);
                     var (owner, problems) = await CreateAsync(req, type!, db, users, ct);
                     if (owner is null) return Results.ValidationProblem(problems!);
                     await signIn.SignInAsync(owner, isPersistent: false);
-                    return Results.Ok();
+                    return Results.Ok(new { trial = await desk.TryStartTrial(phone, owner.DisplayName, owner.Email, ct) });
                 }
                 finally
                 {
@@ -86,6 +89,7 @@ namespace POSSystem.Platform
 
             var tenant = await db.Tenants.FirstAsync(t => t.Id == 1, ct);
             tenant.Name = req.RestaurantName!.Trim();
+            if (!string.IsNullOrWhiteSpace(req.OwnerPhone)) tenant.OwnerPhone = req.OwnerPhone.Trim();
             var outlet = await db.Outlets.IgnoreQueryFilters().FirstAsync(o => o.TenantId == 1, ct);
             outlet.Settings = OutletTypes.ApplyPreset(type, outlet.GetSettings()).ToJson();
             // Saves the changes above too.

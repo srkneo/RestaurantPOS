@@ -179,6 +179,8 @@ namespace POSSystem.Platform
         public const string ChooseTypeMessage = "Choose your type of business.";
         public const string OpenOrdersMessage = "Close or cancel your open orders first, then change the type of business.";
 
+        public static bool IsMobile(string? phone) => Mobile.IsMatch((phone ?? string.Empty).Trim());
+
         public static string MobileDigits(string? phone)
         {
             var digits = new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());

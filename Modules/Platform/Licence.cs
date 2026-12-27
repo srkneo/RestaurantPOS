@@ -25,6 +25,8 @@ namespace POSSystem.Platform
         // A little room so a clock that drifts by a few minutes never locks a shop.
         public static readonly TimeSpan ClockSlack = TimeSpan.FromMinutes(10);
         public static readonly TimeSpan LeaseWarning = TimeSpan.FromDays(2);
+        // SELF1: a Windows shop PC has a lease of 45 days; after a month without internet the warning starts.
+        public static readonly TimeSpan MonthLeaseWarning = TimeSpan.FromDays(15);
         public static readonly TimeSpan PaidWarning = TimeSpan.FromDays(14);
 
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -66,7 +68,7 @@ namespace POSSystem.Platform
         public static LicenceStatus Evaluate(LicenceFile? file, ECDsa publicKey, DateTime nowUtc, DateTime? lastSeenUtc)
         {
             if (file is null)
-                return new LicenceStatus(LicenceState.Missing, true, null, null, null, null, "This PC has no licence yet. Enter the licence key.");
+                return new LicenceStatus(LicenceState.Missing, true, null, null, null, null, "This PC has no licence yet. Open Admin → Licence and start the free trial.");
 
             var payload = Verify(file, publicKey);
             if (payload is null)
@@ -82,13 +84,16 @@ namespace POSSystem.Platform
                 return Make(LicenceState.ClockBack, true, "The PC clock is wrong. Set the correct date and time, then connect to the internet.");
 
             if (nowUtc > paid)
-                return Make(LicenceState.PaidUntilExpired, true, $"The licence ended on {Day(paid)}. Contact support to renew.");
+                return Make(LicenceState.PaidUntilExpired, true, $"The licence ended on {Day(paid)}. Open Admin → Licence to renew it.");
 
             if (nowUtc > lease)
                 return Make(LicenceState.LeaseExpired, true, "This PC has been offline for too long. Connect it to the internet to refresh the licence.");
 
             if (paid - nowUtc <= PaidWarning)
-                return Make(LicenceState.ExpiringSoon, false, $"The licence ends on {Day(paid)}. Contact support to renew.");
+                return Make(LicenceState.ExpiringSoon, false, $"The licence ends on {Day(paid)}. Open Admin → Licence to renew it.");
+
+            if (lease - issued > MonthLeaseWarning && lease - nowUtc <= MonthLeaseWarning)
+                return Make(LicenceState.ExpiringSoon, false, $"Connect this PC to the internet before {Day(lease)}: the licence is checked once a month.");
 
             if (lease - nowUtc <= LeaseWarning)
                 return Make(LicenceState.ExpiringSoon, false, "Connect this PC to the internet soon to refresh the licence.");

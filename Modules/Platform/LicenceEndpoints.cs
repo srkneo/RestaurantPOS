@@ -92,6 +92,7 @@ namespace POSSystem.Platform
                 .AllowAnonymous().RequireRateLimiting(RateLimits.Login).WithTags("Auth")
                 .WithName("ResetOwnerPassword").WithSummary("Shop PC: the owner sets a new password with a one-time code from support");
 
+            app.MapLicenceDeskEndpoints();
             return app;
         }
 

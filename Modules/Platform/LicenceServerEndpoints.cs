@@ -61,10 +61,11 @@ namespace POSSystem.Platform
                 Run(async () => Results.Ok(await issuer.CreateOwnerReset(id, ct))))
                 .WithName("CreateOwnerResetCode").WithSummary("A one-time code (24 hours) for a shop owner who forgot the password");
 
+            app.MapLicenceSelfServiceEndpoints();
             return app;
         }
 
-        private static async Task<IResult> Run(Func<Task<IResult>> action)
+        internal static async Task<IResult> Run(Func<Task<IResult>> action)
         {
             try { return await action(); }
             catch (ArgumentException e) { return Results.BadRequest(new { message = e.Message }); }
