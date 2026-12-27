@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { act, render, screen, cleanup, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
@@ -34,17 +34,70 @@ const renderPage = () => render(<I18nProvider><ToastProvider><LicencePage /></To
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('Licence page, backups', () => {
-  it('shows the last copy and backs up now', async () => {
-    const calls = mockApi(backups());
+  // BKBAR1: the server answers with what `now` holds.
+  const mockSteps = (first) => {
+    const server = { now: first };
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (url === '/api/licence/backups/run') server.now = { ...server.now, requested: server.takes ?? true };
+      const body = url.startsWith('/api/licence/backups') ? server.now : url === '/api/licence/updates' ? { available: false } : active;
+      return { ok: true, status: 200, json: async () => body };
+    }));
+    return server;
+  };
+  const wait = (ms) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  const press = async () => { fireEvent.click(screen.getByRole('button', { name: 'Back up now' })); await wait(10); };
+
+  it.each([
+    ['copied', '', 'The backup is ready and copied.'],
+    ['no-disk', 'No backup disk found.', 'The backup is ready on this PC. There is no copy on a USB disk yet.'],
+    ['failed', 'The backup failed. Contact support.', 'The backup failed. Contact support.'],
+  ])('shows a moving bar until the backup is done: %s', async (result, message, said) => {
+    vi.useFakeTimers();
+    const server = mockSteps(backups());
     renderPage();
-    expect(await screen.findByText('Copied pos-20261120-030000.dump to the USB disk.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
-    expect(await screen.findAllByText('Backup asked for. It runs within 2 minutes; keep the USB disk plugged in.')).not.toHaveLength(0);
-    expect(calls.filter((c) => c.method === 'POST').map((c) => c.url)).toEqual(['/api/licence/backups/run']);
+    await wait(10);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    await press();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back up now' })).toBeDisabled();
+    await wait(4100);
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    const again = vi.fn();
+    window.addEventListener('backups-changed', again);
+    server.now = backups({ checkedAt: '2026-11-20T05:00:00Z', backupAt: '2026-11-20T05:00:00Z', result, message });
+    await wait(2100);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getAllByText(said)).not.toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Back up now' })).toBeEnabled();
+    expect(again).toHaveBeenCalledTimes(1);
+    window.removeEventListener('backups-changed', again);
+    const calls = fetch.mock.calls.length;
+    await wait(10000);
+    expect(fetch.mock.calls).toHaveLength(calls);
+  });
+
+  it('waits for the new time when the server does not say that it is running, but not for ever', async () => {
+    vi.useFakeTimers();
+    const server = mockSteps(backups());
+    server.takes = false;
+    renderPage();
+    await wait(10);
+    await press();
+    await wait(60000);
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    await wait(5 * 60000);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText('The backup is ready and copied.')).toBeNull();
+  });
+
+  it('shows the bar of a backup that runs already', async () => {
+    mockApi(backups({ requested: true }));
+    renderPage();
+    expect(await screen.findByRole('progressbar')).toBeInTheDocument();
   });
 
   it('warns when no copy was made for days', async () => {
