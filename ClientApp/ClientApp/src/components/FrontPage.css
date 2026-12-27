@@ -284,6 +284,23 @@
   gap: 10px;
 }
 
+.front-downloads {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+
+.front-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.front-files .front-btn {
+  flex: 1 1 auto;
+  white-space: normal;
+  text-align: center;
+}
+
 .front-steps-inner {
   padding-top: 56px;
   padding-bottom: 56px;

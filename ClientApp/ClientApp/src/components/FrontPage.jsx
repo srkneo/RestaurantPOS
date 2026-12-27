@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '@fontsource/inter/500.css';
 import '@fontsource/space-grotesk/500.css';
+import { loadAndroidApp, loadWindowsApp } from '../about/about';
+import FrontDownloads from './FrontDownloads';
 import './FrontPage.css';
 
 const WHATSAPP_HREF = 'https://wa.me/917984106327?text=Hi%2C%20I%20want%20a%20free%20demo%20of%20AllInOne%20POS';
@@ -70,6 +72,15 @@ export default function FrontPage() {
   const [hovering, setHovering] = useState(false);
   const [hidden, setHidden] = useState(() => (typeof document !== 'undefined' && document.visibilityState === 'hidden'));
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
+  const [apps, setApps] = useState({});
+
+  // INSTMAIN1: what can be downloaded from this server.
+  useEffect(() => {
+    let alive = true;
+    loadWindowsApp().then((windows) => { if (alive && windows) setApps((a) => ({ ...a, windows })); });
+    loadAndroidApp().then((android) => { if (alive && android) setApps((a) => ({ ...a, android })); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -123,6 +134,7 @@ export default function FrontPage() {
             <a href="#types" className="front-nav-link">Businesses</a>
             <a href="#grocery" className="front-nav-link">Grocery</a>
             <Link to="/pricing" className="front-nav-link">Pricing</Link>
+            {(apps.windows || apps.android) && <a href="#downloads" className="front-nav-link">Download</a>}
             <Link className="front-btn front-btn-login" to="/login">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -228,6 +240,8 @@ export default function FrontPage() {
           </div>
         </div>
       </section>
+
+      <FrontDownloads windows={apps.windows} android={apps.android} />
 
       <section id="types" className="front-container front-types">
         <h2 style={{ margin: 0, font: "700 32px 'Space Grotesk', sans-serif" }}>Made for your kind of business</h2>
