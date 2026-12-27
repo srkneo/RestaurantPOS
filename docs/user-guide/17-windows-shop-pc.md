@@ -44,7 +44,9 @@ cloud, and you see them from home.
   Without a copy a yellow bar reminds you; **Later** puts it away for a week.
 - Every night at 03:00, or when the PC is switched on again, the POS makes a backup and copies it to that disk. The disk keeps
   the last 14.
-- **Admin → Licence** shows the last copy and has **Back up now**: a moving bar shows that it is running, then it says how it went. A yellow bar appears when there was no copy for 2 days.
+- **Admin → Licence → Make a backup**: choose **Every day**, **Every 2 days**, **Every week** or **Every month**. Every day is the safest:
+  when the PC breaks, the bills since the last backup are lost.
+- **Admin → Licence** shows the last copy and has **Back up now**: a moving bar shows that it is running, then it says how it went. A yellow bar appears when the copy is a day late.
 - A backup only on the same PC does not help when the PC breaks. Take a second disk home once a week.
 
 ### A new PC

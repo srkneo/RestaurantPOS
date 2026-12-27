@@ -340,6 +340,43 @@ namespace RestaurantPOS.Tests
             Assert.True((await Read(await As(f, "admin").GetAsync("/api/licence/backups"))).GetProperty("warning").GetBoolean());
         }
 
+        // BKEVERY1: the admin of a Windows shop PC chooses how often; the warning waits a day longer than the choice.
+        [Fact]
+        public async Task BackupEvery_IsChosenByTheAdmin_AndTheWarningFollows()
+        {
+            var f = Build(new FakeCloud()).WithWebHostBuilder(b => b.ConfigureAppConfiguration((_, c) =>
+                c.AddInMemoryCollection(new Dictionary<string, string?> { ["Shop:Backups"] = Path.Combine(_updates, "backups") })));
+            var threeDays = DateTime.UtcNow.AddDays(-3).AddHours(-1).ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+            File.WriteAllText(Path.Combine(_updates, "backup-status.json"),
+                $"{{\"checkedAt\":\"{threeDays}\",\"backupAt\":\"{threeDays}\",\"lastCopiedAt\":\"{threeDays}\",\"target\":\"USB disk\",\"result\":\"copied\",\"message\":\"x\"}}\n");
+
+            var first = await Read(await As(f, "admin").GetAsync("/api/licence/backups"));
+            Assert.Equal((1, true), (first.GetProperty("everyDays").GetInt32(), first.GetProperty("warning").GetBoolean()));
+
+            foreach (var (days, warning) in new[] { (2, true), (7, false), (30, false), (1, true) })
+            {
+                var put = await As(f, "admin").PutAsync("/api/licence/backups/every", Json(new { days }));
+                Assert.Equal(HttpStatusCode.OK, put.StatusCode);
+                var now = await Read(await As(f, "admin").GetAsync("/api/licence/backups"));
+                Assert.Equal((days, warning), (now.GetProperty("everyDays").GetInt32(), now.GetProperty("warning").GetBoolean()));
+            }
+
+            // Not by staff, and nothing but the four choices.
+            Assert.Equal(HttpStatusCode.Forbidden, (await As(f, "cashier").PutAsync("/api/licence/backups/every", Json(new { days = 7 }))).StatusCode);
+            foreach (var days in new[] { 0, -1, 3, 365 })
+                Assert.Equal(HttpStatusCode.BadRequest, (await As(f, "admin").PutAsync("/api/licence/backups/every", Json(new { days }))).StatusCode);
+            Assert.Equal("1", File.ReadAllText(Path.Combine(_updates, "backup-every")));
+        }
+
+        [Fact]
+        public async Task BackupEvery_IsNotThereOnADockerShopPc()
+        {
+            var f = Build(new FakeCloud());
+            Assert.Equal(System.Text.Json.JsonValueKind.Null, (await Read(await As(f, "admin").GetAsync("/api/licence/backups"))).GetProperty("everyDays").ValueKind);
+            Assert.Equal(HttpStatusCode.BadRequest, (await As(f, "admin").PutAsync("/api/licence/backups/every", Json(new { days = 7 }))).StatusCode);
+            Assert.False(File.Exists(Path.Combine(_updates, "backup-every")));
+        }
+
         [Fact]
         public async Task BackUpNow_LeavesARequest_ForTheOwnerOnly()
         {

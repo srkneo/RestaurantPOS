@@ -67,6 +67,39 @@ namespace RestaurantPOS.Tests
             Assert.Equal(2, Backups(In("backups")).Length);
         }
 
+        // BKEVERY1: every day, 2 days, week or month; anything else in the file means every day.
+        [Theory]
+        [InlineData("1", 1)]
+        [InlineData("2", 2)]
+        [InlineData("7", 7)]
+        [InlineData("30", 30)]
+        [InlineData("0", 1)]
+        [InlineData("365", 1)]
+        [InlineData("never", 1)]
+        public async Task BKEVERY1_Backs_Up_As_Often_As_Chosen(string chosen, int days)
+        {
+            _clock.Now = new DateTimeOffset(2026, 12, 22, 21, 31, 0, TimeSpan.Zero); // 03:01 in India
+            File.WriteAllText(Path.Combine(In("update"), "backup-every"), chosen);
+            Assert.True(await _worker.CheckAsync(CancellationToken.None));
+            var first = _clock.Now;
+            for (var night = 1; night < days; night++)
+            {
+                _clock.Now = first.AddDays(night);
+                Assert.False(await _worker.CheckAsync(CancellationToken.None));
+            }
+            _clock.Now = first.AddDays(days).AddMinutes(-3);
+            Assert.False(await _worker.CheckAsync(CancellationToken.None));
+            _clock.Now = first.AddDays(days);
+            Assert.True(await _worker.CheckAsync(CancellationToken.None));
+
+            // Switched off for a long time: made as soon as it is on; and Back up now does not wait for the day.
+            _clock.Now = first.AddDays(days * 3).AddHours(6);
+            Assert.True(await _worker.CheckAsync(CancellationToken.None));
+            File.WriteAllText(Path.Combine(In("update"), "backup-request"), "now");
+            _clock.Now = _clock.Now.AddMinutes(1);
+            Assert.True(await _worker.CheckAsync(CancellationToken.None));
+        }
+
         [Fact]
         public async Task WIN2b_Back_Up_Now_Works_Any_Time()
         {

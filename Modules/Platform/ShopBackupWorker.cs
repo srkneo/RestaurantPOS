@@ -15,8 +15,8 @@ using Npgsql;
 namespace POSSystem.Platform
 {
     // WIN2b: backups on a Windows shop PC (Shop:Backups), made by the server itself; on a Docker shop PC deploy/backup.sh and
-    // copy-backup.sh do this. Every night at 03:00, or as soon as the PC is on again, and a few seconds after "Back up
-    // now". 7 days stay on the PC; each backup is copied to the USB disk named POSBACKUP (or Shop:BackupCopy, a folder), which
+    // copy-backup.sh do this. Every night at 03:00 (or every 2 days, week or month: ShopBackups.EveryDays), or as soon as the PC is
+    // on again, and a few seconds after "Back up now". The last 7 stay on the PC; each backup is copied to the USB disk named POSBACKUP (or Shop:BackupCopy, a folder), which
     // keeps 14. The Licence page and the yellow bar read the same backup-status.json as before.
     public sealed class ShopBackupWorker : BackgroundService
     {
@@ -63,12 +63,12 @@ namespace POSSystem.Platform
             }
         }
 
-        // One check: a backup when it was asked for or when the last night has none yet.
+        // One check: a backup when it was asked for or when the chosen number of nights has none yet.
         public async Task<bool> CheckAsync(CancellationToken ct)
         {
             if (!File.Exists(Request))
             {
-                if (Newest(Folder!) is { } last && File.GetLastWriteTimeUtc(last) >= LastNightUtc()) return false;
+                if (Newest(Folder!) is { } last && File.GetLastWriteTimeUtc(last) >= LastNightUtc().AddDays(1 - ShopBackups.EveryDays(_config))) return false;
                 if (_time.GetUtcNow() - _failed < TryAgain) return false;
             }
             // BKBAR1: the request stays until the work is done, so that the page can show that it is running.
