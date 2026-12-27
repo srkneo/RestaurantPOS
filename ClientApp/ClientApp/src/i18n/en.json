@@ -2881,6 +2881,8 @@
   "tips.total": "Total",
   "tips.hint": "Tips are not part of sales or GST. Cash tips are counted in the till shift as cash in.",
   "nav.tokens": "Token screen",
+  "tokens.backToPos": "Back to POS",
+  "tokens.backToKitchen": "Back to kitchen",
   "tokens.title": "Order status",
   "tokens.preparing": "Preparing",
   "tokens.ready": "Ready to collect",
