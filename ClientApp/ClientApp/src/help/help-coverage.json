@@ -1130,6 +1130,8 @@
   ],
   "messagesWithoutAnswer": [
     {"text": "It took longer than 4 seconds.", "reason": "The message says itself what to do."},
+    {"text": "This PC has no AI helper. The Help box works without it.", "reason": "The message says itself what to do."},
+    {"text": "The file is bigger than it should be.", "reason": "Checks of the program itself: a person has nothing to do there."},
     {"text": "{f.Name}: only Apache-2.0 or MIT.", "reason": "Checks of the program itself: a person has nothing to do there."},
     {"text": "{f.Name}: no https address.", "reason": "Checks of the program itself: a person has nothing to do there."},
     {"text": "{f.Name}: size or SHA-256 is missing.", "reason": "Checks of the program itself: a person has nothing to do there."},
