@@ -104,7 +104,8 @@ namespace RestaurantPOS.Tests
         {
             var s = Script();
             Assert.Contains("--no-build --list-tests", s);
-            Assert.Contains("The rounds ran $total tests, but the test list has $listed", s);
+            Assert.Contains("The rounds hold $planned tests, but the test list has $listed", s);
+            Assert.Contains("The rounds ran $total tests, but the test list has $chosen for them", s);
             Assert.Contains("ran $got tests, expected $want", s);
             Assert.Contains("exit $fail", s);
         }
@@ -119,25 +120,66 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
-        public void CI4_Build_Test_Builds_Once_Then_Runs_The_Rounds()
+        public void CI5_The_Machines_Build_Once_Then_Run_Their_Rounds()
         {
-            var job = Job(RepoFile(".github", "workflows", "ci.yml"), "build-test");
+            var job = Job(RepoFile(".github", "workflows", "ci.yml"), "server-tests");
             var pull = job.IndexOf("docker pull postgres:17-alpine", StringComparison.Ordinal);
             var build = job.IndexOf("run: dotnet build RestaurantPOS.Tests", StringComparison.Ordinal);
             var rounds = job.IndexOf("bash scripts/test-rounds.sh", StringComparison.Ordinal);
             Assert.True(pull >= 0 && build > pull && rounds > build, "pull the image, build, then the rounds");
             Assert.DoesNotContain("run: dotnet test RestaurantPOS.Tests", job);
-            Assert.DoesNotContain("strategy:", job);
+        }
+
+        // CI5 (28 Dec 2026): 4 machines, each with 2 of the 8 rounds; none left out, none twice, and one failed machine does not stop the others.
+        [Theory]
+        [InlineData("ci.yml", "server-tests")]
+        [InlineData("sonar.yml", "coverage")]
+        public void CI5_The_Machines_Share_All_Eight_Rounds(string file, string name)
+        {
+            var job = Job(RepoFile(".github", "workflows", file), name);
+            var rounds = Regex.Match(job, @"rounds: \[(.+)\]").Groups[1].Value;
+            Assert.Equal(Enumerable.Range(1, 8), Regex.Matches(rounds, @"\d").Select(m => int.Parse(m.Value)));
+            Assert.Contains("fail-fast: false", job);
+            Assert.Contains("bash scripts/test-rounds.sh --rounds \"${{ matrix.rounds }}\"", job);
+        }
+
+        [Fact]
+        public void CI5_Build_Test_Fails_When_Any_Part_Failed_Or_Was_Skipped()
+        {
+            var job = Job(RepoFile(".github", "workflows", "ci.yml"), "build-test");
+            Assert.Contains("needs: [server-tests, screens]", job);
+            Assert.Contains("if: always()", job);
+            Assert.Contains("needs.server-tests.result }}\" != \"success\"", job);
+            Assert.Contains("needs.screens.result }}\" != \"success\"", job);
+        }
+
+        [Theory]
+        [InlineData("ci.yml")]
+        [InlineData("e2e.yml")]
+        [InlineData("sonar.yml")]
+        public void CI5_Negative_A_Branch_Is_Not_Tested_Twice(string file)
+        {
+            var y = RepoFile(".github", "workflows", file);
+            Assert.DoesNotContain("feature/**", y);
+            Assert.Contains("branches: [master]", y);
+            Assert.Contains("cancel-in-progress: true", y);
         }
 
         [Fact]
         public void CI4_Sonar_Joins_The_Coverage_Of_All_Rounds()
         {
             var y = RepoFile(".github", "workflows", "sonar.yml");
+            var tests = Job(y, "coverage");
+            Assert.Contains("dotnet build RestaurantPOS.Tests", tests);
+            Assert.Contains("--collect \"XPlat Code Coverage\" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover", tests);
+            Assert.Contains("path: TestResults/rounds/**/coverage.opencover.xml", tests);
             var job = Job(y, "sonar");
-            Assert.Contains("dotnet build RestaurantPOS.Tests", job);
-            Assert.Contains("bash scripts/test-rounds.sh --collect \"XPlat Code Coverage\"", job);
-            Assert.Contains("-- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover", job);
+            Assert.Contains("needs: coverage", job);
+            Assert.Contains("needs.coverage.result != 'success'", job);
+            Assert.Contains("pattern: coverage-*", job);
+            // The build stands between begin and end, else the scanner sees no code.
+            Assert.True(job.IndexOf("sonarscanner begin", StringComparison.Ordinal) < job.IndexOf("run: dotnet build RestaurantPOS.Tests", StringComparison.Ordinal));
+            Assert.True(job.IndexOf("run: dotnet build RestaurantPOS.Tests", StringComparison.Ordinal) < job.IndexOf("sonarscanner end", StringComparison.Ordinal));
             // Every round writes its own coverage.opencover.xml; the scanner reads them all.
             Assert.Contains("sonar.cs.opencover.reportsPaths=\"**/coverage.opencover.xml\"", job);
             Assert.DoesNotContain("dotnet test RestaurantPOS.Tests --collect", job);

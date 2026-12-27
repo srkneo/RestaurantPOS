@@ -4,6 +4,8 @@
 # Each round is its own "dotnet test --no-build" run, so the test servers of one round are freed before the
 # next. Build RestaurantPOS.Tests first. Extra arguments go to every round (sonar.yml passes the coverage
 # collector, so each round writes its own coverage.opencover.xml).
+# CI5 (28 Dec 2026): --rounds "3 4" as the first argument runs only these rounds; GitHub gives every pair of rounds a machine of
+# its own. Without it all 8 run. Every start checks that the 8 rounds together hold every listed test.
 # Fails when a round fails or when the rounds together do not run exactly the tests that --list-tests lists.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -13,6 +15,8 @@ NS=RestaurantPOS.Tests.
 ROUNDS=("A B" "C" "D E F G H I" "J K L M N" "O P" "Q R" "S" "")
 ALL="A B C D E F G H I J K L M N O P Q R S"
 OUT=TestResults/rounds
+ONLY="1 2 3 4 5 6 7 8"
+if [ "${1:-}" = "--rounds" ]; then ONLY="${2:-}"; shift 2; fi
 mkdir -p "$OUT"
 
 if ! dotnet test "$P" --no-build --list-tests > "$OUT/test-list.txt" 2>&1; then
@@ -49,10 +53,15 @@ filter() {
 
 fail=0
 total=0
+chosen=0
+planned=0
 i=0
 for r in "${ROUNDS[@]}"; do
   i=$((i + 1))
   want=$(count "${r// /}")
+  planned=$((planned + want))
+  case " $ONLY " in *" $i "*) ;; *) continue ;; esac
+  chosen=$((chosen + want))
   if [ "$want" -eq 0 ]; then
     echo "Round $i (${r:-everything else}): no tests"
     continue
@@ -72,9 +81,13 @@ for r in "${ROUNDS[@]}"; do
   echo "Round $i (${r:-everything else}): exit $code, $got tests"
 done
 
-if [ "$total" -ne "$listed" ]; then
-  echo "::error::The rounds ran $total tests, but the test list has $listed"
+if [ "$planned" -ne "$listed" ]; then
+  echo "::error::The rounds hold $planned tests, but the test list has $listed"
   fail=1
 fi
-echo "Server tests: $total of $listed run in ${#ROUNDS[@]} rounds"
+if [ "$chosen" -eq 0 ] || [ "$total" -ne "$chosen" ]; then
+  echo "::error::The rounds ran $total tests, but the test list has $chosen for them"
+  fail=1
+fi
+echo "Server tests: $total of $listed run in the rounds $ONLY"
 exit $fail

@@ -16,6 +16,7 @@ Every pull request and every push to master runs these checks on GitHub. The run
 - `scripts/test-rounds.sh` runs the server tests in 8 rounds by the first letter of the test class: A B / C / D to I / J to N / O P / Q R / S / everything else (T to Z and other namespaces). These are the same rounds as the runner on Mahesh's PC.
 - Each round is its own `dotnet test --no-build --filter` run, so the test servers of one round are freed before the next. Build `RestaurantPOS.Tests` first.
 - The script lists the tests first (`dotnet test --list-tests`) and fails when a round ran a different number of tests than listed for it, or when the rounds together did not run every listed test.
+- CI5 (28 Dec 2026): GitHub runs them on 4 machines at the same time, 2 rounds each (`--rounds "1 2"`), because one machine needed over 40 minutes. The jobs `server-tests` and `screens` (`ci.yml`) and `coverage` (`sonar.yml`) do the work; the jobs `build-test` and `sonar` wait for them and keep their names. A branch is tested through its pull request only, not a second time on push.
 - build-test (`ci.yml`) and Sonar (`sonar.yml`) both use it, with the same job names. In Sonar each round writes its own `coverage.opencover.xml`, and the scanner joins them through `**/coverage.opencover.xml`.
 - `RestaurantPOS.Tests/ServerTestRoundsTests.cs` checks the rounds and both workflows.
 
