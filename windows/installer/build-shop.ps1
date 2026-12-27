@@ -60,6 +60,16 @@ if (-not (Test-Path "$shop/pgsql/share/extension/pg_trgm.control")) { throw 'Pos
 # 3. The app of each edition, and its installer.
 $iscc = @("$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |
   Where-Object { Test-Path $_ } | Select-Object -First 1
+# HELP2: the tick "Help with AI" is in the installers only after the model was measured and released.
+$ai = Get-Content "$root/Modules/Platform/help-ai.json" -Raw | ConvertFrom-Json
+foreach ($name in 'GB', 'MODEL', 'PROGRAM', 'MEMORY_GB', 'DISK_GB') { [Environment]::SetEnvironmentVariable("POS_AI_$name", $null) }
+if ($ai.released) {
+  $env:POS_AI_GB = [math]::Round(($ai.program.bytes + $ai.model.bytes) / 1e9, 1).ToString([cultureinfo]::InvariantCulture)
+  $env:POS_AI_MODEL = $ai.model.file
+  $env:POS_AI_PROGRAM = $ai.program.file
+  $env:POS_AI_MEMORY_GB = $ai.minMemoryGb
+  $env:POS_AI_DISK_GB = $ai.minFreeDiskGb
+}
 $list = Get-Content $listFile -Raw | ConvertFrom-Json
 $installers = @($list.installers | Where-Object { -not $_.shop })
 foreach ($edition in 'restaurant', 'grocery') {

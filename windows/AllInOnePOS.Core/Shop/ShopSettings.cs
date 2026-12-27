@@ -65,6 +65,8 @@ public sealed record ShopFolders(string App, string Home)
     public string Logs => Path.Combine(Home, "logs");
     public string Settings => Path.Combine(Home, ShopSettings.File);
     public string CurrentFile => Path.Combine(Home, "version.txt");
+    // HELP2: the AI helper of the Help box. The server downloads into it (Modules/Platform/HelpAiFiles.cs); an update leaves it alone.
+    public string HelpAi => Path.Combine(Home, "help-ai");
 
     public string Server(string version) => Path.Combine(App, version, "server", "RestaurantPOS.exe");
     public string Postgres(string version, string tool) => Path.Combine(App, version, "pgsql", "bin", tool + ".exe");

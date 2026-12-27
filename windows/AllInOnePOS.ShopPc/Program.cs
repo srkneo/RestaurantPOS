@@ -21,6 +21,7 @@ try
     switch (args.FirstOrDefault())
     {
         case "install":
+            if (Value("--help-ai") is { } ai) installer.ChooseHelpAi(ai == "yes");
             var result = installer.Install(edition, Value("--version") ?? version);
             pc.Say(result == ShopResult.Installed ? "The POS is running." : "The update did not start, so the version before is running again. Nothing is lost.");
             return result == ShopResult.Installed ? 0 : 2;

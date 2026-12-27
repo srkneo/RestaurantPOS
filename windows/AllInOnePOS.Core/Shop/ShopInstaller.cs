@@ -227,6 +227,16 @@ public sealed class ShopInstaller(IShopPc pc, ShopFolders folders)
         }
     }
 
+    // HELP2: the tick "Help with AI" of the wizard, for the server that does the download in the background. Only the first time:
+    // later the owner adds or removes it in Admin, and an update must not turn that around.
+    public void ChooseHelpAi(bool wanted)
+    {
+        var file = Path.Combine(folders.HelpAi, "state.json");
+        if (File.Exists(file)) return;
+        Directory.CreateDirectory(folders.HelpAi);
+        File.WriteAllText(file, wanted ? "{\"wanted\":true}" : "{\"wanted\":false}");
+    }
+
     // A backup of this or another PC (USB disk) becomes the data of this shop. What was here is backed up first.
     public string Restore(string file)
     {
@@ -273,8 +283,14 @@ public sealed class ShopInstaller(IShopPc pc, ShopFolders folders)
             pc.RemoveService(name);
         }
         pc.Run("netsh", ["advfirewall", "firewall", "delete", "rule", $"name={FirewallRule}"]);
-        if (deleteData && Directory.Exists(folders.Home)) Directory.Delete(folders.Home, true);
-        else File.Delete(folders.CurrentFile);
+        if (deleteData && Directory.Exists(folders.Home))
+        {
+            Directory.Delete(folders.Home, true);
+            return;
+        }
+        File.Delete(folders.CurrentFile);
+        // The model is big and nobody made it here: it is not one of the things that stay.
+        if (Directory.Exists(folders.HelpAi)) Directory.Delete(folders.HelpAi, true);
     }
 
     private void Must(string file, IReadOnlyList<string> arguments, string what)

@@ -233,4 +233,33 @@ public sealed class ShopInstallerTests : IDisposable
         Installer.Uninstall("grocery", true);
         Assert.False(Directory.Exists(_folders.Home));
     }
+
+    [Fact]
+    public void The_tick_for_the_ai_helper_counts_once_and_an_update_does_not_turn_it_around()
+    {
+        var state = Path.Combine(_folders.HelpAi, "state.json");
+        Installer.ChooseHelpAi(true);
+        Assert.Equal("{\"wanted\":true}", File.ReadAllText(state));
+        Installer.Install("grocery", "3.2.2");
+        File.WriteAllText(state, "{\"wanted\":false}"); // removed in Admin
+        Files("3.2.4");
+        Installer.ChooseHelpAi(true);
+        Installer.Install("grocery", "3.2.4");
+        Assert.Equal("{\"wanted\":false}", File.ReadAllText(state));
+    }
+
+    [Fact]
+    public void An_update_keeps_the_model_and_removing_the_pos_takes_it_away_but_not_the_bills()
+    {
+        Installer.Install("grocery", "3.2.2");
+        Installer.ChooseHelpAi(true);
+        var model = Path.Combine(_folders.HelpAi, "model.gguf");
+        File.WriteAllText(model, "big");
+        Files("3.2.4");
+        Installer.Install("grocery", "3.2.4");
+        Assert.True(File.Exists(model));
+        Installer.Uninstall("grocery", false);
+        Assert.False(Directory.Exists(_folders.HelpAi));
+        Assert.True(File.Exists(Path.Combine(_folders.Data, "PG_VERSION")));
+    }
 }
