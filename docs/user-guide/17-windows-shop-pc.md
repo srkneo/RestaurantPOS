@@ -16,7 +16,7 @@ cloud, and you see them from home.
 
 ## Install it
 
-1. Open **About** in AllInOne POS (vyompos.in) and download the **Shop PC** installer for your kind of business. You can also
+1. Open vyompos.in, press **Download** on top and download the **Shop PC** installer for your kind of business. You can also
    copy it with a USB stick.
 2. Open the file. When Windows says **Windows protected your PC**, click **More info**, then **Run anyway**. Then Windows
    asks for the administrator: click **Yes**.
