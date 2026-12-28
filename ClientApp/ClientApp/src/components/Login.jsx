@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
+import WhereLabel from '../ui/WhereLabel';
+import { windowsApp } from '../windows/windowsApp';
 import QuickPinForm from './QuickPinForm';
 import QuickSignIn from './QuickSignIn';
 
@@ -11,6 +13,11 @@ const askQuick = () => fetch('/api/auth/quick').then((res) => (res.ok ? res.json
 const saidNo = (email) => {
   try { return localStorage.getItem(NO_PIN + email.trim().toLowerCase()) === '1'; } catch { return false; }
 };
+
+// LASTMAIL1 (owner, 28 Dec 2026): a shop PC and the Windows app keep the email of the last sign-in, so without a PIN only the
+// password is typed. In a browser the browser does that itself.
+const LAST_EMAIL = 'pos-last-email';
+const lastEmail = () => { try { return localStorage.getItem(LAST_EMAIL) ?? ''; } catch { return ''; } };
 
 const LOCK_PREFIX = 'pos-login-lock:';
 const LOCK_LAST = 'pos-login-lock-last';
@@ -79,7 +86,8 @@ const Login = () => {
   const t = useT();
   const navigate = useNavigate();
   const [initial] = useState(() => readInitialLock());
-  const [email, setEmail] = useState(initial.email);
+  const [email, setEmail] = useState(() => initial.email || (windowsApp() ? lastEmail() : ''));
+  const [emailKnown] = useState(() => email !== '');
   const [password, setPassword] = useState('');
   const [challenge, setChallenge] = useState(null);
   const [code, setCode] = useState('');
@@ -93,6 +101,8 @@ const Login = () => {
   const [shopPc, setShopPc] = useState(false);
   const [people, setPeople] = useState([]);
   const [offer, setOffer] = useState(false);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
 
   // Cloud only: offer the free trial to new restaurants (a shop PC says signup is closed).
   useEffect(() => {
@@ -107,6 +117,11 @@ const Login = () => {
             if (!alive || quick?.available !== true) return;
             setShopPc(true);
             setPeople(quick.people ?? []);
+            const known = lastEmail();
+            if (known && emailRef.current && !emailRef.current.value) {
+              setEmail(known);
+              passwordRef.current?.focus();
+            }
           });
         }
         // WIN2a: a new Windows shop PC has no owner yet; its first page is the set-up page.
@@ -172,6 +187,7 @@ const Login = () => {
     if (result === true) {
       saveLock(email, null);
       setLock(null);
+      if (shopPc || windowsApp()) try { localStorage.setItem(LAST_EMAIL, email.trim()); } catch { /* typed again next time */ }
       if (shopPc && !challenge && !saidNo(email) && (await askQuick())?.offer === true) setOffer(true);
       else navigate('/', { replace: true });
     } else if (result?.twoStep) {
@@ -243,7 +259,7 @@ const Login = () => {
                 home();
               }} />
             </>
-          ) : <QuickSignIn people={people} onDone={home} onPassword={() => setPeople([])} />}
+          ) : <><WhereLabel full /><QuickSignIn people={people} onDone={home} onPassword={() => setPeople([])} /></>}
         </div>
       </main>
     );
@@ -256,17 +272,18 @@ const Login = () => {
           <span className="pos-brand">{t('app.name')}</span>
           <LanguageSwitch />
         </div>
+        {!challenge && <WhereLabel full />}
         <h1>{challenge ? t('login.codeTitle') : t('login.title')}</h1>
         {!challenge && (
           <>
             <div>
               <label htmlFor="login-email" className="form-label">{t('login.email')}</label>
-              <input id="login-email" type="email" className="form-control" autoComplete="username" autoFocus required
+              <input ref={emailRef} id="login-email" type="email" className="form-control" autoComplete="username" autoFocus={!emailKnown} required
                 value={email} onChange={(e) => onEmailChange(e.target.value)} />
             </div>
             <div>
               <label htmlFor="login-password" className="form-label">{t('login.password')}</label>
-              <input id="login-password" type="password" className="form-control" autoComplete="current-password" required
+              <input ref={passwordRef} id="login-password" type="password" className="form-control" autoComplete="current-password" autoFocus={emailKnown} required
                 value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
           </>

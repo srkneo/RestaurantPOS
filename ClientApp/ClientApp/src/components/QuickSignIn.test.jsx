@@ -155,3 +155,63 @@ describe('QUICK1 sign in with a PIN on a shop PC', () => {
     expect(container.querySelector('section')).toBeNull();
   });
 });
+
+describe('LASTMAIL1 the email of the last sign-in on a shop PC', () => {
+  const nobody = { available: true, people: [], mine: false, offer: false };
+  const signInAs = async (email) => {
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: email } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-1' } });
+    press('Sign in');
+    await screen.findByText('Signed in home');
+  };
+
+  it('fills in the email next time, with the cursor in the password', async () => {
+    const sent = serve({ quick: nobody });
+    page();
+    await waitFor(() => expect(sent).toContainEqual(['GET', '/api/auth/quick']));
+    await signInAs('asha@shop.local');
+    cleanup();
+    page();
+    await waitFor(() => expect(screen.getByLabelText('Email')).toHaveValue('asha@shop.local'));
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    expect(JSON.stringify({ ...localStorage })).not.toContain('secret-1');
+  });
+
+  it('never keeps it on the website (neg)', async () => {
+    serve({ quick: { available: false }, signupOpen: true });
+    page();
+    await signInAs('asha@shop.local');
+    cleanup();
+    page();
+    await screen.findByRole('link', { name: /free trial/i });
+    expect(screen.getByLabelText('Email')).toHaveValue('');
+  });
+
+  it('does not write over an email that is already typed, and a refused sign-in is not kept (neg)', async () => {
+    localStorage.setItem('pos-last-email', 'asha@shop.local');
+    let answer;
+    const wait = new Promise((done) => { answer = done; });
+    serve({ quick: nobody, answers: { 'GET /api/auth/quick': async () => { await wait; return ok(nobody); }, 'POST /api/auth/login': () => refuse(401, {}) } });
+    page();
+    fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'ravi@shop.local' } });
+    answer();
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-one' } });
+    press('Sign in');
+    await screen.findByRole('alert');
+    expect(screen.getByLabelText('Email')).toHaveValue('ravi@shop.local');
+    expect(localStorage.getItem('pos-last-email')).toBe('asha@shop.local');
+  });
+
+  it('fills it in at once in the Windows app of the online version', async () => {
+    vi.stubGlobal('allInOnePos', { platform: 'windows', edition: 'restaurant', version: '3.2.5' });
+    serve({ quick: { available: false }, signupOpen: true, answers: { 'GET /api/licence/status': () => ok({ required: false }) } });
+    page();
+    await signInAs('asha@shop.local');
+    cleanup();
+    page();
+    expect(await screen.findByLabelText('Email')).toHaveValue('asha@shop.local');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    expect(await screen.findByText('Online · needs internet')).toBeInTheDocument();
+  });
+});
