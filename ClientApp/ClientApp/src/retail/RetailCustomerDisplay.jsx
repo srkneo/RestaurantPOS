@@ -14,7 +14,16 @@ export default function RetailCustomerDisplay() {
   const [view, setView] = useState(null);
   const [shop, setShop] = useState('');
   const [noChannel] = useState(() => typeof BroadcastChannel === 'undefined');
+  const [full, setFull] = useState(() => !!document.fullscreenElement);
   const listRef = useRef(null);
+
+  // FULLSCR1: the same button goes in and out; Esc goes out too.
+  useEffect(() => {
+    const change = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', change);
+    return () => document.removeEventListener('fullscreenchange', change);
+  }, []);
+  const toggleFull = () => (full ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 
   useEffect(() => {
     fetch('/api/retail/store')
@@ -47,8 +56,8 @@ export default function RetailCustomerDisplay() {
     <main className="retail-display" data-testid="retail-display" data-state={kind}>
       <header className="retail-display-head">
         <span className="retail-display-shop">{name}</span>
-        <button type="button" className="btn btn-sm btn-outline-dark retail-display-full" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>
-          {t('retail.display.fullScreen')}
+        <button type="button" className="btn btn-sm btn-outline-dark retail-display-full" onClick={toggleFull}>
+          {t(full ? 'retail.display.leaveFull' : 'retail.display.fullScreen')}
         </button>
       </header>
 

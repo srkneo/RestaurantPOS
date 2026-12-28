@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { render, screen, cleanup, act, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import RetailCustomerDisplay from './RetailCustomerDisplay';
@@ -42,6 +42,32 @@ describe('Customer screen', () => {
     expect(screen.getByTestId('retail-display-line-5')).toHaveClass('retail-display-latest');
     expect(screen.getByTestId('retail-display-total')).toHaveTextContent('₹116.00');
     expect(screen.getByText('You save ₹9.00 on MRP')).toBeInTheDocument();
+  });
+
+  it('FULLSCR1 the button goes to the full screen and back; a refused full screen changes nothing', async () => {
+    installFakeChannel(vi);
+    mockStore();
+    let element = null;
+    const change = (to) => { element = to; act(() => { document.dispatchEvent(new Event('fullscreenchange')); }); };
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => element });
+    const enter = vi.fn(async () => { throw new Error('not allowed'); });
+    const leave = vi.fn(async () => {});
+    document.documentElement.requestFullscreen = enter;
+    document.exitFullscreen = leave;
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Full screen' }));
+    await tick();
+    expect(enter).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Full screen' })).toBeInTheDocument();
+    change(document.documentElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Leave full screen' }));
+    expect(leave).toHaveBeenCalledTimes(1);
+    // Esc: the browser leaves by itself and the button follows.
+    change(null);
+    expect(screen.getByRole('button', { name: 'Full screen' })).toBeInTheDocument();
+    delete document.fullscreenElement;
+    delete document.documentElement.requestFullscreen;
+    delete document.exitFullscreen;
   });
 
   it('shows the UPI QR for the UPI part, then thanks with the change', async () => {

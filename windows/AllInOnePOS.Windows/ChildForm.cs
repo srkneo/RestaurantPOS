@@ -11,6 +11,7 @@ internal sealed class ChildForm : Form
     private readonly CoreWebView2Environment _environment;
     private readonly string _server;
     private readonly Action<string> _openOutside;
+    private FormWindowState _before = FormWindowState.Normal;
 
     public ChildForm(Form main, CoreWebView2Environment environment, string server, Action<string> openOutside)
     {
@@ -20,6 +21,13 @@ internal sealed class ChildForm : Form
         Size = new Size(900, 700);
         StartPosition = FormStartPosition.CenterScreen;
         Controls.Add(_web);
+        // F11 as in the main window, for the token screen and other pages without a button of their own.
+        _web.KeyDown += (_, a) =>
+        {
+            if (a.KeyData != Keys.F11) return;
+            a.Handled = true;
+            FillScreen(FormBorderStyle != FormBorderStyle.None);
+        };
     }
 
     public async Task Take(CoreWebView2NewWindowRequestedEventArgs request, CoreWebView2Deferral wait)
@@ -31,6 +39,9 @@ internal sealed class ChildForm : Form
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
             core.WindowCloseRequested += (_, _) => Close();
+            // FULLSCR1: the page asks for the full screen (customer screen, button Full screen). WebView2 only fills the window with it,
+            // so the window itself has to fill the screen it stands on. Esc or the button brings the frame back.
+            core.ContainsFullScreenElementChanged += (_, _) => FillScreen(core.ContainsFullScreenElement);
             core.DocumentTitleChanged += (_, _) => Text = core.DocumentTitle;
             core.NavigationStarting += (_, a) =>
             {
@@ -45,5 +56,17 @@ internal sealed class ChildForm : Form
         {
             wait.Complete();
         }
+    }
+
+    private void FillScreen(bool on)
+    {
+        if (on == (FormBorderStyle == FormBorderStyle.None)) return;
+        if (on) _before = WindowState;
+        SuspendLayout();
+        // Normal first: a window that is already large would leave the taskbar on top.
+        WindowState = FormWindowState.Normal;
+        FormBorderStyle = on ? FormBorderStyle.None : FormBorderStyle.Sizable;
+        WindowState = on ? FormWindowState.Maximized : _before;
+        ResumeLayout();
     }
 }

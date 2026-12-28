@@ -33,7 +33,7 @@ receipt printer prints strange letters, take the tick off too: the bill then goe
 
 ## Good to know
 
-- **Full screen**: F11. **Larger or smaller**: Ctrl and + or -. **Reload**: Ctrl and F5.
+- **Full screen**: F11, also in the customer screen and the token screen. **Larger or smaller**: Ctrl and + or -. **Reload**: Ctrl and F5.
 - The small icon next to the Windows clock has a menu: printer, language, start with Windows, POS address, updates.
 - **Updates**: the app tells you at the start when a new version is ready. Click **Yes**: a small window shows the
   download, you can go on billing, and then the POS closes for about a minute and opens again by itself. The POS screens themselves are always the newest, also without an app update.
