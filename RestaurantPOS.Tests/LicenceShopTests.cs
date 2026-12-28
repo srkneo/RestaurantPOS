@@ -368,6 +368,48 @@ namespace RestaurantPOS.Tests
             Assert.Equal("1", File.ReadAllText(Path.Combine(_updates, "backup-every")));
         }
 
+        // CLOUDBK1: the admin chooses OneDrive or Google Drive; the POS window of the shop PC writes how the copy went.
+        [Fact]
+        public async Task BackupCloud_IsChosenByTheAdmin_AndCountsAsACopy()
+        {
+            var backups = Path.Combine(_updates, "backups");
+            var f = Build(new FakeCloud()).WithWebHostBuilder(b => b.ConfigureAppConfiguration((_, c) =>
+                c.AddInMemoryCollection(new Dictionary<string, string?> { ["Shop:Backups"] = backups })));
+            Directory.CreateDirectory(backups);
+            File.WriteAllText(Path.Combine(backups, "pos-20261226-213000.dump"), "x");
+            var fresh = DateTime.UtcNow.AddHours(-3).ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+            File.WriteAllText(Path.Combine(_updates, "backup-status.json"),
+                $"{{\"checkedAt\":\"{fresh}\",\"backupAt\":\"{fresh}\",\"lastCopiedAt\":\"\",\"target\":\"\",\"result\":\"no-disk\",\"message\":\"No backup disk found.\"}}\n");
+            async Task<(string? Cloud, string? State, bool Warning, string? Message)> Now()
+            {
+                var now = await Read(await As(f, "admin").GetAsync("/api/licence/backups"));
+                return (now.GetProperty("cloud").GetString(), now.GetProperty("cloudState").GetString(), now.GetProperty("warning").GetBoolean(), now.GetProperty("message").GetString());
+            }
+            Task<HttpResponseMessage> Choose(string role, string? place) => As(f, role).PutAsync("/api/licence/backups/cloud", Json(new { place }));
+            void Window(string place, string file, string state, string copiedAt) => File.WriteAllText(Path.Combine(_updates, "backup-cloud-status.json"),
+                $"{{\"place\":\"{place}\",\"file\":\"{file}\",\"state\":\"{state}\",\"copiedAt\":\"{copiedAt}\"}}");
+
+            Assert.Equal(("none", null, true, "No backup disk found."), await Now());
+            Assert.Equal(HttpStatusCode.OK, (await Choose("admin", "google")).StatusCode);
+            Assert.Equal(("google", "waiting", true, null), await Now());
+            Window("google", "pos-20261226-213000.dump", "not-found", "");
+            Assert.Equal(("google", "not-found", true, null), await Now());
+            Window("google", "pos-20261226-213000.dump", "copied", fresh);
+            Assert.Equal(("google", "copied", false, null), await Now());
+
+            // A newer backup waits for its copy; another place starts from nothing; a damaged file breaks nothing.
+            File.WriteAllText(Path.Combine(backups, "pos-20261227-213000.dump"), "x");
+            Assert.Equal(("google", "waiting", false, null), await Now());
+            await Choose("admin", "onedrive");
+            Assert.Equal(("onedrive", "waiting", true, null), await Now());
+            File.WriteAllText(Path.Combine(_updates, "backup-cloud-status.json"), "{");
+            Assert.Equal(("none", null, true, "No backup disk found."), await Now());
+
+            Assert.Equal(HttpStatusCode.Forbidden, (await Choose("cashier", "none")).StatusCode);
+            foreach (var place in new[] { null, "", "dropbox", "..\\x" }) Assert.Equal(HttpStatusCode.BadRequest, (await Choose("admin", place)).StatusCode);
+            Assert.Equal("onedrive", File.ReadAllText(Path.Combine(_updates, "backup-cloud")));
+        }
+
         [Fact]
         public async Task BackupEvery_IsNotThereOnADockerShopPc()
         {
@@ -375,6 +417,7 @@ namespace RestaurantPOS.Tests
             Assert.Equal(System.Text.Json.JsonValueKind.Null, (await Read(await As(f, "admin").GetAsync("/api/licence/backups"))).GetProperty("everyDays").ValueKind);
             Assert.Equal(HttpStatusCode.BadRequest, (await As(f, "admin").PutAsync("/api/licence/backups/every", Json(new { days = 7 }))).StatusCode);
             Assert.False(File.Exists(Path.Combine(_updates, "backup-every")));
+            Assert.Equal(HttpStatusCode.BadRequest, (await As(f, "admin").PutAsync("/api/licence/backups/cloud", Json(new { place = "google" }))).StatusCode);
         }
 
         [Fact]

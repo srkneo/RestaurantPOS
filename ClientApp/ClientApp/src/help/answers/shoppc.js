@@ -143,6 +143,18 @@ export default [
     ],
   },
   {
+    id: 'backup-own-cloud', for: 'pc', roles: 'admin', pages: '/admin/licence', to: '/admin/licence',
+    q: { en: 'Can the shop PC back up to my Google Drive or OneDrive?', gu: 'શોપ PC નો બેકઅપ મારા Google Drive કે OneDrive માં થઈ શકે?', hi: 'क्या शॉप PC का बैकअप मेरे Google Drive या OneDrive में हो सकता है?' },
+    words: { en: 'google drive backup; onedrive backup; one drive; gdrive; backup without usb; no pen drive; backup on internet', gu: 'google drive ma backup', hi: 'google drive me backup; bina pen drive' },
+    steps: [
+      { en: 'Shop PC: install Google Drive or use OneDrive, and sign in.', gu: 'શોપ PC: Google Drive ઇન્સ્ટોલ કરો કે OneDrive વાપરો, સાઇન ઇન કરો.', hi: 'शॉप PC: Google Drive इंस्टॉल करें या OneDrive लें, साइन इन करें।' },
+      { en: 'Choose it: {@/admin/licence} → {backup.cloud}', gu: 'પસંદ કરો: {@/admin/licence} → {backup.cloud}', hi: 'चुनें: {@/admin/licence} → {backup.cloud}' },
+      { en: 'Press {backup.now} and leave the POS window open.', gu: '{backup.now} દબાવો અને POS ની વિન્ડો ખુલ્લી રાખો.', hi: '{backup.now} दबाएँ और POS की विंडो खुली रखें।' },
+      { en: 'Do not share that folder: all bills and customers are in it.', gu: 'એ ફોલ્ડર શેર ન કરો: તેમાં બધાં બિલ અને ગ્રાહકો છે.', hi: 'वह फ़ोल्डर शेयर न करें: उसमें सब बिल और ग्राहक हैं।' },
+      { en: 'You see: copied, with the time, within a minute.', gu: 'તમને દેખાશે: એક મિનિટમાં કોપી થઈ, સમય સાથે.', hi: 'आपको दिखेगा: एक मिनट में कॉपी हुई, समय के साथ।' },
+    ],
+  },
+  {
     id: 'backup-warning', for: 'pc', roles: 'admin', pages: '/admin/licence', to: '/admin/licence',
     q: { en: 'It says backups need attention. What do I do?', gu: 'બેકઅપ પર ધ્યાન આપો એવું આવે છે. શું કરું?', hi: '"बैकअप पर ध्यान दें" आता है। क्या करूँ?' },
     words: { en: 'backups need attention; no backup disk found; plug in the backup usb' },

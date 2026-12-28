@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using AllInOnePOS.Core;
+using AllInOnePOS.Core.Shop;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -23,6 +24,7 @@ internal sealed class MainForm : Form
     private readonly Updater _updater;
     private readonly HttpClient _probe = new() { Timeout = TimeSpan.FromSeconds(4) };
     private UpdateForm? _update;
+    private System.Threading.Timer? _cloud;
     private bool _looked;
     private bool _offline;
     private FormWindowState _before = FormWindowState.Maximized;
@@ -44,6 +46,25 @@ internal sealed class MainForm : Form
         BuildTray();
         if (settings.FullScreen) SetFullScreen(true);
         AutoStart.Set(edition, settings.StartWithWindows);
+        if (edition.Shop) _cloud = CloudBackups();
+    }
+
+    // CLOUDBK1: looks for a new backup every 20 seconds, away from the window, and never twice at the same time.
+    private static System.Threading.Timer CloudBackups()
+    {
+        var copy = new CloudCopy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "AllInOnePOS"), CloudFolders.Find);
+        return new System.Threading.Timer(_ =>
+        {
+            if (!Monitor.TryEnter(copy)) return;
+            try
+            {
+                copy.Check();
+            }
+            finally
+            {
+                Monitor.Exit(copy);
+            }
+        }, null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
     }
 
     private string Language => Texts.Language(_settings.Language, CultureInfo.CurrentUICulture.Name);
@@ -356,6 +377,7 @@ internal sealed class MainForm : Form
         _retry.Dispose();
         _prints?.Dispose();
         _probe.Dispose();
+        _cloud?.Dispose();
         base.OnFormClosed(e);
     }
 }

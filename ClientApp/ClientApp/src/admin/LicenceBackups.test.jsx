@@ -126,6 +126,39 @@ describe('Licence page, backups', () => {
     expect(screen.getByText(/all bills since the last backup are lost/)).toHaveClass('text-danger');
   });
 
+  // CLOUDBK1
+  it('copies to the own Google Drive and shows when it is there', async () => {
+    vi.useFakeTimers();
+    const calls = [];
+    let now = backups({ everyDays: 1, cloud: 'none', cloudState: null });
+    vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+      if (url === '/api/licence/backups/cloud') { calls.push([options.method, JSON.parse(options.body)]); now = { ...now, cloud: 'google', cloudState: 'waiting' }; }
+      const body = url.startsWith('/api/licence/backups') ? now : url === '/api/licence/updates' ? { available: false } : active;
+      return { ok: true, status: 200, json: async () => body };
+    }));
+    renderPage();
+    await wait(10);
+    const list = screen.getByLabelText('Copy also to');
+    expect([...list.options].map((o) => o.textContent)).toEqual(['No, only the USB disk', 'OneDrive', 'Google Drive']);
+    fireEvent.change(list, { target: { value: 'google' } });
+    await wait(10);
+    expect(calls).toEqual([['PUT', { place: 'google' }]]);
+    expect(screen.getByText(/^Waiting: the copy is made within a minute/)).toBeInTheDocument();
+    expect(screen.getByText(/do not share the folder/)).toBeInTheDocument();
+    now = { ...now, cloudState: 'copied', cloudCopiedAt: '2026-11-20T05:00:00Z' };
+    await wait(10000);
+    expect(screen.getByText(/^Copied to the Google Drive folder: .*2026/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['not-found', /^OneDrive was not found on the shop PC/],
+    ['failed', /^The copy to OneDrive did not work/],
+  ])('says in red why there is no copy in the cloud: %s (neg)', async (cloudState, text) => {
+    mockApi(backups({ everyDays: 1, cloud: 'onedrive', cloudState, message: null }));
+    renderPage();
+    expect(await screen.findByText(text)).toHaveClass('text-danger');
+  });
+
   it('keeps the old choice when it could not be saved (neg)', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url) => {
       if (url === '/api/licence/backups/every') return { ok: false, status: 400, json: async () => ({ message: 'Choose every day, every 2 days, every week or every month.' }) };

@@ -55,6 +55,10 @@ namespace POSSystem.Platform
                 .RequireAuthorization(p => p.RequireRole("admin"))
                 .WithName("SetShopBackupEvery").WithSummary("Windows shop PC: make a backup every day, every 2 days, every week (7) or every month (30)");
 
+            group.MapPut("/backups/cloud", (BackupCloudRequest request, ShopBackups backups) => Run(() => Task.FromResult(Results.Ok(backups.SetCloud(request.Place)))))
+                .RequireAuthorization(p => p.RequireRole("admin"))
+                .WithName("SetShopBackupCloud").WithSummary("Windows shop PC: copy each backup to the owner's OneDrive (onedrive) or Google Drive (google) too, or not (none)");
+
             // Owner forgot the password on a shop PC: support reads a one-time code from the platform page.
             app.MapPost("/api/auth/owner-reset", async (OwnerResetRequest request, LicenceService licence, UserManager<AppUser> users, CancellationToken ct) =>
             {
