@@ -145,6 +145,37 @@ namespace RestaurantPOS.Tests
             Assert.Equal(1500m, (await Ok(await platform.GetAsync($"/api/platform/tenants/{id}/payments"))).EnumerateArray().First().GetProperty("amount").GetDecimal());
         }
 
+        // TRIALEXT1: the platform owner gives one business a longer trial, also after it has ended; its year of the launch offer starts later.
+        [Fact]
+        public async Task A_trial_can_be_made_longer_for_one_business()
+        {
+            using var f = Build("10");
+            var platform = await Platform(f);
+            var (owner, id) = await Shop(f, platform, "Kesar", "98250 12345");
+            var (other, _) = await Shop(f, platform, "Amrut", "98250 12346");
+            Task<HttpResponseMessage> Set(string plan, DateOnly until) => platform.PutAsJsonAsync($"/api/platform/tenants/{id}/subscription", new { plan, paidUntil = until, autoSuspend = true });
+            async Task<(string State, string Until, string Offer, decimal Yearly)> Seen(HttpClient who)
+            {
+                var s = await Ok(await who.GetAsync("/api/subscription"));
+                return (s.GetProperty("state").GetString()!, s.GetProperty("paidUntil").GetString()!, s.GetProperty("launchOfferUntil").GetString()!, s.GetProperty("yearly").GetDecimal());
+            }
+            static string Day(DateOnly d) => d.ToString("yyyy-MM-dd");
+            var today = Subscription.Today();
+            var before = await Seen(other);
+
+            await Ok(await Set("trial", today.AddDays(-20)));
+            Assert.Equal("suspended", (await Seen(owner)).State);
+            var end = today.AddDays(15);
+            await Ok(await Set("trial", end));
+            Assert.Equal(("trial", Day(end), Day(end.AddYears(1)), 3600m), await Seen(owner));
+            Assert.Equal(before, await Seen(other));
+
+            // A date typed for a business that pays does not touch its offer.
+            await Ok(await Set("monthly", end.AddMonths(1)));
+            Assert.Equal(Day(end.AddYears(1)), (await Seen(owner)).Offer);
+            Assert.Equal(HttpStatusCode.Forbidden, (await owner.PutAsJsonAsync($"/api/platform/tenants/{id}/subscription", new { plan = "trial", paidUntil = end.AddYears(5) })).StatusCode);
+        }
+
         [Fact]
         public async Task Wrong_prices_and_wrong_people_are_refused()
         {
