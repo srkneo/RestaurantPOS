@@ -24,6 +24,7 @@ import BillingSettingsPage from './admin/BillingSettingsPage';
 import SubscriptionPage from './admin/SubscriptionPage';
 import PlatformPage from './admin/PlatformPage';
 import StoreBrand from './ui/StoreBrand';
+import HomeLink from './ui/HomeLink';
 import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage, PrintTestPage } from './print/PrintPages';
 import PublicBillPage from './print/PublicBillPage';
 import RetailPublicBillPage from './retail/RetailPublicBillPage';
@@ -127,7 +128,7 @@ function AppHeader() {
   return (
     <>
     <header className={`pos-header${menuOpen ? ' is-open' : ''}`}>
-      <StoreBrand />
+      <HomeLink><StoreBrand /></HomeLink>
       <button type="button" className="btn btn-outline-secondary pos-menu-button" aria-expanded={menuOpen} onClick={() => setMenuFor(menuOpen ? null : pathname)}>
         <span aria-hidden="true" className="me-1">{menuOpen ? '✕' : '☰'}</span>{t('nav.menuButton')}
       </button>

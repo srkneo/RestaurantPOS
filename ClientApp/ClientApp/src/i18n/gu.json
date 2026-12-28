@@ -617,6 +617,7 @@
   "retail.orders.tooMany": "એક ઓર્ડરમાં વધુમાં વધુ 200 લાઇન હોય. બે ઓર્ડર બનાવો.",
   "retail.orders.nothingCame": "આવેલા ઓછામાં ઓછા એક માલનો જથ્થો લખો.",
   "nav.retailStockTake": "સ્ટોક ગણતરી",
+  "nav.home": "પહેલા પેજ પર જાઓ",
   "nav.menuButton": "મેનુ",
   "nav.retailScanner": "બારકોડ સ્કેનર",
   "retail.scanner.intro": "બારકોડ સ્કેનર માટે અહીં કોઈ સેટઅપ નથી: તે જાતે નંબર લખે છે અને Enter દબાવે છે. તેને જોડો, પછી આ પેજ પર ચકાસો.",
