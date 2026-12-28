@@ -13,8 +13,7 @@ What it is for: how the business is doing.
 4. **GST report** (below the sales tables, same days): GST bills, taxable value, CGST, SGST, GST on credit notes and **Net GST (after credit notes)**, sales outside GST (alcohol) and bills of supply (composition, only when you have them); then **GST bills by rate**, **B2C (no customer GSTIN) by rate**, **B2B bills (customer GSTIN)**, **Credit notes** (counted on the day they are made) and **Bill and credit note numbers** (first and last number, issued, cancelled). Void bills are left out of the totals but counted as cancelled.
 5. **GSTR-1 for a month**: pick the **GSTR-1 month** (it starts at the month of the shown days) and tap **Download GSTR-1 (JSON)** for the GST offline tool or **Download GSTR-1 (Excel CSV)** for your accountant. The JSON needs your GSTIN: without it the page says *Add your GSTIN in Store first: GSTR-1 is filed for a GSTIN.* and only the CSV can be downloaded. With no month picked the page says *Pick a month to download GSTR-1.* Check the figures with your CA before filing. Swiggy/Zomato orders get their own section when that link comes (ONL4).
 
-> 📷 Screenshot: Reports page
-> 
+![Sales reports](img/reports.jpg)
 
 ## Sales analysis – Reports ▾ → Analysis (owner/manager)
 

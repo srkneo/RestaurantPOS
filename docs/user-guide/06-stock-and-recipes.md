@@ -33,8 +33,7 @@ On the Stock page tap **Record**, choose **Bought** and fill **Expiry date (opti
 - Items at or under their low level show a yellow **Low** mark and a message at the top. **Only low stock** filters the list.
 - **History** shows every change: when, what, change, quantity after, note (and token number for recipe use).
 
-> 📷 Screenshot: Stock page with Low mark and Record dialog
-> 
+![The Stock page; Low marks what to buy](img/stock.jpg)
 
 ## Recipes – Menu & stock ▾ → Menu → Recipe
 

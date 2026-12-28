@@ -22,8 +22,7 @@ The day report shows: bills and sales, payments by Cash and UPI (and small chang
 
 When pay later (due) is on, it also shows **Given on due** (today's bills that regular guests will pay later; they are still in sales and unpaid bills) and **Due collected** (Cash and UPI received today for due bills, also counted in today's cash and UPI).
 
-> 📷 Screenshot: day close and day report
-> 
+![Day close](img/day-close.jpg)
 
 > The business day starts at 4 AM, so a late night after midnight still counts as the evening's day.
 > 

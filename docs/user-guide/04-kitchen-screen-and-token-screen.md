@@ -14,8 +14,7 @@ What it is for: the kitchen sees every order the moment it is placed, without pa
 - With kitchen stations, each station can see only its own items and prints its own KOT.
 - A kitchen tablet can stay signed in for days (kitchen device login).
 
-> 📷 Screenshot: kitchen screen
-> 
+![The kitchen screen](img/kitchen.jpg)
 
 ## Put the kitchen screen on a TV or tablet
 
@@ -51,5 +50,4 @@ What it is for: a TV or tablet facing guests showing which tokens are ready to c
 - They disappear when staff tap Food delivered / Handed over, or automatically after 15 minutes.
 - Put it full-screen on a spare screen near the counter. **Back to POS** at the top goes back (a kitchen login sees **Back to kitchen**).
 
-> 📷 Screenshot: token screen
->
+![The token screen for guests](img/token-screen.jpg)

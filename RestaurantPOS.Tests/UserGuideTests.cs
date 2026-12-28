@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -120,11 +121,56 @@ namespace RestaurantPOS.Tests
             Assert.DoesNotContain(UserGuide.Pages, p => p.File.StartsWith("11-", StringComparison.Ordinal) || p.File == "README.md");
         }
 
+        // GUIDE2 (owner, 28 Dec 2026): pictures instead of empty places for them.
+        [Fact]
+        public async Task GUIDE2_EveryPicture_IsThere_WithWordsAndFullSize()
+        {
+            var pictures = 0;
+            foreach (var page in UserGuide.PagesFor(UserGuide.FolderOf(Root()), null))
+            {
+                var (_, body, _) = await Get("/api/public/guide/" + UserGuide.SlugOf(page));
+                Assert.DoesNotContain("Screenshot:", body);
+                foreach (Match img in Regex.Matches(body, "<img src=\"([^\"]+)\" alt=\"([^\"]*)\""))
+                {
+                    pictures++;
+                    Assert.NotEmpty(img.Groups[2].Value);
+                    Assert.Contains($"<figure><a href=\"{img.Groups[1].Value}\">", body);
+                    Assert.Contains($"<figcaption>{img.Groups[2].Value}</figcaption>", body);
+                    var (status, _, type) = await Get(img.Groups[1].Value);
+                    Assert.True(status == HttpStatusCode.OK && type == "image/jpeg", $"{page.File}: {img.Groups[1].Value} is missing. Run scripts/guide-shots.ps1.");
+                }
+            }
+            Assert.True(pictures >= 20, $"Only {pictures} pictures in the guide");
+        }
+
+        [Theory]
+        [InlineData("no-such-picture.jpg")]
+        [InlineData("pos.png")]
+        [InlineData("POS.jpg")]
+        [InlineData("..%2F02-first-time-setup-for-a-new-restaurant-owner.md")]
+        [InlineData("..%2F..%2F..%2Fappsettings.json")]
+        public async Task GUIDE2_Negative_OnlyPicturesOfTheGuide_AreServed(string name)
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await Get("/api/public/guide/img/" + name)).Item1);
+        }
+
+        [Fact]
+        public async Task GUIDE2_TitlesHaveNoFileNumbers_AndAPageNumberIsALinkWithItsName()
+        {
+            var (_, body, _) = await Get("/api/public/guide/02-first-time-setup-for-a-new-restaurant-owner?type=restaurant");
+            Assert.Contains(">First-time setup for a new business (owner)</h1>", body);
+            Assert.DoesNotContain(">2. First-time setup", body);
+            Assert.DoesNotContain(">3. Taking orders", body);
+            Assert.Contains("(see page <a href=\"/api/public/guide/03-taking-orders-and-billing-cashier-and-waiter\">Taking orders and billing (cashier and waiter)</a>)", body);
+            Assert.DoesNotMatch(@"[ (]page [0-9]", body);
+        }
+
         [Fact]
         public void GUIDE1_ThePagesArePublishedWithTheApp()
         {
             var csproj = File.ReadAllText(Path.Combine(Root(), "RestaurantPOS.csproj"));
             Assert.Contains("<None Update=\"docs/user-guide/*.md\"", csproj);
+            Assert.Contains("<None Update=\"docs/user-guide/img/*.jpg\"", csproj);
             Assert.Contains("CopyToPublishDirectory=\"PreserveNewest\"", csproj);
             Assert.Contains("Include=\"Markdig\"", csproj);
             Assert.Contains("<None Update=\"docs/user-guide/11-*.md;docs/user-guide/README.md;docs/user-guide/process-note.md\" CopyToOutputDirectory=\"Never\" CopyToPublishDirectory=\"Never\" />", csproj);
