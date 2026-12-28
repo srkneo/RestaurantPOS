@@ -48,7 +48,7 @@ export default function SubscriptionPage() {
       if (res.ok) {
         const data = await res.json();
         setSub(data);
-        if (data.plan === 'yearly') setPlan('yearly');
+        if (data.plan === 'yearly' || (data.plan === 'quarterly' && data.quarterly)) setPlan(data.plan);
         setLoadState('ready');
       } else {
         setLoadState('error');
@@ -76,7 +76,7 @@ export default function SubscriptionPage() {
     return () => { alive = false; };
   }, [sub?.upiReady, plan]);
 
-  const amount = sub ? (plan === 'yearly' ? sub.yearly : sub.monthly) : 0;
+  const amount = sub ? sub[plan] : 0;
   const phone = about?.phone || about?.whatsApp || '';
   const payee = sub?.upiName || about?.companyName || 'Vyom Solutions';
 
@@ -143,7 +143,8 @@ export default function SubscriptionPage() {
                 {sub.stopsOn && (
                   <p className="text-body-secondary mb-0 mt-1">{t('subPage.stopsOn', { date: formatDate(sub.stopsOn) })}</p>
                 )}
-                {sub.launchOfferUntil && (
+                {sub.ownPrice && <p className="mb-0 mt-1 border-start border-3 border-success ps-2">{t('subPage.ownPrice')}</p>}
+                {sub.launchOfferUntil && !sub.ownPrice && (
                   <p className="pos-launch-offer mb-0 mt-1 border-start border-3 border-success ps-2" data-testid="launch-offer">
                     {launchRunning(sub.launchOfferUntil)
                       ? t('subPage.launchOffer', { date: formatDate(sub.launchOfferUntil), monthly: rupees(sub.regularMonthly ?? sub.monthly), yearly: rupees(sub.regularYearly ?? sub.yearly) })
@@ -171,6 +172,11 @@ export default function SubscriptionPage() {
                       >
                         {t('subPage.monthlyOption', { price: rupees(sub.monthly) })}
                       </button>
+                      {sub.quarterly && (
+                        <button type="button" className={`btn ${plan === 'quarterly' ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setPlan('quarterly')}>
+                          {t('subPage.quarterlyOption', { price: rupees(sub.quarterly) })}
+                        </button>
+                      )}
                       <button
                         type="button"
                         className={`btn ${plan === 'yearly' ? 'btn-primary' : 'btn-outline-secondary'}`}
