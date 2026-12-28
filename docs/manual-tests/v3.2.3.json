@@ -39,7 +39,7 @@
       {"id": "323-09-02", "name": "A bill from a purchase order", "steps": "Open a bill that came in on a purchase order > This bill is wrong > a reason > Cancel it and type it again.", "expected": "It is refused, with the way to put the stock right.", "kind": "Negative", "priority": "Medium"}
     ]},
     {"title": "Two printers and copies (PRN8)", "before": "The Windows app or the Android app, two printers installed.", "scope": "both", "tests": [
-      {"id": "323-10-01", "name": "KOT in the kitchen", "steps": "1. Printer > Printer for the kitchen ticket (KOT): choose the second printer.\n2. Place an order.\n3. Pay a bill.", "expected": "The KOT comes from the second printer, the bill from the first.", "kind": "Positive", "priority": "High"},
+      {"id": "323-10-01", "name": "KOT in the kitchen", "steps": "1. Printer > Printer for the kitchen ticket (KOT): choose the second printer.\n2. Place an order.\n3. Pay a bill.", "expected": "The KOT comes from the second printer, the bill from the first.", "kind": "Positive", "priority": "High", "you": true},
       {"id": "323-10-02", "name": "Two copies", "steps": "Printer > Copies of every bill:\n2. Pay a bill, restaurant and grocery.", "expected": "Two bills each time; one KOT.", "kind": "Positive", "priority": "Medium"}
     ]},
     {"title": "Clearer words (WORDS1)", "before": "Restaurant test business, owner login.", "scope": "both", "tests": [
@@ -47,7 +47,7 @@
       {"id": "323-11-02", "name": "Phone number on Help", "steps": "Help.", "expected": "Your provider: Vyom Solutions, with the phone number to tap.", "kind": "Positive", "priority": "Medium"}
     ]},
     {"title": "Shop PC without internet (SHOPOFF1)", "before": "Your laptop with the Shop PC version, updated to v3.2.3, and a few dishes in the menu.", "scope": "both", "tests": [
-      {"id": "323-12-01", "name": "No yellow bar when only the internet is away", "steps": "1. Switch Wi-Fi off on the laptop.\n2. Open the order page, make an order and pay the bill in cash.\n3. Open Orders and Reports.", "expected": "There is no yellow bar No connection. The bill is saved and is in Orders.", "kind": "Positive", "priority": "High"},
+      {"id": "323-12-01", "name": "No yellow bar when only the internet is away", "steps": "1. Switch Wi-Fi off on the laptop.\n2. Open the order page, make an order and pay the bill in cash.\n3. Open Orders and Reports.", "expected": "There is no yellow bar No connection. The bill is saved and is in Orders.", "kind": "Positive", "priority": "High", "you": true},
       {"id": "323-12-02", "name": "A page of another website", "steps": "Internet still off. About > press the link to our website or WhatsApp.", "expected": "Only this link does not open. The POS goes on working.", "kind": "Negative", "priority": "Medium"},
       {"id": "323-12-03", "name": "Internet back", "steps": "Switch Wi-Fi on again and press F5.", "expected": "Everything is as before, and the bill is still there.", "kind": "Positive", "priority": "Medium"}
     ]},

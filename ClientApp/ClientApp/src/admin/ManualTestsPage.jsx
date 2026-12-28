@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../i18n/I18nContext';
 import StateMessage from '../ui/StateMessage';
 import { useToast } from '../ui/ToastContext';
-import { RESULTS, countOf, deviceName, failedText, fileOf, pickTests } from './manualTests';
+import { RESULTS, countOf, deviceName, failedText, fileOf, needsYou, pickTests } from './manualTests';
 import './ManualTestsPage.css';
 
 const URL_ = '/api/platform/tests';
@@ -90,7 +90,8 @@ export default function ManualTestsPage() {
     try {
       const [cases] = await Promise.all([read(`${URL_}/cases`), loadResults()]);
       setReleases(cases);
-      setPick((now) => ({ ...now, version: now.version ?? cases[0]?.version ?? '' }));
+      // TESTS2 (27 Dec 2026): the page opens with the few tests that need a person; the computer does the rest.
+      setPick((now) => (now.version !== null ? now : { ...now, version: cases[0]?.version ?? '', show: cases.some(needsYou) ? 'you' : '' }));
     } catch {
       setFailed(true);
     }
@@ -120,7 +121,7 @@ export default function ManualTestsPage() {
   if (failed) return <main className="pos-page"><StateMessage kind="error" onRetry={load} /></main>;
   if (!releases) return <main className="pos-page"><StateMessage kind="loading" /></main>;
 
-  const count = countOf(pickTests(releases, results, { version: pick.version ?? '', shop: pick.shop }).flatMap((r) => r.sections), results);
+  const count = countOf(pickTests(releases, results, { version: pick.version ?? '', shop: pick.shop, show: pick.show === 'you' ? 'you' : '' }).flatMap((r) => r.sections), results);
   const set = (key) => (e) => setPick((now) => ({ ...now, [key]: e.target.value }));
   const copy = async () => {
     const text = failedText(releases, results);
@@ -178,6 +179,7 @@ export default function ManualTestsPage() {
           </label>
           <label className="form-label mb-0">{t('tests.show')}
             <select className="form-select" value={pick.show} onChange={set('show')}>
+              <option value="you">{t('tests.you')}</option>
               <option value="">{t('tests.all')}</option>
               {['none', ...RESULTS].map((r) => <option key={r} value={r}>{t(`tests.${r}`)}</option>)}
             </select>
@@ -193,7 +195,8 @@ export default function ManualTestsPage() {
           <input ref={file} type="file" accept=".json" hidden aria-label={t('tests.bring')} onChange={bringOld} />
         </div>
       </section>
-      {list.length === 0 && <StateMessage kind="empty" message={t('tests.nothing')} />}
+      {pick.show === 'you' && <p className="pos-hint">{t('tests.youHint')}</p>}
+      {list.length === 0 && <StateMessage kind="empty" message={t(pick.show === 'you' && !pick.text.trim() ? 'tests.youNone' : 'tests.nothing')} />}
       {list.map((release) => (
         <section key={release.version} className="mb-4">
           <h2 className="h5">v{release.version} · {release.title} <small className="text-body-secondary fw-normal">{release.date}</small></h2>

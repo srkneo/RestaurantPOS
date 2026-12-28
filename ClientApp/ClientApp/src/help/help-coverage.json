@@ -117,6 +117,7 @@
     {"key": "tests.shop", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.allShops", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.show", "reason": "A page of the platform owner. Shops never see it."},
+    {"key": "tests.you", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.all", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "tests.search", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "activity.when", "answer": "who-did-it"},

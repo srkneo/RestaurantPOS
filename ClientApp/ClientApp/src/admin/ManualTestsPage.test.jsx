@@ -6,7 +6,7 @@ import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
 import { ToastProvider } from '../ui/ToastContext';
 import ManualTestsPage from './ManualTestsPage';
-import { countOf, deviceName, failedText, fileOf, pickTests } from './manualTests';
+import { countOf, deviceName, failedText, fileOf, needsYou, pickTests } from './manualTests';
 
 const test = (id, name) => ({ id, name, steps: `1. Open ${name}.\n2. Press Save.`, expected: 'It is saved.', kind: 'Positive', priority: 'High' });
 const CASES = [
@@ -52,6 +52,30 @@ describe('TESTS1 the page Manual tests', () => {
     expect(screen.queryByText(/Ticket/)).toBeNull();
     fireEvent.change(screen.getByLabelText('Version'), { target: { value: '' } });
     expect(counts()).toHaveTextContent('1 of 4 done');
+  });
+
+  it('TESTS2 opens with the few tests that need a person, and counts only those; All tests shows the rest', async () => {
+    CASES[0].sections[0].tests[0].you = true;
+    try {
+      await show();
+      expect(screen.getByLabelText('Show')).toHaveValue('you');
+      expect(screen.getAllByRole('article')).toHaveLength(1);
+      expect(await one('324-01-01 Question')).toBeInTheDocument();
+      expect(counts()).toHaveTextContent('0 of 1 done');
+      expect(screen.getByText(/These few tests need a person/)).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText('Show'), { target: { value: '' } });
+      expect(counts()).toHaveTextContent('1 of 3 done');
+      expect(screen.queryByText(/These few tests need a person/)).toBeNull();
+      fireEvent.change(screen.getByLabelText('Version'), { target: { value: '3.2.3' } });
+      expect(await one('323-01-01 Ticket')).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'you' } });
+      expect(screen.getByText('Nothing here needs you. The computer has tested this version.')).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText('Version'), { target: { value: '' } });
+      expect(screen.getAllByRole('article')).toHaveLength(1);
+      expect([needsYou(CASES[0]), needsYou(CASES[1]), needsYou(undefined)]).toEqual([true, false, false]);
+    } finally {
+      delete CASES[0].sections[0].tests[0].you;
+    }
   });
 
   it('saves a result with one press, and a second press takes it off', async () => {

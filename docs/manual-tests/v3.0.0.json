@@ -72,7 +72,7 @@
     ]},
     {"title": "Shelf labels (RTL10)", "before": "Grocery test shop with the 6 test products from section 02 (Salt, Butter, Biscuits, Detergent, Sugar, Rice). No scanner? Type the barcode in the scan box and press Enter. Owner login. Press Products & stock, then Shelf labels.", "scope": "grocery", "tests": [
       {"id": "300-12-01", "name": "Print labels", "steps": "1. Product name or code: type Salt, press Find. Press Add behind Salt 1 kg.\n2. In the list below, Labels: type 2.\n3. Find and add Sugar loose too.\n4. Label size: Small (38 × 25 mm). Press Print labels.", "expected": "2 labels for Salt with ₹25.00, the MRP ₹28.00, Save ₹3.00 and a barcode. 1 label for Sugar with 'per kg'. Only the labels print, no menu of the page.", "kind": "Positive", "priority": "High"},
-      {"id": "300-12-02", "name": "Scan the printed label", "steps": "1. Open Grocery billing. Scan the barcode on the printed Salt label.", "expected": "Salt 1 kg is on the bill, ₹25.00.", "kind": "Positive", "priority": "High"},
+      {"id": "300-12-02", "name": "Scan the printed label", "steps": "1. Open Grocery billing. Scan the barcode on the printed Salt label.", "expected": "Salt 1 kg is on the bill, ₹25.00.", "kind": "Positive", "priority": "High", "you": true},
       {"id": "300-12-03", "name": "Too many labels", "steps": "1. On Shelf labels, in the row Salt, Labels: type 51.", "expected": "'Type how many labels Salt 1 kg needs, from 1 to 50.' The button Print labels is grey.", "kind": "Boundary", "priority": "Low"}
     ]},
     {"title": "Grocery reports (RTL09)", "before": "Grocery test shop with some bills of today. Owner login. Press Grocery billing in the top menu, then Grocery reports.", "scope": "grocery", "tests": [
