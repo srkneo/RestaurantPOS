@@ -399,7 +399,7 @@ take off is still written down.
 
 A second screen facing the customer can show the bill as you scan. Plug a second monitor or a TV into the counter
 computer, press **Customer screen** at the top of **Grocery billing**, and drag the new window onto that screen. Press
-**Full screen** on it. It works in Chrome or Edge on the same computer as the counter; no setup and no internet needed.
+**Full screen** on it. The same button (or **Esc**) goes back to a normal window. It works in Chrome or Edge on the same computer as the counter; no setup and no internet needed.
 
 The screen shows "Welcome" when no bill is open. As you scan, it shows each item with its amount (the newest one
 highlighted), the total and "You save ₹... on MRP". When you press **Take payment** it shows the amount to pay. If you
