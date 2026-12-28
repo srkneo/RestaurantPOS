@@ -1113,6 +1113,7 @@
   "retail.voids.whatHeld": "Held bill {name} ({count} items)",
   "retail.display.open": "Customer screen",
   "retail.display.fullScreen": "Full screen",
+  "retail.display.leaveFull": "Leave full screen",
   "retail.display.noChannel": "This browser can't follow the counter. Open the customer screen in Chrome or Edge on the counter computer.",
   "retail.display.welcome": "Welcome",
   "retail.display.waiting": "Your items will show here as they are scanned.",

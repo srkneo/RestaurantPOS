@@ -1113,6 +1113,7 @@
   "retail.voids.whatHeld": "રાખેલું બિલ {name} ({count} વસ્તુ)",
   "retail.display.open": "ગ્રાહક સ્ક્રીન",
   "retail.display.fullScreen": "પૂર્ણ સ્ક્રીન",
+  "retail.display.leaveFull": "પૂર્ણ સ્ક્રીન બંધ કરો",
   "retail.display.noChannel": "આ બ્રાઉઝર કાઉન્ટરને અનુસરી શકતું નથી. કાઉન્ટરના કમ્પ્યુટર પર Chrome અથવા Edge માં ગ્રાહક સ્ક્રીન ખોલો.",
   "retail.display.welcome": "સ્વાગત છે",
   "retail.display.waiting": "સ્કેન થતાં જ તમારી વસ્તુઓ અહીં દેખાશે.",
