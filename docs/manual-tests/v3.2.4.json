@@ -5,7 +5,7 @@
       {"id": "324-01-03", "name": "Only what this shop has", "steps": "1. Sign in as the cashier of the grocery test shop.\n2. Press Alt+H and type: table", "expected": "Nothing about restaurant tables.", "kind": "Negative", "priority": "High"},
       {"id": "324-01-04", "name": "Not about the software", "steps": "1. Press Alt+H.\n2. Type: write a poem", "expected": "No answer, only the way to ask us.", "kind": "Negative", "priority": "Medium"},
       {"id": "324-01-05", "name": "Without internet", "steps": "1. Open Help once and close it.\n2. Switch the Wi-Fi off.\n3. Press Alt+H again and ask: bill is not printing", "expected": "It still answers.", "kind": "Positive", "priority": "Medium"},
-      {"id": "324-01-06", "name": "On a phone", "steps": "1. Open the POS on your phone.\n2. Menu > Help. Ask: how do I cancel an order", "expected": "The box fits the screen, the steps can be read without moving sideways.", "kind": "Positive", "priority": "High"}
+      {"id": "324-01-06", "name": "On a phone", "steps": "1. Open the POS on your phone.\n2. Menu > Help. Ask: how do I cancel an order", "expected": "The box fits the screen, the steps can be read without moving sideways.", "kind": "Positive", "priority": "High", "you": true}
     ]},
     {"title": "Questions without an answer (HELP1c)", "before": "A shop login, and your platform login in a private window.", "scope": "both", "tests": [
       {"id": "324-02-01", "name": "A question comes to you", "steps": "1. In the shop press Alt+H, type a question that nobody would know, press Enter, close Help.\n2. Platform login > Questions.", "expected": "The question is in the list, without the name of the shop or the person.", "kind": "Positive", "priority": "High"},
