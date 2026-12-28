@@ -1,0 +1,12 @@
+# The offline Android app (src/phone)
+
+Owner, 28 Dec 2026: the POS on one Android phone or tablet, without a PC and without internet. It is a second app in the Play Store, **AllInOne POS Offline** (Rs 100 a month or Rs 1,000 a year); the online app stays as it is. Same repo, same screens.
+
+- **How it works**: the screens call the same `/api` addresses as always. `engine.js` answers them on the phone, with the same fields and messages as the server; the data is in SQLite (`store.js`).
+- **Files**: `money.js` (bill money, whole paise), `menu.js`, `orders.js`, `bills.js`, `shop.js` (settings, business day), `backup.js` (one file with everything, and the import on a new phone), `refuse.js` (answers that say no).
+- **Money must equal the server**: `money-cases.json` has 500 bills. `money.test.js` and `RestaurantPOS.Tests/PhoneMoneyCasesTests.cs` check the same file. Change `BillCalculator.cs` and `money.js` together.
+- **Same fields as the server**: `server-answers.json` is what the server answered for one bill; `engine.test.js` compares the phone with it.
+- **Bill numbers**: no gaps, a new series on 1 April. "Move to a new phone" goes on with the next number and stops the old phone. A backup of a lost phone goes on with a new series (INV becomes INVB), because the lost phone can have made bills after the backup. A bill is never deleted, only voided.
+- **Not here**: tables, kitchen screen, recipes and stock, staff rights, several devices, accounts.
+- **SQLite on Android 8 is 3.18**: no UPSERT, RETURNING or window functions.
+- **Not switched on yet**: nothing in the online app or the Shop PC uses this folder until the Android part is ready.

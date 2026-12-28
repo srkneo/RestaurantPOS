@@ -1,0 +1,75 @@
+// OFFA1b: where the phone keeps everything, SQLite. db is a small synchronous adapter, the same for the phone's own SQLite and for the tests:
+// { all(sql, params) -> rows, run(sql, params), tx(work) }. Android 8 has SQLite 3.18, so no UPSERT, RETURNING or window functions here.
+// Money is whole paise and GST rates are hundredths (5% = 500), like money.js. Paid bills are never deleted, only voided.
+
+export const SCHEMA = 1;
+
+export const TABLES = {
+  setting: 'key TEXT PRIMARY KEY, value TEXT NOT NULL',
+  counter: 'key TEXT PRIMARY KEY, value INTEGER NOT NULL',
+  category: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL, opens TEXT, closes TEXT',
+  item: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL, category_id INTEGER, description TEXT, veg INTEGER NOT NULL,
+    available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
+    outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0`,
+  orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
+    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT`,
+  order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
+    rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL`,
+  bill: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, number TEXT NOT NULL UNIQUE, seq INTEGER NOT NULL, date TEXT NOT NULL,
+    issued_at TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, tax_mode TEXT NOT NULL, included INTEGER NOT NULL, outside_gst INTEGER NOT NULL,
+    items_total INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL, sgst INTEGER NOT NULL,
+    round_off INTEGER NOT NULL, total INTEGER NOT NULL, packing INTEGER NOT NULL, delivery INTEGER NOT NULL, label TEXT NOT NULL, token INTEGER NOT NULL,
+    customer_name TEXT, customer_phone TEXT, buyer_gstin TEXT, buyer_address TEXT, cashier TEXT, shop TEXT NOT NULL, prints INTEGER NOT NULL DEFAULT 0,
+    paid_at TEXT, void_reason TEXT, voided_at TEXT`,
+  bill_line: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, item_id INTEGER, name TEXT NOT NULL, quantity INTEGER NOT NULL,
+    price INTEGER NOT NULL, rate INTEGER NOT NULL, amount INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL,
+    sgst INTEGER NOT NULL, kind TEXT`,
+  payment: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, method TEXT NOT NULL, amount INTEGER NOT NULL, tendered INTEGER, change INTEGER,
+    reference TEXT, at TEXT NOT NULL`,
+};
+
+const INDEXES = [
+  'CREATE INDEX IF NOT EXISTS ix_orders_date ON orders (date)',
+  'CREATE INDEX IF NOT EXISTS ix_order_item ON order_item (order_id)',
+  'CREATE INDEX IF NOT EXISTS ix_bill_date ON bill (date)',
+  // One bill per order that counts, whatever the screens do.
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_bill_order ON bill (order_id) WHERE status <> 'Void'",
+  'CREATE INDEX IF NOT EXISTS ix_bill_line ON bill_line (bill_id)',
+  'CREATE INDEX IF NOT EXISTS ix_payment ON payment (bill_id)',
+];
+
+export function prepare(db) {
+  db.tx(() => {
+    for (const [name, columns] of Object.entries(TABLES)) db.run(`CREATE TABLE IF NOT EXISTS ${name} (${columns})`);
+    INDEXES.forEach((sql) => db.run(sql));
+    if (read(db, 'schema') === null) save(db, 'schema', SCHEMA);
+  });
+}
+
+export const one = (db, sql, params = []) => db.all(sql, params)[0] ?? null;
+
+export function insert(db, table, row) {
+  const keys = Object.keys(row);
+  db.run(`INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`, Object.values(row));
+  return one(db, 'SELECT last_insert_rowid() AS id').id;
+}
+
+export function change(db, table, id, row) {
+  const keys = Object.keys(row);
+  db.run(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, [...Object.values(row), id]);
+}
+
+export function read(db, key) {
+  const row = one(db, 'SELECT value FROM setting WHERE key = ?', [key]);
+  return row ? JSON.parse(row.value) : null;
+}
+
+export const save = (db, key, value) => db.run('INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)', [key, JSON.stringify(value)]);
+
+// The next number of a series: tokens of a day, bills of a year. Runs inside the same transaction as the order or bill that takes it.
+export function next(db, key, first = 1) {
+  const row = one(db, 'SELECT value FROM counter WHERE key = ?', [key]);
+  const value = row ? row.value + 1 : first;
+  db.run('INSERT OR REPLACE INTO counter (key, value) VALUES (?, ?)', [key, value]);
+  return value;
+}
