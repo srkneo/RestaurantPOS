@@ -7,6 +7,7 @@ test('TESTS1 a manual test done on a phone is seen on the PC, with its note', as
   const pc = await pageAs(browser, PLATFORM_EMAIL, PLATFORM_PASSWORD);
   await pc.goto('/platform/tests');
   await pc.getByLabel('Version').selectOption('3.2.3');
+  await pc.getByLabel('Show').selectOption('');
   const onPc = pc.getByRole('article', { name: '323-06-01 Not ready yet' });
   await pc.getByText('Ticket ready by mistake (KBACK1)').click();
   await expect(onPc).toBeVisible();
@@ -15,6 +16,7 @@ test('TESTS1 a manual test done on a phone is seen on the PC, with its note', as
   await phone.setViewportSize({ width: 390, height: 780 });
   await phone.goto('/platform/tests');
   await phone.getByLabel('Version').selectOption('3.2.3');
+  await phone.getByLabel('Show').selectOption('');
   await phone.getByLabel('Search').fill('323-06-01');
   const onPhone = phone.getByRole('article', { name: '323-06-01 Not ready yet' });
   const note = `seen at ${Date.now()}`;
