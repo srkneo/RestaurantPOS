@@ -103,6 +103,7 @@ try
     // /health: the app is running. /health/ready: it can also reach the database (used by the uptime check).
     app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
     app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") }).AllowAnonymous();
+    app.MapQuickSignIn();
     app.MapPosAuth();
     app.MapAppTwoFactorEndpoints();
     app.MapPasswordChangeEndpoints();
