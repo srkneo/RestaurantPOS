@@ -1,5 +1,8 @@
 // HELP1: what the POS is, buying, signing up, the first steps and how to find your way.
+import overview from './overview';
+
 export default [
+  ...overview,
   {
     id: 'what-is-pos', pages: '/help', to: '/help',
     q: { en: 'What is AllInOne POS and what does it do for me?', gu: 'AllInOne POS શું છે અને તે મારા માટે શું કરે છે?', hi: 'AllInOne POS क्या है और यह मेरे लिए क्या करता है?' },

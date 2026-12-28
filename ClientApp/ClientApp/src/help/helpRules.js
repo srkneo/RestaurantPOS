@@ -28,7 +28,8 @@ const FEATURES = {
 
 export function maySee(answer, who) {
   const features = answer.for ? answer.for.split(' ') : [];
-  if (!features.every((f) => (FEATURES[f] ? FEATURES[f](who) : who.has(f)))) return false;
+  // "!stock": only where this feature is off (and we know it): the answer that says how to get it.
+  if (!features.every((f) => (f.startsWith('!') ? who.keys !== null && !who.has(f.slice(1)) : FEATURES[f] ? FEATURES[f](who) : who.has(f)))) return false;
   if (answer.roles && !answer.roles.split(' ').some((r) => who.roles.includes(r))) return false;
   return !answer.to || pageOf(answer, who) !== undefined;
 }

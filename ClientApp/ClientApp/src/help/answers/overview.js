@@ -1,0 +1,156 @@
+// OVER1 (owner, 27 Dec 2026: 'Stock kese manage karu' found nothing): the first, broad question about each part of the shop. One answer
+// each, that names the 3 or 4 places where the work is done; the exact answers are in the other files.
+export default [
+  {
+    id: 'over-stock', for: 'food stock', roles: 'admin manager', pages: '/stock', to: '/stock',
+    q: { en: 'How do I manage my stock from day to day?', gu: 'રોજનો સ્ટોક કેવી રીતે સંભાળું?', hi: 'रोज़ का स्टॉक कैसे संभालूँ?' },
+    words: { en: 'manage stock; stock management; how does stock work', gu: 'સ્ટોક મેનેજ કરવું; સ્ટોક સંભાળવું; stock manage karvu; stock sambhalvu', hi: 'स्टॉक मैनेज करना; स्टॉक संभालना; stock manage karna; stock sambhalna' },
+    steps: [
+      { en: 'First: {@/stock} → {stock.add}, for milk, oil, paneer and so on', gu: 'પહેલાં: {@/stock} → {stock.add}, દૂધ, તેલ, પનીર વગેરે માટે', hi: 'पहले: {@/stock} → {stock.add}, दूध, तेल, पनीर वगैरह के लिए' },
+      { en: 'Goods came: {stock.record} → {stock.kind.Purchase}. Spoilt: {stock.kind.Waste}', gu: 'માલ આવ્યો: {stock.record} → {stock.kind.Purchase}. બગડ્યું: {stock.kind.Waste}', hi: 'माल आया: {stock.record} → {stock.kind.Purchase}। ख़राब हुआ: {stock.kind.Waste}' },
+      { en: 'Goes down by itself: {@/admin/menu} → {orders.more} → {recipe.button}', gu: 'જાતે ઘટે તે માટે: {@/admin/menu} → {orders.more} → {recipe.button}', hi: 'अपने आप घटे, इसके लिए: {@/admin/menu} → {orders.more} → {recipe.button}' },
+      { en: 'Once a week count the shelf: {stock.record} → {stock.kind.Count}', gu: 'અઠવાડિયે એક વાર ગણો: {stock.record} → {stock.kind.Count}', hi: 'हफ़्ते में एक बार गिनें: {stock.record} → {stock.kind.Count}' },
+      { en: 'You see: what is left, and {stock.low} when you have to buy.', gu: 'તમને દેખાશે: કેટલું બાકી છે, અને ખરીદવાનું હોય ત્યારે {stock.low}.', hi: 'आपको दिखेगा: कितना बचा है, और ख़रीदना हो तो {stock.low}।' },
+    ],
+  },
+  {
+    id: 'over-stock-off', for: 'food !stock', roles: 'admin manager',
+    q: { en: 'Where is the Stock page? My shop does not have it.', gu: 'સ્ટોક પેજ ક્યાં છે? મારી દુકાનમાં દેખાતું નથી.', hi: 'स्टॉक पेज कहाँ है? मेरी दुकान में नहीं दिखता।' },
+    words: { en: 'manage stock; stock management; how does stock work; manage inventory; inventory management; how does inventory work; stock page missing; no stock in my menu; stock not showing; add milk to stock; low stock', gu: 'સ્ટોક મેનેજ કરવું; સ્ટોક સંભાળવું; stock manage karvu; stock sambhalvu; સ્ટોક દેખાતો નથી; stock page nathi', hi: 'स्टॉक मैनेज करना; स्टॉक संभालना; stock manage karna; stock sambhalna; स्टॉक नहीं दिखता; stock page nahi hai' },
+    steps: [
+      { en: 'The page for milk, oil and other goods is off for your shop now.', gu: 'દૂધ, તેલ અને બીજા માલનું પેજ તમારી દુકાન માટે હમણાં બંધ છે.', hi: 'दूध, तेल और दूसरे माल का पेज आपकी दुकान के लिए अभी बंद है।' },
+      { en: 'Support can switch it on for you. Write to us: {@/about}', gu: 'સપોર્ટ તે ચાલુ કરી આપશે. અમને લખો: {@/about}', hi: 'सपोर्ट इसे चालू कर देगा। हमें लिखें: {@/about}' },
+      { en: 'A dish is finished today? {@/admin/menu} → switch {menu.available} off', gu: 'આજે વાનગી ખલાસ? {@/admin/menu} → {menu.available} બંધ કરો', hi: 'आज डिश ख़त्म? {@/admin/menu} → {menu.available} बंद करें' },
+      { en: 'You see: {menu.soldOut} at that dish.', gu: 'તમને દેખાશે: તે વાનગી પર {menu.soldOut}.', hi: 'आपको दिखेगा: उस डिश पर {menu.soldOut}।' },
+    ],
+  },
+  {
+    id: 'over-stock-shop', for: 'retail', roles: 'admin manager', pages: '/retail/stock', to: '/retail/stock',
+    q: { en: 'How do I manage the stock of my store?', gu: 'દુકાનનો સ્ટોક કેવી રીતે સંભાળું?', hi: 'दुकान का स्टॉक कैसे संभालूँ?' },
+    words: { en: 'manage stock; stock management; how does stock work; manage inventory; inventory management; how does inventory work', gu: 'સ્ટોક મેનેજ કરવું; સ્ટોક સંભાળવું; stock manage karvu; stock sambhalvu', hi: 'स्टॉक मैनेज करना; स्टॉक संभालना; stock manage karna; stock sambhalna' },
+    steps: [
+      { en: 'Goods came: {@/retail/purchases} → {retail.purchases.add}. The stock goes up.', gu: 'માલ આવ્યો: {@/retail/purchases} → {retail.purchases.add}. સ્ટોક વધે છે.', hi: 'माल आया: {@/retail/purchases} → {retail.purchases.add}। स्टॉक बढ़ता है।' },
+      { en: 'Each bill at the counter takes it off by itself.', gu: 'કાઉન્ટરનું દરેક બિલ તેને જાતે ઘટાડે છે.', hi: 'काउंटर का हर बिल इसे अपने आप घटाता है।' },
+      { en: 'Wrong number: {@/retail/stock} → {retail.stock.count}, at the product', gu: 'ખોટો આંકડો: {@/retail/stock} → પ્રોડક્ટ પર {retail.stock.count}', hi: 'ग़लत संख्या: {@/retail/stock} → प्रोडक्ट पर {retail.stock.count}' },
+      { en: 'Whole shop: {@/retail/stock-take} → {retail.take.start}', gu: 'આખી દુકાન: {@/retail/stock-take} → {retail.take.start}', hi: 'पूरी दुकान: {@/retail/stock-take} → {retail.take.start}' },
+      { en: 'You see: {retail.stock.onHand} for each product.', gu: 'તમને દેખાશે: દરેક પ્રોડક્ટનો {retail.stock.onHand}.', hi: 'आपको दिखेगा: हर प्रोडक्ट का {retail.stock.onHand}।' },
+    ],
+  },
+  {
+    id: 'over-menu', for: 'food', roles: 'admin manager', pages: '/admin/menu', to: '/admin/menu',
+    q: { en: 'How do I manage my menu?', gu: 'મેનુ કેવી રીતે સંભાળું?', hi: 'मेनू कैसे संभालूँ?' },
+    words: { en: 'manage menu; menu management; how does menu work; manage dishes; dishes management; how does dishes work', gu: 'મેનુ મેનેજ કરવું; મેનુ સંભાળવું; menu manage karvu; menu sambhalvu', hi: 'मेनू मैनेज करना; मेनू संभालना; menu manage karna; menu sambhalna' },
+    steps: [
+      { en: 'New dish: {@/admin/menu} → {menu.addItem}', gu: 'નવી વાનગી: {@/admin/menu} → {menu.addItem}', hi: 'नई डिश: {@/admin/menu} → {menu.addItem}' },
+      { en: 'Price, photo, category or GST: {menu.edit}, at the dish', gu: 'ભાવ, ફોટો, કેટેગરી કે GST: વાનગી પર {menu.edit}', hi: 'दाम, फ़ोटो, कैटेगरी या GST: डिश पर {menu.edit}' },
+      { en: 'Finished today: switch {menu.available} off. Tomorrow switch it on.', gu: 'આજે ખલાસ: {menu.available} બંધ કરો. કાલે ચાલુ કરો.', hi: 'आज ख़त्म: {menu.available} बंद करें। कल चालू करें।' },
+      { en: 'Many dishes at once: a photo of your paper menu, {menu.scan}', gu: 'એકસાથે ઘણી વાનગી: કાગળના મેનુનો ફોટો, {menu.scan}', hi: 'एक साथ कई डिश: कागज़ के मेनू की फ़ोटो, {menu.scan}' },
+      { en: 'You see: every change on the POS at the next order.', gu: 'તમને દેખાશે: દરેક ફેરફાર POS પર, આગલા ઓર્ડરથી.', hi: 'आपको दिखेगा: हर बदलाव POS पर, अगले ऑर्डर से।' },
+    ],
+  },
+  {
+    id: 'over-products', for: 'retail', roles: 'admin manager', pages: '/retail/products', to: '/retail/products',
+    q: { en: 'How do I manage my products and prices?', gu: 'પ્રોડક્ટ અને ભાવ કેવી રીતે સંભાળું?', hi: 'प्रोडक्ट और दाम कैसे संभालूँ?' },
+    words: { en: 'manage products; products management; how does products work; manage items; items management; how does items work', gu: 'પ્રોડક્ટ મેનેજ કરવું; પ્રોડક્ટ સંભાળવું; product manage karvu; product sambhalvu', hi: 'प्रोडक्ट मैनेज करना; प्रोडक्ट संभालना; product manage karna; product sambhalna' },
+    steps: [
+      { en: 'New: {@/retail/products} → {retail.products.add}, and scan the pack', gu: 'નવી: {@/retail/products} → {retail.products.add}, અને પેકેટ સ્કેન કરો', hi: 'नया: {@/retail/products} → {retail.products.add}, और पैकेट स्कैन करें' },
+      { en: 'Price or MRP changed: find the product, open it and type the new one.', gu: 'ભાવ કે MRP બદલાયો: પ્રોડક્ટ શોધો, ખોલો અને નવો લખો.', hi: 'दाम या MRP बदला: प्रोडक्ट ढूँढें, खोलें और नया लिखें।' },
+      '{retail.products.save}',
+      { en: 'New price on the shelf: {@/retail/labels}', gu: 'શેલ્ફ પર નવો ભાવ: {@/retail/labels}', hi: 'शेल्फ़ पर नया दाम: {@/retail/labels}' },
+      { en: 'You see: the new price at the counter at once.', gu: 'તમને દેખાશે: કાઉન્ટર પર તરત નવો ભાવ.', hi: 'आपको दिखेगा: काउंटर पर तुरंत नया दाम।' },
+    ],
+  },
+  {
+    id: 'over-orders', for: 'food', roles: 'cashier manager admin', pages: '/orders', to: '/orders',
+    q: { en: 'How do I manage my orders?', gu: 'ઓર્ડર કેવી રીતે સંભાળું?', hi: 'ऑर्डर कैसे संभालूँ?' },
+    words: { en: 'manage orders; orders management; how does orders work', gu: 'ઓર્ડર મેનેજ કરવું; ઓર્ડર સંભાળવું; order manage karvu; order sambhalvu', hi: 'ऑर्डर मैनेज करना; ऑर्डर संभालना; order manage karna; order sambhalna' },
+    steps: [
+      { en: 'New order: {@/pos}, tap the dishes → {pos.placeOrder} (F8)', gu: 'નવો ઓર્ડર: {@/pos}, વાનગી દબાવો → {pos.placeOrder} (F8)', hi: 'नया ऑर्डर: {@/pos}, डिश दबाएँ → {pos.placeOrder} (F8)' },
+      { en: 'All orders of today: {@/orders}', gu: 'આજના બધા ઓર્ડર: {@/orders}', hi: 'आज के सब ऑर्डर: {@/orders}' },
+      { en: 'Change, move or cancel one: {orders.more}', gu: 'બદલવો, ખસેડવો કે રદ કરવો: {orders.more}', hi: 'बदलना, हटाना या रद्द करना: {orders.more}' },
+      { en: 'Take the money: {bill.bill}', gu: 'પૈસા લેવા: {bill.bill}', hi: 'पैसे लेना: {bill.bill}' },
+      { en: 'You see: each order with its state, from new to paid.', gu: 'તમને દેખાશે: દરેક ઓર્ડર ક્યાં પહોંચ્યો, નવાથી ચૂકવેલા સુધી.', hi: 'आपको दिखेगा: हर ऑर्डर कहाँ पहुँचा, नए से चुकाए तक।' },
+    ],
+  },
+  {
+    id: 'over-tables', for: 'food tables', roles: 'admin manager', pages: '/admin/tables', to: '/admin/tables',
+    q: { en: 'How do I manage my tables?', gu: 'ટેબલ કેવી રીતે સંભાળું?', hi: 'टेबल कैसे संभालूँ?' },
+    words: { en: 'manage tables; tables management; how does tables work', gu: 'ટેબલ મેનેજ કરવું; ટેબલ સંભાળવું; table manage karvu; table sambhalvu', hi: 'टेबल मैनेज करना; टेबल संभालना; table manage karna; table sambhalna' },
+    steps: [
+      { en: 'Make them once: {@/admin/tables} → {tables.add}', gu: 'એક વાર બનાવો: {@/admin/tables} → {tables.add}', hi: 'एक बार बनाएँ: {@/admin/tables} → {tables.add}' },
+      { en: 'Order: {@/pos} → {pos.dineIn} → {pos.chooseTable} (F6)', gu: 'ઓર્ડર: {@/pos} → {pos.dineIn} → {pos.chooseTable} (F6)', hi: 'ऑर्डर: {@/pos} → {pos.dineIn} → {pos.chooseTable} (F6)' },
+      { en: 'Guests want another table: {@/orders} → {orders.more} → {orders.move}', gu: 'મહેમાનને બીજું ટેબલ જોઈએ: {@/orders} → {orders.more} → {orders.move}', hi: 'मेहमान को दूसरा टेबल चाहिए: {@/orders} → {orders.more} → {orders.move}' },
+      { en: 'Paid and gone: {pos.customerLeft}', gu: 'પૈસા આપીને ગયા: {pos.customerLeft}', hi: 'पैसे देकर गए: {pos.customerLeft}' },
+      { en: 'You see: which table is free and which is busy.', gu: 'તમને દેખાશે: કયું ટેબલ ખાલી છે અને કયું ભરેલું.', hi: 'आपको दिखेगा: कौन सा टेबल ख़ाली है और कौन सा भरा।' },
+    ],
+  },
+  {
+    id: 'over-staff', roles: 'admin', pages: '/admin/staff', to: '/admin/staff',
+    q: { en: 'How do I manage my staff?', gu: 'સ્ટાફ કેવી રીતે સંભાળું?', hi: 'स्टाफ़ कैसे संभालूँ?' },
+    words: { en: 'manage staff; staff management; how does staff work; manage users; users management; how does users work; manage team; team management; how does team work', gu: 'સ્ટાફ મેનેજ કરવું; સ્ટાફ સંભાળવું; staff manage karvu; staff sambhalvu', hi: 'स्टाफ मैनेज करना; स्टाफ संभालना; staff manage karna; staff sambhalna' },
+    steps: [
+      { en: 'New person: {@/admin/staff} → {staff.add}. One login for each.', gu: 'નવી વ્યક્તિ: {@/admin/staff} → {staff.add}. દરેકનું અલગ લૉગિન.', hi: 'नया व्यक्ति: {@/admin/staff} → {staff.add}। हर एक का अलग लॉगिन।' },
+      { en: 'The role decides what they can do: {role.cashier}, {role.manager} and others', gu: 'ભૂમિકા નક્કી કરે કે શું કરી શકે: {role.cashier}, {role.manager} અને બીજી', hi: 'भूमिका तय करती है क्या कर सकते हैं: {role.cashier}, {role.manager} और दूसरी' },
+      { en: 'Forgot the password: {staff.resetPassword}', gu: 'પાસવર્ડ ભૂલી ગયા: {staff.resetPassword}', hi: 'पासवर्ड भूल गए: {staff.resetPassword}' },
+      { en: 'Left the shop: {staff.edit} → take the tick off {staff.active}', gu: 'દુકાન છોડી ગયા: {staff.edit} → {staff.active} ની ટિક કાઢો', hi: 'दुकान छोड़ गए: {staff.edit} → {staff.active} का टिक हटाएँ' },
+      { en: 'You see: everybody in one list, with the role.', gu: 'તમને દેખાશે: બધા એક યાદીમાં, ભૂમિકા સાથે.', hi: 'आपको दिखेगा: सब एक सूची में, भूमिका के साथ।' },
+    ],
+  },
+  {
+    id: 'over-khata', for: 'retail', roles: 'admin manager', pages: '/retail/khata', to: '/retail/khata',
+    q: { en: 'How do I manage the khata of my customers?', gu: 'ગ્રાહકોનું ખાતું કેવી રીતે સંભાળું?', hi: 'ग्राहकों का खाता कैसे संभालूँ?' },
+    words: { en: 'manage khata; khata management; how does khata work; manage udhar; udhar management; how does udhar work', gu: 'ખાતું મેનેજ કરવું; ખાતું સંભાળવું; ઉધાર મેનેજ કરવું; ઉધાર સંભાળવું; khata manage karvu; khata sambhalvu; udhar manage karvu; udhar sambhalvu', hi: 'खाता मैनेज करना; खाता संभालना; उधार मैनेज करना; उधार संभालना; khata manage karna; khata sambhalna; udhar manage karna; udhar sambhalna' },
+    steps: [
+      { en: 'Once for each customer: {@/retail/khata} → {retail.khata.add}', gu: 'દરેક ગ્રાહક માટે એક વાર: {@/retail/khata} → {retail.khata.add}', hi: 'हर ग्राहक के लिए एक बार: {@/retail/khata} → {retail.khata.add}' },
+      { en: 'Buys on khata: {retail.billing.pay} (F2) → {retail.billing.khataCustomer}', gu: 'ખાતે ખરીદે: {retail.billing.pay} (F2) → {retail.billing.khataCustomer}', hi: 'खाते पर ख़रीदे: {retail.billing.pay} (F2) → {retail.billing.khataCustomer}' },
+      { en: 'Pays back: {@/retail/khata} → {retail.khata.pay}', gu: 'પૈસા પાછા આપે: {@/retail/khata} → {retail.khata.pay}', hi: 'पैसे लौटाए: {@/retail/khata} → {retail.khata.pay}' },
+      { en: 'Does not pay: {retail.khata.remind}', gu: 'પૈસા ન આપે: {retail.khata.remind}', hi: 'पैसे न दे: {retail.khata.remind}' },
+      { en: 'You see: what each one owes, under {retail.khata.owes}.', gu: 'તમને દેખાશે: દરેકનું કેટલું બાકી, {retail.khata.owes} માં.', hi: 'आपको दिखेगा: किसका कितना बाक़ी, {retail.khata.owes} में।' },
+    ],
+  },
+  {
+    id: 'over-dues', for: 'food due', roles: 'cashier manager admin', pages: '/dues', to: '/dues',
+    q: { en: 'How do I manage guests who pay later?', gu: 'પછી પૈસા આપતા મહેમાનો કેવી રીતે સંભાળું?', hi: 'बाद में पैसे देने वाले मेहमान कैसे संभालूँ?' },
+    words: { en: 'manage khata; khata management; how does khata work; manage udhar; udhar management; how does udhar work; manage dues; dues management; how does dues work', gu: 'ખાતું મેનેજ કરવું; ખાતું સંભાળવું; ઉધાર મેનેજ કરવું; ઉધાર સંભાળવું; khata manage karvu; khata sambhalvu; udhar manage karvu; udhar sambhalvu', hi: 'खाता मैनेज करना; खाता संभालना; उधार मैनेज करना; उधार संभालना; khata manage karna; khata sambhalna; udhar manage karna; udhar sambhalna' },
+    steps: [
+      { en: 'Put a bill on due: {bill.billAndPay} (F10) → {bill.make} → {due.button}', gu: 'બિલ બાકી રાખવું: {bill.billAndPay} (F10) → {bill.make} → {due.button}', hi: 'बिल बाक़ी रखना: {bill.billAndPay} (F10) → {bill.make} → {due.button}' },
+      { en: 'The guest pays: {@/dues} → {dues.open}', gu: 'મહેમાન પૈસા આપે: {@/dues} → {dues.open}', hi: 'मेहमान पैसे दे: {@/dues} → {dues.open}' },
+      { en: 'Type the amount, choose cash or UPI → {dues.collect}', gu: 'રકમ લખો, રોકડ કે UPI પસંદ કરો → {dues.collect}', hi: 'रकम लिखें, नकद या UPI चुनें → {dues.collect}' },
+      { en: 'You see: who owes how much, the oldest first.', gu: 'તમને દેખાશે: કોનું કેટલું બાકી, સૌથી જૂનું પહેલાં.', hi: 'आपको दिखेगा: किसका कितना बाक़ी, सबसे पुराना पहले।' },
+    ],
+  },
+  {
+    id: 'over-suppliers', for: 'retail', roles: 'admin manager', pages: '/retail/purchases', to: '/retail/purchases',
+    q: { en: 'How do I manage my suppliers?', gu: 'સપ્લાયર કેવી રીતે સંભાળું?', hi: 'सप्लायर कैसे संभालूँ?' },
+    words: { en: 'manage suppliers; suppliers management; how does suppliers work; manage purchases; purchases management; how does purchases work', gu: 'સપ્લાયર મેનેજ કરવું; સપ્લાયર સંભાળવું; supplier manage karvu; supplier sambhalvu; vepari manage karvu; vepari sambhalvu', hi: 'सप्लायर मैनेज करना; सप्लायर संभालना; supplier manage karna; supplier sambhalna; vepari manage karna; vepari sambhalna' },
+    steps: [
+      { en: 'Order goods: {@/retail/purchase-orders} → {retail.orders.add}', gu: 'માલ મંગાવો: {@/retail/purchase-orders} → {retail.orders.add}', hi: 'माल मँगाएँ: {@/retail/purchase-orders} → {retail.orders.add}' },
+      { en: 'Goods came: {@/retail/purchases} → {retail.purchases.add}', gu: 'માલ આવ્યો: {@/retail/purchases} → {retail.purchases.add}', hi: 'माल आया: {@/retail/purchases} → {retail.purchases.add}' },
+      { en: 'Quicker: a photo of the paper bill, {retail.purchases.photo.choose}', gu: 'ઝડપથી: કાગળના બિલનો ફોટો, {retail.purchases.photo.choose}', hi: 'जल्दी: कागज़ के बिल की फ़ोटो, {retail.purchases.photo.choose}' },
+      { en: 'Old bills: {retail.purchases.search}', gu: 'જૂનાં બિલ: {retail.purchases.search}', hi: 'पुराने बिल: {retail.purchases.search}' },
+      { en: 'You see: every bill with supplier, date and amount.', gu: 'તમને દેખાશે: દરેક બિલ, સપ્લાયર, તારીખ અને રકમ સાથે.', hi: 'आपको दिखेगा: हर बिल, सप्लायर, तारीख़ और रकम के साथ।' },
+    ],
+  },
+  {
+    id: 'over-expenses', for: 'expenses', roles: 'cashier manager admin', pages: '/expenses', to: '/expenses',
+    q: { en: 'How do I manage my expenses?', gu: 'ખર્ચ કેવી રીતે સંભાળું?', hi: 'ख़र्च कैसे संभालूँ?' },
+    words: { en: 'manage expenses; expenses management; how does expenses work', gu: 'ખર્ચ મેનેજ કરવું; ખર્ચ સંભાળવું; kharch manage karvu; kharch sambhalvu; kharcha manage karvu; kharcha sambhalvu', hi: 'खर्च मैनेज करना; खर्च संभालना; kharch manage karna; kharch sambhalna; kharcha manage karna; kharcha sambhalna' },
+    steps: [
+      { en: 'Write down each one: {@/expenses} → {expenses.category}, amount and note', gu: 'દરેક લખો: {@/expenses} → {expenses.category}, રકમ અને નોંધ', hi: 'हर एक लिखें: {@/expenses} → {expenses.category}, रकम और नोट' },
+      { en: 'Paid from the drawer? Choose {expenses.from.Till}, so the cash stays right.', gu: 'ગલ્લામાંથી આપ્યા? {expenses.from.Till} પસંદ કરો, તો રોકડ બરાબર રહે.', hi: 'दराज़ से दिए? {expenses.from.Till} चुनें, तो नकद सही रहे।' },
+      '{expenses.save}',
+      { en: 'You see: the expenses of the day in one list.', gu: 'તમને દેખાશે: દિવસના ખર્ચ એક યાદીમાં.', hi: 'आपको दिखेगा: दिन के ख़र्च एक सूची में।' },
+    ],
+  },
+  {
+    id: 'over-customers', for: 'food loyalty', roles: 'cashier manager admin', pages: '/customers', to: '/customers',
+    q: { en: 'How do I manage my regular guests?', gu: 'કાયમી ગ્રાહકોને કેવી રીતે સંભાળું?', hi: 'पक्के ग्राहकों को कैसे संभालूँ?' },
+    words: { en: 'manage customers; customers management; how does customers work; manage guests; guests management; how does guests work', gu: 'ગ્રાહક મેનેજ કરવું; ગ્રાહક સંભાળવું; customer manage karvu; customer sambhalvu; grahak manage karvu; grahak sambhalvu', hi: 'ग्राहक मैनेज करना; ग्राहक संभालना; customer manage karna; customer sambhalna; grahak manage karna; grahak sambhalna' },
+    steps: [
+      { en: 'Add one: {@/customers} → {cust.add}, name and mobile', gu: 'ઉમેરો: {@/customers} → {cust.add}, નામ અને મોબાઇલ', hi: 'जोड़ें: {@/customers} → {cust.add}, नाम और मोबाइल' },
+      { en: 'Points for coming back: {loyalty.title}', gu: 'ફરી આવવા માટે પોઇન્ટ: {loyalty.title}', hi: 'दोबारा आने पर पॉइंट: {loyalty.title}' },
+      { en: 'What they ordered before: type the mobile in the order, {guestCard.history}', gu: 'પહેલાં શું મંગાવ્યું: ઓર્ડરમાં મોબાઇલ લખો, {guestCard.history}', hi: 'पहले क्या मँगाया: ऑर्डर में मोबाइल लिखें, {guestCard.history}' },
+      { en: 'You see: each guest with visits and points.', gu: 'તમને દેખાશે: દરેક ગ્રાહક, મુલાકાત અને પોઇન્ટ સાથે.', hi: 'आपको दिखेगा: हर ग्राहक, विज़िट और पॉइंट के साथ।' },
+    ],
+  },
+];
