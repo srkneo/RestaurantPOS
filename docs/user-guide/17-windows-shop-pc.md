@@ -68,6 +68,9 @@ any time. Do this only when you called us yourself, and never tell anybody a pas
   the last 14.
 - **Admin → Licence → Make a backup**: choose **Every day**, **Every 2 days**, **Every week** or **Every month**. Every day is the safest:
   when the PC breaks, the bills since the last backup are lost.
+- **Your own Google Drive or OneDrive**, with or without a USB disk: install **Google Drive for desktop** on the shop PC (OneDrive is already
+  part of Windows), sign in to it, then choose it under **Admin → Licence → Copy also to**. The POS window copies each new backup into the
+  folder `AllInOne POS backups`; Google Drive or OneDrive sends it to the internet. The last 14 stay. Do not share this folder: it holds all bills and customers.
 - **Admin → Licence** shows the last copy and has **Back up now**: a moving bar shows that it is running, then it says how it went. A yellow bar appears when the copy is a day late.
 - A backup only on the same PC does not help when the PC breaks. Take a second disk home once a week.
 
@@ -77,6 +80,7 @@ any time. Do this only when you called us yourself, and never tell anybody a pas
 2. Plug in the USB disk. Right-click **Start**, choose **Terminal (Admin)** and type this on one line, with the newest file of
    the disk and the version you installed:
    `& "C:\Program Files\AllInOnePOS.Grocery.Shop\3.2.2\server\pos-shop.exe" restore "E:\pos-backups\pos-20261222-213000.dump"`
+   From Google Drive or OneDrive: first copy the newest file from `AllInOne POS backups` to the folder `C:\Backup`, and use that path.
 3. Sign in with your old email and password. Ask support to move the licence key to the new PC.
 
 ## Updates
