@@ -116,7 +116,7 @@ test('PLT-11 subscription settings change the state; an empty date is free use',
   const free = await ok(await platform.put(`/api/platform/tenants/${biz.id}/subscription`, { data: { plan: null, paidUntil: null, graceDays: null, autoSuspend: true, priceTier: null } }));
   expect(free.state).toBe('none');
   await expectRefused(await platform.put(`/api/platform/tenants/${biz.id}/subscription`, { data: { plan: 'monthly', paidUntil: istDate(5), graceDays: 61 } }), 400, 'Grace days must be from 0 to 60.');
-  await expectRefused(await platform.put(`/api/platform/tenants/${biz.id}/subscription`, { data: { plan: 'weekly', paidUntil: istDate(5) } }), 400, 'Choose trial, monthly or yearly.');
+  await expectRefused(await platform.put(`/api/platform/tenants/${biz.id}/subscription`, { data: { plan: 'weekly', paidUntil: istDate(5) } }), 400, 'Choose trial, monthly, 3 months or yearly.');
 });
 
 test('PLT-12 a confirmed UPI claim keeps the new paid-until date', async () => {

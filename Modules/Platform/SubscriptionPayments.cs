@@ -36,12 +36,12 @@ namespace POSSystem.Platform
         public static string Note(int tenantId, string plan) => $"AIO{tenantId} {plan}";
 
         // Same rule as a payment recorded on /platform: the new period starts the day after the paid-up date, or today
-        // when that date has passed, and runs one month or one year.
+        // when that date has passed, and runs one month, 3 months or one year.
         public static (DateOnly From, DateOnly To) Period(DateOnly? paidUntil, string plan)
         {
             var today = Subscription.Today();
             var from = paidUntil is { } until && until >= today ? until.AddDays(1) : today;
-            var to = (plan == "yearly" ? from.AddYears(1) : from.AddMonths(1)).AddDays(-1);
+            var to = from.AddMonths(plan == "yearly" ? 12 : plan == SubscriptionPricing.Quarterly ? 3 : 1).AddDays(-1);
             return (from, to);
         }
 
@@ -87,7 +87,7 @@ namespace POSSystem.Platform
         }
 
         public static string TelegramText(Tenant t, string plan, decimal amount, string tier) =>
-            $"💰 {t.Name} (#{t.Id}) says it paid ₹{amount.ToString("0.##", CultureInfo.InvariantCulture)} for {(plan == "yearly" ? "Yearly" : "Monthly")} ({tier}). " +
+            $"💰 {t.Name} (#{t.Id}) says it paid ₹{amount.ToString("0.##", CultureInfo.InvariantCulture)} for {(plan == "yearly" ? "Yearly" : plan == SubscriptionPricing.Quarterly ? "3 months" : "Monthly")} ({tier}). " +
             $"Paid until {t.PaidUntil?.ToString("d MMM yyyy", CultureInfo.InvariantCulture)} now. Check your bank for \"AIO{t.Id}\". " +
             $"Not received? /platform → {t.Name} → Payments → Reject.";
 
@@ -97,10 +97,11 @@ namespace POSSystem.Platform
         private static IResult BadPlan() =>
             Results.ValidationProblem(new Dictionary<string, string[]> { ["plan"] = new[] { "Choose monthly or yearly." } });
 
-        private static string? PlanOf(string? plan)
+        // OWNPRICE1: 3 months only for a business that has a price for it.
+        public static string? PlanOf(string? plan, Tenant tenant)
         {
             var p = (plan ?? string.Empty).Trim().ToLowerInvariant();
-            return p is "monthly" or "yearly" ? p : null;
+            return p is "monthly" or "yearly" || (p == SubscriptionPricing.Quarterly && tenant.PriceQuarterly != null) ? p : null;
         }
 
         private static async Task<(SupportSetting? Settings, Tenant? Tenant)> LoadAsync(AppDbContext db)
@@ -125,20 +126,20 @@ namespace POSSystem.Platform
 
             business.MapGet("/pay-link", async (string? plan, AppDbContext db, IConfiguration config) =>
             {
-                var p = PlanOf(plan);
-                if (p == null) return BadPlan();
                 var (settings, tenant) = await LoadAsync(db);
                 if (tenant == null) return Results.NotFound();
+                var p = PlanOf(plan, tenant);
+                if (p == null) return BadPlan();
                 if (string.IsNullOrWhiteSpace(settings?.UpiId)) return NotSetUp();
                 return Results.Ok(LinkFor(settings!, tenant, p, config));
             }).WithName("GetSubscriptionPayLink").WithSummary("UPI link with the exact amount of this business's plan");
 
             business.MapGet("/pay-qr.svg", async (string? plan, AppDbContext db, IConfiguration config) =>
             {
-                var p = PlanOf(plan);
-                if (p == null) return BadPlan();
                 var (settings, tenant) = await LoadAsync(db);
                 if (tenant == null) return Results.NotFound();
+                var p = PlanOf(plan, tenant);
+                if (p == null) return BadPlan();
                 if (string.IsNullOrWhiteSpace(settings?.UpiId)) return NotSetUp();
                 var link = LinkFor(settings!, tenant, p, config);
                 using var generator = new QRCodeGenerator();
@@ -149,10 +150,10 @@ namespace POSSystem.Platform
 
             business.MapPost("/claim", async (ClaimRequest req, AppDbContext db, IConfiguration config, SubscriptionGate gate, IOtpSender telegram, ClaimsPrincipal user) =>
             {
-                var plan = PlanOf(req.Plan);
-                if (plan == null) return BadPlan();
                 var (settings, tenant) = await LoadAsync(db);
                 if (tenant == null) return Results.NotFound();
+                var plan = PlanOf(req.Plan, tenant);
+                if (plan == null) return BadPlan();
                 if (string.IsNullOrWhiteSpace(settings?.UpiId)) return NotSetUp();
                 if (tenant.PaidUntil == null)
                     return Results.BadRequest(new { message = "This business has no subscription to pay.", code = "no-subscription" });
