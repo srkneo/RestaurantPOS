@@ -19,11 +19,14 @@ export function countOf(sections, results) {
   return count;
 }
 
-// pick: { version, shop, show, text }; an empty one picks everything. A section without a test left is not there.
+// TESTS2: a test with "you": true needs a person (a real printer, phone or Windows PC, or eyes); the computer does all others.
+export const needsYou = (release) => (release?.sections ?? []).some((s) => s.tests.some((test) => test.you === true));
+
+// pick: { version, shop, show, text }; an empty one picks everything. show: a result, 'none' or 'you'. A section without a test left is not there.
 export function pickTests(releases, results, { version = '', shop = '', show = '', text = '' }) {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const fits = (section, test) => {
-    if (show && (results[test.id]?.result || 'none') !== show) return false;
+    if (show === 'you' ? test.you !== true : show && (results[test.id]?.result || 'none') !== show) return false;
     const all = `${test.id} ${test.name} ${section.title} ${test.steps} ${test.expected}`.toLowerCase();
     return words.every((w) => all.includes(w));
   };
