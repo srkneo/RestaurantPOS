@@ -352,6 +352,9 @@ namespace POSSystem.Platform
                 foreach (var (field, price) in new[] { ("priceMonthly", req.PriceMonthly), ("priceQuarterly", req.PriceQuarterly), ("priceYearly", req.PriceYearly) })
                     if (!SubscriptionPricing.IsOwnPrice(price)) errors[field] = new[] { "Enter whole rupees from 1 to 10,00,000, or leave it empty for the normal price." };
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
+                // TRIALEXT1 (owner, 26 Dec 2026): a longer free trial moves the year of the launch offer with it, so the shop loses no month of it.
+                if (tenant.LaunchOfferUntil != null && tenant.Plan == "trial" && (plan ?? tenant.Plan) == "trial" && req.PaidUntil is { } trialEnd && trialEnd != tenant.PaidUntil)
+                    tenant.LaunchOfferUntil = trialEnd.AddYears(1);
                 tenant.Plan = req.PaidUntil == null ? null : plan ?? tenant.Plan ?? "monthly";
                 tenant.PaidUntil = req.PaidUntil;
                 tenant.GraceDays = req.GraceDays;
