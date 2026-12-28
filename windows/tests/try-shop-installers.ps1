@@ -73,10 +73,18 @@ foreach ($shop in $shops) {
   $readers = (Get-Acl $data).Access | Where-Object { $_.IdentityReference -match 'Users$|Everyone' }
   if ($readers) { throw 'Every user of this PC can read the shop data' }
 
-  # Back up now: a backup within 3 minutes.
+  # Back up now: a new backup within 3 minutes. The POS makes its first one by itself a few seconds after it started, maybe before
+  # the shop had its owner. That one is left out here: restored, it knows no sign-in (this stopped the installers of v3.2.4).
+  $dumps = { @(Get-ChildItem "$data\backups" -Filter 'pos-*.dump' -ErrorAction SilentlyContinue | Sort-Object Name) }
+  foreach ($try in 1..60) { if ((& $dumps).Count -gt 0) { break }; Start-Sleep -Seconds 1 }
+  $first = @((& $dumps).Name)
+  if ($first.Count -eq 0) { throw 'The POS made no first backup by itself' }
   Set-Content "$data\update\backup-request" 'now'
-  foreach ($try in 1..36) { if (Get-ChildItem "$data\backups" -Filter 'pos-*.dump') { break }; Start-Sleep -Seconds 5 }
-  $backup = Get-ChildItem "$data\backups" -Filter 'pos-*.dump' | Select-Object -First 1
+  foreach ($try in 1..180) {
+    $backup = & $dumps | Where-Object { $_.Name -notin $first } | Select-Object -Last 1
+    if ($backup -and -not (Test-Path "$data\update\backup-request")) { break }
+    Start-Sleep -Seconds 1
+  }
   if (-not $backup) { throw 'Back up now made no backup' }
   & "$program\$($list.version)\server\pos-shop.exe" restore $backup.FullName
   Expect 'restore' 0 $LASTEXITCODE

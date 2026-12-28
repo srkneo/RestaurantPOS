@@ -79,6 +79,17 @@ jobs:
           Remove-Item out/installers/*-ShopPC-Setup-*.exe -ErrorAction SilentlyContinue
           $list = Get-Content out/installers/windows.json -Raw | ConvertFrom-Json
           [ordered]@{ version = $list.version; installers = @($list.installers | Where-Object { -not $_.shop }) } | ConvertTo-Json -Depth 4 | Set-Content out/installers/windows.json -Encoding utf8
+      # SHOPDL1 (28 Dec 2026): v3.2.4 went out without its shop PC files and nobody knew. Now the owner gets a message.
+      - name: Say that the shop PC installers are missing
+        if: steps.shop.outcome != 'success' || steps.tryshop.outcome != 'success'
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.POS_TG_TOKEN }}
+          TG_CHAT: ${{ secrets.POS_TG_CHAT }}
+        run: |
+          if (-not $env:TG_TOKEN -or -not $env:TG_CHAT) { exit 0 }
+          $text = "v$env:VERSION is out, but WITHOUT the Shop PC version (works without internet): its test failed. The website shows no download for it. Tell Claude or Gemini."
+          Invoke-RestMethod "https://api.telegram.org/bot$env:TG_TOKEN/sendMessage" -Method Post -Body @{ chat_id = $env:TG_CHAT; text = $text } | Out-Null
       - uses: actions/upload-artifact@v7
         with:
           name: windows-installers-${{ steps.v.outputs.version }}
