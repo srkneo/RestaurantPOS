@@ -880,9 +880,6 @@ const POSMenu = () => {
                     : tableInfo.status === 'Billed' ? t('pos.tableBilled', { number: tableInfo.tableNumber })
                       : t('pos.tableName', { number: tableInfo.tableNumber })}
               </button>
-              {!editing && !tab && (orderSettings?.askGuests === 'optional' || orderSettings?.askGuests === 'required') && (
-                <GuestsField value={guests} onChange={setGuests} required={orderSettings.askGuests === 'required'} />
-              )}
               {tab && tab.status !== 'Billed' && <div className="pos-hint pos-tab-hint" role="status">{t('pos.tabOpen', { number: tab.tableNumber, token: tab.tokenNumber })}</div>}
               {tab && tab.status !== 'Billed' && (
                 <button type="button" className="btn btn-outline-secondary btn-sm align-self-start" data-testid="pos-move-items" onClick={() => setMoveOrderId(tab.orderId)}>
@@ -914,6 +911,9 @@ const POSMenu = () => {
                 </div>
               )}
             </>
+          )}
+          {!simple && orderType === 'DineIn' && !editing && !tab && (orderSettings?.askGuests === 'optional' || orderSettings?.askGuests === 'required') && (
+            <GuestsField value={guests} onChange={setGuests} required={orderSettings.askGuests === 'required'} />
           )}
           <div className="pos-field-search">
             <label htmlFor="pos-search" className="form-label">{t('pos.search')}</label>

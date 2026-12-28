@@ -34,6 +34,15 @@
 .pos-tile-billed { background: #C8372D; color: #FFFFFF; }
 .pos-tile-paid { background: #2563C9; color: #FFFFFF; }
 .pos-table-cell { display: flex; flex-direction: column; }
+.pos-field-guests { flex: 0 0 auto; }
+.pos-guests-row { display: flex; gap: 4px; }
+.pos-guests-row .btn { min-width: 40px; padding: 0 6px; border-radius: 8px; }
+.pos-guests-row .form-control { width: 60px; padding: 0 8px; text-align: center; }
+@media (min-width: 641px) and (max-width: 1500px) {
+  .pos-guests-row .btn { min-width: 36px; padding: 0 4px; }
+  .pos-guests-row .btn:nth-of-type(n+7) { display: none; }
+  .pos-field-guests ~ .pos-field-search, .pos-field-guests ~ .pos-field-code { flex-basis: 150px; }
+}
 .pos-field-search { flex: 1 1 220px; }
 /* SC1: Short code box next to the search, and the code in the corner of a tile. */
 .pos-field-code { flex: 0 1 200px; }
@@ -221,6 +230,8 @@
 @media (max-width: 575.98px) {
   .pos-field-phone, .pos-field-table { width: 100%; flex-basis: 100%; }
   /* LAY1: search and short code in one row, so the dishes start higher on the phone. */
+  .pos-field-guests { flex: 1 1 100%; }
+  .pos-guests-row .btn { flex: 1 1 0; min-width: 0; padding: 0; }
   .pos-field-search { flex: 1 1 52%; min-width: 0; }
   .pos-field-code { flex: 1 1 34%; min-width: 0; }
 }
