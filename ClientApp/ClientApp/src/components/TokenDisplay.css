@@ -1,4 +1,6 @@
 /* Token screen: dark, very large numbers, readable from across the room. */
+.tokens .pos-lang button { background: #1C2622; color: #F2F5F3; border-color: #3A4842; }
+.tokens .pos-lang button[aria-pressed="true"] { background: #F2F5F3; color: #101714; border-color: #F2F5F3; }
 .tokens { min-height: 100vh; background: #121A17; color: #F4F7F5; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
 .tokens-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .tokens-head h1 { margin: 0; flex-grow: 1; font-size: 36px; }
