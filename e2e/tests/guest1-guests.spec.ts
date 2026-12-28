@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { addCategory, addItem, addOnPos, ok, ownerApi, pageAs, uid } from './support/pos';
+import { newBusiness, putSettings } from './support/biz';
+import { OWNER_PASSWORD, addCategory, addItem, addOnPos, ok, ownerApi, pageAs, uid } from './support/pos';
 
 // GUEST1b (billing gaps, spec 26): a dine-in order for 4 guests shows Guests 4 on the bill and counts in the Guests report.
 
@@ -42,4 +43,28 @@ test('GUEST1 dine-in with 4 guests shows on the bill and in the report', async (
   } finally {
     await ok(await api.put('/api/admin/settings', { data: { ...settings, askGuests: settings.askGuests ?? 'off' } }));
   }
+});
+
+// GUESTUI2 (owner, 28 Dec 2026, 32 inch and 27 inch monitors): the guest buttons stood in two rows under the table.
+test('GUESTUI2 table, guests and search stand in one row on every screen, and fit on a phone', async ({ browser }) => {
+  const shop = await newBusiness('E2E Guests Row', { type: 'restaurant' });
+  await putSettings(shop.api, { askGuests: 'optional' });
+  const page = await pageAs(browser, shop.email, OWNER_PASSWORD);
+  for (const [width, height] of [[1280, 720], [1366, 768], [1536, 740], [1920, 1080], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/pos');
+    await expect(page.getByRole('button', { name: '4 guests' })).toBeVisible();
+    const boxes = await Promise.all([page.locator('#pos-table'), page.getByRole('button', { name: '1 guests' }), page.getByRole('button', { name: '6 guests' }), page.locator('#pos-guests'), page.locator('#pos-search')].map(async (l) => (await l.boundingBox())!));
+    for (const box of boxes) {
+      expect(Math.abs(box.y - boxes[0].y), `${width}`).toBeLessThanOrEqual(2);
+      expect(Math.abs(box.height - boxes[0].height), `${width}`).toBeLessThanOrEqual(2);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/pos');
+  const first = (await page.getByRole('button', { name: '1 guests' }).boundingBox())!;
+  const box = (await page.locator('#pos-guests').boundingBox())!;
+  expect(Math.abs(box.y - first.y)).toBeLessThanOrEqual(2);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await page.context().close();
 });
