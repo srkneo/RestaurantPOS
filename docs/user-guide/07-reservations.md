@@ -17,8 +17,7 @@ What it is for: table bookings by phone or walk-in, so a table is kept for the g
 - **Cancel booking** or **No-show** if they don't come. **Undo** fixes a mistake. **Edit** changes a booked one.
 - In the POS table grid, a table booked in the next two hours shows **Reserved 20:30 · Patel**.
 
-> 📷 Screenshot: Reservations page and Reserved tile
-> 
+![The Reservations page](img/reservations.jpg)
 
 Waiters, cashiers, managers and the owner can use reservations; the kitchen cannot.
 

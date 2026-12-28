@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Markdig;
+using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Microsoft.AspNetCore.Builder;
@@ -54,6 +55,14 @@ namespace POSSystem.Platform
         private static readonly ConcurrentDictionary<string, (string Title, string Html, string Text)> Cache = new();
         private static readonly Regex SlugPattern = new("^[a-z0-9-]{1,80}$", RegexOptions.CultureInvariant);
 
+        // GUIDE2 (owner, 28 Dec 2026): real pictures of the screens, from docs/user-guide/img (made by scripts/guide-shots.ps1). The number in
+        // front of a title only orders the files, so visitors don't see it, and "page 3" in a text becomes a link with the name of that page.
+        private const string PicturePath = "/api/public/guide/img/";
+        private static readonly Regex PicturePattern = new("^[a-z0-9-]{1,60}[.]jpg$", RegexOptions.CultureInvariant);
+        private static readonly Regex PictureParagraph = new("<p><img src=\"([^\"]+)\" alt=\"([^\"]*)\" /></p>", RegexOptions.CultureInvariant);
+        private static readonly Regex TitleNumber = new("^[0-9]{1,2}[.] ", RegexOptions.CultureInvariant);
+        private static readonly Regex PageNumber = new("(?<=[ (])page ([0-9]{1,2})(?=[).,;: ])(?! of )", RegexOptions.CultureInvariant);
+
         public static string SlugOf(GuidePage page) => Path.GetFileNameWithoutExtension(page.File);
 
         public static string? FolderOf(string contentRoot)
@@ -82,19 +91,45 @@ namespace POSSystem.Platform
             if (page == null) return null;
             var path = Path.Combine(folder, page.File);
             if (!File.Exists(path)) return null;
-            return Cache.GetOrAdd(slug, _ => Render(File.ReadAllText(path)));
+            return Cache.GetOrAdd(slug, _ => Render(File.ReadAllText(path), folder));
         }
 
-        private static (string Title, string Html, string Text) Render(string markdown)
+        // The file of a picture, or null when the name is not a plain picture name or there is no such file.
+        public static string? PictureOf(string? folder, string name)
+        {
+            if (folder == null || !PicturePattern.IsMatch(name)) return null;
+            var path = Path.Combine(folder, "img", name);
+            return File.Exists(path) ? path : null;
+        }
+
+        private static string WithoutNumber(string title) => TitleNumber.Replace(title, "");
+
+        // "page 3" = the page whose file name starts with 03-. A number without a public page stays as it is.
+        private static string PageLink(string folder, Match match)
+        {
+            var page = Pages.FirstOrDefault(p => p.File.StartsWith(match.Groups[1].Value.PadLeft(2, '0') + "-", StringComparison.Ordinal));
+            var path = page == null ? "" : Path.Combine(folder, page.File);
+            if (!File.Exists(path)) return match.Value;
+            var title = WithoutNumber((File.ReadLines(path).FirstOrDefault(l => l.StartsWith("# ", StringComparison.Ordinal)) ?? "# " + SlugOf(page!))[2..].Trim());
+            return "page <a href=\"/api/public/guide/" + SlugOf(page!) + "\">" + E(title) + "</a>";
+        }
+
+        private static (string Title, string Html, string Text) Render(string markdown, string folder)
         {
             var doc = Markdown.Parse(markdown, Pipeline);
             var title = "User guide";
             var first = doc.Descendants<HeadingBlock>().FirstOrDefault(h => h.Level == 1);
+            if (first?.Inline?.FirstChild is LiteralInline start) start.Content = new StringSlice(WithoutNumber(start.Content.ToString()));
             if (first?.Inline != null) title = InlineText(first.Inline);
             // Links to another guide page (foo.md or foo.md#part) open that page here; links to unlisted files are removed.
             foreach (var link in doc.Descendants<LinkInline>())
             {
                 var url = link.Url ?? "";
+                if (link.IsImage)
+                {
+                    link.Url = PicturePath + Path.GetFileName(url);
+                    continue;
+                }
                 if (url.Contains("://", StringComparison.Ordinal) || url.StartsWith('#') || url.StartsWith("mailto:", StringComparison.Ordinal)
                     || url.StartsWith("tel:", StringComparison.Ordinal)) continue;
                 var hash = url.IndexOf('#');
@@ -102,7 +137,9 @@ namespace POSSystem.Platform
                 var target = Pages.FirstOrDefault(p => p.File == file);
                 link.Url = target == null ? "#" : "/api/public/guide/" + SlugOf(target) + (hash >= 0 ? url[hash..] : "");
             }
-            var html = doc.ToHtml(Pipeline);
+            var html = PageNumber.Replace(doc.ToHtml(Pipeline), m => PageLink(folder, m));
+            // A picture alone on its line gets its words below it, and opens in full size with a click.
+            html = PictureParagraph.Replace(html, "<figure><a href=\"$1\"><img src=\"$1\" alt=\"$2\" loading=\"lazy\"></a><figcaption>$2</figcaption></figure>");
             var text = WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]+>", " "));
             return (title, html, Regex.Replace(text, @"\s+", " ").Trim());
         }
@@ -129,10 +166,11 @@ namespace POSSystem.Platform
             nav ol{padding-left:20px;margin:6px 0} nav a{color:#0b5c43} nav .here{font-weight:700}
             main{background:#fff;border-radius:10px;padding:20px 28px;min-width:0}
             main table{border-collapse:collapse;width:100%;display:block;overflow-x:auto} main th,main td{border:1px solid #d6dedb;padding:6px 8px;text-align:left;vertical-align:top}
-            main th{background:#eef3f1} code{background:#eef3f1;padding:1px 4px;border-radius:4px}
+            main th{background:#eef3f1} main a{color:#0b5c43} code{background:#eef3f1;padding:1px 4px;border-radius:4px}
             .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:0;list-style:none}
             .types a{display:block;background:#fff;border:1px solid #d6dedb;border-radius:10px;padding:12px;color:#1d2420;text-decoration:none}
             .types b{color:#0b5c43} .hit{margin:0 0 14px} .hit small{color:#56635d}
+            figure{margin:18px 0} figure img{display:block;max-width:100%;max-height:640px;border:1px solid #d6dedb;border-radius:8px} figcaption{color:#56635d;font-size:.9rem;margin-top:6px}
             footer{text-align:center;color:#56635d;font-size:.9rem;padding:20px}
             @media (max-width:800px){.wrap{grid-template-columns:1fr} nav{position:static}}
             @media print{header form,nav,footer{display:none}.wrap{display:block;padding:0} main{padding:0}}
@@ -217,6 +255,13 @@ namespace POSSystem.Platform
                 }
                 return Html(Layout(query.Length >= 2 ? "Search" : "How to use AllInOne POS", type, query, Nav(folder, type, null), body.ToString()));
             }).WithName("UserGuideHome").WithSummary("The public user guide: business types, page list and search (HTML, no sign-in)");
+
+            guide.MapGet("/img/{name}", (string name, IWebHostEnvironment env, HttpContext http) =>
+            {
+                if (PictureOf(FolderOf(env.ContentRootPath), name) is not { } file) return Results.NotFound();
+                http.Response.Headers.CacheControl = "public, max-age=3600";
+                return Results.File(file, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(file));
+            }).WithName("UserGuidePicture").WithSummary("One picture of the public user guide (JPEG, no sign-in)");
 
             guide.MapGet("/{slug}", async (string slug, string? type, IWebHostEnvironment env, HttpContext http, AppDbContext db, CancellationToken ct) =>
             {

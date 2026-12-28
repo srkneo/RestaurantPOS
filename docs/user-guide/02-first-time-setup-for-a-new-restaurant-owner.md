@@ -4,8 +4,7 @@ Screens, messages and bills say **business** (for example **Business name**, **P
 
 New cloud owners can sign up from the front page's **Start free trial** button (which opens the 30-day free trial form). Then do these once, in this order. **Admin ▾ → Setup** shows a checklist that ticks itself as you finish each step. It lists only the steps for the features your business has: without the Tables feature there is no **Tables** step, without QR ordering no **QR ordering** step, and a step that is not shown never counts as left to do.
 
-> 📷 Screenshot: Setup checklist
-> 
+![The setup checklist ticks itself as you finish each step](img/setup-checklist.jpg)
 
 ## 1. Store details – Admin ▾ → Store
 
@@ -37,8 +36,7 @@ What it is for: how bills are calculated and printed.
 - **Print a QR for the bill on WhatsApp** (off by default): every bill prints a QR with *Scan to get this bill on your phone*; the customer scans it and opens the same bill on the phone. A void bill prints no QR.
 - **Small change a cashier may waive (₹)**: 0–20, default 5 (see page 3).
 
-> 📷 Screenshot: Billing settings
-> 
+![Billing settings](img/billing-settings.jpg)
 
 ## 3. Settings – Admin ▾ → Settings
 
@@ -92,8 +90,7 @@ What it is for: the dishes, prices and categories the POS shows.
 - **Kitchen stations**: e.g. Tandoor, Chinese – each prints its own KOT.
 - Use the search box and category filter to find items quickly.
 
-> 📷 Screenshot: Menu page with Sizes & extras, Combo, Recipe buttons
-> 
+![The Menu page: More opens Sizes & extras, Combo and Recipe](img/menu-page.jpg)
 
 ### Several menus (Lunch, Bar, Party)
 

@@ -17,6 +17,8 @@ your subscription page).
 
 Open **Menu & stock > Grocery products** (owner or manager).
 
+![Grocery products](img/grocery-products.jpg)
+
 - **Add product**: type the product name, and the name in Gujarati or Hindi if you like (the counter can search by it).
 - **Barcodes**: click the box and scan each barcode on the pack. One product can have several barcodes, for example the
   maker's barcode and your own sticker code. A barcode can be on one product only.
@@ -39,6 +41,8 @@ settings and the set-up show nothing of the restaurant part (menu, orders, table
 ## Billing at the counter
 
 Open **Grocery billing** at the top (cashier, manager or owner). The cursor waits in the scan box.
+
+![The grocery counter: scan, and the bill fills by itself](img/grocery-counter.jpg)
 
 - **Scan** a pack: it goes on the bill. Scan the same pack again and its quantity goes up by one.
 - **Type** a short code or a barcode and press Enter.
@@ -126,6 +130,8 @@ or delete it. Up to 20 bills can be on hold.
 Press **Take payment**, type the cash and/or UPI amounts (or press **All cash** or **All UPI**) and press **Save bill**.
 The screen shows the change to give back. UPI cannot be more than the bill. Card payment is not offered.
 
+![Take payment: cash, UPI or khata](img/grocery-payment.jpg)
+
 When you press **Take payment**, the counter first checks today's prices, offers and discounts. If the owner changed a
 price or a discount after you scanned, the bill shows the new amount and the payment window says so. If a product or the
 discount was switched off, the window does not open: the message says what to change.
@@ -180,6 +186,8 @@ there are enough pieces, and the printed bill shows the offer and its saving und
 
 Open **Menu & stock > Grocery stock** (owner or manager). Every paid grocery bill takes its items out of stock, and every
 supplier bill brings them in. The top shows what your stock is worth at cost price.
+
+![Grocery stock](img/grocery-stock.jpg)
 
 - **Count**: type what you counted on the shelf. The stock becomes that number, and the difference is kept as a stock count.
 - **Damage**: type how many are damaged or expired and say why. Pick the **Kind of loss** (Expired, Damaged, Lost or
@@ -239,6 +247,8 @@ the stock not in a batch yet). **Remove** takes out a batch typed by mistake; a 
 ## Supplier bills
 
 When goods arrive, open **Menu & stock > Supplier bills** (owner or manager) and press **Enter supplier bill**.
+
+![Supplier bills](img/grocery-supplier-bill.jpg)
 
 1. Type the supplier's name, their bill number and the bill date.
 2. Scan each product, or type its short code or name, and press **Add**. The last cost price and the MRP are filled in.
@@ -305,6 +315,8 @@ Khata is credit for regular customers you trust. It stays off until you add a cu
 Khata** and press **Add customer** (owner or manager). Type the name, the mobile number if you like, and the credit
 limit, the most the customer can owe at one time (up to ₹1,00,000).
 
+![Khata: who owes how much](img/grocery-khata.jpg)
+
 - Only customers on this list can buy on khata, and never past their limit.
 - When a customer pays some back, press **Take payment** on their row, type the amount and choose cash or UPI. A
   cashier can do this too.
@@ -326,6 +338,8 @@ no change: take at most the part not on khata in cash.
 
 Open **Reports > Grocery reports** (owner or manager). It shows today first; pick other days with **From** and **To**
 and press **Show**, or press **Last 7 days** or **This month**.
+
+![Grocery reports](img/grocery-reports.jpg)
 
 - **Sales**: the number of bills, what was billed, the discount given, what customers saved on MRP, returns and net
   sales.

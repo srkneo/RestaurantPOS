@@ -14,8 +14,7 @@ Each QR contains a secret code (not just the table number). If a code leaks, reg
 
 QR ordering is a feature of the business type and needs tables. Without it **Table QR codes** shows **"QR ordering is not in your plan. Ask your provider to switch it on."** instead of the codes and the switch; a guest who scans an old QR still sees the menu but cannot order or call ("Ordering by QR is off here. Please call the staff."). The codes are kept and work again when the provider switches the feature on.
 
-> 📷 Screenshot: guest QR menu on a phone
-> 
+![What a guest sees after scanning the QR code of the table](img/guest-menu.jpg)
 
 ## Feedback QR on the bill
 

@@ -6,8 +6,7 @@ Open **POS**. The left side shows the menu (categories, search, dishes); the rig
 
 Tables are a feature of the business type (a restaurant has them; a takeaway counter, bakery or dairy may not). Without it the POS opens without a table grid and takes takeaway and counter orders as usual, Move table is refused with **"Tables is not in your plan. Ask your provider to switch it on."**, and Admin → Tables shows that message with no Add table or QR codes button. Your tables and old orders are kept and come back when the provider switches the feature on again.
 
-> 📷 Screenshot: POS screen
-> 
+![The POS screen with a takeaway order](img/pos.jpg)
 
 ## Work without a mouse (keyboard shortcuts)
 
@@ -61,8 +60,7 @@ If your business has two or more menus (for example Lunch and Bar), pick one wit
 
 **58 mm paper:** the bill keeps a small gap before the Qty, Rate and Amount columns and 2 mm of room at both edges, so the numbers never run together and no number (bill no, date, amounts, taxes, total) is cut off at the edge. If the right edge is still cut, set the paper size in the print window to 58 mm and the margins to None.
 
-> 📷 Screenshot: table grid with Free / Token / Bill printed / Paid / Reserved
-> 
+![The table grid: free, with a token, bill printed, paid and reserved](img/table-grid.jpg)
 
 ## Table view: all tables at a glance
 
@@ -181,8 +179,7 @@ AllInOne POS never adds a service charge to a bill, and no setting can switch on
 10. **GST on the bill**: with Regular GST the printed bill is a **TAX INVOICE** with your name, address, GSTIN and FSSAI number, bill number, date, items, discount, taxable value, CGST and SGST for each rate, round off and *Computer-generated bill. No signature needed.* at the bottom. With Composition it is a **BILL OF SUPPLY** with the composition line and no tax. The WhatsApp message carries the same: *Tax invoice* or *Bill of supply*, your GSTIN and FSSAI, the date, the items, taxable value, CGST and SGST per rate and round off. A No GST bill has none of these lines.
 11. **What the printed bill shows**: under the date the bill prints **Cashier** (who made the bill) and, for a dine-in table, **Waiter** (who took the order); the names are saved with the bill, so a reprint shows the same names. Sizes and add-ons print under the dish in small text (for example *+ Extra cheese* or *Crust: Thin*) and the dish line keeps its total; a long dish name wraps under itself while Qty, Rate and Amount stay on its first line. **Total qty** above the Sub total counts the pieces (a dish sold by weight counts as one). Each payment prints on its own line, for example **Paid by UPI ₹120.00** and **Paid by Cash ₹100.00** for a split bill; an unpaid bill shows **Due** instead. When you gave a discount the bill says **You saved ₹50.00** under the total. The browser print, a direct printer and the WhatsApp bill link all print the same bill. When the guest is a loyalty guest (their mobile number is on the order and loyalty is on), the paid bill also prints **Points earned: 5, balance: 25**: the points this bill earned and the guest's points right after it; a reprint shows the same numbers. A bill without a loyalty guest prints no points line. When the owner turned them on (Admin ▾ → Store and Admin ▾ → Billing), the bill also prints the shop **logo** at the top, the owner's **bill header** lines under the address (for example opening hours or Instagram) and a QR with **Scan to get this bill on your phone**: the customer scans it and opens this bill on the phone. A bill keeps the header it was made with, so a reprint matches.
 
-> 📷 Screenshot: bill dialog with payment methods and UPI QR
-> 
+![The bill window with the UPI QR for the exact amount](img/bill-window.jpg)
 
 **Paid by UPI but saved as Cash (or the other way round)?** Open the bill → next to the payment press **Change to UPI** (or
 **Change to Cash**) → a cashier types the manager PIN. Only on the same business day. The amount stays the same, the drawer follows by
