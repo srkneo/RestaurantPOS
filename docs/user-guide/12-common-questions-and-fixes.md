@@ -25,6 +25,9 @@
 **Change my own password.** Owner and manager: Admin ▾ → Security. Cashier and waiter: the key button at the top right → type the current
 password and the new one twice → **Change password**. Other devices with this sign-in are signed out.
 
+**Dark or light screen.** Press the moon at the top of the page; the sun makes it light again. On a phone it is inside **Menu**. Each device keeps
+its own choice. Bills, labels, and the pages for your guests stay light.
+
 **Sign in without the password every time (shop PC).** Sign in once with the password; the POS then asks for a PIN of 4 to 6 digits for this
 device. Next time tap your name and type the PIN. Pressed **Not now**? Do it under **Change password**, where the PIN can also be removed.
 A new password ends the PIN. The website (vyompos.in) always asks for the password.
