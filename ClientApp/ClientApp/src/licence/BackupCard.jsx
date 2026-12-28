@@ -6,6 +6,8 @@ import { parseServerDate } from '../ui/format';
 
 const LOOK_EVERY = 2000;
 const EVERY = [1, 2, 7, 30];
+const CLOUD = ['none', 'onedrive', 'google'];
+const CLOUD_LOOK_EVERY = 10 * 1000;
 // A shop PC with Docker takes the request within 2 minutes and does not say that it has begun; after this the page stops waiting.
 const WAIT_AT_MOST = 5 * 60 * 1000;
 
@@ -44,7 +46,8 @@ export default function BackupCard() {
     if (running || asked === null) return;
     setAsked(null);
     if (backups.result === 'failed') showToast(backups.message || t('common.error'), 'error');
-    else showToast(t(backups.result === 'copied' ? 'backup.doneCopied' : 'backup.doneHere'));
+    else if (backups.result === 'copied') showToast(t('backup.doneCopied'));
+    else showToast(t(backups.cloudState ? 'backup.doneCloud' : 'backup.doneHere', { place: t(`backup.cloud.${backups.cloud}`) }));
     // The yellow bar on top looks again.
     window.dispatchEvent(new Event('backups-changed'));
   }, [running, asked, backups, showToast, t]);
@@ -64,12 +67,20 @@ export default function BackupCard() {
     }
   };
 
-  // BKEVERY1: how often the PC makes a backup by itself. The list shows the new choice only when it is saved.
+  // CLOUDBK1: the POS window on the shop PC copies within half a minute; until then the page looks again.
+  const waiting = !running && backups?.cloudState === 'waiting';
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const timer = setInterval(load, CLOUD_LOOK_EVERY);
+    return () => clearInterval(timer);
+  }, [waiting, load]);
+
+  // BKEVERY1: how often the PC makes a backup by itself; CLOUDBK1: where it is copied. A list shows the new choice only when it is saved.
   const [saving, setSaving] = useState(false);
-  const changeEvery = async (days) => {
+  const change = async (what, body) => {
     setSaving(true);
     try {
-      const res = await send('/api/licence/backups/every', 'PUT', { days });
+      const res = await send(`/api/licence/backups/${what}`, 'PUT', body);
       if (res.ok) {
         setBackups(await res.json());
         showToast(t('backup.everySaved'));
@@ -106,10 +117,25 @@ export default function BackupCard() {
         <div>
           <label htmlFor="backup-every" className="form-label mb-1">{t('backup.every')}</label>
           <select id="backup-every" className="form-select" style={{ maxWidth: 260 }} disabled={saving} value={backups.everyDays} aria-describedby="backup-every-hint"
-            onChange={(e) => changeEvery(Number(e.target.value))}>
+            onChange={(e) => change('every', { days: Number(e.target.value) })}>
             {EVERY.map((days) => <option key={days} value={days}>{t(`backup.every.${days}`)}</option>)}
           </select>
           <p id="backup-every-hint" className={`small mb-0 mt-1 ${backups.everyDays > 1 ? 'text-danger' : 'text-body-secondary'}`}>{t('backup.everyHint')}</p>
+        </div>
+      )}
+      {backups.cloud && (
+        <div>
+          <label htmlFor="backup-cloud" className="form-label mb-1">{t('backup.cloud')}</label>
+          <select id="backup-cloud" className="form-select" style={{ maxWidth: 260 }} disabled={saving} value={backups.cloud} aria-describedby="backup-cloud-hint"
+            onChange={(e) => change('cloud', { place: e.target.value })}>
+            {CLOUD.map((place) => <option key={place} value={place}>{t(`backup.cloud.${place}`)}</option>)}
+          </select>
+          <p id="backup-cloud-hint" className="small text-body-secondary mb-0 mt-1">{t(backups.cloud === 'none' ? 'backup.cloudHint' : 'backup.cloudOwn')}</p>
+          {backups.cloudState && (
+            <p className={`small mb-0 mt-1 ${['not-found', 'failed'].includes(backups.cloudState) ? 'text-danger' : 'text-body-secondary'}`} role="status">
+              {t(`backup.cloudState.${backups.cloudState}`, { place: t(`backup.cloud.${backups.cloud}`), time: timeText(backups.cloudCopiedAt) })}
+            </p>
+          )}
         </div>
       )}
       <p className="small text-body-secondary mb-0">{t('backup.howTo')}</p>
