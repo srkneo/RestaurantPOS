@@ -42,9 +42,10 @@ kitchen: rasodu rasoda rasoda rasoi kichan રસોડું રસોડા �
 table: tables tebal tebel ટેબલ टेबल
 menu: મેનુ મેનૂ मेनू मेन्यू
 discount: discounts vatav valtar chhoot chhut chhutchhat ડિસ્કાઉન્ટ વળતર छूट डिस्काउंट
-stock: સ્ટોક स्टॉक jaththo
+stock: stok સ્ટોક स्टॉक jaththo
 expense: expenses kharch kharcho kharcha kharche ખર્ચ ખર્ચો खर्च खर्चा
 supplier: suppliers vepari vyapari dealer distributor વેપારી સપ્લાયર सप्लायर व्यापारी
+manage: menej manej management managing handle maintain sambhalvu sambhalvo sambhalvi sambhalva sambhalu sambhalvanu sambhalna sambhale sambhalo sambhalun મેનેજ મેનેજમેન્ટ સંભાળું સંભાળવું સંભાળવો સંભાળવી સંભાળવા मैनेज मैनेजमेंट संभालना संभालें संभालूँ संभालूं सँभालना
 shift: shifts શિફ્ટ शिफ्ट
 report: reports hisab hisaab રિપોર્ટ હિસાબ रिपोर्ट हिसाब
 scan: સ્કેન स्कैन

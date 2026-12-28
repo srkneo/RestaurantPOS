@@ -1,0 +1,75 @@
+{
+  "over-stock": [
+    "Stock kese manage karu",
+    "stock kaise manage kare",
+    "how to manage stock",
+    "stock kevi rite manage karvu",
+    "स्टॉक कैसे मैनेज करूँ",
+    "સ્ટોક કેવી રીતે મેનેજ કરવો",
+    "how does stock work",
+    "manage my stock"
+  ],
+  "over-stock-shop": [
+    "stok kaise sambhale",
+    "manage stock of grocery",
+    "store stock management",
+    "दुकान का स्टॉक कैसे संभाले"
+  ],
+  "over-menu": [
+    "menu manage kaise kare",
+    "how to manage menu",
+    "menu kevi rite manage karvu",
+    "मेनू कैसे मैनेज करें",
+    "manage dishes"
+  ],
+  "over-products": [
+    "manage products",
+    "products kaise manage kare",
+    "how to handle products"
+  ],
+  "over-orders": [
+    "how to manage orders",
+    "order manage kaise kare",
+    "order kevi rite sambhalva",
+    "ऑर्डर कैसे मैनेज करें"
+  ],
+  "over-tables": [
+    "table manage kaise kare",
+    "how to manage tables",
+    "table kevi rite manage karva",
+    "टेबल कैसे मैनेज करें"
+  ],
+  "over-staff": [
+    "staff manage kaise kare",
+    "how to manage staff",
+    "staff kevi rite manage karvo",
+    "manage users",
+    "स्टाफ कैसे मैनेज करें"
+  ],
+  "over-khata": [
+    "grocery khata management",
+    "manage khata of customers",
+    "ग्राहकों का खाता कैसे मैनेज करें"
+  ],
+  "over-dues": [
+    "khata kaise manage kare",
+    "udhar kaise manage kare",
+    "manage dues"
+  ],
+  "over-suppliers": [
+    "supplier kaise manage kare",
+    "how to manage suppliers",
+    "vepari kevi rite manage karva",
+    "manage purchases"
+  ],
+  "over-expenses": [
+    "kharcha manage kaise kare",
+    "how to manage expenses",
+    "kharch kevi rite manage karvo"
+  ],
+  "over-customers": [
+    "customer manage kaise kare",
+    "how to manage customers",
+    "grahak kevi rite manage karva"
+  ]
+}

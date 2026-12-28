@@ -37,6 +37,9 @@ describe('HELP1 who sees which answer', () => {
     expect(maySee({ id: 'x', to: '/admin/staff' }, owner)).toBe(true);
     expect(maySee({ id: 'x', for: 'qr-ordering' }, owner)).toBe(false);
     expect(maySee({ id: 'x', for: 'retail' }, owner)).toBe(false);
+    expect(maySee({ id: 'x', for: 'food !qr-ordering' }, owner)).toBe(true);
+    expect(maySee({ id: 'x', for: 'food !stock' }, owner)).toBe(false);
+    expect(maySee({ id: 'x', for: 'food !stock' }, who('admin', null))).toBe(false);
     expect(maySee({ id: 'x', to: '/retail/products' }, owner)).toBe(false);
   });
 
