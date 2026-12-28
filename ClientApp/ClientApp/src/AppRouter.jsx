@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 're
 import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
 import { ToastProvider } from './ui/ToastContext';
+import ThemeSwitch, { ThemeOfPage } from './ui/ThemeSwitch';
 import RequireRole from './components/RequireRole';
 import RequireCapability from './components/RequireCapability';
 import { CapabilityProvider, isFoodPage, isGroceryOnly, useCapabilities } from './CapabilityContext';
@@ -192,6 +193,7 @@ function AppHeader() {
         <HelpButton />
         <button type="button" className="btn btn-outline-secondary btn-sm px-2" title={t('pageKeys.gotoButton')} aria-label={t('pageKeys.gotoButton')} onClick={() => window.dispatchEvent(new Event('pos-goto'))}><Icon name="magnifying-glass" /></button>
         <button type="button" className="btn btn-outline-secondary btn-sm px-2 pos-alt-key" title={t('pageKeys.tipsButton')} aria-label={t('pageKeys.tipsButton')} onClick={() => window.dispatchEvent(new Event('pos-key-tips'))}><kbd aria-hidden="true">Alt</kbd></button>
+        <ThemeSwitch />
         <LanguageSwitch />
         <button type="button" className="btn btn-outline-secondary btn-sm px-3 pos-signout" title={t('nav.signOut')} onClick={logout}><Icon name="right-from-bracket" className="me-1" /><span className="pos-signout-text">{t('nav.signOut')}</span></button>
       </div>
@@ -216,6 +218,7 @@ function Layout() {
   const hideFooter = guest || pathname === '/' || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/print') || pathname.startsWith('/pos') || pathname.startsWith('/pair') || pathname.startsWith('/retail/display');
   return (
     <>
+      <ThemeOfPage />
       {!pathname.startsWith('/print') && !guest && <ServerWatch />}
       {/* KEY5: /print/ with its last sign, so the Printer page (/printer) has the keys too. */}
       {!pathname.startsWith('/print/') && !guest && <GlobalKeys />}

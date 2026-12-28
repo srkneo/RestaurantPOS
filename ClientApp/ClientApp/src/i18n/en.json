@@ -1531,6 +1531,8 @@
   "role.manager": "Manager",
   "role.cashier": "Cashier",
   "role.kitchen": "Kitchen",
+  "theme.dark": "Dark colours",
+  "theme.light": "Light colours",
   "language.label": "Language",
   "login.title": "Sign in",
   "login.email": "Email",

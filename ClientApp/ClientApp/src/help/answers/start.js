@@ -429,6 +429,18 @@ export default [
     ],
   },
   {
+    id: 'dark-colours',
+    q: { en: 'How do I make the screen dark or light?', gu: 'સ્ક્રીન ડાર્ક કે લાઇટ કેવી રીતે કરું?', hi: 'स्क्रीन डार्क या लाइट कैसे करूँ?' },
+    words: { en: 'dark mode; dark theme; light theme; night mode; black screen colours; screen too bright; change colours; eyes hurt', gu: 'dark mode karo; કાળી સ્ક્રીન', hi: 'dark mode karo; काली स्क्रीन; night mode' },
+    steps: [
+      { en: 'Press the moon at the top of the page.', gu: 'પેજમાં ઉપર ચાંદા પર દબાવો.', hi: 'पेज में ऊपर चाँद पर दबाएँ।' },
+      { en: 'Press the sun to make it light again.', gu: 'ફરી લાઇટ કરવા સૂરજ પર દબાવો.', hi: 'फिर लाइट करने के लिए सूरज पर दबाएँ।' },
+      { en: 'On a phone it is inside {nav.menuButton}.', gu: 'ફોનમાં તે {nav.menuButton} ની અંદર છે.', hi: 'फ़ोन में यह {nav.menuButton} के अंदर है।' },
+      { en: 'It changes only this device. Bills stay black on white.', gu: 'ફક્ત આ ડિવાઇસ બદલાય છે. બિલ સફેદ પર કાળા જ રહે છે.', hi: 'सिर्फ़ यह डिवाइस बदलता है। बिल सफ़ेद पर काले ही रहते हैं।' },
+      { en: 'You see: the whole screen in dark colours.', gu: 'તમને દેખાશે: આખી સ્ક્રીન ઘેરા રંગમાં.', hi: 'आपको दिखेगा: पूरी स्क्रीन गहरे रंगों में।' },
+    ],
+  },
+  {
     id: 'change-language',
     q: { en: 'How do I change the language on the screen?', gu: 'સ્ક્રીનની ભાષા કેવી રીતે બદલું?', hi: 'स्क्रीन की भाषा कैसे बदलूँ?' },
     words: { en: 'change language; bhasha badlo; gujarati karo; english karo; The screen is suddenly in another language. What do I do?; wrong language screen; language changed by itself; How do I get the kitchen screen in Gujarati?; kitchen gujarati; rasoda bhasha; software in gujarati; make the app in hindi; hindi me karo; language gujarati; how to make software in gujarati; hindi language please', gu: 'સ્ક્રીન અચાનક બીજી ભાષામાં થઈ ગઈ. શું કરું?; bhasha badlai gai; રસોડાની સ્ક્રીન ગુજરાતીમાં કેવી રીતે કરું?; gujarati ma karo; gujarati ma joie; ગુજરાતીમાં કરો; ગુજરાતીમાં જોઈએ; english ma karo', hi: 'hindi me kare; स्क्रीन अचानक दूसरी भाषा में हो गई। क्या करूँ?; किचन स्क्रीन गुजराती में कैसे करूँ?; हिंदी में करो; हिंदी में चाहिए' },

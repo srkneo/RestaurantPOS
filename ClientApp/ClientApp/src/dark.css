@@ -1,0 +1,81 @@
+/* DARK1 (owner, 27 Dec 2026): dark colours for the screens of the shop. ui/themeMode.js puts data-bs-theme="dark" on <html>; Bootstrap has
+   its own dark colours for the same mark. Everything dark is in this file. The kitchen and token screens are always dark (own colours);
+   receipts, labels and QR sheets are black on white. */
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+  /* As words on a dark card and under white words both readable; the main buttons have a darker green below. */
+  --pos-accent: #1F9D74;
+  --pos-accent-dark: #5FD9A6;
+  --pos-accent-soft: #0F3D2E;
+  --pos-primary: #5FD9A6;
+  --pos-bg: #101714;
+  --pos-surface: #1A2420;
+  --pos-text: #F2F5F3;
+  --pos-muted: #B4C0BA;
+  --pos-border: #33413B;
+  --pos-border-strong: #4A5B54;
+  --pos-hover: #26332E;
+  --pos-field-bg: #131C19;
+  --pos-field-border: #6E8079;
+  --pos-field-border-hover: #93A59D;
+  --pos-field-disabled: #202B27;
+  --pos-placeholder: #8FA098;
+  --pos-danger: #FF9C8A;
+  --pos-new-bg: #0F3D2E;  --pos-new-text: #9FE3C4;
+  --pos-wait-bg: #4A3410; --pos-wait-text: #FFD98A;
+  --pos-late-bg: #55211A; --pos-late-text: #FFB8AC;
+  --bs-secondary-color: #B4C0BA;
+  --bs-tertiary-bg: #202B27;
+  --bs-link-color: #5FD9A6;
+  --bs-link-color-rgb: 95, 217, 166;
+  --bs-link-hover-color: #9FE3C4;
+  --bs-link-hover-color-rgb: 159, 227, 196;
+}
+
+/* White words on green or red: a darker green and red than for words on a card. */
+html[data-bs-theme="dark"] :is(.btn-primary, .btn-outline-primary) {
+  --bs-btn-hover-bg: #17906B; --bs-btn-hover-border-color: #17906B;
+  --bs-btn-active-bg: #0F7B5A; --bs-btn-active-border-color: #0F7B5A;
+}
+html[data-bs-theme="dark"] .btn-primary { --bs-btn-bg: #128060; --bs-btn-border-color: #128060; --bs-btn-disabled-bg: #128060; --bs-btn-disabled-border-color: #128060; }
+html[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #5FD9A6; --bs-btn-disabled-color: #5FD9A6; }
+html[data-bs-theme="dark"] .btn-check:checked + .btn-outline-primary { background-color: #128060; color: #FFFFFF; }
+html[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-active-bg: #33433C; --bs-btn-disabled-color: #B4C0BA; }
+html[data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: #FF9C8A; --bs-btn-border-color: #C9604F; --bs-btn-disabled-color: #FF9C8A; }
+html[data-bs-theme="dark"] .btn-outline-success { --bs-btn-color: #6FD6A4; --bs-btn-border-color: #2F8F66; --bs-btn-disabled-color: #6FD6A4; }
+html[data-bs-theme="dark"] .btn-outline-dark {
+  --bs-btn-color: #F2F5F3; --bs-btn-border-color: #93A59D; --bs-btn-disabled-color: #F2F5F3;
+  --bs-btn-hover-bg: #F2F5F3; --bs-btn-hover-color: #16211D; --bs-btn-hover-border-color: #F2F5F3;
+  --bs-btn-active-bg: #F2F5F3; --bs-btn-active-color: #16211D; --bs-btn-active-border-color: #F2F5F3;
+}
+html[data-bs-theme="dark"] .btn-dark {
+  --bs-btn-bg: #F2F5F3; --bs-btn-color: #16211D; --bs-btn-border-color: #F2F5F3;
+  --bs-btn-hover-bg: #FFFFFF; --bs-btn-hover-color: #16211D; --bs-btn-hover-border-color: #FFFFFF;
+  --bs-btn-active-bg: #D9E0DC; --bs-btn-active-color: #16211D; --bs-btn-active-border-color: #D9E0DC;
+}
+html[data-bs-theme="dark"] :is(.pos-nav a.active, .pos-nav-toggle.active, .pos-goto-list li.active, .pos-badge, .pos-status-ready, .pos-menu-pill[aria-pressed="true"], .tests-buttons .Pass[aria-pressed="true"]) { background: #128060; }
+html[data-bs-theme="dark"] .form-check-input:checked { background-color: #1F9D74; border-color: #1F9D74; }
+html[data-bs-theme="dark"] :is(.pos-toast-error, .tests-buttons .Fail[aria-pressed="true"]) { background: #B42318; }
+
+/* Dark words on a light ground where the light colours have it the other way round. */
+html[data-bs-theme="dark"] :is(.pos-lang button[aria-pressed="true"], .pos-chip[aria-pressed="true"]) { color: #16211D; }
+html[data-bs-theme="dark"] .pos-toast:not(.pos-toast-error) { background: #2C3B35; color: #F2F5F3; border: 1px solid #4A5B54; }
+
+/* Small coloured words. */
+html[data-bs-theme="dark"] .text-danger { color: #FF9C8A !important; }
+html[data-bs-theme="dark"] .text-success { color: #6FD6A4 !important; }
+html[data-bs-theme="dark"] .text-primary { color: #5FD9A6 !important; }
+html[data-bs-theme="dark"] .text-warning { color: #FFD98A !important; }
+html[data-bs-theme="dark"] .text-secondary { color: #B4C0BA !important; }
+html[data-bs-theme="dark"] :is(.pos-line-bogo, .pos-bogo-total, .pos-note-btn, .pos-photo-drop-label, .retail-saving, .retail-offer-tag) { color: #5FD9A6; }
+
+/* Places with a colour of their own. */
+html[data-bs-theme="dark"] :is(.retail-suggest li.active, .pos-move-round.selected) { background: #0F3D2E; }
+html[data-bs-theme="dark"] .retail-lines tr.retail-line-current { --bs-table-bg: #0F3D2E; }
+html[data-bs-theme="dark"] :is(.pos-line, .pos-line-wrap) { border-bottom-color: var(--pos-border); }
+html[data-bs-theme="dark"] .tv-order-lines li { border-bottom-color: var(--pos-border); }
+html[data-bs-theme="dark"] .pos-tile-free { background: #0F3D2E; color: #9FE3C4; }
+html[data-bs-theme="dark"] .pos-table-tile[aria-pressed="true"] { border-color: #9FE3C4; }
+html[data-bs-theme="dark"] .pos-overlay { background: rgba(0, 0, 0, 0.65); }
+html[data-bs-theme="dark"] .pos-item-photo-empty { background: linear-gradient(135deg, #22302A 0%, #1C2823 100%); color: #7C9288; }
+html[data-bs-theme="dark"] .recharts-text { fill: #B4C0BA; }

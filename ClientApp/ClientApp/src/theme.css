@@ -212,6 +212,12 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
   .pos-nav a, .pos-nav-toggle { padding: 0 8px; font-size: 15px; }
   .pos-nav > a > svg, .pos-nav .pos-nav-toggle > svg:not(.pos-nav-chevron), .pos-nav > a > i, .pos-nav .pos-nav-toggle > i:not(.pos-nav-chevron) { display: none; }
 }
+/* DARK1: the button for dark colours needs its place on a small laptop (1280 points), where the grocery menu just fitted. */
+@media (min-width: 901px) and (max-width: 1365px) {
+  .pos-header { gap: 8px; }
+  .pos-nav a, .pos-nav-toggle { padding: 0 5px; }
+  .pos-user { gap: 3px; }
+}
 
 /* Language switch */
 .pos-lang { display: flex; gap: 4px; }
