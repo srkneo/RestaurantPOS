@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace POSSystem.Models
 {
@@ -12,7 +13,7 @@ namespace POSSystem.Models
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Cloud subscription (v2.0): trial, monthly or yearly, paid up to and including PaidUntil (India date).
+        // Cloud subscription (v2.0): trial, monthly, quarterly or yearly, paid up to and including PaidUntil (India date).
         // No PaidUntil = no subscription needed (shop PCs with a licence, restaurants added before subscriptions).
         [MaxLength(10)] public string? Plan { get; set; }
         public DateOnly? PaidUntil { get; set; }
@@ -23,6 +24,12 @@ namespace POSSystem.Models
         public int? GraceDays { get; set; }
         public bool AutoSuspend { get; set; } = true;
         [MaxLength(10)] public string? PriceTier { get; set; }
+
+        // OWNPRICE1 (owner, 26 Dec 2026): prices agreed with this one business, lower or higher than the normal ones. Null = the
+        // normal price of the tier; 3 months are offered only with a price here. They go before the tier and the launch offer.
+        [Precision(12, 2)] public decimal? PriceMonthly { get; set; }
+        [Precision(12, 2)] public decimal? PriceQuarterly { get; set; }
+        [Precision(12, 2)] public decimal? PriceYearly { get; set; }
 
         // LCH1a (Mahesh, 15 Dec 2026): the last day of the launch offer price for this business (the first 10 self-signups get it
         // for one year after their free trial). Null = no launch offer.
