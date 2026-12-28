@@ -48,6 +48,9 @@ export function posKeyAction(e) {
     return e.shiftKey ? null : (CTRL_KEYS.get(key.toLowerCase()) ?? null);
   }
   const target = e.target;
+  // FOCUS1: after a search Tab or Enter goes straight to the first dish found, not through all categories; Shift+Tab goes back.
+  if (target?.id === 'pos-search' && target.value?.trim() && !e.shiftKey && !e.isComposing && (key === 'Tab' || key === 'Enter')) return 'tiles';
+  if (isTile(target) && key === 'Tab' && e.shiftKey) return 'found';
   if (isTile(target) && TILE_KEYS.has(key)) return TILE_KEYS.get(key);
   if (key === 'ArrowDown' && BOXES_INTO_TILES.has(target?.id)) return 'tiles';
   if (isTyping(target)) return null;

@@ -21,4 +21,7 @@
 .pos-keys-table kbd { white-space: nowrap; }
 /* KEY1b: windows take the focus when they open (no ring on the whole window); the order row picked with the arrows. */
 .pos-dialog:focus { outline: none; }
+/* FOCUS1: the control where the cursor starts in a new window, also after a click with the mouse.
+   Text boxes have a ring of their own (theme.css). */
+.pos-dialog [data-start-here]:focus:not(.form-control):not(.form-select) { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
 .pos-page tr[data-order-id]:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: -3px; }

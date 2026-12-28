@@ -26,6 +26,7 @@ import BillOffers from './BillOffers';
 import SplitSharesPanel from './SplitSharesPanel';
 import DueSection from './DueSection';
 import OrderDoneButton from './OrderDoneButton';
+import { focusFirst } from '../ui/windowFocus';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -327,11 +328,14 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   }, [orderId]);
 
   // KEY1b: the window takes the keyboard focus when it opens, so Enter and the letter keys work at once.
+  // FOCUS1: as soon as the bill is there the cursor is in its first box; for the payment in Cash received, or on Record payment
+  // for UPI and card.
   useEffect(() => {
-    if (orderId == null) return;
     const box = dialogRef.current;
-    if (box && !box.contains(document.activeElement)) box.focus();
-  }, [orderId]);
+    if (orderId == null || !box) return;
+    if ((stage === 'create' || stage === 'pay') && focusFirst(box)) return;
+    if (!box.contains(document.activeElement)) box.focus();
+  }, [orderId, stage, method]);
 
   useEffect(() => {
     if (!focusField) return;
@@ -660,6 +664,8 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     return true;
   };
   keyRef.current = (e) => {
+    // Enter held down after Make bill must not record the payment too.
+    if (e.repeat && e.key === 'Enter') { e.preventDefault(); return; }
     const action = billKeyAction(e);
     if (!action) return;
     if (action === 'close') {
@@ -903,6 +909,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                       <label htmlFor="bill-tendered" className="form-label">{t('bill.tendered')}</label>
                       <input
                         id="bill-tendered"
+                        data-first=""
                         className="form-control"
                         autoComplete="off"
                         inputMode="decimal"
@@ -947,7 +954,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
                     <input id="bill-reference" className="form-control" autoComplete="off" maxLength={40} value={reference} onChange={(e) => setReference(e.target.value)} />
                   </div>
                 )}
-                <button type="button" className="btn btn-primary pos-bill-main" disabled={busy || cashTooLow} onClick={pay}>{t('bill.record')}</button>
+                <button type="button" className="btn btn-primary pos-bill-main" data-first="" disabled={busy || cashTooLow} onClick={pay}>{t('bill.record')}</button>
               </div>
             )}
 
@@ -985,7 +992,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
           {stage === 'pay' && bill && !bill.creditedAt && !voiding && (
             <button type="button" className="btn btn-outline-danger" onClick={() => { setVoiding(true); setError(''); }}>{t('bill.void')}</button>
           )}
-          {stage === 'pay' && bill && <button type="button" className="btn btn-outline-primary" onClick={printBill}>{t('bill.print')}</button>}
+          {stage === 'pay' && bill && <button type="button" className="btn btn-outline-primary" data-first={payOpen ? undefined : ''} onClick={printBill}>{t('bill.print')}</button>}
           {stage === 'pay' && bill && bill.status !== 'Void' && (
             <button type="button" className="btn btn-outline-success" onClick={handleWhatsAppClick}>{t('bill.whatsapp')}</button>
           )}

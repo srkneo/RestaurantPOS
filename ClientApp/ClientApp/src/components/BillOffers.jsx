@@ -72,7 +72,7 @@ export default function BillOffers({ orderId, showCoupon, coupon, onCoupon, grou
           <div className="input-group">
             <input id="bill-coupon" className="form-control text-uppercase" maxLength={20} autoComplete="off" value={code}
               onChange={(e) => { setCode(e.target.value); setError(''); }}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }} />
+              onKeyDown={(e) => { if (e.key === 'Enter' && code.trim()) { e.preventDefault(); apply(); } }} />
             <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={apply}>{t('coupon.apply')}</button>
           </div>
           {error && <div className="invalid-feedback d-block" role="alert">{error}</div>}

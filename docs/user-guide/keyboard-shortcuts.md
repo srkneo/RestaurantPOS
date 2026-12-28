@@ -28,6 +28,7 @@ The keys below do the same in one press and never change, so they are quicker fo
 |---|---|
 | **F2** or **/** | go to the Short code box (type the code, **Enter**; **3*code** adds 3) |
 | **F3** or **Ctrl+F** | go to the menu search |
+| **Tab** or **Enter** (after typing in the search) | go to the first dish found; **Enter** adds it, **Shift+Tab** goes back to the search |
 | **Down arrow** (in search or short code) | move into the dish tiles: arrow keys move, **Enter** adds the dish, **Esc** (or Up from the top row) goes back |
 | **Alt+1** ... **Alt+9** | category 1 to 9 (**Alt+0** = All) |
 | **F4** | switch Dine-in / Takeaway |
@@ -59,14 +60,16 @@ The keys below do the same in one press and never change, so they are quicker fo
 
 | Key | Does |
 |---|---|
-| **D** | before the bill is made: open the discount box (amount in ₹) |
-| **Enter** | Make bill; then Record payment |
+| **D** | before the bill is made: open the discount box (amount in ₹). Not while the cursor is in a box such as Coupon code |
+| **Enter** | Make bill; then Record payment. With a code typed in **Coupon code** Enter checks the code |
 | **C** / **U** | Cash / UPI |
 | **Shift+C** / **Shift+U** | record the whole amount due as paid in cash / by UPI, in one key (same as the **Paid in cash** / **Paid by UPI** buttons) |
 | **0** ... **9** | start typing the cash received (the change shows at once) |
 | **P** | Print bill (a reprint still asks for the manager PIN) |
 | **W** | send the bill on WhatsApp |
 | **Esc** | close the window |
+
+The cursor starts in the first box; for the payment it is in **Cash received**, so type the cash and press **Enter**. **C**, **U**, **P** and **W** work there too.
 
 In the WhatsApp number, void and reprint PIN boxes **Enter** presses their own button (Send, Void bill, Approve).
 

@@ -6,6 +6,7 @@ import GoTo from '../ui/GoTo';
 import PageKeysHelp from '../ui/PageKeysHelp';
 import { focusBack } from '../ui/focusBack';
 import { pageKey, runPageKey } from '../ui/pageKeys';
+import { watchWindows } from '../ui/windowFocus';
 import { navKeyTarget } from './dialogKeys';
 
 // KEY1b (Mahesh, 11 Dec): Alt+P POS, Alt+O Orders, Alt+K Kitchen screen, Alt+R Reports from any staff page, only the pages
@@ -57,6 +58,9 @@ export default function GlobalKeys() {
       window.removeEventListener('pos-goto', onGoTo);
     };
   }, []);
+
+  // FOCUS1: every window that opens has the cursor in its first box.
+  useEffect(() => watchWindows(document), []);
 
   // After a page is opened from the menu the cursor starts at the page itself, so Tab goes on from its first button.
   const first = useRef(true);

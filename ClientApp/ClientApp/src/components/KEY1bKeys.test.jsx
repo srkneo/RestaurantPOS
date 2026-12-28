@@ -152,12 +152,13 @@ describe('KEY1b bill window', () => {
     const calls = billApi();
     renderBill();
     await screen.findByRole('button', { name: 'Record payment' }, { timeout: 5000 });
-    expect(screen.getByRole('dialog', { name: /Bill/ })).toHaveFocus();
+    // FOCUS1: the cursor starts in Cash received; the letters still work there.
+    await waitFor(() => expect(document.getElementById('bill-tendered')).toHaveFocus());
     press('u');
     expect(screen.getByRole('button', { name: 'UPI' })).toHaveAttribute('aria-pressed', 'true');
     press('c');
     expect(screen.getByRole('button', { name: 'Cash' })).toHaveAttribute('aria-pressed', 'true');
-    press('2');
+    press('2', document.body);
     const cash = document.getElementById('bill-tendered');
     expect(cash).toHaveFocus();
     expect(cash).toHaveValue('2');
@@ -187,8 +188,12 @@ describe('KEY1b bill window', () => {
     const calls = billApi({ bill: null });
     renderBill();
     await screen.findByRole('button', { name: 'Make bill' }, { timeout: 5000 });
-    press('c');
+    // FOCUS1: the cursor starts in the coupon box, where letters are text; D works outside a box.
+    await waitFor(() => expect(document.getElementById('bill-coupon')).toHaveFocus());
     press('d');
+    expect(document.getElementById('bill-discount')).toBeNull();
+    press('c', document.body);
+    press('d', document.body);
     await waitFor(() => expect(document.getElementById('bill-discount')).toHaveFocus());
     fireEvent.change(document.getElementById('bill-discount'), { target: { value: '10' } });
     press('Enter', document.getElementById('bill-discount'));

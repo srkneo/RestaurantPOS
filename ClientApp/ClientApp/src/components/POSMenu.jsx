@@ -706,9 +706,11 @@ const POSMenu = () => {
     const box = document.getElementById(id);
     if (!box) return false;
     box.focus();
+    // The next search replaces the old one.
+    if (id === 'pos-search') box.select();
     return true;
   };
-  const backToBox = () => focusBox(hasCodes ? 'pos-code' : 'pos-search');
+  const backToBox = () => focusBox(hasCodes && search.trim() === '' ? 'pos-code' : 'pos-search');
   const tileButtons = () => Array.from(tilesRef.current?.querySelectorAll('.pos-item') ?? []);
   const gridColumns = () => {
     if (!tilesRef.current) return 1;
@@ -733,12 +735,13 @@ const POSMenu = () => {
     code: () => hasCodes && focusBox('pos-code'),
     search: () => focusBox('pos-search'),
     tiles: () => {
-      const first = tileButtons()[0];
+      const first = tileButtons().find((tile) => !tile.disabled);
       if (!first) return false;
       first.focus();
       return true;
     },
     tileExit: backToBox,
+    found: () => search.trim() !== '' && focusBox('pos-search'),
     type: () => {
       if (!canSwitchType) return false;
       typeChosen.current = true;

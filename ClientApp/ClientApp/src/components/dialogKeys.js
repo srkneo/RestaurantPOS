@@ -6,24 +6,26 @@ import { isTyping } from './posKeys';
 const BILL_LETTERS = new Map([['c', 'cash'], ['u', 'upi'], ['p', 'print'], ['w', 'whatsapp'], ['d', 'discount']]);
 // Boxes of the bill window where Enter presses that part's main button (Record payment, Make bill, Void, Approve, Send).
 const BILL_ENTER_BOXES = new Set([
-  'bill-amount', 'bill-tendered', 'bill-discount', 'bill-discount-pin', 'bill-void-reason', 'bill-void-pin', 'bill-reprint-pin', 'wa-phone-input',
+  'bill-amount', 'bill-tendered', 'bill-discount', 'bill-discount-reason', 'bill-discount-pin', 'bill-packing', 'bill-delivery', 'bill-void-reason', 'bill-void-pin', 'bill-reprint-pin', 'wa-phone-input',
 ]);
 // These keep their own Enter (a button clicks itself, a text area takes a new line).
 const OWN_ENTER = new Set(['button', 'a', 'select', 'textarea', 'summary']);
 
 // Bill window: C Cash, U UPI, a digit starts Cash received, Enter = the main button, P Print, W WhatsApp, D discount,
-// Esc closes. Letters and digits typed in a box are text.
+// Esc closes. Letters and digits typed in a box are text. FOCUS1: Cash received has the cursor from the start and takes only a
+// number, so the letters keep working there; Enter in an empty coupon box makes the bill, with a code it checks the code.
 export function billKeyAction(e) {
   const key = e.key ?? '';
   if (key === 'Escape') return 'close';
   if (e.altKey || e.ctrlKey || e.metaKey) return null;
   const target = e.target;
   if (key === 'Enter') {
+    if (target?.id === 'bill-coupon') return target.value.trim() ? null : 'main';
     if (BILL_ENTER_BOXES.has(target?.id)) return 'main';
     const tag = target?.tagName?.toLowerCase();
     return isTyping(target) || OWN_ENTER.has(tag) ? null : 'main';
   }
-  if (isTyping(target)) return null;
+  if (isTyping(target) && (target.id !== 'bill-tendered' || /^\d$/.test(key))) return null;
   if (/^\d$/.test(key)) return `digit:${key}`;
   // BILL2 (Mahesh, 13 Dec 2026): Shift+C / Shift+U record the whole amount due as paid in cash / by UPI in one key.
   if (e.shiftKey && key.toLowerCase() === 'c') return 'cashExact';
