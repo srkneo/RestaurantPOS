@@ -2,6 +2,31 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.5 (28 Dec 2026): Help understands more
+
+- **The shop PC version starts its free trial by itself**: type your mobile number, 30 days free, no licence key. One free trial for a PC and for a mobile number.
+- **Dark colours**: the moon on top of the page makes the screen dark, the sun makes it light again. Restaurant and grocery, website and shop PC; each device keeps its own choice. Bills and the pages for guests stay light.
+- Shop PC: **sign in with your name and a short PIN** on this device; the password is typed only once.
+- **Which version is open** stands under the name of your shop on every page: Online version or Shop PC version. The sign-in page says it too.
+- The sign-in page fills in the last email on a shop PC and in the Windows app: type only the password.
+- The website offers the download of the version that works without internet again (it was missing in v3.2.4).
+- Shop PC: **backup to your own Google Drive or OneDrive**, with or without a USB disk (**Admin → Licence → Copy also to**).
+- **Pay for a year** of the shop PC under **Admin → Licence** by UPI; **I have paid** starts it at once.
+- A shop PC checks its licence once a month by itself. After 30 days without internet it reminds you, after 45 days it stops until it was online for a moment.
+- **Help from far**: the page Licence shows how we can see your screen and help, with a part of Windows, only when you call us.
+- **Send feedback**: a problem, an idea or anything else, straight to the people who make the software. You see the state and our answer on the same page. Works on a shop PC without internet too.
+- Platform login: a **longer free trial** for one business moves its year of the launch offer with it.
+- Platform login: **own price for one business**, lower or higher, for a month, 3 months or a year (**More → Subscription**). An empty field means the normal price.
+- **Less Tab**: every window that opens has the cursor in its first box, so you type or press **Enter** at once. In the bill window: the coupon code (or the discount), **Enter** makes the bill, type the cash, **Enter** records the payment.
+- **After a menu search** one **Tab** (or **Enter**) goes to the first dish found; **Enter** adds it.
+- Windows app: **Full screen** on the customer screen of the grocery counter now fills the whole screen. The same button, Esc or F11 goes back.
+- **A tap on the name of your shop** (top left) opens the POS from every page; in a grocery shop the grocery counter. An order that you have started stays.
+- Order page: the buttons for the **number of guests** stand in one row beside the table, on every screen.
+- **Pictures in the user guide**: 20 real pictures of the screens, for restaurants and grocery shops. A click opens one in full size. The page list has no odd numbers any more.
+- **Help answers broad questions**: how do I manage my stock, menu, products, orders, tables, staff, khata, suppliers, expenses or regular guests.
+- **Help understands more everyday words** in English, Gujarati and Hindi, also typed in English letters: *chitthi*, *dhandho*, *kamai*, *sarkha*, *television*.
+- Ready for later, and still **off**: an AI helper that picks the best of our own answers for a question in your own words, or asks one short question back. It never writes steps of its own. On the website the platform owner switches it on, with a limit per shop and month. For the Shop PC it comes after we have measured it.
+
 ## v3.2.4 (27 Dec 2026): Help box
 
 - **Help** on every page after sign-in: press **Alt+H** or tap **Help** on top, and type your question in your own words, in English, Gujarati or Hindi, also in English letters.
