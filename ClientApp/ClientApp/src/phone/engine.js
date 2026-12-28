@@ -1,0 +1,93 @@
+// OFFA1b (owner, 28 Dec 2026): the POS on one Android phone, without a PC and without internet. The screens stay the same: this engine answers
+// their /api calls on the phone with the same addresses, answers and messages as the server. handle() never throws; each call is one transaction.
+import { Refusal } from './refuse.js';
+import { prepare } from './store.js';
+import * as shop from './shop.js';
+import * as menu from './menu.js';
+import * as orders from './orders.js';
+import * as bills from './bills.js';
+import { stopIfMoved } from './backup.js';
+
+const ok = (body, status = 200) => ({ status, body });
+const none = { status: 204, body: null };
+const capabilities = ['simple-counter'];
+const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
+
+const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
+
+// [method, address, answer]. :n is a number and comes first in the arguments, then { db, body, query, now }.
+const ROUTES = [
+  ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
+  ['GET', '/api/me/capabilities', () => ok({ capabilities })],
+  ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
+  ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
+  ['GET', '/api/about', () => ok({ companyName: 'Vyom Solutions', productName: 'AllInOne POS', phone: null, whatsApp: null, email: null, hours: null, website: null, version: null, shopPc: false, phoneAlone: true, licenceCustomer: null, licencePlan: null, deviceCode: null })],
+  ['GET', '/api/admin/shop-printer', () => ({ status: 404, body: null })],
+  ['GET', '/api/admin/review-link', () => ok({ reviewUrl: null })],
+  ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
+  ['GET', '/api/admin/discount-limit', () => ok({ cashierMaxDiscountPercent: null })],
+  ['GET', '/api/admin/approval-rules', () => ok({ reprintNeedsPin: false })],
+  ['GET', '/api/store', ({ db }) => { const s = shop.store(db); return ok({ restaurantName: s.restaurantName, outletName: s.outletName, hasLogo: false }); }],
+  ['GET', '/api/store/settings', ({ db }) => ok(shop.counterSettings(db))],
+  ['GET', '/api/print-settings', ({ db }) => ok(shop.printSettings(db))],
+  ['GET', '/api/print/shop-printer', () => ok({ available: false })],
+  ['GET', '/api/admin/store', ({ db }) => ok(shop.storeProfile(db))],
+  ['PUT', '/api/admin/store', ({ db, body }) => ok(shop.saveStore(db, body))],
+  ['GET', '/api/admin/billing-settings', ({ db }) => ok(shop.billing(db))],
+  ['PUT', '/api/admin/billing-settings', ({ db, body }) => ok(shop.saveBilling(db, body))],
+  ['GET', '/api/tables', notHere('Tables', 'tables')],
+  ['GET', '/api/advance-orders/settings', notHere('Advance orders', 'advance-orders')],
+
+  ['GET', '/api/menus', () => ok({ menus: [], defaultMenuId: null })],
+  ['GET', '/api/admin/menus', () => ok({ menus: [], defaultMenuId: null })],
+  ['GET', '/api/menuitems', ({ db, now }) => ok(menu.sellable(db, now))],
+  ['GET', '/api/admin/menu/sync', () => ok({ managedByCloud: false, version: null, syncedAt: null, error: null })],
+  ['GET', '/api/admin/menu/stations', () => ok([])],
+  ['GET', '/api/admin/menu/categories', ({ db }) => ok(menu.categories(db))],
+  ['POST', '/api/admin/menu/categories', ({ db, body }) => ok(menu.saveCategory(db, body), 201)],
+  ['PUT', '/api/admin/menu/categories/:n', (id, { db, body }) => ok(menu.saveCategory(db, body, id))],
+  ['GET', '/api/admin/menu/items', ({ db }) => ok(menu.items(db))],
+  ['POST', '/api/admin/menu/items', ({ db, body }) => ok(menu.saveItem(db, body), 201)],
+  ['PUT', '/api/admin/menu/items/:n', (id, { db, body }) => ok(menu.saveItem(db, body, id))],
+  ['PUT', '/api/admin/menu/items/:n/availability', (id, { db, body }) => ok(menu.setAvailable(db, id, body.isAvailable))],
+  ['PUT', '/api/admin/menu/items/:n/favorite', (id, { db, body }) => ok(menu.setFavorite(db, id, body.isFavorite))],
+  ['DELETE', '/api/admin/menu/items/:n', (id, { db }) => { menu.removeItem(db, id); return none; }],
+
+  ['GET', '/api/orders', ({ db, query, now }) => ok(orders.ordersOf(db, query.date, now))],
+  ['POST', '/api/orders', ({ db, body, now }) => { stopIfMoved(db); return placed(orders.createOrder(db, body, now)); }],
+  ['GET', '/api/orders/:n', (id, { db }) => ok(orders.orderDto(db, orders.orderOf(db, id)))],
+  ['PUT', '/api/orders/:n/items', (id, { db, body, now }) => ok(orders.changeLines(db, id, body, now))],
+  ['PUT', '/api/orders/:n/status', (id, { db, body }) => { orders.setStatus(db, id, body.status, body.version); return ok(null); }],
+  ['POST', '/api/orders/:n/cancel', (id, { db, body }) => ok(orders.cancelOrder(db, id, body))],
+  ['GET', '/api/orders/:n/bill', (id, { db }) => ok(bills.billOfOrder(db, id))],
+  ['POST', '/api/orders/:n/bill', (id, { db, body, now }) => { stopIfMoved(db); return ok(bills.createBill(db, id, body, now), 201); }],
+
+  ['GET', '/api/bills', ({ db, query, now }) => ok(bills.billsOf(db, query.date, now))],
+  ['GET', '/api/bills/:n', (id, { db }) => ok(bills.billDto(db, bills.billOf(db, id)))],
+  ['POST', '/api/bills/:n/payments', (id, { db, body, now }) => { stopIfMoved(db); return ok(bills.pay(db, id, body, now)); }],
+  ['POST', '/api/bills/:n/void', (id, { db, body, now }) => { stopIfMoved(db); return ok(bills.voidBill(db, id, body, now)); }],
+  ['PUT', '/api/bills/:n/customer-phone', (id, { db, body }) => ok(bills.setPhone(db, id, body))],
+  ['PUT', '/api/bills/:n/buyer', (id, { db, body }) => ok(bills.setBuyer(db, id, body))],
+  ['POST', '/api/bills/:n/printed', (id, { db }) => ok(bills.printed(db, id))],
+  ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
+].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace(':n', '(\\d{1,15})')}$`), answer }));
+
+export function createEngine(db, { clock = () => new Date(), report = () => {} } = {}) {
+  prepare(db);
+  return {
+    handle({ method = 'GET', url, body }) {
+      const [path, search = ''] = url.split('?');
+      const query = Object.fromEntries(new URLSearchParams(search));
+      const route = ROUTES.find((r) => r.method === method.toUpperCase() && r.pattern.test(path));
+      if (!route) return { status: 404, body: null };
+      const ids = route.pattern.exec(path).slice(1).map(Number);
+      try {
+        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock() }));
+      } catch (error) {
+        if (error instanceof Refusal) return { status: error.status, body: error.body };
+        report(error);
+        return { status: 500, body: { message: 'Something went wrong on this phone. Nothing was saved, please try again.' } };
+      }
+    },
+  };
+}
