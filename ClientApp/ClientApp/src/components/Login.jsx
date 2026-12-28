@@ -2,6 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { LanguageSwitch, useT } from '../i18n/I18nContext';
+import QuickPinForm from './QuickPinForm';
+import QuickSignIn from './QuickSignIn';
+
+// QUICK1: a shop PC knows who has a PIN on this device. "Not now" is remembered here for each person.
+const NO_PIN = 'pos-no-quick-pin:';
+const askQuick = () => fetch('/api/auth/quick').then((res) => (res.ok ? res.json() : null)).catch(() => null);
+const saidNo = (email) => {
+  try { return localStorage.getItem(NO_PIN + email.trim().toLowerCase()) === '1'; } catch { return false; }
+};
 
 const LOCK_PREFIX = 'pos-login-lock:';
 const LOCK_LAST = 'pos-login-lock-last';
@@ -81,6 +90,9 @@ const Login = () => {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);
+  const [shopPc, setShopPc] = useState(false);
+  const [people, setPeople] = useState([]);
+  const [offer, setOffer] = useState(false);
 
   // Cloud only: offer the free trial to new restaurants (a shop PC says signup is closed).
   useEffect(() => {
@@ -90,6 +102,13 @@ const Login = () => {
       .then((data) => {
         if (!alive) return null;
         setSignupOpen(data?.signupOpen === true);
+        if (data?.signupOpen === false) {
+          askQuick().then((quick) => {
+            if (!alive || quick?.available !== true) return;
+            setShopPc(true);
+            setPeople(quick.people ?? []);
+          });
+        }
         // WIN2a: a new Windows shop PC has no owner yet; its first page is the set-up page.
         return data?.signupOpen === false ? fetch('/api/setup') : null;
       })
@@ -153,7 +172,8 @@ const Login = () => {
     if (result === true) {
       saveLock(email, null);
       setLock(null);
-      navigate('/', { replace: true });
+      if (shopPc && !challenge && !saidNo(email) && (await askQuick())?.offer === true) setOffer(true);
+      else navigate('/', { replace: true });
     } else if (result?.twoStep) {
       saveLock(email, null);
       setLock(null);
@@ -204,6 +224,30 @@ const Login = () => {
     setPassword('');
     setError(null);
   };
+
+  const home = () => navigate('/', { replace: true });
+  if (offer || (people.length > 0 && !challenge)) {
+    return (
+      <main className="pos-login">
+        <div className="pos-login-card">
+          <div className="d-flex justify-content-between align-items-center gap-2">
+            <span className="pos-brand">{t('app.name')}</span>
+            <LanguageSwitch />
+          </div>
+          {offer ? (
+            <>
+              <h1>{t('quick.title')}</h1>
+              <p className="mb-0">{t('quick.explain')}</p>
+              <QuickPinForm password={password} onSaved={home} onSkip={() => {
+                try { localStorage.setItem(NO_PIN + email.trim().toLowerCase(), '1'); } catch { /* asked again next time */ }
+                home();
+              }} />
+            </>
+          ) : <QuickSignIn people={people} onDone={home} onPassword={() => setPeople([])} />}
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="pos-login">

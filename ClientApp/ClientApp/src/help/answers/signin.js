@@ -13,6 +13,18 @@ export default [
     ],
   },
   {
+    id: 'sign-in-pin',
+    q: { en: 'How do I sign in without typing my password every time?', gu: 'દર વખતે પાસવર્ડ લખ્યા વગર સાઇન ઇન કેવી રીતે કરું?', hi: 'हर बार पासवर्ड लिखे बिना साइन इन कैसे करूँ?' },
+    words: { en: 'quick sign in; sign in with pin; easy login; pin login; short login; remember me; stay signed in; password every time', gu: 'pin thi login; સહેલું લૉગિન', hi: 'pin se login; आसान लॉगिन; baar baar password' },
+    steps: [
+      { en: 'On a shop PC: sign in once with your password.', gu: 'શોપ PC પર: એક વાર પાસવર્ડથી સાઇન ઇન કરો.', hi: 'शॉप PC पर: एक बार पासवर्ड से साइन इन करें।' },
+      { en: 'Type a PIN of 4 to 6 digits and press {quick.save}.', gu: '4 થી 6 આંકડાનો PIN લખો અને {quick.save} દબાવો.', hi: '4 से 6 अंक का PIN लिखें और {quick.save} दबाएँ।' },
+      { en: 'Next time tap your name and type the PIN.', gu: 'આગલી વખતે તમારું નામ દબાવો અને PIN લખો.', hi: 'अगली बार अपना नाम दबाएँ और PIN लिखें।' },
+      { en: 'Pressed {quick.notNow}? Look under {sec.passwordTitle}.', gu: '{quick.notNow} દબાવ્યું? {sec.passwordTitle} માં જુઓ.', hi: '{quick.notNow} दबाया? {sec.passwordTitle} में देखें।' },
+      { en: 'The website always asks for the password.', gu: 'વેબસાઇટ હંમેશાં પાસવર્ડ માગે છે.', hi: 'वेबसाइट हमेशा पासवर्ड माँगती है।' },
+    ],
+  },
+  {
     id: 'forgot-password-staff',
     q: { en: 'I forgot my password. What now?', gu: 'હું પાસવર્ડ ભૂલી ગયો. હવે શું?', hi: 'मैं पासवर्ड भूल गया। अब क्या?' },
     words: { en: 'forgot password; reset password; i forgot my pasword', gu: 'password bhuli gayo', hi: 'password yaad nahi' },

@@ -73,6 +73,18 @@ export function AuthProvider({ children }) {
     return true;
   };
 
+  // QUICK1: sign in on this device with a PIN. true, or the code of the refusal.
+  const loginPin = async (key, pin) => {
+    const res = await fetch('/api/auth/quick', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, pin }),
+    });
+    if (!res.ok) return res.status === 429 ? 'locked-out' : (await res.json().catch(() => null))?.code ?? 'failed';
+    await refresh();
+    return true;
+  };
+
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     setUser(null);
@@ -80,7 +92,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginCode, logout, refresh }}>
+    <AuthContext.Provider value={{ user, loading, login, loginCode, loginPin, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

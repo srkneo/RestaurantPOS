@@ -307,6 +307,9 @@ form.pos-card, details.pos-card { padding: 24px; }
   background: var(--pos-surface); border: 1px solid var(--pos-border);
 }
 .pos-login-card h1 { margin: 0; font-size: 28px; }
+/* QUICK1: the number keys for the PIN, big enough for a finger. */
+.pos-pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pos-pin-pad .btn { min-height: 56px; }
 /* LAPTOP1: sign in, set-up and sign-up share the window with the line at the bottom instead of pushing it off the screen. */
 body:has(.pos-login) #root { display: flex; flex-direction: column; min-height: 100vh; }
 body:has(.pos-login) #root > .pos-login { flex: 1 0 auto; min-height: 0; }
