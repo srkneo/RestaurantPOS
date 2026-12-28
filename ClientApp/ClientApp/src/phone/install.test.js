@@ -1,0 +1,84 @@
+import { afterEach, beforeEach, describe as group, expect, it, vi } from 'vitest';
+import { installPhone } from './install.js';
+import { phoneDb } from './phoneDb.js';
+import { hasSqlite, openTestDb } from './testDb.js';
+
+const describe = group.skipIf(!hasSqlite);
+
+// The same text interface as the Kotlin class AioDb.
+async function bridgeOf() {
+  const { DatabaseSync } = await import('node:sqlite');
+  const sqlite = new DatabaseSync(':memory:');
+  const quiet = (sql) => { try { sqlite.exec(sql); return ''; } catch (error) { return error.message; } };
+  return {
+    query: (sql, params) => { try { return JSON.stringify({ rows: sqlite.prepare(sql).all(...JSON.parse(params)) }); } catch (error) { return JSON.stringify({ error: error.message }); } },
+    begin: () => quiet('BEGIN'), commit: () => quiet('COMMIT'), rollback: () => quiet('ROLLBACK'),
+  };
+}
+
+let page;
+let outside;
+beforeEach(async () => {
+  outside = vi.fn(async () => new Response('outside'));
+  page = { fetch: outside, location: new URL('https://pos.phone/pos'), console: { error: vi.fn() }, AioDb: await bridgeOf() };
+  installPhone(page);
+});
+afterEach(() => vi.restoreAllMocks());
+
+const send = (method, url, body) => page.fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+describe('the pages of the offline app', () => {
+  it('sell a tea without any call leaving the phone', async () => {
+    const tea = await (await send('POST', '/api/admin/menu/categories', { name: 'Tea' })).json();
+    const made = await send('POST', '/api/admin/menu/items', { name: 'Chai', price: 20, categoryId: tea.id, taxRate: 5 });
+    expect(made.status).toBe(201);
+    const { orderId } = await (await send('POST', '/api/orders', { items: [{ menuItemId: (await made.json()).id, quantity: 2 }] })).json();
+    const bill = await (await send('POST', `/api/orders/${orderId}/bill`, {})).json();
+    const paid = await send('POST', `/api/bills/${bill.id}/payments`, { method: 'Cash', amount: 40, version: 1 });
+    expect(await paid.json()).toMatchObject({ total: 40, status: 'Paid' });
+    expect(await (await page.fetch('/api/orders')).json()).toHaveLength(1);
+    expect(outside).not.toHaveBeenCalled();
+  });
+
+  it('understand a Request, a full address, an answer without content and a call that is refused', async () => {
+    expect((await page.fetch(new Request('https://pos.phone/api/store'))).ok).toBe(true);
+    const made = await page.fetch(new Request('https://pos.phone/api/admin/menu/categories', { method: 'POST', body: '{"name":"Tea"}' }));
+    expect(made.status).toBe(201);
+    const item = await (await send('POST', '/api/admin/menu/items', { name: 'Chai', price: 20, categoryId: 1, taxRate: 5 })).json();
+    const gone = await send('DELETE', `/api/admin/menu/items/${item.id}`);
+    expect([gone.status, await gone.text()]).toEqual([204, '']);
+    const refused = await send('POST', '/api/orders', { items: [] });
+    expect([refused.status, await refused.json()]).toEqual([400, { message: 'Order must contain at least one item.' }]);
+    expect((await page.fetch('/orderHub/negotiate?v=1', { method: 'POST' })).status).toBe(404);
+    expect((await page.fetch('/api/orders', { method: 'POST', body: 'not json' })).status).toBe(400);
+  });
+
+  it('leave other addresses alone', async () => {
+    expect(await (await page.fetch('https://wa.me/api/x')).text()).toBe('outside');
+    expect(await (await page.fetch('/assets/index.js')).text()).toBe('outside');
+    expect(await (await page.fetch('/apiary')).text()).toBe('outside');
+  });
+});
+
+describe('the bridge to SQLite', () => {
+  it('takes back everything when the work, or the commit itself, fails', async () => {
+    const bridge = await bridgeOf();
+    const db = phoneDb(bridge);
+    db.run('CREATE TABLE t (n INTEGER UNIQUE)');
+    expect(() => db.tx(() => { db.run('INSERT INTO t VALUES (?)', [1]); db.run('INSERT INTO t VALUES (?)', [1]); })).toThrow('UNIQUE');
+    expect(db.all('SELECT * FROM t')).toEqual([]);
+    const { commit } = bridge;
+    bridge.commit = () => 'disk full';
+    expect(() => db.tx(() => db.run('INSERT INTO t VALUES (2)'))).toThrow('disk full');
+    bridge.commit = commit;
+    expect(db.all('SELECT * FROM t')).toEqual([]);
+    db.tx(() => db.tx(() => db.run('INSERT INTO t VALUES (3)')));
+    expect(db.all('SELECT * FROM t')).toEqual([{ n: 3 }]);
+  });
+
+  it('says it when the database can not be opened for writing', async () => {
+    const db = phoneDb({ ...(await bridgeOf()), begin: () => 'database is locked' });
+    expect(() => db.tx(() => 1)).toThrow('database is locked');
+    expect((await openTestDb()).all('SELECT 1 AS n')[0].n).toBe(1);
+  });
+});

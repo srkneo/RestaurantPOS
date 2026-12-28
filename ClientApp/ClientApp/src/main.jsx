@@ -13,7 +13,7 @@ import { installErrorReporting } from './errorReport.js'
 import { installTheme } from './ui/themeMode.js'
 
 // Lets the POS open without internet (built app only; the dev server does not use it).
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !window.AioDb) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
@@ -21,8 +21,13 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 installErrorReporting()
 installTheme()
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// No "await" at this level: the build then cuts the screens into other files, and Bootstrap is read after our own styles.
+const show = (page) => createRoot(document.getElementById('root')).render(<StrictMode>{page}</StrictMode>)
+
+// Only the offline Android app has AioDb: there the phone itself answers the pages, without a server (src/phone).
+if (window.AioDb) {
+  import('./phone/install.js').then(({ installPhone }) => {
+    installPhone()
+    show(<App />)
+  })
+} else show(<App />)
