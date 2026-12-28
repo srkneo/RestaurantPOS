@@ -25,4 +25,23 @@ describe('Store name in the header', () => {
     expect(await screen.findByText('AllInOne POS')).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
   });
+
+  // WHERE1: which version is open.
+  const status = (answer) => vi.stubGlobal('fetch', vi.fn(async (url) => (url === '/api/licence/status' ? answer() : { ok: true, json: async () => ({ restaurantName: 'Shree' }) })));
+  it.each([[true, 'Shop PC version'], [false, 'Online version']])('says which version is open (licence %s)', async (required, words) => {
+    status(() => ({ ok: true, json: async () => ({ required }) }));
+    render(<I18nProvider><StoreBrand /></I18nProvider>);
+    expect(await screen.findByText(words)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['no internet', () => { throw new TypeError('offline'); }],
+    ['a refusal', () => ({ ok: false, status: 500, json: async () => ({}) })],
+    ['an answer without the word', () => ({ ok: true, json: async () => ({}) })],
+  ])('says nothing with %s (neg)', async (_, answer) => {
+    status(answer);
+    render(<I18nProvider><StoreBrand /></I18nProvider>);
+    await screen.findByText('Shree');
+    expect(screen.queryByTestId('pos-where')).toBeNull();
+  });
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import WhereLabel from './WhereLabel';
 import './StoreBrand.css';
 
 // Restaurant name (and logo, if uploaded) in the header; falls back to the app name.
@@ -39,7 +40,10 @@ export default function StoreBrand() {
   return (
     <span className="pos-brand pos-store-brand" title={store?.outletName || undefined}>
       {store?.hasLogo && <img src="/api/store/logo" alt="" />}
-      <span className="pos-store-name">{store?.restaurantName || t('app.name')}</span>
+      <span className="pos-store-text">
+        <span className="pos-store-name">{store?.restaurantName || t('app.name')}</span>
+        <WhereLabel />
+      </span>
     </span>
   );
 }

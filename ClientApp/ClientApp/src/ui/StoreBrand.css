@@ -1,3 +1,5 @@
 .pos-store-brand { display: inline-flex; align-items: center; gap: 8px; max-width: 45vw; min-width: 0; }
 .pos-store-brand img { height: 32px; width: auto; max-width: 64px; object-fit: contain; border-radius: 6px; }
 .pos-store-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos-store-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.pos-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bs-body-font-family); font-size: 12px; font-weight: 500; color: var(--bs-secondary-color); }

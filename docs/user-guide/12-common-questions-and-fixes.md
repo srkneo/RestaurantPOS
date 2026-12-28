@@ -30,7 +30,8 @@ its own choice. Bills, labels, and the pages for your guests stay light.
 
 **Sign in without the password every time (shop PC).** Sign in once with the password; the POS then asks for a PIN of 4 to 6 digits for this
 device. Next time tap your name and type the PIN. Pressed **Not now**? Do it under **Change password**, where the PIN can also be removed.
-A new password ends the PIN. The website (vyompos.in) always asks for the password.
+A new password ends the PIN. Without a PIN the shop PC still fills in the email of the last sign-in, so you type only the password; for
+somebody else, type over the email. The website (vyompos.in) always asks for the password.
 
 **"Too many wrong tries. Try again in mm:ss" or "This account is switched off" or "This business is switched off."** Five wrong passwords lock sign-in for 15 minutes with a live countdown. Wait until `00:00` or ask the owner to tap **Unlock** on **Admin ▾ → Staff** (owners ask support). After the owner or support unlocks you, just sign in again, even while the countdown is still running. If an account or business is switched off, the message shows after typing the right password — ask the owner or support to enable it again. An expired subscription never blocks sign-in (only new orders and bills stop).
 
