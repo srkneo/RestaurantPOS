@@ -38,9 +38,12 @@ namespace POSSystem.Platform
         public static bool Covers(Tenant tenant, string plan, DateOnly from, DateOnly to) =>
             tenant.LaunchOfferUntil is { } until && (plan == "yearly" ? to <= until : from <= until);
 
-        // The price of the next payment of this plan: the tier's normal price, or the offer price while the offer runs.
+        // The price of the next payment of this plan: the price agreed with this business (OWNPRICE1), else the tier's normal price,
+        // or the offer price while the offer runs. 3 months without an own price count as 3 single months.
         public static decimal PriceOf(IConfiguration config, Tenant tenant, string plan)
         {
+            if (SubscriptionPricing.OwnPrice(tenant, plan) is { } own) return own;
+            if (plan == SubscriptionPricing.Quarterly) return PriceOf(config, tenant, "monthly") * 3;
             var regular = SubscriptionPricing.Price(config, SubscriptionPricing.TierOf(tenant), plan);
             var (from, to) = SubscriptionPayments.Period(tenant.PaidUntil, plan);
             if (!Covers(tenant, plan, from, to)) return regular;

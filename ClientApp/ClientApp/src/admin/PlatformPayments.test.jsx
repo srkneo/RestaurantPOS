@@ -87,6 +87,66 @@ describe('PlatformPage payments and subscription dialogs (SUB1c)', () => {
       graceDays: 15,
       autoSuspend: false,
       priceTier: 'full',
+      priceMonthly: null,
+      priceQuarterly: null,
+      priceYearly: null,
     });
+  });
+
+  // OWNPRICE1
+  const open = async (what) => {
+    const row = (await screen.findByText('Kesar Dairy', {}, { timeout: 5000 })).closest('tr');
+    fireEvent.click(within(row).getByRole('button', { name: 'More' }));
+    fireEvent.click(within(row).getByRole('button', { name: what }));
+    return within(await screen.findByRole('dialog'));
+  };
+
+  it('gives one business its own prices and shows the normal ones in the empty fields', async () => {
+    const calls = mockApi();
+    renderPage();
+    const dialog = await open('Subscription');
+    expect(await dialog.findByPlaceholderText('Normal: 200')).toBe(dialog.getByLabelText('Monthly (₹)'));
+    expect(dialog.getByLabelText('Yearly (₹)')).toHaveAttribute('placeholder', 'Normal: 2000');
+    expect(dialog.getByLabelText('3 months (₹)')).toHaveAttribute('placeholder', 'Not offered');
+    fireEvent.change(dialog.getByLabelText('Price tier'), { target: { value: 'full' } });
+    expect(dialog.getByLabelText('Monthly (₹)')).toHaveAttribute('placeholder', 'Normal: 500');
+    fireEvent.change(dialog.getByLabelText('Monthly (₹)'), { target: { value: '250' } });
+    fireEvent.change(dialog.getByLabelText('3 months (₹)'), { target: { value: '700' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save subscription' }));
+    expect(await screen.findByText('Subscription settings for Kesar Dairy saved.')).toBeInTheDocument();
+    const put = calls.find((c) => c.url === '/api/platform/tenants/7/subscription' && c.method === 'PUT');
+    expect(put.body).toMatchObject({ priceMonthly: 250, priceQuarterly: 700, priceYearly: null });
+    expect(screen.queryByText('Own price')).toBeNull();
+  });
+
+  it('marks the business in the list and fills its own price into a payment', async () => {
+    mockApi();
+    Object.assign(TENANTS[0], { priceMonthly: 250, priceQuarterly: null, priceYearly: 1800 });
+    try {
+      renderPage();
+      expect(await screen.findByText('Own price')).toBeInTheDocument();
+      const dialog = await open('Payment');
+      const amount = dialog.getByLabelText('Amount received (₹)');
+      expect(await dialog.findByRole('option', { name: 'Yearly (₹1800)' })).toBeInTheDocument();
+      expect(amount).toHaveValue(250);
+      fireEvent.change(dialog.getByLabelText('Plan'), { target: { value: 'quarterly' } });
+      expect(amount).toHaveValue(750);
+      fireEvent.change(dialog.getByLabelText('Plan'), { target: { value: 'yearly' } });
+      expect(amount).toHaveValue(1800);
+    } finally {
+      ['priceMonthly', 'priceQuarterly', 'priceYearly'].forEach((k) => delete TENANTS[0][k]);
+    }
+  });
+
+  it('shows what the server refuses at the field (neg)', async () => {
+    mockApi();
+    const normal = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, options) => (options?.method === 'PUT'
+      ? { ok: false, status: 400, json: async () => ({ errors: { priceYearly: ['Enter whole rupees from 1 to 10,00,000, or leave it empty for the normal price.'] } }) } : normal(url, options)));
+    renderPage();
+    const dialog = await open('Subscription');
+    fireEvent.change(dialog.getByLabelText('Yearly (₹)'), { target: { value: '0' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save subscription' }));
+    expect(await dialog.findByText(/Enter whole rupees from 1/)).toBeInTheDocument();
   });
 });

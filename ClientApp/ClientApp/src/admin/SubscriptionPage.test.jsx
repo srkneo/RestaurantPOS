@@ -63,6 +63,28 @@ afterEach(() => {
 });
 
 describe('SubscriptionPage', () => {
+  // OWNPRICE1
+  it('offers 3 months and says that the price was agreed, without the words of the launch offer', async () => {
+    const calls = mockApi({ ...BASE_SUB, monthly: 400, quarterly: 1100, yearly: 4200, ownPrice: true, launchOfferUntil: '2099-01-01' });
+    renderPage();
+    expect(await screen.findByText('This price was agreed for your business.')).toBeInTheDocument();
+    expect(screen.queryByTestId('launch-offer')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '3 months — ₹1,100' }));
+    expect(screen.getByRole('img', { name: 'UPI QR code for ₹1,100' })).toHaveAttribute('src', '/api/subscription/pay-qr.svg?plan=quarterly');
+    fireEvent.click(screen.getByRole('button', { name: /I have paid/ }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Yes/ }));
+    expect(await screen.findByText(/pending|checked/i)).toBeInTheDocument();
+    expect(calls.find((c) => c.method === 'POST').body).toEqual({ plan: 'quarterly' });
+  });
+
+  it('has no 3 months at the normal price (neg)', async () => {
+    mockApi();
+    renderPage();
+    expect(await screen.findByRole('button', { name: /Yearly/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /3 months/ })).toBeNull();
+    expect(screen.queryByText('This price was agreed for your business.')).toBeNull();
+  });
+
   it('shows monthly QR, switches to yearly QR and amount, and submits claim after confirmation', async () => {
     const calls = mockApi();
     renderPage();
