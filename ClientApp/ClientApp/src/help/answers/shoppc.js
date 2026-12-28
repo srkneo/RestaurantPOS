@@ -48,12 +48,12 @@ export default [
   {
     id: 'shop-pc-install', roles: 'admin', pages: '/about', to: '/about',
     q: { en: 'How do I install the Shop PC?', gu: 'Shop PC કેવી રીતે ઇન્સ્ટોલ કરું?', hi: 'Shop PC कैसे इंस्टॉल करूँ?' },
-    words: { en: 'shop pc install; offline install; setup shop pc' },
+    words: { en: 'shop pc install; offline install; setup shop pc; download offline version; how to download offline version; offline software download; where is the offline version; download without internet version; shop pc link; download shop pc', gu: 'offline version kyathi download karvu; ઑફલાઇન વર્ઝન ડાઉનલોડ', hi: 'offline version kaha se download kare; ऑफ़लाइन वर्ज़न डाउनलोड' },
     steps: [
-      { en: 'On the Windows PC: {@/about} → {about.windowsApp} → Shop PC', gu: 'Windows PC પર: {@/about} → {about.windowsApp} → Shop PC', hi: 'Windows PC पर: {@/about} → {about.windowsApp} → Shop PC' },
+      { en: 'On the Windows PC open our main page → Download → Windows PC, works without internet', gu: 'Windows PC પર અમારું મુખ્ય પેજ ખોલો → Download → Windows PC, works without internet', hi: 'Windows PC पर हमारा मुख्य पेज खोलें → Download → Windows PC, works without internet' },
       { en: 'Open the file → More info → Run anyway → Yes → Next → Install → Finish', gu: 'ફાઇલ ખોલો → More info → Run anyway → Yes → Next → Install → Finish', hi: 'फ़ाइल खोलें → More info → Run anyway → Yes → Next → Install → Finish' },
       { en: 'Type your shop\'s name, type, your name, email and a password.', gu: 'દુકાનનું નામ, પ્રકાર, તમારું નામ, ઇમેઇલ અને પાસવર્ડ લખો.', hi: 'दुकान का नाम, प्रकार, अपना नाम, ईमेल और पासवर्ड लिखें।' },
-      { en: 'Enter the licence key you got from us: {nav.group.admin} → {nav.licence}', gu: 'અમે આપેલી લાઇસન્સ કી લખો: {nav.group.admin} → {nav.licence}', hi: 'हमसे मिली लाइसेंस की लिखें: {nav.group.admin} → {nav.licence}' },
+      { en: 'Type your mobile number: 30 days free, without a licence key.', gu: 'મોબાઇલ નંબર લખો: 30 દિવસ મફત, લાઇસન્સ કી વગર.', hi: 'मोबाइल नंबर लिखें: 30 दिन मुफ़्त, बिना लाइसेंस की के।' },
       { en: 'You see: the POS on this PC, also without internet.', gu: 'તમને દેખાશે: આ PC પર POS, ઇન્ટરનેટ વગર પણ.', hi: 'आपको दिखेगा: इस PC पर POS, बिना इंटरनेट भी।' },
     ],
   },
