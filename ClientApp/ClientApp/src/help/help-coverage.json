@@ -546,6 +546,7 @@
     {"part": "12-common-questions-and-fixes: The internet went off.", "answer": "offline-pos"},
     {"part": "12-common-questions-and-fixes: Bill prints in the wrong language or size.", "answer": "bill-language"},
     {"part": "12-common-questions-and-fixes: Forgot password.", "answer": "forgot-password-staff"},
+    {"part": "12-common-questions-and-fixes: Dark or light screen.", "answer": "dark-colours"},
     {"part": "12-common-questions-and-fixes: Sign in without the password every time (shop PC).", "answer": "sign-in-pin"},
     {"part": "12-common-questions-and-fixes: \"Too many wrong tries. Try again in mm:ss\" or \"This account is switched off\" or \"This business is switched off.\"", "answer": "sign-in-locked"},
     {"part": "12-common-questions-and-fixes: Subscription stopped banner.", "answer": "pay-pos-stopped"},

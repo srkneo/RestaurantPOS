@@ -1531,6 +1531,8 @@
   "role.manager": "मैनेजर",
   "role.cashier": "कैशियर",
   "role.kitchen": "किचन",
+  "theme.dark": "गहरे रंग",
+  "theme.light": "हल्के रंग",
   "language.label": "भाषा",
   "login.title": "साइन इन",
   "login.email": "ईमेल",
