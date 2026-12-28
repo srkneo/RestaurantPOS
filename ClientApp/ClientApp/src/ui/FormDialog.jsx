@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useT } from '../i18n/I18nContext';
 import DialogHeader from './DialogHeader';
 import { focusBack } from './focusBack';
+import { firstField } from './windowFocus';
 import '../components/posKeys.css';
 
 // Dialog with a form: fields as children, Save and Cancel buttons. Escape cancels.
@@ -24,7 +25,7 @@ export default function FormDialog({ open, title, submitLabel, busy = false, err
     // KEY3 (22 Dec 2026): the cursor starts in the first box, so typing can begin at once, and goes back to the button that
     // opened the window when it closes.
     const back = focusBack();
-    if (!form.contains(document.activeElement)) (form.querySelector(FIRST_BOX) ?? form).focus();
+    if (!form.contains(document.activeElement)) (form.querySelector(FIRST_BOX) ?? firstField(form) ?? form).focus();
     return back;
   }, [open]);
 
@@ -51,7 +52,7 @@ export default function FormDialog({ open, title, submitLabel, busy = false, err
 
   return (
     <div className="pos-overlay">
-      <form ref={formRef} tabIndex={-1} className={`pos-dialog${size === 'wide' ? ' pos-dialog-wide' : ''} d-flex flex-column gap-3`} role="dialog" aria-modal="true" aria-labelledby="pos-form-title" noValidate
+      <form ref={formRef} tabIndex={-1} data-window-focus="fields" className={`pos-dialog${size === 'wide' ? ' pos-dialog-wide' : ''} d-flex flex-column gap-3`} role="dialog" aria-modal="true" aria-labelledby="pos-form-title" noValidate
         onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }}>
         <DialogHeader id="pos-form-title" title={title} onClose={onCancel} />
         {children}

@@ -9,7 +9,7 @@ export default function ShortcutHelpDialog({ open, keys, hints, onHints, onClose
   if (!open) return null;
   return (
     <div className="pos-overlay" role="presentation" onClick={onClose}>
-      <div className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-keys-title" onClick={(e) => e.stopPropagation()}>
+      <div data-window-focus="window" className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="pos-keys-title" onClick={(e) => e.stopPropagation()}>
         <DialogHeader id="pos-keys-title" title={t('keys.title')} onClose={onClose} />
         <div className="table-responsive">
           <table className="table table-sm mb-0 pos-keys-table">

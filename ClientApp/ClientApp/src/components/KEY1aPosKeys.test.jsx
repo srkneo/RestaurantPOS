@@ -113,6 +113,13 @@ describe('KEY1a posKeyAction', () => {
     expect(posKeyAction({ key: 'ArrowDown', target: box('pos-search') })).toBe('tiles');
     expect(posKeyAction({ key: 'ArrowDown', target: box('pos-code') })).toBe('tiles');
     expect(posKeyAction({ key: 'ArrowDown', target: box('pos-customer') })).toBeNull();
+    // FOCUS1: after a search Tab and Enter go to the first dish found; an empty search box keeps its normal Tab.
+    const searched = Object.assign(box('pos-search'), { value: 'rice' });
+    expect(posKeyAction({ key: 'Tab', target: searched })).toBe('tiles');
+    expect(posKeyAction({ key: 'Enter', target: searched })).toBe('tiles');
+    expect(posKeyAction({ key: 'Tab', shiftKey: true, target: searched })).toBeNull();
+    expect(posKeyAction({ key: 'Tab', target: box('pos-search') })).toBeNull();
+    expect(posKeyAction({ key: 'Tab', target: Object.assign(box('pos-code'), { value: '12' }) })).toBeNull();
     const tile = document.createElement('button');
     tile.className = 'pos-item';
     expect(posKeyAction({ key: 'ArrowRight', target: tile })).toBe('tile:ArrowRight');
@@ -248,6 +255,28 @@ describe('KEY1a on the POS screen', () => {
     expect(screen.queryByLabelText('Table')).not.toBeInTheDocument();
     press('F6'); // takeaway has no table: F6 does nothing
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('FOCUS1 after a search Tab goes to the first dish found, Shift+Tab and Esc go back to the search', async () => {
+    stubApi();
+    renderPos();
+    await screen.findByRole('button', { name: 'Add Tea' }, { timeout: 5000 });
+    const search = screen.getByLabelText('Search menu');
+    fireEvent.change(search, { target: { value: 'samo' } });
+    search.focus();
+    press('Tab', {}, search);
+    const samosa = screen.getByRole('button', { name: 'Add Samosa' });
+    expect(samosa).toHaveFocus();
+    press('Tab', { shiftKey: true }, samosa);
+    expect(search).toHaveFocus();
+    press('Enter', {}, search);
+    expect(samosa).toHaveFocus();
+    press('Escape', {}, samosa);
+    expect(search).toHaveFocus();
+    // Nothing found: Tab keeps its normal way.
+    fireEvent.change(search, { target: { value: 'zzz' } });
+    press('Tab', {}, search);
+    expect(search).toHaveFocus();
   });
 
   it('F1 lists the keys; the hints setting shows keys on the buttons without changing their names; Esc and F1 close', async () => {

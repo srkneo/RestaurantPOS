@@ -102,7 +102,7 @@ function CameraWindow({ onScan, note, once, sound, onClose }) {
 
   return (
     <div className="pos-overlay" data-camera-scan>
-      <div ref={boxRef} tabIndex={-1} className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="camera-scan-title">
+      <div ref={boxRef} tabIndex={-1} data-window-focus="window" className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="camera-scan-title">
         <DialogHeader id="camera-scan-title" title={t('retail.camera.title')} onClose={onClose} />
         {problem ? <div className="alert alert-warning mb-0" role="alert">{t(problem)}</div> : (
           <div className="camera-scan-picture">

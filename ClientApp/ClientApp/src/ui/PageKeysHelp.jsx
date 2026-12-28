@@ -26,7 +26,7 @@ export default function PageKeysHelp({ counter, onClose }) {
   );
   return (
     <div className="pos-overlay" role="presentation" onClick={onClose}>
-      <div ref={box} tabIndex={-1} className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="page-keys-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} data-window-focus="window" className="pos-dialog d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="page-keys-title" onClick={(e) => e.stopPropagation()}>
         <DialogHeader id="page-keys-title" title={t('keys.title')} onClose={onClose} />
         {counter && table(t('retail.till.keys'), COUNTER_LIST)}
         {table(t('pageKeys.everywhere'), PAGE_KEYS)}
