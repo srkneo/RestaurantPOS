@@ -13,13 +13,16 @@ import { installErrorReporting } from './errorReport.js'
 import { installTheme } from './ui/themeMode.js'
 
 // Lets the POS open without internet (built app only; the dev server does not use it).
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !window.AioDb) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
 // OB2: errors on this screen are written to the server log.
 installErrorReporting()
 installTheme()
+
+// Only the offline Android app has AioDb: there the phone itself answers the pages, without a server (src/phone).
+if (window.AioDb) (await import('./phone/install.js')).installPhone()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
