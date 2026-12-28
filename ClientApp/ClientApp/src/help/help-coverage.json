@@ -1,6 +1,6 @@
 {
   "pages": [
-    {"page": "/login", "answers": ["sign-in", "sign-in-locked"]},
+    {"page": "/login", "answers": ["sign-in", "sign-in-pin", "sign-in-locked"]},
     {"page": "/reset-password", "answers": ["forgot-password-owner"]},
     {"page": "/support-day-login", "answers": ["support-session"]},
     {"page": "/pair", "answers": ["kitchen-pair-tv"]},
@@ -545,6 +545,7 @@
     {"part": "12-common-questions-and-fixes: The internet went off.", "answer": "offline-pos"},
     {"part": "12-common-questions-and-fixes: Bill prints in the wrong language or size.", "answer": "bill-language"},
     {"part": "12-common-questions-and-fixes: Forgot password.", "answer": "forgot-password-staff"},
+    {"part": "12-common-questions-and-fixes: Sign in without the password every time (shop PC).", "answer": "sign-in-pin"},
     {"part": "12-common-questions-and-fixes: \"Too many wrong tries. Try again in mm:ss\" or \"This account is switched off\" or \"This business is switched off.\"", "answer": "sign-in-locked"},
     {"part": "12-common-questions-and-fixes: Subscription stopped banner.", "answer": "pay-pos-stopped"},
     {"part": "12-common-questions-and-fixes: A menu item is missing, or a page says \"This feature is not in your plan. Ask your provider to switch it on.\"", "answer": "menu-missing"},
@@ -1067,6 +1068,10 @@
     {"text": "Could not add the kitchen screen. Try again.", "answer": "kitchen-pair-tv"},
     {"text": "The subscription has ended. Pay to continue taking orders; everything stays viewable.", "answer": "pay-pos-stopped"},
     {"text": "Invalid email or password.", "answer": "sign-in"},
+    {"text": "Sign in with your password this time.", "answer": "sign-in-pin"},
+    {"text": "The PIN is not right.", "answer": "sign-in-pin"},
+    {"text": "The password is not right.", "answer": "sign-in"},
+    {"text": "Too many wrong tries. Wait 15 minutes.", "answer": "sign-in-locked"},
     {"text": "Too many wrong tries. Try again after {afterIst} or ask {who} to reset the password.", "answer": "sign-in-locked"},
     {"text": "This account is switched off. Ask the owner.", "answer": "account-off"},
     {"text": "This business is switched off. Call support{phonePart}.", "answer": "account-off"},

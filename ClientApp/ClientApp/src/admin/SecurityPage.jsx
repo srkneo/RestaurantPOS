@@ -5,6 +5,7 @@ import StateMessage from '../ui/StateMessage';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { readErrors, send, Field } from '../ui/forms';
 import PasswordCard from './PasswordCard';
+import QuickPinCard from './QuickPinCard';
 
 // Owner and managers: 2-step sign-in with a free authenticator app, and printed backup codes for a lost phone.
 export default function SecurityPage() {
@@ -123,6 +124,7 @@ export default function SecurityPage() {
         </section>
       )}
       <PasswordCard />
+      <QuickPinCard />
       <ConfirmDialog open={askOff} danger title={t('sec.offTitle')} message={t('sec.offText')} confirmLabel={t('sec.offYes')}
         onCancel={() => setAskOff(false)} onConfirm={turnOff} />
     </main>
