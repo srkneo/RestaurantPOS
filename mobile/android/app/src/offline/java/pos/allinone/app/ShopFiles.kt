@@ -49,15 +49,26 @@ class ShopFiles(private val activity: Activity, private val shop: ShopDb, privat
         if (!allowed()) return
         val sending = kindOf(what)
         inBackground("send") {
-            val folder = File(activity.cacheDir, "share").apply { deleteRecursively(); mkdirs() }
-            val file = File(folder, name(LocalDate.now().toString()))
-            write(sending) { file.outputStream() }
-            val uri = Uri.parse("content://${activity.packageName}.files/${Uri.encode(file.name)}")
-            val send = Intent(Intent.ACTION_SEND).setType(TYPE).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            send.clipData = android.content.ClipData.newRawUri(file.name, uri)
-            activity.runOnUiThread { activity.startActivity(Intent.createChooser(send, null)) }
+            share(name(LocalDate.now().toString()), TYPE) { file -> write(sending) { file.outputStream() } }
             say("sent", JSONObject().put("kind", sending))
         }
+    }
+
+    // OFFA6: a report for Excel, Tally or the accountant.
+    @JavascriptInterface
+    fun sendText(name: String?, type: String?, text: String?) {
+        if (!allowed() || text == null || !ShopFile.isReportName(name)) return
+        inBackground("report") { share(name!!, type ?: "text/plain") { file -> file.writeText(text) } }
+    }
+
+    private fun share(name: String, type: String, fill: (File) -> Unit) {
+        val folder = File(activity.cacheDir, "share").apply { deleteRecursively(); mkdirs() }
+        val file = File(folder, name)
+        fill(file)
+        val uri = Uri.parse("content://${activity.packageName}.files/${Uri.encode(file.name)}")
+        val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = android.content.ClipData.newRawUri(file.name, uri)
+        activity.runOnUiThread { activity.startActivity(Intent.createChooser(send, null)) }
     }
 
     // The shop in the file takes the place of the empty one on this phone. "" or the word for what is wrong.

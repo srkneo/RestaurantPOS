@@ -2,6 +2,7 @@ package pos.allinone.app
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -91,6 +92,18 @@ class ShopFileTest {
         assertEquals("damaged", refused(good.copyOf(good.size / 2)))
         assertEquals("damaged", refused(fileOf(shop("Trick", 0, "CREATE TRIGGER t AFTER INSERT ON bill BEGIN DELETE FROM bill; END"))))
         assertEquals("damaged", refused(fileOf(shop("Trick2", 0, "CREATE TABLE other (id INTEGER)"))))
+    }
+
+    // OFFA5: the drawer and the expenses come along to the new phone.
+    @Test
+    fun a_shop_with_a_drawer_and_expenses_is_whole() {
+        listOf("shift", "cash_move", "expense").forEach { ShopFile.unpack(ByteArrayInputStream(fileOf(shop("Till $it", 1, "CREATE TABLE $it (id INTEGER)"))), into) }
+    }
+
+    @Test
+    fun a_report_has_a_simple_name() {
+        listOf("sales-2026-12-01-to-2026-12-28.csv", "gstr1-2026-12.json", "tally-sales-2026-12-28-to-2026-12-28.xml").forEach { assertTrue(it, ShopFile.isReportName(it)) }
+        listOf(null, "", "../shop.csv", "a/b.csv", "shop.db", "x.csv.apk", ".csv", "Report 1.csv").forEach { assertFalse("$it", ShopFile.isReportName(it)) }
     }
 
     @Test

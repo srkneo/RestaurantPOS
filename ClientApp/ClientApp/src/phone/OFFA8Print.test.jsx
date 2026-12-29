@@ -51,6 +51,8 @@ describe('printing in the offline app', () => {
     expect(paper[1]).toContain('Masala Chai');
     await printDocument({ kind: 'test' });
     expect(paper).toHaveLength(3);
+    await printDocument({ kind: 'day' });
+    ['Phone Chai', 'INV/26-27/000001', '55.00', 'Vada Pav'].forEach((words) => expect(paper[3], words).toContain(words));
   });
 
   it('sells quietly without a printer: no slip, no message; a bill says where to choose one', async () => {

@@ -26,6 +26,11 @@ export const TABLES = {
     sgst INTEGER NOT NULL, kind TEXT`,
   payment: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, method TEXT NOT NULL, amount INTEGER NOT NULL, tendered INTEGER, change INTEGER,
     reference TEXT, at TEXT NOT NULL`,
+  shift: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, opened_at TEXT NOT NULL, opening INTEGER NOT NULL, cash_sales INTEGER, expected INTEGER,
+    counted INTEGER, closed_at TEXT, note TEXT, version INTEGER NOT NULL`,
+  cash_move: `id INTEGER PRIMARY KEY AUTOINCREMENT, shift_id INTEGER NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL`,
+  expense: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, category TEXT NOT NULL, amount INTEGER NOT NULL, paid_from TEXT NOT NULL, note TEXT,
+    at TEXT NOT NULL, corrects_id INTEGER`,
 };
 
 const INDEXES = [
@@ -36,6 +41,9 @@ const INDEXES = [
   "CREATE UNIQUE INDEX IF NOT EXISTS ux_bill_order ON bill (order_id) WHERE status <> 'Void'",
   'CREATE INDEX IF NOT EXISTS ix_bill_line ON bill_line (bill_id)',
   'CREATE INDEX IF NOT EXISTS ix_payment ON payment (bill_id)',
+  'CREATE INDEX IF NOT EXISTS ix_payment_at ON payment (at)',
+  'CREATE INDEX IF NOT EXISTS ix_cash_move ON cash_move (shift_id)',
+  'CREATE INDEX IF NOT EXISTS ix_expense_date ON expense (date)',
 ];
 
 export function prepare(db) {
