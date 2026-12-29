@@ -4,6 +4,16 @@ import { phoneDb } from './phoneDb.js';
 
 const LOCAL = /^\/(api|orderHub)(\/|$|\?)/;
 
+const toText = (bytes) => { let text = ''; for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(text); };
+const toBytes = (data) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+
+// A photo or logo comes as a form with one file; the engine gets it as { file: base64 }.
+async function sentWith(init) {
+  if (typeof init?.body?.get !== 'function') return bodyOf(init);
+  const file = init.body.get('file');
+  return { file: typeof file?.arrayBuffer === 'function' ? toText(new Uint8Array(await file.arrayBuffer())) : null };
+}
+
 function bodyOf(init) {
   if (typeof init?.body !== 'string' || !init.body) return undefined;
   try { return JSON.parse(init.body); } catch { return undefined; }
@@ -31,9 +41,10 @@ export function installPhone(page = window, bridge = page.AioDb) {
     const url = new URL(request?.url ?? String(input), page.location.href);
     if (url.origin !== page.location.origin || !LOCAL.test(url.pathname)) return outside(input, init);
     const sent = request ? { body: await request.clone().text() } : init;
-    const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: bodyOf(sent) });
+    const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: await sentWith(sent) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
     if (typeof body?.file === 'string') return new Response(body.text, { status, headers: { 'Content-Type': body.type } });
+    if (typeof body?.image === 'string') return new Response(toBytes(body.image), { status, headers: { 'Content-Type': body.type } });
     if (typeof body?.svg === 'string') return new Response(body.svg, { status, headers: { 'Content-Type': 'image/svg+xml' } });
     return new Response(status === 204 || body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   };
@@ -56,10 +67,9 @@ export function installPhone(page = window, bridge = page.AioDb) {
   page.aioEngine = (id, { method, url, body }) => {
     const answer = engine.handle({ method, url, body: bodyOf({ body }) });
     if (method === 'PUT' && answer.status === 200 && url.startsWith('/api/phone/kitchen/')) page.dispatchEvent(new CustomEvent('phone-kitchen', { detail: answer.body }));
-    const picture = typeof answer.body?.svg === 'string';
-    page.AioEngine.answer(id, JSON.stringify({
-      status: answer.status, type: picture ? 'image/svg+xml' : 'application/json', body: picture ? answer.body.svg : JSON.stringify(answer.body),
-    }));
+    const { svg, image, type } = answer.body ?? {};
+    const shown = typeof image === 'string' ? { type, body: image, base64: true } : typeof svg === 'string' ? { type: 'image/svg+xml', body: svg } : { type: 'application/json', body: JSON.stringify(answer.body) };
+    page.AioEngine.answer(id, JSON.stringify({ status: answer.status, ...shown }));
   };
   return engine;
 }

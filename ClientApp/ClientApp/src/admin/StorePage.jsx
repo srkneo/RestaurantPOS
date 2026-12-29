@@ -7,6 +7,7 @@ import ReviewLinkCard from './ReviewLinkCard';
 import FeedbackSettingCard from './FeedbackSettingCard';
 import { readErrors, send, Field } from '../ui/forms';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import { fitLogo } from './menuPhoto';
 import { onPhoneAlone } from '../phone/where';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
@@ -107,10 +108,9 @@ export default function StorePage() {
         const file = input.files?.[0];
         if (!file) return;
 
-        const data = new FormData();
-        data.append('file', file);
-
         try {
+            const data = new FormData();
+            data.append('file', await fitLogo(file));
             const res = await fetch('/api/admin/store/logo', {
                 method: 'POST',
                 body: data
@@ -186,7 +186,7 @@ export default function StorePage() {
                         {errors.general && <p className="text-danger mb-0" role="alert">{errors.general || t('common.error')}</p>}
                         <button type="submit" className="btn btn-primary px-4 align-self-start" disabled={busy}>{t('store.save')}</button>
                     </form>
-                    <section className={onPhoneAlone() ? 'd-none' : 'pos-card p-3 d-flex flex-column gap-2'}>
+                    <section className="pos-card p-3 d-flex flex-column gap-2">
                         <h2 className="h5 mb-0">{t('store.logo')}</h2>
                         {hasLogo && (
                             <>
@@ -204,8 +204,8 @@ export default function StorePage() {
                         {errors.logo && <div className="invalid-feedback d-block">{errors.logo}</div>}
                     </section>
                     {/* GROCUI6: the review QR prints on food bills only. */}
-                    {!groceryOnly && <ReviewLinkCard />}
-                    {!groceryOnly && <FeedbackSettingCard />}
+                    {!groceryOnly && !onPhoneAlone() && <ReviewLinkCard />}
+                    {!groceryOnly && !onPhoneAlone() && <FeedbackSettingCard />}
                 </>
             )}
             <ConfirmDialog open={askLogo} danger title={t('confirm.logoTitle')} message={t('confirm.logoText')} confirmLabel={t('confirm.logoYes')}

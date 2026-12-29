@@ -1,26 +1,53 @@
-// Crop and resize an uploaded dish photo to a centered 600x600 JPEG (quality 0.8) on client canvas.
+async function open(file) {
+  if (typeof createImageBitmap === 'function') {
+    const source = await createImageBitmap(file);
+    return { source, cleanup: () => source.close?.() };
+  }
+  const objectUrl = URL.createObjectURL(file);
+  const source = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = objectUrl;
+  });
+  return { source, cleanup: () => URL.revokeObjectURL(objectUrl) };
+}
+
+// OFFA7d: a logo from the camera or gallery of a phone is often some MB; the shop's logo may have 512 KB. A big one is made to fit in 600x600,
+// as PNG when that is small enough (a see-through background stays), else as JPEG on white. A small one stays as it is.
+export const LOGO_AS_IT_IS = 200 * 1024;
+export async function fitLogo(file) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx || file.size <= LOGO_AS_IT_IS || checkPhotoFile(file)) return file;
+  const { source, cleanup } = await open(file);
+  try {
+    const [width, height] = [source.width || source.naturalWidth, source.height || source.naturalHeight];
+    if (checkPhotoSize(width, height)) return file;
+    const scale = Math.min(1, 600 / Math.max(width, height));
+    [canvas.width, canvas.height] = [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
+    const made = (type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.85));
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const png = await made('image/png');
+    if (png && png.size <= LOGO_AS_IT_IS) return new File([png], 'logo.png', { type: 'image/png' });
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const jpeg = await made('image/jpeg');
+    return jpeg ? new File([jpeg], 'logo.jpg', { type: 'image/jpeg' }) : file;
+  } finally {
+    cleanup();
+  }
+}
+
+// Crop and resize an uploaded dish photo to a centered square JPEG (600x600, quality 0.8) on client canvas.
 // When canvas 2D context is unavailable (e.g. unit tests without canvas), return the original file directly.
-export async function resizePhotoToJpeg(file) {
+export async function resizePhotoToJpeg(file, { side = 600, quality = 0.8 } = {}) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext?.('2d');
   if (!ctx) return file;
 
-  let source;
-  let cleanup;
-  if (typeof createImageBitmap === 'function') {
-    source = await createImageBitmap(file);
-    cleanup = () => source.close?.();
-  } else {
-    const objectUrl = URL.createObjectURL(file);
-    source = await new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = objectUrl;
-    });
-    cleanup = () => URL.revokeObjectURL(objectUrl);
-  }
-
+  const { source, cleanup } = await open(file);
   try {
     const width = source.width || source.naturalWidth;
     const height = source.height || source.naturalHeight;
@@ -32,13 +59,13 @@ export async function resizePhotoToJpeg(file) {
     const size = Math.min(width, height);
     const sx = Math.max(0, (width - size) / 2);
     const sy = Math.max(0, (height - size) / 2);
-    canvas.width = 600;
-    canvas.height = 600;
-    ctx.drawImage(source, sx, sy, size, size, 0, 0, 600, 600);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    canvas.width = side;
+    canvas.height = side;
+    ctx.drawImage(source, sx, sy, size, size, 0, 0, side, side);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
     return blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
   } finally {
-    cleanup?.();
+    cleanup();
   }
 }
 // IMG1g: the same checks for the file picker, paste (Ctrl+V) and drag and drop. Only real picture files are taken:

@@ -1,31 +1,34 @@
 // The menu on the phone: categories and dishes or products, with the same checks and messages as Modules/Menu/MenuEndpoints.cs.
-// Sizes, extras and dishes by weight: options.js. Photos and combos come with a later part (parity.json).
+// Sizes, extras and dishes by weight: options.js. Combos: combos.js. Photos: pictures.js.
 import { bad, checkFields, missing, text } from './refuse.js';
 import { change, insert, one } from './store.js';
 import { paise, rupees } from './money.js';
 import { indiaTime } from './shop.js';
 import { forSale } from './options.js';
+import { includesOf } from './combos.js';
+import { forgetPhoto } from './pictures.js';
 
 const RATES = [0, 5, 12, 18, 28];
-const IN_ORDER = `SELECT i.*, c.name AS category, c.sort AS category_sort, c.opens, c.closes FROM item i LEFT JOIN category c ON c.id = i.category_id
-  WHERE i.deleted = 0 ORDER BY CASE WHEN c.id IS NULL THEN 1 ELSE 0 END, c.sort, i.sort, i.name`;
+const IN_ORDER = `SELECT i.*, c.name AS category, c.sort AS category_sort, c.opens, c.closes, p.version AS photo FROM item i LEFT JOIN category c ON c.id = i.category_id
+  LEFT JOIN picture p ON p.id = i.id
+  WHERE i.deleted = 0 ORDER BY CASE WHEN c.id IS NULL THEN 1 ELSE 0 END, c.sort, i.sort, i.name COLLATE NOCASE, i.id`;
 
 export const isOpen = (opens, closes, time) => !opens || !closes || opens === closes || (opens < closes ? time >= opens && time < closes : time >= opens || time < closes);
 
 const common = (i) => ({
   id: i.id, name: i.name, price: rupees(i.price), category: i.category ?? '', categoryId: i.category_id, description: i.description, isVeg: Boolean(i.veg),
-  isAvailable: Boolean(i.available), taxRate: i.rate / 100, sortOrder: i.sort, sellUnit: i.unit, isFavorite: Boolean(i.favorite), photoVersion: null,
+  isAvailable: Boolean(i.available), taxRate: i.rate / 100, sortOrder: i.sort, sellUnit: i.unit, isFavorite: Boolean(i.favorite), photoVersion: i.photo,
   shortCode: i.code, buyOneGetOne: false,
 });
 export const sellable = (db, now) => db.all(IN_ORDER).filter((i) => isOpen(i.opens, i.closes, indiaTime(now)))
-  .map((i) => ({ ...common(i), isDeleted: false, outletId: 1, ...forSale(db, i.id), includes: null }));
+  .map((i) => ({ ...common(i), isDeleted: false, outletId: 1, ...forSale(db, i.id), includes: includesOf(db, i.id) }));
 
 const forOwner = (i) => ({ ...common(i), stationId: null, photoCredit: null, photoCreditUrl: null, outsideGst: Boolean(i.outside_gst) });
 export const items = (db) => db.all(IN_ORDER).map(forOwner);
-const itemOf = (db, id) => one(db, 'SELECT i.*, c.name AS category FROM item i LEFT JOIN category c ON c.id = i.category_id WHERE i.id = ? AND i.deleted = 0', [id]) ?? missing();
+const itemOf = (db, id) => one(db, 'SELECT i.*, c.name AS category, p.version AS photo FROM item i LEFT JOIN category c ON c.id = i.category_id LEFT JOIN picture p ON p.id = i.id WHERE i.id = ? AND i.deleted = 0', [id]) ?? missing();
 
 const categoryDto = (c) => ({ id: c.id, name: c.name, sortOrder: c.sort, isActive: Boolean(c.active), availableFrom: c.opens, availableTo: c.closes });
-export const categories = (db) => db.all('SELECT * FROM category ORDER BY sort, name').map(categoryDto);
+export const categories = (db) => db.all('SELECT * FROM category ORDER BY sort, name COLLATE NOCASE').map(categoryDto);
 
 export function saveCategory(db, body, id = null) {
   if (id !== null && !one(db, 'SELECT id FROM category WHERE id = ?', [id])) missing();
@@ -89,4 +92,5 @@ export function setFavorite(db, id, favorite) {
 export function removeItem(db, id) {
   itemOf(db, id);
   change(db, 'item', id, { deleted: 1, available: 0, code: null });
+  forgetPhoto(db, id);
 }

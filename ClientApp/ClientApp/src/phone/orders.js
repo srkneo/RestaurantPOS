@@ -5,6 +5,7 @@ import { paise, rupees } from './money.js';
 import { businessDate, counterSettings, indiaTime, isDate, openItemMost, owner } from './shop.js';
 import { isOpen } from './menu.js';
 import { idList, priceLine } from './options.js';
+import { includesOf } from './combos.js';
 
 const PHONE = /^\+?(?=(?:\D*\d){6})[0-9 -]{6,20}$/;
 const NEXT = { Received: ['Preparing', 'Ready', 'Served', 'Completed'], Preparing: ['Ready', 'Served', 'Completed'], Ready: ['Preparing', 'Served', 'Completed'], Served: ['Completed'], Completed: [], Cancelled: [] };
@@ -13,7 +14,7 @@ const BILLED = 'This order has a bill. Void the bill first to change the order.'
 
 const lineDto = (l) => ({
   id: l.id, menuItemId: l.item_id, itemName: l.name, unitPrice: rupees(l.price), quantity: l.quantity, note: l.note, variantId: l.size_id, addOnIds: idList(l.extra_ids), options: l.options,
-  stationId: null, stationName: null, round: l.round, includes: null, measure: l.grams === null ? null : l.grams / 1000, choiceIds: idList(l.choice_ids), isOpenItem: Boolean(l.open), complimentary: Boolean(l.free),
+  stationId: null, stationName: null, round: l.round, includes: l.includes, measure: l.grams === null ? null : l.grams / 1000, choiceIds: idList(l.choice_ids), isOpenItem: Boolean(l.open), complimentary: Boolean(l.free),
 });
 export const linesOf = (db, id) => db.all('SELECT * FROM order_item WHERE order_id = ? ORDER BY id', [id]);
 export const orderDto = (db, o) => ({
@@ -50,7 +51,7 @@ function pickLines(db, wanted, now) {
     if (!item) bad('An item in the order is not on the menu.');
     if (!item.available) bad(`${item.name} is sold out.`);
     if (!isOpen(item.opens, item.closes, indiaTime(now))) bad(`${item.name} is served only ${item.opens}-${item.closes}.`);
-    return { item_id: item.id, ...priceLine(db, item, l), rate: item.rate, outside_gst: item.outside_gst, open: 0, ...rest };
+    return { item_id: item.id, ...priceLine(db, item, l), includes: includesOf(db, item.id), rate: item.rate, outside_gst: item.outside_gst, open: 0, ...rest };
   });
 }
 

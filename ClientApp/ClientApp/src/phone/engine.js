@@ -5,6 +5,8 @@ import { prepare } from './store.js';
 import * as shop from './shop.js';
 import * as menu from './menu.js';
 import * as options from './options.js';
+import * as combos from './combos.js';
+import * as pictures from './pictures.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
 import * as khata from './khata.js';
@@ -17,7 +19,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'sell-by-weight', 'shifts', 'expenses', 'due'];
+const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -45,7 +47,7 @@ const ROUTES = [
   ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
   ['GET', '/api/admin/discount-limit', () => ok({ cashierMaxDiscountPercent: null })],
   ['GET', '/api/admin/approval-rules', () => ok({ reprintNeedsPin: false })],
-  ['GET', '/api/store', ({ db }) => { const s = shop.store(db); return ok({ restaurantName: s.restaurantName, outletName: s.outletName, hasLogo: false }); }],
+  ['GET', '/api/store', ({ db }) => { const s = shop.store(db); return ok({ restaurantName: s.restaurantName, outletName: s.outletName, hasLogo: pictures.hasLogo(db) }); }],
   ['GET', '/api/store/settings', ({ db }) => ok(shop.counterSettings(db))],
   ['GET', '/api/print-settings', ({ db }) => ok(shop.printSettings(db))],
   ['GET', '/api/print/shop-printer', () => ok({ available: false })],
@@ -69,6 +71,15 @@ const ROUTES = [
   ['PUT', '/api/admin/menu/items/:n', (id, { db, body }) => ok(menu.saveItem(db, body, id))],
   ['PUT', '/api/admin/menu/items/:n/availability', (id, { db, body }) => ok(menu.setAvailable(db, id, body.isAvailable))],
   ['PUT', '/api/admin/menu/items/:n/favorite', (id, { db, body }) => ok(menu.setFavorite(db, id, body.isFavorite))],
+  ['GET', '/api/admin/menu/items/:n/combo', (id, { db }) => ok(combos.combo(db, id))],
+  ['PUT', '/api/admin/menu/items/:n/combo', (id, { db, body }) => ok(combos.saveCombo(db, id, body))],
+  // Pictures: { image, type }, base64. In the app the page sends and gets real files (install.js).
+  ['GET', '/api/menu/items/:n/photo', (id, { db }) => ok(pictures.photo(db, id))],
+  ['PUT', '/api/admin/menu/items/:n/photo', (id, { db, body, now }) => ok(pictures.savePhoto(db, id, body, now))],
+  ['DELETE', '/api/admin/menu/items/:n/photo', (id, { db }) => { pictures.removePhoto(db, id); return none; }],
+  ['GET', '/api/store/logo', ({ db }) => ok(pictures.logo(db))],
+  ['POST', '/api/admin/store/logo', ({ db, body, now }) => { pictures.saveLogo(db, body, now); return none; }],
+  ['DELETE', '/api/admin/store/logo', ({ db }) => { pictures.removeLogo(db); return none; }],
   ['GET', '/api/admin/menu/items/:n/options', (id, { db }) => ok(options.itemOptions(db, id))],
   ['PUT', '/api/admin/menu/items/:n/options', (id, { db, body }) => ok(options.saveOptions(db, id, body))],
   ['GET', '/api/admin/menu/items/:n/addon-groups', (id, { db }) => ok(options.groupsOnItem(db, id))],

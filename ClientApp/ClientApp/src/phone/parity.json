@@ -1,36 +1,33 @@
 {
-  "about": "Owner, 29 Dec 2026: the offline Android app gets every feature of the online version. scripts/offline-gap.mjs reads all /api addresses of the screens and every feature of Capabilities.cs: each one is answered by engine.js, or stands here with the part that brings it (later) or the reason why it can never work without internet (never). What has no decision is named in the message after a release. The longest beginning wins.",
+  "about": "Owner, 29 Dec 2026: the offline Android app gets every feature of the online version. Offline means that the data of the shop is in the phone; what needs the internet works while the phone has it and says 'This needs internet' while it has not (OFFA20). scripts/offline-gap.mjs reads all /api addresses of the screens and every feature of Capabilities.cs: each one is answered by engine.js, or stands here with the part that brings it (later) or the reason why this app never needs it (never). What has no decision is named in the message after a release. The longest beginning wins.",
   "features": {
-    "tables": "OFFA16", "reservations": "OFFA16", "tokens": "OFFA16", "advance-orders": "OFFA16",
-    "stock": "OFFA15", "recipes": "OFFA15", "combos": "OFFA7c",
-    "loyalty": "OFFA14", "offers": "OFFA14", "credit-notes": "OFFA14", "tips": "OFFA14", "retail": "OFFA19",
-    "qr-ordering": "never: guests order over the internet",
-    "feedback": "never: guests write over the internet"
+    "tables": "OFFA16", "reservations": "OFFA16", "tokens": "OFFA16", "advance-orders": "OFFA16", "stock": "OFFA15", "recipes": "OFFA15",
+    "loyalty": "OFFA14", "offers": "OFFA14", "credit-notes": "OFFA14", "tips": "OFFA14", "retail": "OFFA19", "qr-ordering": "OFFA20d",
+    "feedback": "OFFA20c"
   },
   "later": {
-    "/api/admin/menu/items/:n/combo": "OFFA7c", "/api/menu/items/:n/photo": "OFFA7d", "/api/admin/store/logo": "OFFA7d", "/api/store/logo": "OFFA7d",
-    "/api/subscription": "OFFA9", "/api/signup/plans": "OFFA9", "/api/help/questions": "OFFA11",
-    "/api/bills/:n/credit-note": "OFFA14", "/api/credit-notes": "OFFA14", "/api/bills/:n/tips": "OFFA14", "/api/tips": "OFFA14", "/api/offers": "OFFA14",
-    "/api/customers/:n": "OFFA14", "/api/customers/settings": "OFFA14",
+    "/api/subscription": "OFFA9", "/api/signup/plans": "OFFA9",
+    "/api/help/questions": "OFFA11",
+    "/api/bills/:n/credit-note": "OFFA14", "/api/credit-notes": "OFFA14", "/api/bills/:n/tips": "OFFA14", "/api/tips": "OFFA14", "/api/offers": "OFFA14", "/api/customers/:n": "OFFA14", "/api/customers/settings": "OFFA14",
     "/api/stock": "OFFA15", "/api/menu/:n/recipe": "OFFA15", "/api/menu/:n/stock-link": "OFFA15",
-    "/api/admin/tables": "OFFA16", "/api/tables/:n/clear": "OFFA16", "/api/orders/:n/merge": "OFFA16", "/api/orders/:n/move": "OFFA16", "/api/orders/:n/move-items": "OFFA16",
-    "/api/orders/:n/split": "OFFA16", "/api/orders/last-address": "OFFA16", "/api/reservations": "OFFA16", "/api/advance-orders": "OFFA16", "/api/tokens": "OFFA16", "/api/stations": "OFFA16",
+    "/api/admin/tables": "OFFA16", "/api/tables/:n/clear": "OFFA16", "/api/orders/:n/merge": "OFFA16", "/api/orders/:n/move": "OFFA16", "/api/orders/:n/move-items": "OFFA16", "/api/orders/:n/split": "OFFA16", "/api/orders/last-address": "OFFA16", "/api/reservations": "OFFA16", "/api/advance-orders": "OFFA16", "/api/tokens": "OFFA16", "/api/stations": "OFFA16",
     "/api/staff": "OFFA17", "/api/admin/audit": "OFFA17", "/api/approvals": "OFFA17",
-    "/api/reports/analysis": "OFFA18", "/api/admin/menus": "OFFA18", "/api/admin/menu/import": "OFFA18", "/api/admin/menu/scan": "OFFA18", "/api/review-qr.svg": "OFFA18",
-    "/api/admin/settings": "OFFA18",
-    "/api/retail": "OFFA19"
+    "/api/reports/analysis": "OFFA18", "/api/admin/menus": "OFFA18", "/api/admin/menu/import": "OFFA18", "/api/review-qr.svg": "OFFA18", "/api/admin/settings": "OFFA18",
+    "/api/retail": "OFFA19",
+    "/api/admin/menu/photo-search": "OFFA20a", "/api/admin/menu/items/:n/photo/pixabay": "OFFA20a", "/api/client-errors": "OFFA20a", "/api/catalog/barcode": "OFFA20a", "/api/retail/products/price-sheet": "OFFA20a",
+    "/api/help/ai": "OFFA20b",
+    "/api/public": "OFFA20c", "/api/feedback": "OFFA20c", "/api/admin/feedback": "OFFA20c", "/api/bills/:n/feedback": "OFFA20c", "/api/bills/:n/bill-qr.svg": "OFFA20c",
+    "/api/qr": "OFFA20d", "/api/admin/tables/:n/qr": "OFFA20d", "/api/admin/tables/qr": "OFFA20d",
+    "/api/admin/menu/scan": "OFFA20e", "/api/retail/purchases/photo": "OFFA20e"
   },
   "never": {
     "/api/platform": "the pages of Vyom Solutions",
     "/api/licence": "only the Shop PC; the offline app gets its own licence (OFFA9)",
-    "/api/auth": "the app opens with a PIN", "/api/setup": "the app has its own set-up", "/api/signup": "the app has its own set-up",
-    "/api/public": "pages for guests over the internet", "/api/qr": "guests order over the internet", "/api/admin/tables/:n/qr": "guests order over the internet", "/api/admin/tables/qr": "guests order over the internet",
-    "/api/feedback": "goes to Vyom Solutions over the internet, or comes from guests", "/api/admin/feedback": "guests write over the internet",
-    "/api/bills/:n/feedback": "guests write over the internet", "/api/bills/:n/bill-qr.svg": "a bill link needs a website; WhatsApp gets the bill as text",
-    "/api/admin/menu/photo-search": "free photos come from the internet", "/api/admin/menu/items/:n/photo/pixabay": "free photos come from the internet",
-    "/api/admin/menu/sync": "a Shop PC gets its menu from the online version", "/api/kitchen-pair": "OFFA12 has its own way", "/api/staff/kitchen-pair": "OFFA12 has its own way",
-    "/api/help/ai": "the AI helper needs the server or a PC", "/api/print/raw": "Shop PC", "/api/app": "downloads of the website", "/api/client-errors": "crash reports go to the server",
-    "/api/catalog/barcode": "names of new barcodes come from the internet", "/api/retail/purchases/photo": "reading a bill from a photo needs the server",
-    "/api/retail/products/price-sheet": "comes from the server"
+    "/api/auth": "the app opens with a PIN",
+    "/api/setup": "the app has its own set-up", "/api/signup": "the app has its own set-up",
+    "/api/admin/menu/sync": "a Shop PC gets its menu from the online version",
+    "/api/kitchen-pair": "OFFA12 has its own way", "/api/staff/kitchen-pair": "OFFA12 has its own way",
+    "/api/print/raw": "Shop PC",
+    "/api/app": "downloads of the website"
   }
 }

@@ -62,7 +62,8 @@ describe('Menu page', () => {
       expect(shown()).toEqual([false, false, false]);
       fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
       expect(await screen.findByLabelText('Price (₹)')).toBeInTheDocument();
-      expect([screen.queryByLabelText(/Buy 1 get 1/i), document.getElementById('item-photo-file')]).toEqual([null, null]);
+      expect([screen.queryByLabelText(/Buy 1 get 1/i), screen.queryByRole('button', { name: 'Find photo' })]).toEqual([null, null]);
+      expect(document.getElementById('item-photo-file')).not.toBeNull();
     } finally { delete window.AioDb; }
   });
 

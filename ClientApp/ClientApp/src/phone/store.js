@@ -15,7 +15,7 @@ export const TABLES = {
     date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT`,
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
     rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
-    free INTEGER NOT NULL DEFAULT 0, size_id INTEGER, extra_ids TEXT, choice_ids TEXT, options TEXT, grams INTEGER`,
+    free INTEGER NOT NULL DEFAULT 0, size_id INTEGER, extra_ids TEXT, choice_ids TEXT, options TEXT, grams INTEGER, includes TEXT`,
   bill: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, number TEXT NOT NULL UNIQUE, seq INTEGER NOT NULL, date TEXT NOT NULL,
     issued_at TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, tax_mode TEXT NOT NULL, included INTEGER NOT NULL, outside_gst INTEGER NOT NULL,
     items_total INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL, sgst INTEGER NOT NULL,
@@ -38,6 +38,8 @@ export const TABLES = {
   choice_group: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, least INTEGER NOT NULL, most INTEGER NOT NULL, sort INTEGER NOT NULL, available INTEGER NOT NULL,
     choices TEXT NOT NULL`,
   item_group: 'id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, group_id INTEGER NOT NULL, sort INTEGER NOT NULL',
+  combo_part: 'id INTEGER PRIMARY KEY AUTOINCREMENT, combo_id INTEGER NOT NULL, part_id INTEGER NOT NULL, quantity INTEGER NOT NULL',
+  picture: 'id INTEGER PRIMARY KEY, type TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL',
   due: 'bill_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, at TEXT NOT NULL, amount INTEGER NOT NULL',
 };
 
@@ -55,6 +57,7 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_due_customer ON due (customer_id)',
   'CREATE INDEX IF NOT EXISTS ix_item_option ON item_option (item_id)',
   'CREATE INDEX IF NOT EXISTS ix_item_group ON item_group (item_id)',
+  'CREATE INDEX IF NOT EXISTS ix_combo_part ON combo_part (combo_id)',
 ];
 
 // Columns that came later. A shop that already sells, or a file from an older version of the app, gets them here.
@@ -63,7 +66,7 @@ const ADDED = [
   ['orders', 'free_reason', 'TEXT'], ['orders', 'ready_at', 'TEXT'], ['order_item', 'free', 'INTEGER NOT NULL DEFAULT 0'],
   ['bill', 'free_value', 'INTEGER NOT NULL DEFAULT 0'], ['bill', 'free_reason', 'TEXT'], ['bill_line', 'free', 'INTEGER NOT NULL DEFAULT 0'],
   ['item', 'unit', "TEXT NOT NULL DEFAULT 'piece'"], ['order_item', 'size_id', 'INTEGER'], ['order_item', 'extra_ids', 'TEXT'], ['order_item', 'choice_ids', 'TEXT'],
-  ['order_item', 'options', 'TEXT'], ['order_item', 'grams', 'INTEGER'], ['bill_line', 'options', 'TEXT'],
+  ['order_item', 'options', 'TEXT'], ['order_item', 'grams', 'INTEGER'], ['order_item', 'includes', 'TEXT'], ['bill_line', 'options', 'TEXT'],
 ];
 
 export function prepare(db) {
