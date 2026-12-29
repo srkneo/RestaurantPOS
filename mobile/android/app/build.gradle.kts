@@ -21,6 +21,19 @@ android {
         versionName = aioVersionName
     }
 
+    // OFFA2b (owner, 28 Dec 2026): two apps from one project. "online" is the app that opens a POS address, as before; "offline" is
+    // AllInOne POS Offline: the pages are inside the app and the phone itself is the POS (ClientApp/ClientApp/src/phone).
+    flavorDimensions += "edition"
+    productFlavors {
+        create("online") {
+            dimension = "edition"
+        }
+        create("offline") {
+            dimension = "edition"
+            applicationId = "in.vyompos.offline"
+        }
+    }
+
     signingConfigs {
         create("release") {
             if (aioKeystore != null) {
@@ -52,6 +65,35 @@ kotlin {
     jvmToolchain(17)
 }
 
+android {
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+// The built pages (npm run build in ClientApp/ClientApp) go into the offline app under assets/web, without the source maps.
+val pagesInside = layout.buildDirectory.dir("generated/offlinePages")
+val packPages by tasks.registering(Sync::class) {
+    from(rootProject.file("../../ClientApp/ClientApp/dist")) {
+        exclude("**/*.map", "sw.js", "landing/**")
+        into("web")
+    }
+    into(pagesInside)
+}
+android.sourceSets.getByName("offline").assets.srcDir(pagesInside)
+tasks.configureEach {
+    if (name.startsWith("mergeOffline") && name.endsWith("Assets")) {
+        dependsOn(packPages)
+        doFirst {
+            if (!pagesInside.get().file("web/index.html").asFile.exists()) {
+                throw GradleException("Build the pages first: npm run build in ClientApp/ClientApp")
+            }
+        }
+    } else if (name.contains("Offline") && name != "packPages") {
+        mustRunAfter(packPages)
+    }
+}
+
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // The real SQLite and WebView classes of Android in a unit test (ShopDbTest).
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

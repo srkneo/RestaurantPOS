@@ -89,7 +89,7 @@ namespace RestaurantPOS.Tests
             var y = Read(".github/workflows/android.yml");
             Assert.Contains("run: gradle --no-daemon assembleRelease", y);
             Assert.Contains("run: gradle --no-daemon assembleDebug", y);
-            Assert.True(y.IndexOf("testDebugUnitTest", StringComparison.Ordinal) < y.IndexOf("assembleRelease", StringComparison.Ordinal));
+            Assert.True(y.IndexOf("testOnlineDebugUnitTest testOfflineDebugUnitTest", StringComparison.Ordinal) is > 0 and var tests && tests < y.IndexOf("assembleRelease", StringComparison.Ordinal));
             // The check never signs: no signing secrets in the pull request workflow.
             Assert.DoesNotContain("secrets.ANDROID", y);
         }

@@ -7,6 +7,6 @@ Owner, 28 Dec 2026: the POS on one Android phone or tablet, without a PC and wit
 - **Money must equal the server**: `money-cases.json` has 500 bills. `money.test.js` and `RestaurantPOS.Tests/PhoneMoneyCasesTests.cs` check the same file. Change `BillCalculator.cs` and `money.js` together.
 - **Same fields as the server**: `server-answers.json` is what the server answered for one bill; `engine.test.js` compares the phone with it.
 - **Bill numbers**: no gaps, a new series on 1 April. "Move to a new phone" goes on with the next number and stops the old phone. A backup of a lost phone goes on with a new series (INV becomes INVB), because the lost phone can have made bills after the backup. A bill is never deleted, only voided.
-- **In the app**: Kotlin gives the page `window.AioDb` (`phoneDb.js` says how it answers); `main.jsx` then loads `install.js`, which sends every /api call to the engine. Without `AioDb` nothing of this folder is loaded.
+- **In the app** (`mobile/android/app/src/offline`): Kotlin gives the page `window.AioDb` (`phoneDb.js` says how it answers); `main.jsx` then loads `install.js`, which sends every /api call to the engine. Without `AioDb` nothing of this folder is loaded.
 - **Not here**: tables, kitchen screen, recipes and stock, staff rights, several devices, accounts.
 - **SQLite on Android 8 is 3.18**: no UPSERT, RETURNING or window functions.

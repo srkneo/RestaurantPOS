@@ -53,6 +53,15 @@ describe('the pages of the offline app', () => {
     expect((await page.fetch('/api/orders', { method: 'POST', body: 'not json' })).status).toBe(400);
   });
 
+  it('answer the app itself, with the number of its question', () => {
+    page.AioEngine = { answer: vi.fn() };
+    page.aioEngine('q1', { method: 'POST', url: '/api/admin/menu/categories', body: '{"name":"Tea"}' });
+    page.aioEngine('q2', { method: 'GET', url: '/api/nothing', body: null });
+    const [first, second] = page.AioEngine.answer.mock.calls.map(([id, text]) => [id, JSON.parse(text)]);
+    expect(first).toEqual(['q1', { status: 201, type: 'application/json', body: expect.stringContaining('"name":"Tea"') }]);
+    expect(second).toEqual(['q2', { status: 404, type: 'application/json', body: 'null' }]);
+  });
+
   it('leave other addresses alone', async () => {
     expect(await (await page.fetch('https://wa.me/api/x')).text()).toBe('outside');
     expect(await (await page.fetch('/assets/index.js')).text()).toBe('outside');

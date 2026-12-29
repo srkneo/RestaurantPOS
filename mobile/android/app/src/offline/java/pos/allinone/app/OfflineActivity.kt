@@ -1,0 +1,186 @@
+package pos.allinone.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import java.io.ByteArrayInputStream
+import java.io.IOException
+
+// OFFA2b (owner, 28 Dec 2026): AllInOne POS Offline, the POS on one phone without a PC and without internet. The pages come from the app itself
+// and their /api calls are answered by the engine in the page (src/phone) with the data in ShopDb. No page of the internet opens in here.
+class OfflineActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var engine: EngineCall
+    @Volatile private var currentUrl: String? = null
+    private var cameraRequest: PermissionRequest? = null
+    private var db: android.database.sqlite.SQLiteDatabase? = null
+
+    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        if (LocalPages.tooOld(WebView.getCurrentWebViewPackage()?.versionName) || LocalPages.stopsAgain(stopped)) {
+            setContentView(updateNeeded())
+            return
+        }
+        engine = EngineCall({ script -> web.evaluateJavascript(script, null) })
+        setContentView(insideTheBars(web))
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) = runOnUiThread { cameraAsked(request) }
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                if (cameraRequest === request) cameraRequest = null
+            }
+        }
+        web.webViewClient = Pages()
+        val onOurPage = { LocalPages.isLocal(currentUrl) }
+        val shop = ShopDb.open(applicationContext).also { db = it }
+        web.addJavascriptInterface(ShopDb(shop, onOurPage), "AioDb")
+        web.addJavascriptInterface(engine, "AioEngine")
+        web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { LocalPages.ROOT }), "AioPrinter")
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(LocalPages.ROOT)
+    }
+
+    private inner class Pages : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val url = request.url.toString()
+            if (LocalPages.isLocal(url)) return false
+            if (LocalPages.mayOpenOutside(url)) {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { /* no app for it */ }
+            }
+            return true
+        }
+
+        // Runs on a thread of the WebView, not on the main thread, so it may wait for the engine.
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            val url = request.url.toString()
+            if (!LocalPages.isLocal(url)) return null
+            val path = request.url.path ?: "/"
+            if (LocalPages.isApi(path)) {
+                val answer = engine.ask(request.method, path + (request.url.encodedQuery?.let { "?$it" } ?: ""))
+                return page(answer.status, answer.type, answer.body.toByteArray())
+            }
+            val asset = LocalPages.assetFor(path) ?: return page(404, "text/plain", ByteArray(0))
+            return try {
+                WebResourceResponse(LocalPages.typeOf(asset), "utf-8", assets.open(asset))
+            } catch (e: IOException) {
+                page(404, "text/plain", ByteArray(0))
+            }
+        }
+
+        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { currentUrl = url }
+        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) { currentUrl = url }
+
+        // Android can stop the page's process when memory is short: start it again instead of closing the app. The data is in ShopDb.
+        override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+            stopped = (stopped + android.os.SystemClock.elapsedRealtime()).takeLast(3)
+            recreate()
+            return true
+        }
+    }
+
+    private fun page(status: Int, type: String, body: ByteArray): WebResourceResponse {
+        val reason = if (status < 400) "OK" else "Refused"
+        // Android does not take a redirect or a 1xx here.
+        return WebResourceResponse(type, "utf-8", if (status in 300..399 || status < 200) 500 else status, reason, mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(body))
+    }
+
+    private fun insideTheBars(view: WebView): FrameLayout {
+        val root = FrameLayout(this)
+        root.setBackgroundColor(android.graphics.Color.BLACK)
+        root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.setOnApplyWindowInsetsListener { box, insets ->
+            val pad = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                InsetsLogic.Edges(i.left, i.top, i.right, i.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                InsetsLogic.Edges(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            box.setPadding(pad.left, pad.top, pad.right, pad.bottom)
+            insets
+        }
+        return root
+    }
+
+    // The camera button scans a barcode. Android asks the first time; the microphone is never given.
+    private fun cameraAsked(request: PermissionRequest) {
+        if (!CameraLogic.allowed(request.origin?.toString(), LocalPages.ROOT, request.resources)) {
+            request.deny()
+        } else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+        } else {
+            cameraRequest = request
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_ASK)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val request = cameraRequest ?: return
+        if (requestCode != CAMERA_ASK) return
+        cameraRequest = null
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else request.deny()
+    }
+
+    override fun onSaveInstanceState(state: Bundle) {
+        super.onSaveInstanceState(state)
+        if (db != null) web.saveState(state)
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        db?.close()
+        super.onDestroy()
+    }
+
+    // The pages need a browser part that is not older than 2023. It is an app of its own (Android System WebView) and updates in the Play Store.
+    private fun updateNeeded(): android.view.View {
+        val box = android.widget.LinearLayout(this)
+        box.orientation = android.widget.LinearLayout.VERTICAL
+        box.gravity = android.view.Gravity.CENTER
+        box.setPadding(48, 48, 48, 48)
+        val words = android.widget.TextView(this)
+        words.text = LocalPages.updateText(java.util.Locale.getDefault().language)
+        words.textSize = 18f
+        val open = android.widget.Button(this)
+        open.text = "Play Store"
+        open.setOnClickListener {
+            stopped = emptyList()
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))) } catch (e: Exception) { /* no Play Store */ }
+        }
+        box.addView(words)
+        box.addView(open)
+        return box
+    }
+
+    // Back goes back in the pages; on the first one the app goes to the background and stays open.
+    @Deprecated("Android 13 has a new way; this one still works for all versions.")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+    }
+
+    private companion object {
+        const val CAMERA_ASK = 2
+
+        // When the page's process stopped, for as long as the app is open.
+        var stopped: List<Long> = emptyList()
+    }
+}

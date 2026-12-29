@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'ClientApp/ClientApp/src/phone/**'
       - '.github/workflows/android.yml'
   push:
     branches: [master]
     paths:
       - 'mobile/**'
+      - 'ClientApp/ClientApp/src/phone/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 permissions:
@@ -30,18 +32,44 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: 8.11.1
+      # OFFA2b: the offline app carries the pages of the POS inside.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the pages
+        timeout-minutes: 10
+        working-directory: ClientApp/ClientApp
+        run: npm ci --ignore-scripts && npm run build
       - name: Unit tests
         timeout-minutes: 15
-        run: gradle --no-daemon testDebugUnitTest
-      - name: Build the debug APK
+        run: gradle --no-daemon testOnlineDebugUnitTest testOfflineDebugUnitTest
+      - name: Build the debug APKs (online and offline)
         timeout-minutes: 20
         run: gradle --no-daemon assembleDebug
+      # OFFA2b: on a simulated phone: sell a tea without a server, close the app, open it again. It only warns until it has proved to be steady.
+      - name: Sell a tea in the offline app
+        timeout-minutes: 15
+        continue-on-error: true
+        working-directory: .
+        run: bash scripts/try-offline-app.sh mobile/android/app/build/outputs/apk/offline/debug/app-offline-debug.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: offline-app-pictures
+          path: offline-app-*.png
+          if-no-files-found: ignore
+          retention-days: 14
       # SQ3c: the release APK is shrunk and obfuscated by R8 (unsigned here), so a missing keep rule fails this check.
-      - name: Build the release APK (R8)
+      - name: Build the release APKs (R8)
         timeout-minutes: 20
         run: gradle --no-daemon assembleRelease
       - uses: actions/upload-artifact@v7
         with:
           name: app-debug
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: mobile/android/app/build/outputs/apk/online/debug/app-online-debug.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: offline-app-debug
+          path: mobile/android/app/build/outputs/apk/offline/debug/app-offline-debug.apk
           retention-days: 14

@@ -51,6 +51,15 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 - On a TV the app keeps the screen on, and when nobody is signed in the POS opens the **pairing code** screen (/pair). On the owner's phone: **Admin ▾ → Staff → Pair kitchen screen**, type the code: the TV becomes the kitchen screen. The TV remote works on it (arrows, OK, 1-9; KDS2).
 - Google Play for TV: not now (STOP line APP1-publish).
 
+## AllInOne POS Offline (OFFA2b)
+
+- A second app from the same project (owner, 28 Dec 2026): the phone itself is the POS, without a PC and without internet. Flavor `offline` (`in.vyompos.offline`) beside `online` (`in.vyompos.app`); both get the version number of the release. Until the set-up part is ready it is only for testing.
+- `OfflineActivity.kt` shows the POS pages that are packed in the app (`assets/web`, from `npm run build`); `LocalPages.kt` says which address is inside the app, everything else opens in the phone's browser. `ShopDb.kt` is `window.AioDb`: the shop's data in SQLite in the app's private storage, which Android encrypts with the phone's lock. `EngineCall.kt` asks the engine from outside the page (pictures under /api, later a kitchen screen on a second phone).
+- The rules of the POS (menu, order, bill, payment, bill numbers) are in `ClientApp/ClientApp/src/phone`, see its `NOTES.md`.
+- Build: `npm run build` in `ClientApp/ClientApp` first, then `gradle assembleDebug` in `mobile/android`; the result is `app/build/outputs/apk/offline/debug/app-offline-debug.apk`. On GitHub: Actions, Android, `offline-app-debug`. A release attaches `allinone-pos-offline-X.Y.Z.apk`.
+- Tests: `LocalPagesTest`, `ShopDbTest` (Android's own SQLite of Android 8, with Robolectric). `scripts/try-offline-app.sh` starts a simulated phone on GitHub without internet, sells a tea, closes the app and looks whether the bill is still there; its pictures are in `offline-app-pictures`. It only warns for now.
+- The pages need Android System WebView 111 or newer; an older one gets a page that says to update it in the Play Store.
+
 ## Fingerprint lock (APP2)
 
 - Start screen (press Back on the POS to reach it): **Lock the app with fingerprint** and **Lock after** 1, 5 (default), 15 or 30 minutes. Switching it on asks for the fingerprint once first, so nobody locks themselves out; a phone with no screen lock is told to set one up first.
