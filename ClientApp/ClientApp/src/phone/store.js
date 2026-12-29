@@ -12,18 +12,19 @@ export const TABLES = {
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
     outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0`,
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
-    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT`,
+    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT`,
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
-    rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL`,
+    rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
+    free INTEGER NOT NULL DEFAULT 0`,
   bill: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, number TEXT NOT NULL UNIQUE, seq INTEGER NOT NULL, date TEXT NOT NULL,
     issued_at TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, tax_mode TEXT NOT NULL, included INTEGER NOT NULL, outside_gst INTEGER NOT NULL,
     items_total INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL, sgst INTEGER NOT NULL,
     round_off INTEGER NOT NULL, total INTEGER NOT NULL, packing INTEGER NOT NULL, delivery INTEGER NOT NULL, label TEXT NOT NULL, token INTEGER NOT NULL,
     customer_name TEXT, customer_phone TEXT, buyer_gstin TEXT, buyer_address TEXT, cashier TEXT, shop TEXT NOT NULL, prints INTEGER NOT NULL DEFAULT 0,
-    paid_at TEXT, void_reason TEXT, voided_at TEXT`,
+    paid_at TEXT, void_reason TEXT, voided_at TEXT, free_value INTEGER NOT NULL DEFAULT 0, free_reason TEXT`,
   bill_line: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, item_id INTEGER, name TEXT NOT NULL, quantity INTEGER NOT NULL,
     price INTEGER NOT NULL, rate INTEGER NOT NULL, amount INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL,
-    sgst INTEGER NOT NULL, kind TEXT`,
+    sgst INTEGER NOT NULL, kind TEXT, free INTEGER NOT NULL DEFAULT 0`,
   payment: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, method TEXT NOT NULL, amount INTEGER NOT NULL, tendered INTEGER, change INTEGER,
     reference TEXT, at TEXT NOT NULL`,
   shift: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, opened_at TEXT NOT NULL, opening INTEGER NOT NULL, cash_sales INTEGER, expected INTEGER,
@@ -49,9 +50,20 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_due_customer ON due (customer_id)',
 ];
 
+// Columns that came later. A shop that already sells, or a file from an older version of the app, gets them here.
+// Only SELECT gives rows on Android (ShopDb.kt), so no PRAGMA.
+const ADDED = [
+  ['orders', 'free_reason', 'TEXT'], ['order_item', 'free', 'INTEGER NOT NULL DEFAULT 0'],
+  ['bill', 'free_value', 'INTEGER NOT NULL DEFAULT 0'], ['bill', 'free_reason', 'TEXT'], ['bill_line', 'free', 'INTEGER NOT NULL DEFAULT 0'],
+];
+
 export function prepare(db) {
   db.tx(() => {
     for (const [name, columns] of Object.entries(TABLES)) db.run(`CREATE TABLE IF NOT EXISTS ${name} (${columns})`);
+    ADDED.forEach(([table, column, type]) => {
+      const { sql } = one(db, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", [table]);
+      if (!new RegExp(`\\b${column}\\b`).test(sql)) db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    });
     INDEXES.forEach((sql) => db.run(sql));
     if (read(db, 'schema') === null) save(db, 'schema', SCHEMA);
   });

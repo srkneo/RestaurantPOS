@@ -1,9 +1,9 @@
 // Bills and payments on the phone, with the rules, numbers and messages of Modules/Billing/BillService.cs. The money itself is in money.js.
-import { bad, conflict, missing, text } from './refuse.js';
+import { bad, conflict, missing, Refusal, text } from './refuse.js';
 import { change, insert, next, one } from './store.js';
 import { divide, paise, rupees, taxSummary, workOutBill } from './money.js';
 import { billing, businessDate, counterSettings, isDate, isGstin, owner, store } from './shop.js';
-import { linesOf, orderOf, setStatus } from './orders.js';
+import { addItems, linesOf, orderDto, orderOf, setStatus } from './orders.js';
 
 const CHANGED = 'This bill was changed on another screen.';
 const LARGE = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
@@ -33,13 +33,13 @@ export function billDto(db, b) {
     customerPhone: b.customer_phone, itemsTotal: rupees(b.items_total), discount: rupees(b.discount), ...tax(b), roundOff: rupees(b.round_off),
     total: rupees(b.total), voidReason: b.void_reason, voidedAt: b.voided_at, printCount: b.prints, version: b.version,
     store: { restaurantName: shop.restaurantName, outletName: shop.outletName, address: shop.address, phone: shop.phone, gstin: b.outside_gst ? null : shop.gstin, fssai: shop.fssai, footer: shop.receiptFooter, header: shop.receiptHeader },
-    lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: null, chargeKind: l.kind, complimentary: false, offerDiscount: 0 })),
+    lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: null, chargeKind: l.kind, complimentary: Boolean(l.free), offerDiscount: 0 })),
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
     creditedAt: null, voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
     needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: null, pointsEarned: null, pointsBalance: null, deliveryAddress: null,
-    packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: 0, complimentaryReason: null, buyOneGetOneValue: 0,
+    packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: 0,
     discountCategoryName: null, discountCategoryPercent: null, discountReason: null, couponCode: null, customerGroupName: null, customerGroupPercent: null,
     dueCustomerId: later?.customer_id ?? null, dueAt: later?.at ?? null, guests: null,
   };
@@ -83,10 +83,10 @@ export function createBill(db, orderId, body, now) {
   const outside = settings.taxMode !== 'None' && ordered.some((l) => l.outside_gst);
   if (outside && !ordered.every((l) => l.outside_gst)) bad(MIXED);
   const taxMode = outside ? 'None' : settings.taxMode;
-  const lines = ordered.map((l) => ({ item_id: l.item_id, name: l.name, quantity: l.quantity, price: l.price, rate: taxMode === 'Regular' ? l.rate : 0 }));
+  const lines = billLines(ordered, taxMode);
   const discount = discountOf(body, lines.reduce((sum, l) => sum + l.quantity * l.price, 0));
-  const packing = packingOf(db, body);
-  const money = workOutBill({ lines, taxMode, included: settings.pricesIncludeTax, discount, charges: [{ kind: 'Packing', name: 'Packing charge', amount: packing }] });
+  const packing = ordered.every((l) => l.free) ? 0 : packingOf(db, body);
+  const money = workOutBill({ lines, taxMode, included: settings.pricesIncludeTax, discount, charges: packingLine(packing) });
   const date = businessDate(db, now);
   const year = yearOf(date);
   const seq = next(db, `bill-${year}-${settings.series ?? ''}`);
@@ -96,8 +96,116 @@ export function createBill(db, orderId, body, now) {
     cgst: money.cgst, sgst: money.sgst, round_off: money.roundOff, total: money.total, packing, delivery: 0, label: 'Takeaway', token: order.token,
     customer_name: order.customer_name, customer_phone: order.customer_phone, cashier: owner(db).name, shop: JSON.stringify(shop),
   });
-  money.lines.forEach((l) => insert(db, 'bill_line', { bill_id: id, ...l }));
-  money.charges.forEach((l) => insert(db, 'bill_line', { bill_id: id, ...l }));
+  keepLines(db, id, money);
+  onTheHouse(db, id, order, ordered, now);
+  return billDto(db, billOf(db, id));
+}
+
+const packingLine = (amount) => [{ kind: 'Packing', name: 'Packing charge', amount }];
+// A dish on the house stays on the bill with 0 and no tax.
+const billLines = (ordered, taxMode) => ordered.map((l) => ({ item_id: l.item_id, name: l.name, quantity: l.quantity, price: l.free ? 0 : l.price, rate: taxMode === 'Regular' ? l.rate : 0, free: l.free }));
+const keepLines = (db, id, money) => [...money.lines, ...money.charges].forEach((l) => insert(db, 'bill_line', { bill_id: id, ...l }));
+
+// What the free dishes are worth. Everything free and nothing to pay: the bill is Paid at once, without a payment.
+function onTheHouse(db, id, order, ordered, now) {
+  const bill = billOf(db, id);
+  const value = ordered.filter((l) => l.free).reduce((sum, l) => sum + l.quantity * l.price, 0);
+  const paidNow = bill.status === 'Unpaid' && bill.total === 0 && ordered.every((l) => l.free);
+  change(db, 'bill', id, { free_value: value, free_reason: value > 0 ? order.free_reason : null, ...(paidNow && { status: 'Paid', paid_at: now.toISOString() }) });
+}
+
+// More dishes, or a dish on the house, on a bill that is made but not paid: the same bill number, worked out again.
+function workOutAgain(db, bill, now) {
+  const ordered = linesOf(db, bill.order_id);
+  if (bill.outside_gst ? ordered.some((l) => !l.outside_gst) : bill.tax_mode !== 'None' && ordered.some((l) => l.outside_gst)) bad(MIXED);
+  const lines = billLines(ordered, bill.tax_mode);
+  const discount = Math.min(bill.discount, lines.reduce((sum, l) => sum + l.quantity * l.price, 0));
+  const packing = ordered.every((l) => l.free) ? 0 : bill.packing;
+  const money = workOutBill({ lines, taxMode: bill.tax_mode, included: Boolean(bill.included), discount, charges: packingLine(packing) });
+  db.run('DELETE FROM bill_line WHERE bill_id = ?', [bill.id]);
+  keepLines(db, bill.id, money);
+  change(db, 'bill', bill.id, {
+    items_total: money.itemsTotal, discount, taxable: money.taxable, cgst: money.cgst, sgst: money.sgst, round_off: money.roundOff, total: money.total, packing, version: bill.version + 1,
+  });
+  onTheHouse(db, bill.id, orderOf(db, bill.order_id), ordered, now);
+}
+
+export function addToOrder(db, orderId, body, now) {
+  const bill = addItems(db, orderId, body, now);
+  if (bill) workOutAgain(db, bill, now);
+  return orderDto(db, orderOf(db, orderId));
+}
+
+export function complimentary(db, orderId, body, now) {
+  const free = body.free !== false;
+  const reason = text(body.reason);
+  if (free && !(reason?.length >= 3 && reason.length <= 100)) bad('Give a reason of 3 to 100 characters.');
+  const order = orderOf(db, orderId);
+  if (order.status === 'Cancelled') bad('A cancelled order cannot be changed.');
+  const all = linesOf(db, orderId);
+  const wanted = [...new Set(Array.isArray(body.itemIds) ? body.itemIds : [])];
+  const chosen = body.wholeOrder ? all : all.filter((l) => wanted.includes(l.id));
+  if (!chosen.length || (!body.wholeOrder && chosen.length !== wanted.length)) bad('Choose the items of this order to make complimentary.');
+  const bill = one(db, "SELECT * FROM bill WHERE order_id = ? AND status <> 'Void'", [orderId]);
+  if (bill && (bill.status !== 'Unpaid' || paymentsOf(db, bill.id).length)) conflict('This bill is already paid. Void it first if it must change.', { code: 'paid' });
+  chosen.forEach((l) => change(db, 'order_item', l.id, { free: free ? 1 : 0 }));
+  const after = linesOf(db, orderId);
+  const keeps = after.some((l) => l.free) ? order.free_reason : null;
+  change(db, 'orders', orderId, { free_reason: free ? reason : keeps, version: order.version + 1 });
+  if (bill) workOutAgain(db, bill, now);
+  return {
+    order: orderDto(db, orderOf(db, orderId)), complimentaryValue: rupees(after.filter((l) => l.free).reduce((sum, l) => sum + l.quantity * l.price, 0)),
+    billId: bill?.id ?? null, billStatus: bill ? billOf(db, bill.id).status : null,
+  };
+}
+
+// What is still due, shared by 2 to 20 people or by percent, in whole rupees that add up exactly. Paise left over go on share 1.
+export function shares(db, id, query) {
+  const bill = billOf(db, id);
+  if (bill.status === 'Paid') conflict('This bill is already paid.', { code: 'paid' });
+  if (bill.status === 'Void') bad('This bill is void.');
+  const percents = text(query.percents);
+  if ((query.parts !== undefined) === Boolean(percents)) bad('Choose either a number of people or percents.');
+  let weights;
+  if (percents) {
+    weights = percents.split(',').map((p) => (/^\d{1,9}$/.test(p.trim()) ? Number(p) : NaN));
+    if (weights.some(Number.isNaN)) bad('Percents must be whole numbers, like 60,40.');
+    if (weights.length < 2 || weights.length > 10) bad('Use between 2 and 10 percents.');
+    if (weights.some((w) => w <= 0)) bad('Every percent must be above 0.');
+    if (weights.reduce((a, b) => a + b, 0) !== 100) bad('The percents must add up to 100.');
+  } else {
+    const parts = Number(query.parts);
+    if (!(Number.isInteger(parts) && parts >= 2 && parts <= 20)) bad('Split between 2 and 20 people.');
+    weights = Array(parts).fill(1);
+  }
+  const due = dueOf(db, bill);
+  const whole = Math.floor(due / 100);
+  const all = weights.reduce((a, b) => a + b, 0);
+  const amounts = weights.map((w) => Math.floor((whole * w) / all));
+  const spare = whole - amounts.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < spare; i += 1) amounts[i] += 1;
+  if (amounts.some((a) => a < 1)) bad('Each share must be at least 1 rupee. Use fewer shares.');
+  return {
+    billId: id, invoiceNumber: bill.number, total: rupees(bill.total), amountPaid: rupees(paid(paymentsOf(db, id))), amountDue: rupees(due), mode: percents ? 'percent' : 'equal', version: bill.version,
+    shares: amounts.map((a, i) => ({ number: i + 1, of: amounts.length, percent: percents ? weights[i] : null, amount: rupees(a * 100 + (i === 0 ? due % 100 : 0)) })),
+  };
+}
+
+const METHOD = { Cash: 'Cash', Upi: 'UPI' };
+// Money taken as cash was UPI, or the other way round. Only today; the amount never changes.
+export function changeMethod(db, id, paymentId, body, now) {
+  const bill = one(db, 'SELECT * FROM bill WHERE id = ?', [id]);
+  const payment = bill && one(db, 'SELECT * FROM payment WHERE id = ? AND bill_id = ?', [paymentId, id]);
+  if (!payment) throw new Refusal(404, { message: 'This payment was not found.' });
+  if (bill.version !== body.version) conflict(CHANGED);
+  if (bill.status === 'Void') bad('This bill is void.');
+  const method = Object.keys(METHOD).find((m) => m.toLowerCase() === String(body.method ?? '').trim().toLowerCase());
+  if (!method) bad('Choose Cash or UPI.');
+  if (!METHOD[payment.method]) bad('Only a Cash or UPI payment can be changed.');
+  if (payment.method === method) bad(`This payment is ${METHOD[method]} already.`);
+  if (businessDate(db, new Date(payment.at)) !== businessDate(db, now)) bad('Only a payment of today can be changed. The day of this payment is closed.');
+  change(db, 'payment', paymentId, { method, tendered: null, change: null, reference: null });
+  change(db, 'bill', id, { version: bill.version + 1 });
   return billDto(db, billOf(db, id));
 }
 

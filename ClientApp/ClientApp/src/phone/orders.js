@@ -8,10 +8,11 @@ import { isOpen } from './menu.js';
 const PHONE = /^\+?(?=(?:\D*\d){6})[0-9 -]{6,20}$/;
 const NEXT = { Received: ['Preparing', 'Ready', 'Served', 'Completed'], Preparing: ['Ready', 'Served', 'Completed'], Ready: ['Preparing', 'Served', 'Completed'], Served: ['Completed'], Completed: [], Cancelled: [] };
 const CHANGED = 'This order was changed on another screen.';
+const BILLED = 'This order has a bill. Void the bill first to change the order.';
 
 const lineDto = (l) => ({
   id: l.id, menuItemId: l.item_id, itemName: l.name, unitPrice: rupees(l.price), quantity: l.quantity, note: l.note, variantId: null, addOnIds: [], options: null,
-  stationId: null, stationName: null, round: l.round, includes: null, measure: null, choiceIds: [], isOpenItem: Boolean(l.open), complimentary: false,
+  stationId: null, stationName: null, round: l.round, includes: null, measure: null, choiceIds: [], isOpenItem: Boolean(l.open), complimentary: Boolean(l.free),
 });
 export const linesOf = (db, id) => db.all('SELECT * FROM order_item WHERE order_id = ? ORDER BY id', [id]);
 export const orderDto = (db, o) => ({
@@ -78,7 +79,7 @@ function forChange(db, id, version) {
   const order = orderOf(db, id);
   if (order.version !== version) conflict(CHANGED);
   if (order.status !== 'Received') conflict('Cooking has started, so this order can no longer be changed.', { code: 'cooking-started' });
-  if (billOf(db, id)) conflict('This order has a bill. Void the bill first to change the order.', { code: 'billed' });
+  if (billOf(db, id)) conflict(BILLED, { code: 'billed' });
   return order;
 }
 
@@ -89,6 +90,20 @@ export function changeLines(db, id, body, now) {
   lines.forEach((line) => insert(db, 'order_item', { order_id: id, round: 1, ...line }));
   change(db, 'orders', id, { version: order.version + 1 });
   return orderDto(db, orderOf(db, id));
+}
+
+// A forgotten dish on an open order, also when its bill is printed but nothing is paid. The caller works the bill out again.
+export function addItems(db, id, body, now) {
+  const order = orderOf(db, id);
+  if (order.version !== body.version) conflict(CHANGED);
+  if (['Completed', 'Cancelled'].includes(order.status)) conflict('This order is closed. Place a new order instead.', { code: 'cooking-started' });
+  const bill = billOf(db, id);
+  if (bill && (bill.status !== 'Unpaid' || one(db, 'SELECT id FROM payment WHERE bill_id = ?', [bill.id]))) conflict(BILLED, { code: 'billed' });
+  const lines = pickLines(db, body.items, now);
+  const round = 1 + (one(db, 'SELECT MAX(round) AS n FROM order_item WHERE order_id = ?', [id]).n ?? 0);
+  lines.forEach((line) => insert(db, 'order_item', { order_id: id, round, ...line }));
+  change(db, 'orders', id, { version: order.version + 1, ...(['Ready', 'Served'].includes(order.status) && { status: 'Received' }) });
+  return bill;
 }
 
 export function cancelOrder(db, id, body) {

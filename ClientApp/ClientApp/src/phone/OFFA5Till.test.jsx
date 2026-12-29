@@ -9,6 +9,7 @@ import { AuthProvider } from '../AuthContext';
 import { ToastProvider } from '../ui/ToastContext';
 import DayClosePage from '../components/DayClosePage.jsx';
 import ExpensesPage from '../components/ExpensesPage.jsx';
+import BillDialog from '../components/BillDialog.jsx';
 import DuePanel from '../components/DuePanel.jsx';
 import DuesPage from '../components/DuesPage.jsx';
 import DayReportPage from '../admin/DayReportPage.jsx';
@@ -141,6 +142,30 @@ describe('OFFA5b khata in the offline app', () => {
     await addGuest('Asha', '12');
     expect(await screen.findByRole('alert')).toHaveTextContent("Enter the guest's mobile number.");
     expect(db.all('SELECT * FROM customer')).toEqual([]);
+  });
+});
+
+describe('OFFA5c changes on a bill in the offline app', () => {
+  it('adds a dish, gives one on the house and shares the rest', async () => {
+    const { orderId } = await send('/api/orders', { items: [{ menuItemId: 1, quantity: 2 }] });
+    await send(`/api/orders/${orderId}/bill`, {});
+    show(<BillDialog orderId={orderId} onClose={() => {}} onChanged={() => {}} />);
+    fireEvent.click(await screen.findByTestId('bill-add-items'));
+    fireEvent.click(await screen.findByRole('button', { name: /^Chai/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Add 1/ }));
+    await waitFor(() => expect(db.all('SELECT total FROM bill')).toEqual([{ total: 6000 }]));
+
+    fireEvent.click(await screen.findByTestId('bill-comp'));
+    fireEvent.click((await screen.findAllByTestId(/^comp-item-/))[1]);
+    fireEvent.change(document.getElementById('comp-reason'), { target: { value: 'Regular guest' } });
+    fireEvent.click(document.querySelector('[data-testid="comp-panel"] .btn-primary'));
+    await waitFor(() => expect(db.all('SELECT total, free_value FROM bill')).toEqual([{ total: 4000, free_value: 2000 }]));
+
+    fireEvent.click(await screen.findByTestId('bill-split'));
+    fireEvent.click(screen.getByTestId('split-show'));
+    expect(await screen.findByTestId('split-share-2')).toHaveAttribute('data-amount', '20');
+    fireEvent.click(screen.getByTestId('split-cash-1'));
+    await waitFor(() => expect(db.all('SELECT method, amount FROM payment')).toEqual([{ method: 'Cash', amount: 2000 }]));
   });
 });
 
