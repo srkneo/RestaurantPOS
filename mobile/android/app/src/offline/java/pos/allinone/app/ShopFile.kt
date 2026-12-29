@@ -14,10 +14,13 @@ object ShopFile {
     const val APP = "AllInOne POS Offline"
     const val SCHEMA = 1
     private const val MOST = 4L * 1024 * 1024 * 1024
-    private val tables = setOf("setting", "counter", "category", "item", "orders", "order_item", "bill", "bill_line", "payment")
+    private val tables = setOf("setting", "counter", "category", "item", "orders", "order_item", "bill", "bill_line", "payment",
+        "shift", "cash_move", "expense")
 
     // code: a word the page has a text for (src/phone/words.js, file-...).
     class Refused(val code: String) : Exception(code)
+
+    fun isReportName(name: String?): Boolean = name != null && Regex("[a-z0-9][a-z0-9-]{0,80}\\.(csv|xml|json)").matches(name)
 
     // A copy of the database as it is between two bills. The transaction keeps every writer out, and without WAL the file is then complete.
     fun snapshot(db: SQLiteDatabase, source: File, to: File) {
