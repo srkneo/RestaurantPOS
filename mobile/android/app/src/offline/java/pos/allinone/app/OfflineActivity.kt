@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -55,6 +56,7 @@ class OfflineActivity : Activity() {
         web.addJavascriptInterface(ShopDb(shop, onOurPage), "AioDb")
         web.addJavascriptInterface(engine, "AioEngine")
         web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { LocalPages.ROOT }), "AioPrinter")
+        web.addJavascriptInterface(Owner(), "AioPhone")
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(LocalPages.ROOT)
     }
 
@@ -94,6 +96,28 @@ class OfflineActivity : Activity() {
             recreate()
             return true
         }
+    }
+
+    // OFFA3: somebody forgot the PIN. Android asks for the fingerprint or the lock of the phone; only then the page may choose a new PIN.
+    inner class Owner {
+        @JavascriptInterface
+        fun confirmOwner(): String {
+            if (!LocalPages.isLocal(currentUrl)) return "error"
+            val keyguard = getSystemService(android.app.KeyguardManager::class.java)
+            if (keyguard?.isDeviceSecure != true) return "nolock"
+            @Suppress("DEPRECATION")
+            val ask = keyguard.createConfirmDeviceCredentialIntent("AllInOne POS Offline", null) ?: return "nolock"
+            @Suppress("DEPRECATION")
+            runOnUiThread { startActivityForResult(ask, OWNER_ASK) }
+            return "asking"
+        }
+    }
+
+    @Deprecated("The new way needs a library; this one works for all versions.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == OWNER_ASK && resultCode == RESULT_OK) web.evaluateJavascript("window.aioOwnerConfirmed && window.aioOwnerConfirmed()", null)
     }
 
     private fun page(status: Int, type: String, body: ByteArray): WebResourceResponse {
@@ -179,6 +203,7 @@ class OfflineActivity : Activity() {
 
     private companion object {
         const val CAMERA_ASK = 2
+        const val OWNER_ASK = 3
 
         // When the page's process stopped, for as long as the app is open.
         var stopped: List<Long> = emptyList()
