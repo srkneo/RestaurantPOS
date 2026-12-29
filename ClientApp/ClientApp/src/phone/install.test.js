@@ -63,6 +63,12 @@ describe('the pages of the offline app', () => {
     expect(second).toEqual(['q2', { status: 404, type: 'application/json', body: 'null' }]);
   });
 
+  it('hear what became of a file', () => {
+    page.aioFiles({ type: 'saved', kind: 'move' });
+    const [event] = page.dispatchEvent.mock.calls.at(-1);
+    expect([event.type, event.detail]).toEqual(['phone-files', { type: 'saved', kind: 'move' }]);
+  });
+
   it('leave other addresses alone', async () => {
     expect(await (await page.fetch('https://wa.me/api/x')).text()).toBe('outside');
     expect(await (await page.fetch('/assets/index.js')).text()).toBe('outside');

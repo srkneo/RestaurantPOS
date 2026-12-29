@@ -7,7 +7,7 @@ import * as menu from './menu.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
 import * as people from './owner.js';
-import { stopIfMoved } from './backup.js';
+import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
@@ -22,6 +22,9 @@ const ROUTES = [
   ['POST', '/api/phone/setup', ({ db, body, session, now }) => { people.setUp(db, body, session, now); return ok({ ok: true }, 201); }],
   ['POST', '/api/phone/unlock', ({ db, body, session, now }) => people.unlock(db, body, session, now)],
   ['PUT', '/api/phone/pin', ({ db, body, session }) => { people.newPin(db, body, session); return ok({ ok: true }); }],
+  ['GET', '/api/phone/backup', ({ db }) => ok(backupNeeds(db))],
+  ['POST', '/api/phone/moved', ({ db, now }) => { markMoved(db, now); return ok({ ok: true }); }],
+  ['DELETE', '/api/phone/moved', ({ db }) => { sellHereAgain(db); return ok({ ok: true }); }],
   ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
   ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
   ['GET', '/api/me/capabilities', () => ok({ capabilities })],
@@ -79,7 +82,7 @@ const ROUTES = [
 ].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace(':n', '(\\d{1,15})')}$`), answer }));
 
 // While the app is locked only these answer.
-const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/|$)|auth\/logout$)/;
+const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/(setup|unlock|pin))?|auth\/logout)$/;
 
 export function memorySession() {
   let open = false;
@@ -88,6 +91,7 @@ export function memorySession() {
 
 export function createEngine(db, { clock = () => new Date(), report = () => {}, session = memorySession() } = {}) {
   prepare(db);
+  db.tx(() => finishImport(db, clock()));
   return {
     handle({ method = 'GET', url, body }) {
       const [path, search = ''] = url.split('?');

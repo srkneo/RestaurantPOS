@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, LanguageSwitch, useT } from './i18n/I18nContext';
@@ -25,6 +25,7 @@ import SubscriptionPage from './admin/SubscriptionPage';
 import PlatformPage from './admin/PlatformPage';
 import StoreBrand from './ui/StoreBrand';
 import HomeLink from './ui/HomeLink';
+import { onPhoneAlone } from './phone/where';
 import { PrintBillPage, PrintKotPage, PrintDayPage, PrintCreditNotePage, PrintTestPage } from './print/PrintPages';
 import PublicBillPage from './print/PublicBillPage';
 import RetailPublicBillPage from './retail/RetailPublicBillPage';
@@ -79,6 +80,9 @@ import KeyTips from './ui/KeyTips';
 // M5: the role lists live in modules/roles.js so the module registry uses the same ones.
 import { POS_ROLES, CAPTAIN_ROLES, ADMIN_ROLES, MENU_ROLES, PLATFORM_ROLES, PASSWORD_ROLES } from './modules/roles';
 const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitchen'];
+// OFFA4: pages of the offline Android app only; the online version and the Shop PC never load them.
+const PhoneBackupBanner = lazy(() => import('./phone/PhoneBackupBanner'));
+const PhoneDataPage = lazy(() => import('./phone/PhoneDataPage'));
 
 export function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -201,7 +205,7 @@ function AppHeader() {
     </header>
     {can(POS_ROLES) && <OfflineBanner />}
     {!can(PLATFORM_ROLES) && <LicenceBanner />}
-    {can(ADMIN_ROLES) && <BackupBanner />}
+    {can(ADMIN_ROLES) && (onPhoneAlone() ? <Suspense fallback={null}><PhoneBackupBanner /></Suspense> : <BackupBanner />)}
     {can(ADMIN_ROLES) && <SubscriptionBanner />}
     <SupportBanner />
     {!can(PLATFORM_ROLES) && <WindowsEditionNote />}
@@ -254,6 +258,7 @@ function Layout() {
         })}
         <Route path="/admin/menu" element={<RequireRole roles={MENU_ROLES}><MenuPage /></RequireRole>} />
         <Route path="/admin/menu/scan" element={<RequireRole roles={MENU_ROLES}><MenuScanPage /></RequireRole>} />
+        {onPhoneAlone() && <Route path="/phone/data" element={<RequireRole roles={ADMIN_ROLES}><Suspense fallback={<StateMessage kind="loading" />}><PhoneDataPage /></Suspense></RequireRole>} />}
         <Route path="/admin/staff" element={<RequireRole roles={ADMIN_ROLES}><StaffPage /></RequireRole>} />
         <Route path="/t/:token" element={<GuestOrderPage />} />
         <Route path="/feedback/:token" element={<FeedbackPage />} />
