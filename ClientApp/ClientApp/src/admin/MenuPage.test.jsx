@@ -60,6 +60,9 @@ describe('Menu page', () => {
       renderPage();
       await screen.findByText('Samosa');
       expect(shown()).toEqual([false, false, false]);
+      fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+      expect(await screen.findByLabelText('Price (₹)')).toBeInTheDocument();
+      expect([screen.queryByLabelText(/Buy 1 get 1/i), document.getElementById('item-photo-file')]).toEqual([null, null]);
     } finally { delete window.AioDb; }
   });
 

@@ -220,10 +220,11 @@ describe.skipIf(!hasSqlite)('OFFA12 page on the kitchen phone', () => {
     const p = openPhone();
     p.open();
     const odd = shop.dish('<img src=x onerror=alert(1)>', 10);
-    shop.order([{ menuItemId: odd.id, quantity: 1, note: '<b>hot</b>' }]);
+    const { addOns } = shop.good('PUT', `/api/admin/menu/items/${odd.id}/options`, { variants: [], addOns: [{ id: null, name: '<i>Extra</i>', price: 5 }] });
+    shop.order([{ menuItemId: odd.id, quantity: 1, note: '<b>hot</b>', addOnIds: [addOns[0].id] }]);
     p.look();
-    expect(p.w.document.querySelector('.card img, .card b')).toBeNull();
-    expect(p.text()).toContain('<img src=x onerror=alert(1)>');
+    expect(p.w.document.querySelector('.card img, .card b, .card i')).toBeNull();
+    expect(p.text()).toContain('<img src=x onerror=alert(1)><i>Extra</i> (+5.00)<b>hot</b>');
   });
 
   it('late orders get their colour, and the page speaks Gujarati and Hindi', () => {

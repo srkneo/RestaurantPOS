@@ -10,12 +10,12 @@ export const TABLES = {
   category: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL, opens TEXT, closes TEXT',
   item: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL, category_id INTEGER, description TEXT, veg INTEGER NOT NULL,
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
-    outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0`,
+    outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT 'piece'`,
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
     date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT`,
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
     rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
-    free INTEGER NOT NULL DEFAULT 0`,
+    free INTEGER NOT NULL DEFAULT 0, size_id INTEGER, extra_ids TEXT, choice_ids TEXT, options TEXT, grams INTEGER`,
   bill: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, number TEXT NOT NULL UNIQUE, seq INTEGER NOT NULL, date TEXT NOT NULL,
     issued_at TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, tax_mode TEXT NOT NULL, included INTEGER NOT NULL, outside_gst INTEGER NOT NULL,
     items_total INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL, sgst INTEGER NOT NULL,
@@ -24,7 +24,7 @@ export const TABLES = {
     paid_at TEXT, void_reason TEXT, voided_at TEXT, free_value INTEGER NOT NULL DEFAULT 0, free_reason TEXT`,
   bill_line: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, item_id INTEGER, name TEXT NOT NULL, quantity INTEGER NOT NULL,
     price INTEGER NOT NULL, rate INTEGER NOT NULL, amount INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL,
-    sgst INTEGER NOT NULL, kind TEXT, free INTEGER NOT NULL DEFAULT 0`,
+    sgst INTEGER NOT NULL, kind TEXT, free INTEGER NOT NULL DEFAULT 0, options TEXT`,
   payment: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, method TEXT NOT NULL, amount INTEGER NOT NULL, tendered INTEGER, change INTEGER,
     reference TEXT, at TEXT NOT NULL`,
   shift: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, opened_at TEXT NOT NULL, opening INTEGER NOT NULL, cash_sales INTEGER, expected INTEGER,
@@ -33,6 +33,11 @@ export const TABLES = {
   expense: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, category TEXT NOT NULL, amount INTEGER NOT NULL, paid_from TEXT NOT NULL, note TEXT,
     at TEXT NOT NULL, corrects_id INTEGER`,
   customer: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, at TEXT NOT NULL',
+  item_option: `id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL, sort INTEGER NOT NULL,
+    available INTEGER NOT NULL`,
+  choice_group: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, least INTEGER NOT NULL, most INTEGER NOT NULL, sort INTEGER NOT NULL, available INTEGER NOT NULL,
+    choices TEXT NOT NULL`,
+  item_group: 'id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, group_id INTEGER NOT NULL, sort INTEGER NOT NULL',
   due: 'bill_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, at TEXT NOT NULL, amount INTEGER NOT NULL',
 };
 
@@ -48,6 +53,8 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_cash_move ON cash_move (shift_id)',
   'CREATE INDEX IF NOT EXISTS ix_expense_date ON expense (date)',
   'CREATE INDEX IF NOT EXISTS ix_due_customer ON due (customer_id)',
+  'CREATE INDEX IF NOT EXISTS ix_item_option ON item_option (item_id)',
+  'CREATE INDEX IF NOT EXISTS ix_item_group ON item_group (item_id)',
 ];
 
 // Columns that came later. A shop that already sells, or a file from an older version of the app, gets them here.
@@ -55,6 +62,8 @@ const INDEXES = [
 const ADDED = [
   ['orders', 'free_reason', 'TEXT'], ['orders', 'ready_at', 'TEXT'], ['order_item', 'free', 'INTEGER NOT NULL DEFAULT 0'],
   ['bill', 'free_value', 'INTEGER NOT NULL DEFAULT 0'], ['bill', 'free_reason', 'TEXT'], ['bill_line', 'free', 'INTEGER NOT NULL DEFAULT 0'],
+  ['item', 'unit', "TEXT NOT NULL DEFAULT 'piece'"], ['order_item', 'size_id', 'INTEGER'], ['order_item', 'extra_ids', 'TEXT'], ['order_item', 'choice_ids', 'TEXT'],
+  ['order_item', 'options', 'TEXT'], ['order_item', 'grams', 'INTEGER'], ['bill_line', 'options', 'TEXT'],
 ];
 
 export function prepare(db) {

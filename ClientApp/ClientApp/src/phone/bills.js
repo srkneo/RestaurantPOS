@@ -5,6 +5,7 @@ import { divide, paise, rupees, taxSummary, workOutBill } from './money.js';
 import { billing, businessDate, counterSettings, isDate, isGstin, owner, store } from './shop.js';
 import { addItems, linesOf, orderDto, orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
+import { billName } from './options.js';
 
 const CHANGED = 'This bill was changed on another screen.';
 const LARGE = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
@@ -34,7 +35,7 @@ export function billDto(db, b) {
     customerPhone: b.customer_phone, itemsTotal: rupees(b.items_total), discount: rupees(b.discount), ...tax(b), roundOff: rupees(b.round_off),
     total: rupees(b.total), voidReason: b.void_reason, voidedAt: b.voided_at, printCount: b.prints, version: b.version,
     store: { restaurantName: shop.restaurantName, outletName: shop.outletName, address: shop.address, phone: shop.phone, gstin: b.outside_gst ? null : shop.gstin, fssai: shop.fssai, footer: shop.receiptFooter, header: shop.receiptHeader },
-    lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: null, chargeKind: l.kind, complimentary: Boolean(l.free), offerDiscount: 0 })),
+    lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: l.options, chargeKind: l.kind, complimentary: Boolean(l.free), offerDiscount: 0 })),
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
@@ -104,7 +105,7 @@ export function createBill(db, orderId, body, now) {
 
 const packingLine = (amount) => [{ kind: 'Packing', name: 'Packing charge', amount }];
 // A dish on the house stays on the bill with 0 and no tax.
-const billLines = (ordered, taxMode) => ordered.map((l) => ({ item_id: l.item_id, name: l.name, quantity: l.quantity, price: l.free ? 0 : l.price, rate: taxMode === 'Regular' ? l.rate : 0, free: l.free }));
+const billLines = (ordered, taxMode) => ordered.map((l) => ({ item_id: l.item_id, name: billName(l), options: l.options, quantity: l.quantity, price: l.free ? 0 : l.price, rate: taxMode === 'Regular' ? l.rate : 0, free: l.free }));
 const keepLines = (db, id, money) => [...money.lines, ...money.charges].forEach((l) => insert(db, 'bill_line', { bill_id: id, ...l }));
 
 // What the free dishes are worth. Everything free and nothing to pay: the bill is Paid at once, without a payment.

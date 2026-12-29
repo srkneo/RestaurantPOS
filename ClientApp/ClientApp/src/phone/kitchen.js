@@ -47,7 +47,7 @@ export function kitchenOrders(db, now) {
     orders: list.filter(shownInKitchen(now)).map((o) => ({
       id: o.id, token: o.token, status: o.status, version: o.version, settled: isSettled(db, o.id),
       seconds: Math.max(0, Math.round((now.getTime() - Date.parse(o.status === 'Ready' ? o.ready_at : o.created_at)) / 1000)),
-      items: linesOf(db, o.id).map((l) => ({ name: l.name, quantity: l.quantity, note: l.note, round: l.round })),
+      items: linesOf(db, o.id).map((l) => ({ name: l.name, options: l.options, quantity: l.quantity, note: l.note, round: l.round })),
     })),
   };
 }

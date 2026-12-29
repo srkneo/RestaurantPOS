@@ -86,7 +86,7 @@ export default function MenuPage() {
   const [photoDragOver, setPhotoDragOver] = useState(false);
   // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
   const { has } = useCapabilities();
-  const alone = onPhoneAlone(); // OFFA18 brings these parts to the offline app
+  const alone = onPhoneAlone(); // parity.json says which part brings the hidden ones to the offline app
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'soldout' | category id
   const [numbering, setNumbering] = useState(false); // SC1: numbering button busy
@@ -236,7 +236,7 @@ export default function MenuPage() {
 
   // Paste anywhere in the open item dialog. Plain text is left alone, so pasting into Name or Description still works.
   useEffect(() => {
-    if (dialog !== 'item' || photoSearchOpen) return undefined;
+    if (dialog !== 'item' || photoSearchOpen || alone) return undefined;
     const onPaste = (e) => {
       const picked = pickPhotoFromTransfer(e.clipboardData);
       const target = e.target;
@@ -254,7 +254,7 @@ export default function MenuPage() {
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dialog, photoSearchOpen]);
+  }, [dialog, photoSearchOpen, alone]);
 
   const onPhotoDragOver = (e) => {
     e.preventDefault();
@@ -570,7 +570,7 @@ export default function MenuPage() {
 
       <FormDialog open={dialog === 'item'} title={current ? t('menu.editItem', { name: current.name }) : t('menu.addItem')} submitLabel={t('staff.save')}
         busy={busy} error={generalError} onCancel={() => { if (!photoSearchOpen) close(); }} onSubmit={save}>
-        <div className={`pos-photo-box${photoDragOver ? ' is-drop' : ''}`} aria-describedby="item-photo-paste-hint"
+        {!alone && <div className={`pos-photo-box${photoDragOver ? ' is-drop' : ''}`} aria-describedby="item-photo-paste-hint"
           onDragEnter={onPhotoDragOver} onDragOver={onPhotoDragOver} onDragLeave={onPhotoDragLeave} onDrop={onPhotoDrop}>
           {photoDragOver && <span className="pos-photo-drop-label">{t('menu.photo.dropHere')}</span>}
           <div className="pos-photo-preview">
@@ -605,7 +605,7 @@ export default function MenuPage() {
               </a>
             )}
           </div>
-        </div>
+        </div>}
         <Field id="item-name" label={t('menu.name')} error={errors.name}>
           <input id="item-name" className={`form-control${errors.name ? ' is-invalid' : ''}`} maxLength={100} value={form.name ?? ''} onChange={set('name')} />
         </Field>
@@ -661,11 +661,11 @@ export default function MenuPage() {
               aria-describedby={form.outsideGst ? 'item-outside-gst-hint' : undefined} />
             <label htmlFor="item-outside-gst" className="mb-0 fw-semibold">{t('menu.outsideGst')}</label>
           </div>
-          <div className="pos-check">
+          {!alone && <div className="pos-check">
             <input id="item-bogo" type="checkbox" className="form-check-input" checked={!!form.buyOneGetOne} onChange={set('buyOneGetOne')}
               aria-describedby={form.buyOneGetOne ? 'item-bogo-hint' : undefined} />
             <label htmlFor="item-bogo" className="mb-0 fw-semibold">{t('menu.bogo')}</label>
-          </div>
+          </div>}
         </div>
         {form.outsideGst && <p id="item-outside-gst-hint" className="pos-hint mb-0">{t('menu.outsideGst.hint')}</p>}
         {form.buyOneGetOne && <p id="item-bogo-hint" className="pos-hint mb-0">{t('menu.bogo.hint')}</p>}

@@ -15,7 +15,7 @@ object ShopFile {
     const val SCHEMA = 1
     private const val MOST = 4L * 1024 * 1024 * 1024
     private val tables = setOf("setting", "counter", "category", "item", "orders", "order_item", "bill", "bill_line", "payment",
-        "shift", "cash_move", "expense", "customer", "due")
+        "shift", "cash_move", "expense", "customer", "due", "item_option", "choice_group", "item_group")
 
     // code: a word the page has a text for (src/phone/words.js, file-...).
     class Refused(val code: String) : Exception(code)

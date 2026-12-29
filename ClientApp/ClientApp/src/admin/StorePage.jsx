@@ -7,6 +7,7 @@ import ReviewLinkCard from './ReviewLinkCard';
 import FeedbackSettingCard from './FeedbackSettingCard';
 import { readErrors, send, Field } from '../ui/forms';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import { onPhoneAlone } from '../phone/where';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -185,7 +186,7 @@ export default function StorePage() {
                         {errors.general && <p className="text-danger mb-0" role="alert">{errors.general || t('common.error')}</p>}
                         <button type="submit" className="btn btn-primary px-4 align-self-start" disabled={busy}>{t('store.save')}</button>
                     </form>
-                    <section className="pos-card p-3 d-flex flex-column gap-2">
+                    <section className={onPhoneAlone() ? 'd-none' : 'pos-card p-3 d-flex flex-column gap-2'}>
                         <h2 className="h5 mb-0">{t('store.logo')}</h2>
                         {hasLogo && (
                             <>
