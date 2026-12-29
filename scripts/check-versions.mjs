@@ -2,7 +2,8 @@
 // The workflow versions.yml runs this when the three release workflows are done. It looks at what a customer really gets: the live website and
 // its download list, and the apps attached to the GitHub release. One Telegram message says that all is the same, or which one is behind.
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gapText, look } from './offline-gap.mjs';
 
 export const BUILDS = ['Release', 'Windows release', 'Android release'];
 const EDITIONS = ['restaurant', 'grocery'];
@@ -75,7 +76,7 @@ async function main({ SITE_URL, REPO, TRIGGER_ID, TG_TOKEN, TG_CHAT }) {
   const urls = (windows?.installers ?? []).map((i) => i.url);
   const opens = await Promise.all(urls.map((url) => read(new URL(url, site), 'HEAD')));
   const result = compare({ version, about, windows, android, assets: release.assets.map((a) => a.name), broken: urls.filter((_, i) => !opens[i]) });
-  const text = message(version, result);
+  const text = message(version, result) + gapText(look(fileURLToPath(new URL('..', import.meta.url))));
   console.log(text);
   if (TG_TOKEN && TG_CHAT) {
     const sent = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', body: new URLSearchParams({ chat_id: TG_CHAT, text }) });

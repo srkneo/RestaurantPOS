@@ -28,6 +28,15 @@ export function setKitchen(db, body, now) {
   return { on: kitchenOn(db) };
 }
 
+// The button Order handed over in the bill window (TableBoard.Done on the server).
+export function handedOver(db, id, now) {
+  const order = one(db, 'SELECT * FROM orders WHERE id = ?', [id]) ?? missing();
+  if (order.status === 'Cancelled') conflict('This order is cancelled.');
+  if (!isSettled(db, id)) conflict('Take the payment first.');
+  if (order.status !== 'Completed') setStatus(db, id, 'Completed', null, now);
+  return { done: true };
+}
+
 const shownInKitchen = (now) => (o) => o.status !== 'Ready' || now.getTime() - Date.parse(o.ready_at) < READY_SHOWN;
 
 // seconds and not a time of day: the clock of the other phone can be wrong.

@@ -22,6 +22,7 @@ import StateMessage from '../ui/StateMessage';
 import Pager, { usePaged } from '../ui/Pager';
 import { VegMark } from '../components/POSMenu';
 import { formatMoney } from '../ui/format';
+import { onPhoneAlone } from '../phone/where';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 import './MenuPage.css';
@@ -85,6 +86,7 @@ export default function MenuPage() {
   const [photoDragOver, setPhotoDragOver] = useState(false);
   // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
   const { has } = useCapabilities();
+  const alone = onPhoneAlone(); // OFFA18 brings these parts to the offline app
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'soldout' | category id
   const [numbering, setNumbering] = useState(false); // SC1: numbering button busy
@@ -422,7 +424,7 @@ export default function MenuPage() {
       <div className="pos-page-head">
         <h1>{t('menu.title')}</h1>
         <div className="d-flex flex-wrap gap-2">
-          <Link className="btn btn-outline-primary px-3" to="/admin/menu/scan">{t('menu.scan')}</Link>
+          {!alone && <Link className="btn btn-outline-primary px-3" to="/admin/menu/scan">{t('menu.scan')}</Link>}
           <button type="button" className="btn btn-primary px-3" disabled={categories.length === 0} onClick={() => openItem(null)}>{t('menu.addItem')}</button>
         </div>
       </div>
@@ -450,9 +452,9 @@ export default function MenuPage() {
             )}
           </section>
 
-          <MenusSection categories={categories} />
+          {!alone && <MenusSection categories={categories} />}
 
-          <section className="pos-card pos-menu-cats" aria-labelledby="menu-stations-title">
+          {!alone && <section className="pos-card pos-menu-cats" aria-labelledby="menu-stations-title">
             <div className="d-flex justify-content-between align-items-center gap-2">
               <h2 id="menu-stations-title" className="h5 mb-0">{t('menu.stations')}</h2>
               <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openStation(null)}>{t('menu.addStation')}</button>
@@ -467,7 +469,7 @@ export default function MenuPage() {
                 ))}
               </div>
             )}
-          </section>
+          </section>}
 
           <section className="pos-card pos-menu-cats" aria-labelledby="menu-addon-title">
             <div className="d-flex justify-content-between align-items-center gap-2">
@@ -550,7 +552,7 @@ export default function MenuPage() {
                           <RowMenu label={t('orders.more')}>
                             <button type="button" className="pos-more-item" onClick={() => setOptionsFor(item)}>{t('options.button')}</button>
                             {has('combos') && <button type="button" className="pos-more-item" onClick={() => setComboFor(item)}>{t('combo.button')}</button>}
-                            <button type="button" className="pos-more-item" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>
+                            {!alone && <button type="button" className="pos-more-item" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>}
                             {has('stock') && <button type="button" className="pos-more-item" onClick={() => setStockLinkFor(item)}>{t('stockLink.button')}</button>}
                             <button type="button" className="pos-more-item text-danger" onClick={() => setDeleting(item)}>{t('menu.delete')}</button>
                           </RowMenu>

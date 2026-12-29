@@ -77,11 +77,13 @@ const ROUTES = [
   ['POST', '/api/orders/:n/add-items', (id, { db, body, now }) => ok(bills.addToOrder(db, id, body, now))],
   ['POST', '/api/orders/:n/complimentary', (id, { db, body, now }) => ok(bills.complimentary(db, id, body, now))],
   ['PUT', '/api/orders/:n/status', (id, { db, body, now }) => { orders.setStatus(db, id, body.status, body.version, now); return ok(null); }],
+  ['POST', '/api/orders/:n/done', (id, { db, now }) => ok(kitchen.handedOver(db, id, now))],
   ['POST', '/api/orders/:n/cancel', (id, { db, body }) => ok(orders.cancelOrder(db, id, body))],
   ['GET', '/api/orders/:n/bill', (id, { db }) => ok(bills.billOfOrder(db, id))],
   ['POST', '/api/orders/:n/bill', (id, { db, body, now }) => { stopIfMoved(db); return ok(bills.createBill(db, id, body, now), 201); }],
 
   ['GET', '/api/bills', ({ db, query, now }) => ok(bills.billsOf(db, query.date, now))],
+  ['GET', '/api/bills/find', ({ db, query }) => ok(bills.findBills(db, query.q))],
   ['GET', '/api/bills/:n', (id, { db }) => ok(bills.billDto(db, bills.billOf(db, id)))],
   ['POST', '/api/bills/:n/payments', (id, { db, body, now }) => { stopIfMoved(db); return ok(bills.pay(db, id, body, now)); }],
   ['POST', '/api/bills/:n/payments/:n/method', (id, paymentId, { db, body, now }) => ok(bills.changeMethod(db, id, paymentId, body, now))],

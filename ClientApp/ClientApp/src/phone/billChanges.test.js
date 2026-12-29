@@ -43,4 +43,19 @@ describe.skipIf(!hasSqlite)('OFFA5c changes on a bill', () => {
     expect(shop.good('GET', `/api/bills/${bill.id}`)).toEqual(bill);
     expect(shop.errors).toEqual([]);
   });
+
+  it('finds a bill of any day by its count, its number or a mobile number, newest first (as BillFinder.cs)', async () => {
+    const shop = await openShop({ at: '2026-12-01T10:00:00Z' });
+    const first = shop.bill();
+    shop.good('PUT', `/api/bills/${first.id}/customer-phone`, { phone: '9876543210' });
+    shop.clock.now = new Date('2026-12-28T10:00:00Z');
+    const second = shop.bill();
+    const find = (q) => shop.good('GET', `/api/bills/find?q=${encodeURIComponent(q)}`).map((b) => b.id);
+    expect(shop.good('GET', '/api/bills/find?q=1')).toEqual([{ id: first.id, orderId: first.orderId, invoiceNumber: first.invoiceNumber, businessDate: '2026-12-01', total: first.total, status: 'Unpaid', customerName: null, customerPhone: '9876543210' }]);
+    expect(find(second.invoiceNumber.toLowerCase())).toEqual([second.id]);
+    expect(find('INV')).toEqual([second.id, first.id]);
+    ['3210', '+91 98765-43210', '9876543210'].forEach((q) => expect([q, find(q)]).toEqual([q, [first.id]]));
+    ['99', '321', 'XYZ', '%', '9999', "' OR 1=1 --"].forEach((q) => expect([q, find(q)]).toEqual([q, []]));
+    ['', '   ', 'x'.repeat(25)].forEach((q) => expect(shop.call('GET', `/api/bills/find?q=${encodeURIComponent(q)}`)).toMatchObject({ status: 400, body: { message: 'Type a bill number or a mobile number.' } }));
+  });
 });

@@ -48,6 +48,21 @@ describe('Menu page', () => {
     expect(within(row).getByRole('img', { name: 'Non-veg' })).toBeInTheDocument();
   });
 
+  it('the offline app does not show what it cannot do yet (negative)', async () => {
+    mockApi();
+    renderPage();
+    await screen.findByText('Samosa');
+    const shown = () => ['Menus', 'Kitchen stations'].map((name) => screen.queryByRole('heading', { name }) !== null).concat(screen.queryByRole('link') !== null);
+    expect(shown()).toEqual([true, true, true]);
+    cleanup();
+    window.AioDb = {};
+    try {
+      renderPage();
+      await screen.findByText('Samosa');
+      expect(shown()).toEqual([false, false, false]);
+    } finally { delete window.AioDb; }
+  });
+
   it('marks an item sold out with one tap', async () => {
     const calls = mockApi();
     renderPage();
