@@ -4,8 +4,8 @@ import { save } from './store.js';
 import { openShop } from './testShop.js';
 
 const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
-  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId']);
-const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId'];
+  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId', 'approvedBy']);
+const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId', 'creditedAt'];
 const COUNTED = ['addOnIds', 'choiceIds', 'groupIds', 'menuItemIds'];
 const clean = (v) => {
   if (Array.isArray(v)) return v.map(clean);
@@ -35,6 +35,7 @@ export function sameAsServer({ call, clock, errors }, steps) {
     return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v;
   };
   steps.forEach((s, i) => {
+    if (s.method === 'NEXTDAY') { clock.now = new Date(clock.now.getTime() + 86400000); return; }
     clock.now = new Date(clock.now.getTime() + 100);
     const { status, body } = call(s.method, s.url.replace(/\{([^}]+)\}/g, (_, path) => at(path)), fill(s.body));
     if (s.name) got[s.name] = body;

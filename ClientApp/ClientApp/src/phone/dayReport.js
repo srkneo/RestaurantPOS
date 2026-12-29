@@ -4,6 +4,7 @@ import { rupees, taxSummary } from './money.js';
 import { businessDate, isDate, store } from './shop.js';
 import { shiftsOf, sum } from './till.js';
 import { dueOfDay } from './khata.js';
+import { noteRow, notesBetween, tipTotal } from './credit.js';
 
 const byText = (a, b) => a.localeCompare(b, 'en');
 
@@ -53,6 +54,7 @@ export function dayReport(db, day, now) {
   const received = sum(bills.flatMap((b) => b.payments));
   const charge = (kind) => rupees(sum(bills.flatMap((b) => b.lines).filter((l) => l.kind === kind)));
   const spent = db.all('SELECT * FROM expense WHERE date = ?', [date]);
+  const notes = notesBetween(db, date, date);
   return {
     businessDate: date, restaurantName: shop.restaurantName, outletName: shop.outletName, gstin: shop.gstin, generatedAt: now.toISOString(),
     firstInvoice: all[0]?.number ?? null, lastInvoice: all.at(-1)?.number ?? null, billCount: bills.length, ...money, roundOff: rupees(sum(bills, 'round_off')),
@@ -60,7 +62,8 @@ export function dayReport(db, day, now) {
     amountDue: rupees(unpaid.reduce((total, b) => total + Math.max(b.total - sum(b.payments), 0), 0)),
     taxSummary: taxRows(bills.filter((b) => b.tax_mode === 'Regular')), items: itemsSold(bills),
     voidCount: voided.length, voidTotal: rupees(sum(voided, 'total')), voidedBills: voided.map((b) => ({ id: b.id, invoiceNumber: b.number, total: rupees(b.total), reason: b.void_reason })),
-    shifts: shiftsOf(db, date, now), creditNotes: [], creditTaxable: 0, creditCgst: 0, creditSgst: 0, creditTotal: 0, netSales: money.total, tipTotal: 0,
+    shifts: shiftsOf(db, date, now), creditNotes: notes.map(noteRow), creditTaxable: rupees(sum(notes, 'taxable')), creditCgst: rupees(sum(notes, 'cgst')),
+    creditSgst: rupees(sum(notes, 'sgst')), creditTotal: rupees(sum(notes, 'total')), netSales: rupees(sum(bills, 'total') - sum(notes, 'total')), tipTotal: tipTotal(db, date),
     expenseTotal: rupees(sum(spent)), expenseFromTill: rupees(sum(spent.filter((e) => e.paid_from === 'Till'))), feedbackCount: 0, feedbackAverage: null,
     packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: rupees(sum(bills, 'free_value')), buyOneGetOneValue: 0, ...dueOfDay(db, date), advanceReceived: 0,
   };

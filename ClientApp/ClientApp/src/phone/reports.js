@@ -1,10 +1,11 @@
 // OFFA6: the sales and GST reports of the phone and their files (Excel, Tally, GSTR-1), with the fields, sums and texts of SalesReports.cs,
 // GstReports.cs and TallyExport.cs. server-day.json holds what the server answered; reports.test.js compares every field and every line.
 import { bad } from './refuse.js';
-import { rupees } from './money.js';
+import { rupees, taxSummary } from './money.js';
 import { businessDate, indiaHour, isDate, store } from './shop.js';
 import { sum } from './till.js';
 import { billsBetween, groupBy, itemsSold, moneyOf, paidBy, taxRows } from './dayReport.js';
+import { notesBetween } from './credit.js';
 
 const MOST_DAYS = 92;
 const DAY = 86400000;
@@ -26,6 +27,7 @@ export function salesReport(db, query, now) {
   const [from, to] = range(db, query, now);
   const bills = live(billsBetween(db, from, to));
   const money = moneyOf(bills);
+  const credit = notesBetween(db, from, to);
   const inside = "o.id IN (SELECT order_id FROM bill WHERE date >= ? AND date <= ? AND status <> 'Void')";
   const ordered = db.all(`SELECT i.quantity, i.quantity * i.price AS amount, i.open, c.name FROM orders o JOIN order_item i ON i.order_id = o.id
     LEFT JOIN item m ON m.id = i.item_id LEFT JOIN category c ON c.id = m.category_id WHERE ${inside} ORDER BY i.id`, [from, to]);
@@ -35,7 +37,7 @@ export function salesReport(db, query, now) {
     .filter((e) => e.count > 0 || e.amount !== 0).sort((a, b) => b.amount - a.amount);
   const perGroup = (key) => groupBy(bills, key).map(([name, rows]) => [name, { bills: rows.length, total: total(rows, 'total') }]);
   return {
-    from, to, billCount: bills.length, ...money, creditTotal: 0, netSales: money.total,
+    from, to, billCount: bills.length, ...money, creditTotal: total(credit, 'total'), netSales: rupees(sum(bills, 'total') - sum(credit, 'total')),
     days: perGroup((b) => b.date).map(([date, x]) => ({ date, ...x })).sort((a, b) => (a.date < b.date ? -1 : 1)),
     items: itemsSold(bills),
     categories: groupBy(ordered, (l) => (l.open ? 'Open items' : l.name) || 'Other').map(([category, rows]) => ({ category, quantity: sum(rows, 'quantity'), amount: total(rows) }))
@@ -57,11 +59,25 @@ export function guestReport(db, query, now) {
 function gstOf(db, from, to) {
   const all = billsBetween(db, from, to);
   const gst = live(all).filter((b) => b.tax_mode === 'Regular');
-  return { all, gst, business: gst.filter((b) => b.buyer_gstin), people: gst.filter((b) => !b.buyer_gstin), outside: live(all).filter((b) => b.outside_gst) };
+  const allNotes = notesBetween(db, from, to);
+  const lines = (id) => db.all('SELECT rate, amount, taxable, cgst, sgst, kind FROM bill_line WHERE bill_id = ? ORDER BY id', [id]);
+  const notes = allNotes.filter((c) => c.tax_mode === 'Regular').map((c) => ({ ...c, lines: lines(c.bill_id) }));
+  return { all, gst, business: gst.filter((b) => b.buyer_gstin), people: gst.filter((b) => !b.buyer_gstin), outside: live(all).filter((b) => b.outside_gst), allNotes, notes };
+}
+
+// Sales minus credit notes for each rate; a rate with only credit notes comes out below 0.
+function netRows(sales, credits) {
+  const [sold, back] = [sales, credits].map((list) => new Map(taxSummary(list.flatMap((b) => b.lines)).map((r) => [r.rate, r])));
+  const of = (map, rate, key) => map.get(rate)?.[key] ?? 0;
+  return [...new Set([...sold.keys(), ...back.keys()])].sort((a, b) => a - b).map((rate) => {
+    const [taxableValue, cgst, sgst] = ['taxable', 'cgst', 'sgst'].map((key) => rupees(of(sold, rate, key) - of(back, rate, key)));
+    return { taxRate: rate / 100, taxableValue, cgst, sgst };
+  });
 }
 
 const buildGst = (db, from, to) => {
-  const { all, gst, business, people, outside } = gstOf(db, from, to);
+  const { all, gst, business, people, outside, allNotes, notes } = gstOf(db, from, to);
+  const net = (key) => rupees(sum(gst, key) - sum(notes, key));
   const composition = live(all).filter((b) => b.tax_mode === 'Composition');
   const money = moneyOf(gst);
   return {
@@ -71,9 +87,15 @@ const buildGst = (db, from, to) => {
       invoiceNumber: b.number, date: b.date, buyerGstin: b.buyer_gstin, buyerName: b.customer_name, taxableValue: rupees(b.taxable), cgst: rupees(b.cgst), sgst: rupees(b.sgst),
       total: rupees(b.total), rates: [...new Set(b.lines.map((l) => l.rate / 100))].sort((x, y) => x - y),
     })),
-    creditNotes: [], creditTaxableValue: 0, creditCgst: 0, creditSgst: 0, netTaxableValue: money.taxableValue, netCgst: money.cgst, netSgst: money.sgst,
+    creditNotes: notes.map((c) => ({
+      number: c.number, date: c.date, billNumber: c.bill_number, buyerGstin: c.buyer_gstin, reason: c.reason, taxableValue: rupees(c.taxable), cgst: rupees(c.cgst), sgst: rupees(c.sgst), total: rupees(c.total),
+    })),
+    creditTaxableValue: total(notes, 'taxable'), creditCgst: total(notes, 'cgst'), creditSgst: total(notes, 'sgst'), netTaxableValue: net('taxable'), netCgst: net('cgst'), netSgst: net('sgst'),
     outsideGstBillCount: outside.length, outsideGstTotal: total(outside, 'total'), compositionBillCount: composition.length, compositionTotal: total(composition, 'total'),
-    documents: all.length ? [{ kind: 'Invoices', first: all[0].number, last: all.at(-1).number, issued: all.length, cancelled: all.filter(isVoid).length }] : [],
+    documents: [
+      ...(all.length ? [{ kind: 'Invoices', first: all[0].number, last: all.at(-1).number, issued: all.length, cancelled: all.filter(isVoid).length }] : []),
+      ...(allNotes.length ? [{ kind: 'Credit notes', first: allNotes[0].number, last: allNotes.at(-1).number, issued: allNotes.length, cancelled: 0 }] : []),
+    ],
   };
 };
 export const gstReport = (db, query, now) => buildGst(db, ...range(db, query, now));
@@ -117,6 +139,7 @@ export function gstr1Csv(db, query) {
   return csv(`gstr1-${query.month}.csv`, [['Section', 'Number', 'Date', 'Customer GSTIN', 'Customer', 'Rate', 'Taxable value', 'CGST', 'SGST', 'Total'],
     ...r.b2b.map((b) => ['B2B', cell(b.invoiceNumber), b.date, cell(b.buyerGstin), cell(b.buyerName), b.rates.join(' '), ...tax(b), money2(b.total)]),
     ...r.b2cByRate.map((t) => ['B2C', '', '', '', '', t.taxRate, ...tax(t), all(t)]),
+    ...r.creditNotes.map((n) => ['Credit note', cell(n.number), n.date, cell(n.buyerGstin), '', '', ...[n.taxableValue, n.cgst, n.sgst, n.total].map((x) => money2(-x))]),
     ...(r.outsideGstBillCount ? [['Outside GST', '', '', '', '', '', '0.00', '0.00', '0.00', money2(r.outsideGstTotal)]] : []),
     ['Net', '', '', '', '', '', ...tax(net), all(net)]]);
 }
@@ -126,7 +149,7 @@ export function gstr1Json(db, query) {
   const [from, to] = monthOf(query);
   const { gstin } = store(db);
   if (!gstin) bad('Add your GSTIN in Store first: GSTR-1 is filed for a GSTIN.');
-  const { all, gst, business, people, outside } = gstOf(db, from, to);
+  const { all, gst, business, people, outside, allNotes, notes } = gstOf(db, from, to);
   const pos = gstin.slice(0, 2);
   const day = (date) => date.split('-').reverse().join('-');
   const itms = (b) => taxRows([b]).map((r, i) => ({ num: i + 1, itm_det: { txval: r.taxableValue, rt: r.taxRate, camt: r.cgst, samt: r.sgst, csamt: 0 } }));
@@ -136,37 +159,50 @@ export function gstr1Json(db, query) {
     b2b: groupBy(business, (b) => b.buyer_gstin).sort(([a], [b]) => (a < b ? -1 : 1)).map(([ctin, rows]) => ({
       ctin, inv: rows.map((b) => ({ inum: b.number, idt: day(b.date), val: rupees(b.total), pos, rchrg: 'N', inv_typ: 'R', itms: itms(b) })),
     })),
-    b2cs: taxRows(people).map((r) => ({ sply_ty: 'INTRA', pos, typ: 'OE', rt: r.taxRate, txval: r.taxableValue, camt: r.cgst, samt: r.sgst, csamt: 0 })),
-    cdnr: [],
-    hsn: { data: taxRows(gst).map((r, i) => ({ num: i + 1, hsn_sc: '996331', desc: 'Restaurant service', uqc: 'NA', qty: 0, rt: r.taxRate, txval: r.taxableValue, iamt: 0, camt: r.cgst, samt: r.sgst, csamt: 0 })) },
+    b2cs: netRows(people, notes.filter((c) => !c.buyer_gstin)).map((r) => ({ sply_ty: 'INTRA', pos, typ: 'OE', rt: r.taxRate, txval: r.taxableValue, camt: r.cgst, samt: r.sgst, csamt: 0 })),
+    cdnr: groupBy(notes.filter((c) => c.buyer_gstin), (c) => c.buyer_gstin).sort(([a], [b]) => (a < b ? -1 : 1)).map(([ctin, rows]) => ({
+      ctin, nt: rows.map((c) => ({ ntty: 'C', nt_num: c.number, nt_dt: day(c.date), val: rupees(c.total), pos, rchrg: 'N', inv_typ: 'R', itms: itms(c) })),
+    })),
+    hsn: { data: netRows(gst, notes).map((r, i) => ({ num: i + 1, hsn_sc: '996331', desc: 'Restaurant service', uqc: 'NA', qty: 0, rt: r.taxRate, txval: r.taxableValue, iamt: 0, camt: r.cgst, samt: r.sgst, csamt: 0 })) },
     nil: { inv: [{ sply_ty: 'INTRAB2C', expt_amt: 0, nil_amt: 0, ngsup_amt: total(outside, 'total') }] },
-    doc_issue: { doc_det: all.length ? [{ doc_num: 1, docs: [{ num: 1, from: all[0].number, to: all.at(-1).number, totnum: all.length, cancel, net_issue: all.length - cancel }] }] : [] },
+    doc_issue: { doc_det: [
+      ...(all.length ? [{ doc_num: 1, docs: [{ num: 1, from: all[0].number, to: all.at(-1).number, totnum: all.length, cancel, net_issue: all.length - cancel }] }] : []),
+      ...(allNotes.length ? [{ doc_num: 5, docs: [{ num: 1, from: allNotes[0].number, to: allNotes.at(-1).number, totnum: allNotes.length, cancel: 0, net_issue: allNotes.length }] }] : []),
+    ] },
   };
   return { file: `gstr1-${query.month}.json`, type: 'application/json', text: JSON.stringify(answer) };
 }
 
 const xml = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-// One sales voucher a day. Tally: a debit is ISDEEMEDPOSITIVE Yes with an amount below 0.
-function voucher([date, bills]) {
-  const paid = (method) => sum(bills.flatMap((b) => b.payments).filter((p) => p.method === method));
-  const [cash, upi, waived] = ['Cash', 'Upi', 'Waived'].map(paid);
-  const [all, cgst, sgst, roundOff] = ['total', 'cgst', 'sgst', 'round_off'].map((key) => sum(bills, key));
-  const numbers = bills.map((b) => b.number).sort();
-  const compact = date.replaceAll('-', '');
-  const entries = [['Cash', -cash], ['UPI Collections', -upi], ['POS Unpaid Bills', -(all - cash - upi - waived)], ['Sales', all - cgst - sgst - roundOff], ['Output CGST', cgst],
-    ['Output SGST', sgst], ['Round Off', roundOff], ['Round Off', -waived]].filter(([, credit]) => credit !== 0);
-  return ['          <VOUCHER VCHTYPE="Sales" ACTION="Create">', `            <DATE>${compact}</DATE>`, '            <VOUCHERTYPENAME>Sales</VOUCHERTYPENAME>',
-    `            <VOUCHERNUMBER>POS-${compact}</VOUCHERNUMBER>`,
-    `            <NARRATION>${xml(`POS sales of ${date.split('-').reverse().join('-')}: ${bills.length} bills (${numbers[0]} to ${numbers.at(-1)})`)}</NARRATION>`,
-    ...entries.flatMap(([ledger, credit]) => ['            <ALLLEDGERENTRIES.LIST>', `              <LEDGERNAME>${ledger}</LEDGERNAME>`,
+// Tally: a debit is ISDEEMEDPOSITIVE Yes with an amount below 0.
+function voucher(type, date, number, words, entries) {
+  return [`          <VOUCHER VCHTYPE="${type}" ACTION="Create">`, `            <DATE>${date.replaceAll('-', '')}</DATE>`, `            <VOUCHERTYPENAME>${type}</VOUCHERTYPENAME>`,
+    `            <VOUCHERNUMBER>${number}</VOUCHERNUMBER>`, `            <NARRATION>${xml(words)}</NARRATION>`,
+    ...entries.filter(([, credit]) => credit !== 0).flatMap(([ledger, credit]) => ['            <ALLLEDGERENTRIES.LIST>', `              <LEDGERNAME>${ledger}</LEDGERNAME>`,
       `              <ISDEEMEDPOSITIVE>${credit < 0 ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>`, `              <AMOUNT>${money2(rupees(credit))}</AMOUNT>`, '            </ALLLEDGERENTRIES.LIST>']),
     '          </VOUCHER>'];
 }
 
+// One sales voucher a day.
+function salesVoucher([date, bills]) {
+  const paid = (method) => sum(bills.flatMap((b) => b.payments).filter((p) => p.method === method));
+  const [cash, upi, waived] = ['Cash', 'Upi', 'Waived'].map(paid);
+  const [all, cgst, sgst, roundOff] = ['total', 'cgst', 'sgst', 'round_off'].map((key) => sum(bills, key));
+  const numbers = bills.map((b) => b.number).sort();
+  return voucher('Sales', date, `POS-${date.replaceAll('-', '')}`, `POS sales of ${date.split('-').reverse().join('-')}: ${bills.length} bills (${numbers[0]} to ${numbers.at(-1)})`,
+    [['Cash', -cash], ['UPI Collections', -upi], ['POS Unpaid Bills', -(all - cash - upi - waived)], ['Sales', all - cgst - sgst - roundOff], ['Output CGST', cgst],
+      ['Output SGST', sgst], ['Round Off', roundOff], ['Round Off', -waived]]);
+}
+
+// A credit note turns its bill round: the money given back, and what was never paid, on the other side.
+const creditVoucher = (c) => voucher('Credit Note', c.date, c.number, `Credit note ${c.number} for bill ${c.bill_number}: ${c.reason}`,
+  [['Sales', -(c.total - c.cgst - c.sgst - c.round_off)], ['Output CGST', -c.cgst], ['Output SGST', -c.sgst], ['Round Off', -c.round_off],
+    [c.refund_method === 'Upi' ? 'UPI Collections' : 'Cash', c.refund], ['POS Unpaid Bills', c.total - c.refund]]);
+
 export function tallyXml(db, query, now) {
   const [from, to] = range(db, query, now);
-  const vouchers = groupBy(live(billsBetween(db, from, to)), (b) => b.date).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(voucher);
+  const vouchers = groupBy(live(billsBetween(db, from, to)), (b) => b.date).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(salesVoucher).concat(notesBetween(db, from, to).flatMap(creditVoucher));
   const lines = ['<ENVELOPE>', '  <HEADER>', '    <TALLYREQUEST>Import Data</TALLYREQUEST>', '  </HEADER>', '  <BODY>', '    <IMPORTDATA>', '      <REQUESTDESC>',
     '        <REPORTNAME>Vouchers</REPORTNAME>', '      </REQUESTDESC>', '      <REQUESTDATA>',
     ...(vouchers.length ? ['        <TALLYMESSAGE>', ...vouchers, '        </TALLYMESSAGE>'] : ['        <TALLYMESSAGE />']),

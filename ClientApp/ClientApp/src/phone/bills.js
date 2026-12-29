@@ -6,6 +6,7 @@ import { billing, businessDate, counterSettings, isDate, isGstin, owner, store }
 import { addItems, linesOf, orderDto, orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
 import { billName } from './options.js';
+import { creditedAt, notCredited } from './credit.js';
 
 const CHANGED = 'This bill was changed on another screen.';
 const LARGE = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
@@ -39,7 +40,7 @@ export function billDto(db, b) {
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
-    creditedAt: null, voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
+    creditedAt: creditedAt(db, b.id), voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
     needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: null, pointsEarned: null, pointsBalance: null, deliveryAddress: null,
     packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: 0,
     discountCategoryName: null, discountCategoryPercent: null, discountReason: null, couponCode: null, customerGroupName: null, customerGroupPercent: null,
@@ -166,6 +167,7 @@ export function shares(db, id, query) {
   const bill = billOf(db, id);
   if (bill.status === 'Paid') conflict('This bill is already paid.', { code: 'paid' });
   if (bill.status === 'Void') bad('This bill is void.');
+  notCredited(db, id);
   const percents = text(query.percents);
   if ((query.parts !== undefined) === Boolean(percents)) bad('Choose either a number of people or percents.');
   let weights;
@@ -201,6 +203,7 @@ export function changeMethod(db, id, paymentId, body, now) {
   if (!payment) throw new Refusal(404, { message: 'This payment was not found.' });
   if (bill.version !== body.version) conflict(CHANGED);
   if (bill.status === 'Void') bad('This bill is void.');
+  notCredited(db, id);
   const method = Object.keys(METHOD).find((m) => m.toLowerCase() === String(body.method ?? '').trim().toLowerCase());
   if (!method) bad('Choose Cash or UPI.');
   if (!METHOD[payment.method]) bad('Only a Cash or UPI payment can be changed.');
@@ -232,6 +235,7 @@ function forChange(db, id, version) {
 export function pay(db, id, body, now) {
   const bill = forChange(db, id, body.version);
   if (bill.status === 'Void') bad('This bill is void.');
+  notCredited(db, id);
   if (bill.status === 'Paid') bad('This bill is already paid.');
   if (needsBuyer(bill)) bad(LARGE);
   const method = ['Cash', 'Upi', 'Waived'].find((m) => m.toLowerCase() === String(body.method ?? '').toLowerCase());
@@ -262,6 +266,7 @@ export function pay(db, id, body, now) {
 export function voidBill(db, id, body, now) {
   const bill = forChange(db, id, body.version);
   if (bill.status === 'Void') bad('This bill is already void.');
+  notCredited(db, id, bad, 'This bill has a credit note and cannot be voided.');
   const reason = text(body.reason);
   if (!reason) bad('Give a reason for voiding the bill.');
   if (reason.length > 200) bad('The reason can be at most 200 characters.');
@@ -280,7 +285,8 @@ export function setPhone(db, id, body) {
 export function setBuyer(db, id, body) {
   const bill = forChange(db, id, body.version);
   if (bill.status === 'Void') bad('This bill is void.');
-  if (bill.status === 'Paid') bad('A paid bill cannot be changed. Void it and make a new one.');
+  notCredited(db, id);
+  if (bill.status === 'Paid') bad('A paid bill cannot be changed. Make a credit note instead.');
   const gstin = text(body.gstin)?.toUpperCase() ?? null;
   const [name, address] = [text(body.name), text(body.address)];
   if (name?.length > 100) bad('The name can be at most 100 characters.');

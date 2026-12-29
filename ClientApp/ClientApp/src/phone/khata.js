@@ -7,6 +7,7 @@ import { businessDate } from './shop.js';
 import { orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
 import { billDto, billOf, dueOf } from './bills.js';
+import { notCredited } from './credit.js';
 
 const MOST_GUESTS = 200;
 const MOST = 100000000; // Rs 10,00,000
@@ -66,6 +67,7 @@ export function putOnDue(db, id, body, now) {
   if (!dueSettings(db).dueEnabled) bad('Pay later (due) is turned off. The owner can turn it on in Billing settings.');
   if (bill.status === 'Void') conflict('This bill is void.');
   if (bill.status === 'Paid') conflict('This bill is already paid.');
+  notCredited(db, id, conflict);
   if (one(db, 'SELECT bill_id FROM due WHERE bill_id = ?', [id])) conflict('This bill is already on due.');
   if (bill.version !== body.version) conflict('This bill was changed on another screen.');
   if (!Number.isInteger(body.customerId)) bad('Choose the loyalty guest who will pay later.');
@@ -78,10 +80,10 @@ export function putOnDue(db, id, body, now) {
   return billDto(db, billOf(db, id));
 }
 
-// Bills still owed: on due, not paid and not void. A void bill leaves the khata at once.
+// Bills still owed: on due, not paid and not void. A void bill, or one with a credit note, leaves the khata at once.
 const openBills = (db, customerId = null) => db.all(`SELECT b.id, b.number, b.date, b.total, b.version, d.customer_id, d.at,
     (SELECT COALESCE(SUM(p.amount), 0) FROM payment p WHERE p.bill_id = b.id) AS paid
-  FROM due d JOIN bill b ON b.id = d.bill_id WHERE b.status = 'Unpaid' ${customerId === null ? '' : 'AND d.customer_id = ?'} ORDER BY d.at, b.id`, customerId === null ? [] : [customerId])
+  FROM due d JOIN bill b ON b.id = d.bill_id WHERE b.status = 'Unpaid' AND b.id NOT IN (SELECT bill_id FROM credit_note) ${customerId === null ? '' : 'AND d.customer_id = ?'} ORDER BY d.at, b.id`, customerId === null ? [] : [customerId])
   .map((b) => ({ ...b, due: Math.max(b.total - b.paid, 0) })).filter((b) => b.due > 0);
 
 export function dues(db) {

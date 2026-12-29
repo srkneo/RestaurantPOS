@@ -10,6 +10,7 @@ import * as pictures from './pictures.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
 import * as khata from './khata.js';
+import * as credit from './credit.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
@@ -19,7 +20,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due'];
+const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -116,6 +117,12 @@ const ROUTES = [
   ['GET', '/api/bills/:n/upi-qr.svg', (id, { db, qr }) => ok(bills.upiQr(db, id, qr))],
   ['GET', '/api/bills/:n/qr-texts', (id, { db }) => ok(bills.qrTexts(db, id))],
   ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
+
+  ['POST', '/api/bills/:n/credit-note', (id, { db, body, now }) => { stopIfMoved(db); return ok(credit.addCreditNote(db, id, body, now), 201); }],
+  ['GET', '/api/credit-notes/:n', (id, { db }) => ok(credit.creditNote(db, id))],
+  ['GET', '/api/credit-notes', ({ db, query, now }) => ok(credit.creditNotesOf(db, query.date, now))],
+  ['POST', '/api/bills/:n/tips', (id, { db, body, now }) => { stopIfMoved(db); return ok(credit.addTip(db, id, body, now), 201); }],
+  ['GET', '/api/tips', ({ db, query, now }) => ok(credit.tipReport(db, query.date, now))],
 
   ['GET', '/api/customers', ({ db, query }) => ok(khata.customers(db, query.search))],
   ['GET', '/api/customers/by-phone', ({ db, query }) => ok(khata.customerByPhone(db, query.phone))],
