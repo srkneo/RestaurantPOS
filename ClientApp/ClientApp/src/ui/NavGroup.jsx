@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
 import { removeNavGroup, setNavGroup } from './navRegistry';
+import { onPhoneAlone, phoneHasPage } from '../phone/where';
 import { capabilityFor, isFoodPage, isGroceryOnly, useCapabilities } from '../CapabilityContext';
 
 // One heading of the main menu that opens a short list of pages. With only one page for this user it is a plain link,
@@ -11,7 +12,8 @@ export default function NavGroup({ label, items: allItems, icon }) {
   const capabilities = useCapabilities();
   // GROCUI6: a grocery-only store has no food pages.
   const groceryOnly = isGroceryOnly(capabilities);
-  const items = allItems.filter((i) => capabilities.has(capabilityFor(i.to)) && !(groceryOnly && isFoodPage(i.to)));
+  const items = allItems.filter((i) => capabilities.has(capabilityFor(i.to)) && !(groceryOnly && isFoodPage(i.to))
+    && (!onPhoneAlone() || phoneHasPage(i.to)));
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);

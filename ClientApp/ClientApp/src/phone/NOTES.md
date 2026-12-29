@@ -4,6 +4,8 @@ Owner, 28 Dec 2026: the POS on one Android phone or tablet, without a PC and wit
 
 - **How it works**: the screens call the same `/api` addresses as always. `engine.js` answers them on the phone, with the same fields and messages as the server; the data is in SQLite (`store.js`).
 - **Files**: `money.js` (bill money, whole paise), `menu.js`, `orders.js`, `bills.js`, `shop.js` (settings, business day), `backup.js` (one file with everything, and the import on a new phone), `refuse.js` (answers that say no).
+- **Start** (OFFA3): `PhoneGate.jsx` shows the first set-up (name, kind of shop, mobile, PIN, starter menu), then asks for the PIN each time the app is opened; Sign out locks it. `pin.js` works out a proof (PBKDF2), the PIN itself is never kept. `owner.js` keeps the proof and the waiting time after wrong tries. Forgot the PIN: Android asks for the lock of the phone (`OfflineActivity.confirmOwner`). While the app is locked the engine answers 401.
+- **Pages**: `where.js` lists the pages this app has; add one when the engine can answer it. Texts of this app only are in `words.js` (en, gu, hi).
 - **Money must equal the server**: `money-cases.json` has 500 bills. `money.test.js` and `RestaurantPOS.Tests/PhoneMoneyCasesTests.cs` check the same file. Change `BillCalculator.cs` and `money.js` together.
 - **Same fields as the server**: `server-answers.json` is what the server answered for one bill; `engine.test.js` compares the phone with it.
 - **Bill numbers**: no gaps, a new series on 1 April. "Move to a new phone" goes on with the next number and stops the old phone. A backup of a lost phone goes on with a new series (INV becomes INVB), because the lost phone can have made bills after the backup. A bill is never deleted, only voided.

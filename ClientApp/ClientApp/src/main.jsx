@@ -26,8 +26,8 @@ const show = (page) => createRoot(document.getElementById('root')).render(<Stric
 
 // Only the offline Android app has AioDb: there the phone itself answers the pages, without a server (src/phone).
 if (window.AioDb) {
-  import('./phone/install.js').then(({ installPhone }) => {
+  Promise.all([import('./phone/install.js'), import('./phone/PhoneGate.jsx')]).then(([{ installPhone }, { default: PhoneGate }]) => {
     installPhone()
-    show(<App />)
+    show(<PhoneGate><App /></PhoneGate>)
   })
 } else show(<App />)

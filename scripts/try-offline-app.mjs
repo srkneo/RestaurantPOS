@@ -59,6 +59,15 @@ if (!process.env.PAGE_ONLY) {
   await start();
 }
 
+const KEY = '0'.repeat(32); // stands for the proof of a PIN
+await inPage(async (key) => {
+  const state = await (await fetch('/api/phone')).json();
+  if (state.setUp) return;
+  const body = JSON.stringify({ name: 'Test Tea', type: 'tea-stall', mobile: '9825012345', sample: false, salt: key, proof: key });
+  await fetch('/api/phone/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+}, KEY);
+console.log('ok  the phone is set up');
+
 const sold = await inPage(async () => {
   const send = async (method, url, body) => (await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
   const tea = await send('POST', '/api/admin/menu/categories', { name: 'Tea' });
@@ -78,6 +87,8 @@ if (!process.env.PAGE_ONLY) {
   picture('order-page');
   adb('shell', 'am', 'force-stop', APP);
   await start();
+  check('nothing can be read without the PIN', await inPage(async () => (await fetch('/api/bills')).status), 401);
+  picture('asks-for-the-pin');
+  await inPage(async (key) => { await fetch('/api/phone/unlock', { method: 'POST', body: JSON.stringify({ proof: key }) }); }, KEY);
   check('the bill is there after the app was closed', await inPage(async () => (await (await fetch('/api/bills')).json()).map((b) => [b.total, b.status])), [[40, 'Paid']]);
-  picture('opened-again');
 }

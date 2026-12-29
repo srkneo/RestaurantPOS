@@ -4,6 +4,7 @@ import { useT } from '../i18n/I18nContext';
 import { DIRECT_ROUTES } from './detectDevice';
 import { getPrinter, getPrinterStatus, PRINTER_STATUS_EVENT } from './printerSetting';
 import { listPaired } from './routes/app';
+import { usePhoneWords } from '../phone/words';
 import './printerChip.css';
 
 // PRN5b2: on the POS, when this device prints straight to a printer, a chip shows the printer's name and a dot:
@@ -34,6 +35,7 @@ function printerChipState(status) {
 export default function PrinterStatusChip() {
   const t = useT();
   const navigate = useNavigate();
+  const words = usePhoneWords();
   const [, setSeen] = useState(0);
 
   useEffect(() => {
@@ -48,8 +50,10 @@ export default function PrinterStatusChip() {
 
   const setting = getPrinter();
   if (!DIRECT_ROUTES.includes(setting.route)) return null;
-  const state = printerChipState(getPrinterStatus());
-  const name = printerChipName(setting, t);
+  // In the Android apps nothing was chosen yet: that is not a print that failed.
+  const choose = setting.route === 'app' && !setting.appPrinter;
+  const state = choose ? 'none' : printerChipState(getPrinterStatus());
+  const name = choose ? words('noPrinter') : printerChipName(setting, t);
   const statusText = t(STATUS_KEYS[state]);
 
   return (

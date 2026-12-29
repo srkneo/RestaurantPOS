@@ -53,7 +53,7 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 
 ## AllInOne POS Offline (OFFA2b)
 
-- A second app from the same project (owner, 28 Dec 2026): the phone itself is the POS, without a PC and without internet. Flavor `offline` (`in.vyompos.offline`) beside `online` (`in.vyompos.app`); both get the version number of the release. Until the set-up part is ready it is only for testing.
+- A second app from the same project (owner, 28 Dec 2026): the phone itself is the POS, without a PC and without internet. Flavor `offline` (`in.vyompos.offline`) beside `online` (`in.vyompos.app`); both get the version number of the release. The owner sets it up in 2 minutes (name, kind of shop, mobile, PIN) and then opens it with the PIN; reports, day close and expenses are not in it yet, so it is only for testing.
 - `OfflineActivity.kt` shows the POS pages that are packed in the app (`assets/web`, from `npm run build`); `LocalPages.kt` says which address is inside the app, everything else opens in the phone's browser. `ShopDb.kt` is `window.AioDb`: the shop's data in SQLite in the app's private storage, which Android encrypts with the phone's lock. `EngineCall.kt` asks the engine from outside the page (pictures under /api, later a kitchen screen on a second phone).
 - The rules of the POS (menu, order, bill, payment, bill numbers) are in `ClientApp/ClientApp/src/phone`, see its `NOTES.md`.
 - Build: `npm run build` in `ClientApp/ClientApp` first, then `gradle assembleDebug` in `mobile/android`; the result is `app/build/outputs/apk/offline/debug/app-offline-debug.apk`. On GitHub: Actions, Android, `offline-app-debug`. A release attaches `allinone-pos-offline-X.Y.Z.apk`.

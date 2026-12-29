@@ -1,0 +1,76 @@
+// OFFA3: the first set-up, and the PIN that opens the app. The page sends only a proof worked out from the PIN (pin.js), never the PIN itself;
+// the phone keeps the proof. After five wrong tries it waits a minute, then two, four ... at most an hour.
+import { bad, Refusal, text } from './refuse.js';
+import { insert, one, read, save } from './store.js';
+import { store } from './shop.js';
+import { isMoved } from './backup.js';
+import { STARTER_MENUS } from './starterMenus.js';
+import { paise } from './money.js';
+
+const TRIES = 5;
+const MOST_WAIT = 3600000;
+const pinOf = (db) => read(db, 'pin');
+const waitUntil = (db) => read(db, 'pin-wait')?.until ?? 0;
+
+export const isLocked = (db, session) => Boolean(pinOf(db)) && !session.get();
+
+export function phoneState(db, session, now) {
+  const pin = pinOf(db);
+  return {
+    setUp: Boolean(read(db, 'set-up')), locked: isLocked(db, session), salt: pin?.salt ?? null, shop: store(db).restaurantName,
+    waitSeconds: Math.max(0, Math.ceil((waitUntil(db) - now.getTime()) / 1000)), moved: isMoved(db),
+  };
+}
+
+const isKey = (value) => typeof value === 'string' && /^[0-9a-f]{32,128}$/.test(value);
+function savePin(db, body) {
+  if (!isKey(body.salt) || !isKey(body.proof)) bad('Choose a PIN of 4 to 6 digits.');
+  save(db, 'pin', { salt: body.salt, proof: body.proof });
+  save(db, 'pin-wait', { wrong: 0, until: 0 });
+}
+
+function addStarterMenu(db, type) {
+  if (one(db, 'SELECT id FROM item LIMIT 1')) return;
+  const categories = new Map();
+  (STARTER_MENUS[type] ?? []).forEach(([category, name, price, veg = true], i) => {
+    if (!categories.has(category)) categories.set(category, insert(db, 'category', { name: category, sort: categories.size * 10, active: 1 }));
+    insert(db, 'item', { name, price: paise(price), category_id: categories.get(category), veg: veg ? 1 : 0, available: 1, rate: 500, sort: i });
+  });
+}
+
+export function setUp(db, body, session, now) {
+  if (read(db, 'set-up')) throw new Refusal(409, { message: 'This phone is already set up.' });
+  const name = text(body.name);
+  if (!name || name.length > 100) bad('Enter the name of your business.');
+  if (!Object.hasOwn(STARTER_MENUS, body.type)) bad('Choose what kind of business it is.');
+  const mobile = String(body.mobile ?? '').replace(/[\s-]+/g, '').replace(/^(\+91|0(?=\d{10}$))/, '');
+  if (!/^[6-9]\d{9}$/.test(mobile)) bad('Enter a 10-digit mobile number.');
+  savePin(db, body);
+  save(db, 'store', { ...read(db, 'store'), restaurantName: name, phone: mobile });
+  save(db, 'set-up', { type: body.type, mobile, at: now.toISOString() });
+  if (body.sample !== false) addStarterMenu(db, body.type);
+  session.set(true);
+}
+
+// Gives true or the refusal instead of throwing it: a wrong try must be written down, and a throw would take it back.
+export function unlock(db, body, session, now) {
+  const wait = read(db, 'pin-wait') ?? { wrong: 0, until: 0 };
+  if (wait.until > now.getTime()) return { status: 429, body: { code: 'wait', waitSeconds: Math.ceil((wait.until - now.getTime()) / 1000) } };
+  if (pinOf(db) && body.proof !== pinOf(db).proof) {
+    const wrong = wait.wrong + 1;
+    const rest = wrong < TRIES ? 0 : Math.min(60000 * 2 ** (wrong - TRIES), MOST_WAIT);
+    save(db, 'pin-wait', { wrong, until: rest ? now.getTime() + rest : 0 });
+    return { status: 403, body: { code: 'wrong-pin', waitSeconds: rest / 1000 } };
+  }
+  save(db, 'pin-wait', { wrong: 0, until: 0 });
+  session.set(true);
+  return { status: 200, body: { ok: true } };
+}
+
+// A new PIN: from inside the app, or after Android itself asked for the phone's own lock (OfflineActivity.confirmOwner).
+export function newPin(db, body, session) {
+  if (isLocked(db, session) && !session.confirmed) throw new Refusal(403, { message: 'Confirm with the lock of this phone first.' });
+  savePin(db, body);
+  session.confirmed = false;
+  session.set(true);
+}
