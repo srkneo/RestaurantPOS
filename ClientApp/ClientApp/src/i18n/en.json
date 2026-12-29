@@ -618,6 +618,7 @@
   "retail.orders.nothingCame": "Type the quantity of at least one product that came.",
   "nav.retailStockTake": "Stock take",
   "nav.home": "Go to the first page",
+  "nav.phoneData": "Backup and new phone",
   "nav.menuButton": "Menu",
   "nav.retailScanner": "Barcode scanner",
   "retail.scanner.intro": "A barcode scanner needs no setup here: it types the number and presses Enter by itself. Connect it, then test it on this page.",

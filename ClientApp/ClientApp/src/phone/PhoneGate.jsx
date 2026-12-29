@@ -5,6 +5,8 @@ import { Field } from '../ui/forms';
 import { STARTER_MENUS } from './starterMenus';
 import { isPin, newSalt, proofOf } from './pin';
 import { usePhoneWords } from './words';
+import { hasFiles } from './files';
+import HaveShop from './HaveShop';
 
 // OFFA3: what the offline app shows before the POS: the set-up on the first day, then the PIN each time the app is opened. The POS behind it
 // starts only when the phone is open, so it never sees a locked engine. "Sign out" in the menu locks the app again (install.js says it).
@@ -21,7 +23,7 @@ function PinField({ id, label, hint, value, onChange, autoFocus = false }) {
 
 const Problem = ({ children }) => (children ? <p className="text-danger mb-0" role="alert">{children}</p> : null);
 
-function SetUp({ onDone }) {
+function SetUp({ onDone, onHave }) {
   const t = useT();
   const w = usePhoneWords();
   const [form, setForm] = useState({ name: '', type: '', mobile: '', pin: '', again: '', sample: true });
@@ -50,6 +52,7 @@ function SetUp({ onDone }) {
     <form className="pos-login-card" onSubmit={save}>
       <LanguageSwitch />
       <div><h1>{w('welcome')}</h1><p className="text-body-secondary mb-0">{w('welcomeHint')}</p></div>
+      {hasFiles() && <button type="button" className="btn btn-outline-secondary" onClick={onHave}>{w('have')}<span className="d-block small text-body-secondary">{w('haveHint')}</span></button>}
       <Field id="phone-name" label={w('name')} hint={w('nameHint')}>
         <input id="phone-name" className="form-control form-control-lg" required maxLength={100} value={form.name} onChange={(e) => set('name')(e.target.value)} />
       </Field>
@@ -150,6 +153,7 @@ function Locked({ state, onDone, onForgot }) {
 function Gate({ children }) {
   const [state, setState] = useState(null);
   const [choosing, setChoosing] = useState(false);
+  const [having, setHaving] = useState(false);
   const look = useCallback(() => fetch('/api/phone').then((res) => res.json()).then((now) => { setState(now); setChoosing(false); }), []);
   useEffect(() => {
     look();
@@ -163,7 +167,7 @@ function Gate({ children }) {
   if (!state) return null;
   if (state.setUp && !state.locked) return children;
   let page = <Locked state={state} onDone={opened} onForgot={() => setChoosing(true)} />;
-  if (!state.setUp) page = <SetUp onDone={opened} />;
+  if (!state.setUp) page = having ? <HaveShop onBack={() => setHaving(false)} /> : <SetUp onDone={opened} onHave={() => setHaving(true)} />;
   else if (choosing) page = <NewPin onDone={opened} onBack={() => setChoosing(false)} />;
   return <main className="pos-login">{page}</main>;
 }

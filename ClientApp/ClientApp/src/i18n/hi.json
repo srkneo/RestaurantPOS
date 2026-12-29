@@ -618,6 +618,7 @@
   "retail.orders.nothingCame": "आए हुए कम से कम एक माल की मात्रा लिखें।",
   "nav.retailStockTake": "स्टॉक गिनती",
   "nav.home": "पहले पेज पर जाएँ",
+  "nav.phoneData": "बैकअप और नया फ़ोन",
   "nav.menuButton": "मेनू",
   "nav.retailScanner": "बारकोड स्कैनर",
   "retail.scanner.intro": "बारकोड स्कैनर के लिए यहाँ कोई सेटअप नहीं है: वह खुद नंबर लिखता है और Enter दबाता है। उसे जोड़ें, फिर इस पेज पर जाँचें।",

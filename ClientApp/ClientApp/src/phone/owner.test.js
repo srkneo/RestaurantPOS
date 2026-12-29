@@ -1,9 +1,9 @@
 import { beforeEach, describe as group, expect, it } from 'vitest';
-import { exportAll, importAll } from './backup.js';
 import { createEngine, memorySession } from './engine.js';
 import { proofOf, isPin, newSalt } from './pin.js';
 import { STARTER_MENUS } from './starterMenus.js';
 import { hasSqlite, openTestDb } from './testDb.js';
+import { carryOver } from './testShop.js';
 import { ALL_WORDS, phoneWord } from './words.js';
 
 const describe = group.skipIf(!hasSqlite);
@@ -98,12 +98,14 @@ describe('the PIN', () => {
   });
 
   it('goes with the shop to the new phone', async () => {
-    const file = exportAll(db, clock.now, 'move');
-    db = await openTestDb();
+    db = await carryOver(db, 'move');
     openApp();
-    importAll(db, file, clock.now);
     expect(call('GET', '/api/phone').body).toMatchObject({ setUp: true, locked: true, moved: false });
     expect(unlock(RIGHT).status).toBe(200);
+  });
+
+  it('is needed to stop the shop on this phone or to see how many bills there are', () => {
+    expect([call('GET', '/api/phone/backup').status, call('POST', '/api/phone/moved').status, call('DELETE', '/api/phone/moved').status]).toEqual([401, 401, 401]);
   });
 
   it('is worked out the same each time, and differently for another PIN or another phone', async () => {

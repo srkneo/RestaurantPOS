@@ -1,5 +1,6 @@
 // A small tea stall on the phone, for the tests.
 import { createEngine } from './engine.js';
+import { insert, save, TABLES } from './store.js';
 import { openTestDb } from './testDb.js';
 
 export const GSTIN = '24AAACC1206D1ZM';
@@ -24,4 +25,15 @@ export async function openShop({ at = '2026-12-28T10:00:00Z', gst = true } = {})
   const bill = (body = {}, items) => good('POST', `/api/orders/${order(items).orderId}/bill`, body);
   const payAll = (b, more) => call('POST', `/api/bills/${b.id}/payments`, { method: 'Cash', amount: b.amountDue, tendered: b.amountDue, version: b.version, ...more });
   return { db, engine, clock, errors, call, good, tea, dish, chai, vada, order, bill, payAll };
+}
+
+// What Android does with a file (ShopFile.kt): the whole database, with the word "importing" in it. The engine of the new phone does the rest.
+export async function carryOver(from, kind) {
+  const db = await openTestDb();
+  Object.entries(TABLES).forEach(([name, columns]) => {
+    db.run(`CREATE TABLE ${name} (${columns})`);
+    from.all(`SELECT * FROM ${name}`).forEach((row) => insert(db, name, row));
+  });
+  save(db, 'importing', { kind, madeAt: '2026-12-28T10:30:00Z' });
+  return db;
 }

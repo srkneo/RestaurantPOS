@@ -34,6 +34,8 @@ export function installPhone(page = window, bridge = page.AioDb) {
   };
   // Android asked for the lock of the phone and it was right (OfflineActivity.confirmOwner): a new PIN may be chosen.
   page.aioOwnerConfirmed = () => { session.confirmed = true; page.dispatchEvent(new Event('phone-owner-confirmed')); };
+  // What happened to a file or backup (ShopFiles.kt); the pages listen to it.
+  page.aioFiles = (event) => page.dispatchEvent(new CustomEvent('phone-files', { detail: event }));
   // The app asks the same engine from outside the page (EngineCall.kt): pictures under /api, later the kitchen screen on a second phone.
   page.aioEngine = (id, { method, url, body }) => {
     const answer = engine.handle({ method, url, body: bodyOf({ body }) });
