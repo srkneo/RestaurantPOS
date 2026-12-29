@@ -68,7 +68,7 @@ class OfflineActivity : Activity() {
             }
         }, HOUR / 60)
         web.addJavascriptInterface(engine, "AioEngine")
-        web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { LocalPages.ROOT }), "AioPrinter")
+        web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { LocalPages.ROOT }) { script -> runOnUiThread { web.evaluateJavascript(script, null) } }, "AioPrinter")
         web.addJavascriptInterface(Owner(), "AioPhone")
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(LocalPages.ROOT)
     }

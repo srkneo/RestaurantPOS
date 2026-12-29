@@ -132,7 +132,7 @@ class MainActivity : Activity() {
                 currentUrl = url
             }
         }
-        web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { savedUrl() }), "AioPrinter")
+        web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { savedUrl() }) { script -> runOnUiThread { web.evaluateJavascript(script, null) } }, "AioPrinter")
         web.addJavascriptInterface(StartScreen(), "AioApp")
         askBluetooth()
         web.loadUrl(START_PAGE)

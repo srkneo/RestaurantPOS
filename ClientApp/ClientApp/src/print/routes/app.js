@@ -34,6 +34,28 @@ export function preferAppRoute() {
   }
 }
 
+// PRNWAIT1: the app prints beside the page and answers later. A printer without paper used to stop the whole page for ever.
+export const APP_PRINT_LIMIT_MS = 90_000;
+const waiting = new Map();
+let lastId = 0;
+
+function printInApp(address, data) {
+  const app = window.AioPrinter;
+  // An app from before PRNWAIT1 has only the call that the page waits for.
+  if (typeof app.startPrint !== 'function') return String(app.print(address, data) ?? '');
+  window.aioPrinted = (id, result) => {
+    waiting.get(id)?.(String(result ?? ''));
+    waiting.delete(id);
+  };
+  return new Promise((resolve) => {
+    lastId += 1;
+    const id = `print-${lastId}`;
+    const timer = setTimeout(() => { waiting.delete(id); resolve('stopped:No answer from the app'); }, APP_PRINT_LIMIT_MS);
+    waiting.set(id, (result) => { clearTimeout(timer); resolve(result); });
+    app.startPrint(id, address, data);
+  });
+}
+
 export async function sendApp(bytes, ctx = {}) {
   const setting = ctx.setting ?? getPrinter();
   const address = setting.appPrinter;
@@ -42,8 +64,13 @@ export async function sendApp(bytes, ctx = {}) {
     err.code = 'appNoPrinter';
     throw err;
   }
-  const result = String(window.AioPrinter.print(address, toBase64(bytes)) ?? '');
+  const result = await printInApp(address, toBase64(bytes));
   if (result === 'ok') return;
+  if (result.startsWith('stopped:')) {
+    const stopped = new Error(result.slice(8).trim() || 'The printer stopped');
+    stopped.code = 'appStopped';
+    throw stopped;
+  }
   const err = new Error(result.startsWith('error:') ? result.slice(6).trim() || 'App print failed' : 'App print failed');
   err.code = 'appFailed';
   throw err;
