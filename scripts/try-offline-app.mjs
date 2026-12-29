@@ -79,6 +79,18 @@ const sold = await inPage(async () => {
 });
 check('a tea sold without a server', sold, [40, 'Paid', 1]);
 
+// The picture does not go through fetch: the app itself asks the engine for it (OfflineActivity.shouldInterceptRequest).
+const drawn = process.env.PAGE_ONLY ? true : await inPage(async () => {
+  const send = async (method, url, body) => (await fetch(url, { method, body: JSON.stringify(body) })).json();
+  await send('PUT', '/api/admin/billing-settings', { taxMode: 'None', billPrefix: 'INV', paperWidth: 58, printLanguage: 'en', upiId: 'chai@upi' });
+  const { orderId } = await send('POST', '/api/orders', { items: [{ openName: 'Samosa', openPrice: 15 }] });
+  const bill = await send('POST', `/api/orders/${orderId}/bill`, {});
+  const picture = await new Promise((done) => { const img = new Image(); img.onload = () => done(img.naturalWidth > 100); img.onerror = () => done(false); img.src = `/api/bills/${bill.id}/upi-qr.svg?due=15`; });
+  await send('POST', `/api/bills/${bill.id}/void`, { reason: 'Test', version: bill.version });
+  return picture;
+});
+check('the UPI code of a bill is drawn', drawn, true);
+
 await inPage(() => { window.location.href = '/pos'; });
 await until('the dish on the order page', () => inPage(() => document.body.innerText.includes('Masala Chai')));
 console.log('ok  the order page shows the dish');
@@ -90,5 +102,5 @@ if (!process.env.PAGE_ONLY) {
   check('nothing can be read without the PIN', await inPage(async () => (await fetch('/api/bills')).status), 401);
   picture('asks-for-the-pin');
   await inPage(async (key) => { await fetch('/api/phone/unlock', { method: 'POST', body: JSON.stringify({ proof: key }) }); }, KEY);
-  check('the bill is there after the app was closed', await inPage(async () => (await (await fetch('/api/bills')).json()).map((b) => [b.total, b.status])), [[40, 'Paid']]);
+  check('the bill is there after the app was closed', await inPage(async () => (await (await fetch('/api/bills')).json()).map((b) => [b.total, b.status])), [[15, 'Void'], [40, 'Paid']]);
 }
