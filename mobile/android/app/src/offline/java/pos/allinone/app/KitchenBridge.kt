@@ -11,12 +11,19 @@ import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
 
-// OFFA12: window.AioKitchen for the page Kitchen screen. state() -> {on, failed, port, addresses, code, phones}. changed() tells the page to look again.
+// OFFA12: window.AioKitchen for the page Kitchen screen. state() -> {on, failed, port, nets: [{address, hotspot}], code, phones, knock: {at, near}}. changed() tells the page to look again.
 class KitchenBridge(private val activity: Activity, engine: EngineCall, private val allowed: () -> Boolean, changed: () -> Unit) {
     private val memory = activity.getSharedPreferences("kitchen", Context.MODE_PRIVATE)
     private val door = KitchenDoor({ memory.getString("phones", null) }, { memory.edit().putString("phones", it).apply() })
-    private val server = KitchenServer(door, { activity.assets.open("kitchen/index.html").use { it.readBytes() } }, { KitchenNet.near(it) }, engine::ask, changed)
+    private val server = KitchenServer(door, { activity.assets.open("kitchen/index.html").use { it.readBytes() } }, { KitchenNet.near(it) }, engine::ask, changed, ::knock)
+    @Volatile private var knockAt = 0L
+    @Volatile private var knockNear = false
     @Volatile private var failed = false
+
+    private fun knock(near: Boolean) {
+        knockNear = near
+        knockAt = System.currentTimeMillis()
+    }
 
     // At the start of the app, and from turn().
     fun startWhenOn() {
@@ -35,8 +42,9 @@ class KitchenBridge(private val activity: Activity, engine: EngineCall, private 
         if (!allowed()) return "{}"
         val on = memory.getBoolean("on", false)
         val phones = door.phones().map { JSONObject().put("id", it.id).put("name", it.name).put("at", it.at) }
-        val addresses = if (on) KitchenNet.nets().map { it.address.hostAddress } else emptyList()
-        return JSONObject().put("on", on).put("failed", on && failed).put("port", server.port).put("addresses", JSONArray(addresses))
+        val nets = if (on) KitchenNet.nets().map { JSONObject().put("address", it.address.hostAddress).put("hotspot", it.hotspot) } else emptyList()
+        val knock = if (knockAt > 0) JSONObject().put("at", knockAt).put("near", knockNear) else JSONObject.NULL
+        return JSONObject().put("on", on).put("failed", on && failed).put("port", server.port).put("nets", JSONArray(nets)).put("knock", knock)
             .put("code", if (on) door.code() else JSONObject.NULL).put("phones", JSONArray(phones)).toString()
     }
 

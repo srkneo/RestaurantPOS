@@ -6,7 +6,9 @@ import java.net.NetworkInterface
 
 // OFFA12: the addresses of this phone in its own hotspot or Wi-Fi. Never the mobile network: its addresses can look private too.
 object KitchenNet {
-    class Net(val card: String, val address: Inet4Address, val bits: Int)
+    class Net(val card: String, val address: Inet4Address, val bits: Int) {
+        val hotspot: Boolean get() = HOTSPOT.containsMatchIn(card)
+    }
 
     fun nets(): List<Net> = try {
         NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().filter { it.isUp && !it.isLoopback }.flatMap { card ->
@@ -17,7 +19,7 @@ object KitchenNet {
     }
 
     // The hotspot first: that is the one the kitchen phone is most likely in.
-    fun own(all: List<Net>): List<Net> = all.filter { it.address.isSiteLocalAddress && LOCAL.containsMatchIn(it.card) }.sortedBy { if (HOTSPOT.containsMatchIn(it.card)) 0 else 1 }
+    fun own(all: List<Net>): List<Net> = all.filter { it.address.isSiteLocalAddress && LOCAL.containsMatchIn(it.card) }.sortedBy { if (it.hotspot) 0 else 1 }
 
     fun near(guest: InetAddress, nets: List<Net> = nets()): Boolean = guest is Inet4Address && nets.any { sameNet(guest, it.address, it.bits) }
 
