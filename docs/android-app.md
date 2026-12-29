@@ -64,6 +64,10 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 - Tests: `KitchenTest`, `LocalPagesTest`, `ShopFileTest`, `ShopDbTest` (Android's own SQLite of Android 8, with Robolectric). `scripts/try-offline-app.sh` starts a simulated phone on GitHub without internet, sells a tea, closes the app and looks whether the bill is still there; its pictures are in `offline-app-pictures`. It only warns for now.
 - The pages need Android System WebView 111 or newer; an older one gets a page that says to update it in the Play Store.
 
+## Same version everywhere (SAMEVER1)
+
+After every release the workflow **Same version everywhere** (`versions.yml`, `scripts/check-versions.mjs`) looks whether the online version, the Windows app, the Shop PC and both Android apps have the same number: the live website, its download list (every installer must open) and the apps on the GitHub release. It starts when the last of the three release workflows is done and sends one Telegram message: all the same, or which one is behind. Without a signing key the Android apps "wait for the signing key" and are no alarm. By hand: Actions, Same version everywhere, Run workflow.
+
 ## Fingerprint lock (APP2)
 
 - Start screen (press Back on the POS to reach it): **Lock the app with fingerprint** and **Lock after** 1, 5 (default), 15 or 30 minutes. Switching it on asks for the fingerprint once first, so nobody locks themselves out; a phone with no screen lock is told to set one up first.
