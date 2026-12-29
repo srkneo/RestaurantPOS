@@ -1,10 +1,10 @@
-// The same day on the phone as on the server. server-day.json and server-khata.json hold what was sent to the server and what it answered.
+// The same day on the phone as on the server. server-day.json, server-khata.json and server-bills.json hold what was sent to the server and what it answered.
 import { expect } from 'vitest';
 import { save } from './store.js';
 import { openShop } from './testShop.js';
 
 const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
-  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken']);
+  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy']);
 const YES_OR_NO = ['correctsId', 'dueCustomerId'];
 const clean = (v) => {
   if (Array.isArray(v)) return v.map(clean);

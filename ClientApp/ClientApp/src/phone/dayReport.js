@@ -10,7 +10,7 @@ const byText = (a, b) => a.localeCompare(b, 'en');
 // The bills of these days with their lines and payments, in the order of the bill numbers.
 export function billsBetween(db, from, to) {
   const bills = db.all(`SELECT id, order_id, number, date, issued_at, status, tax_mode, outside_gst, items_total, discount, taxable, cgst, sgst, round_off, total,
-    customer_name, buyer_gstin, void_reason FROM bill WHERE date >= ? AND date <= ? ORDER BY id`, [from, to]);
+    customer_name, buyer_gstin, void_reason, free_value FROM bill WHERE date >= ? AND date <= ? ORDER BY id`, [from, to]);
   const inside = 'bill_id IN (SELECT id FROM bill WHERE date >= ? AND date <= ?)';
   const group = (rows) => new Map(groupBy(rows, (r) => r.bill_id));
   const lines = group(db.all(`SELECT bill_id, name, quantity, rate, amount, taxable, cgst, sgst, kind FROM bill_line WHERE ${inside} ORDER BY id`, [from, to]));
@@ -62,6 +62,6 @@ export function dayReport(db, day, now) {
     voidCount: voided.length, voidTotal: rupees(sum(voided, 'total')), voidedBills: voided.map((b) => ({ id: b.id, invoiceNumber: b.number, total: rupees(b.total), reason: b.void_reason })),
     shifts: shiftsOf(db, date, now), creditNotes: [], creditTaxable: 0, creditCgst: 0, creditSgst: 0, creditTotal: 0, netSales: money.total, tipTotal: 0,
     expenseTotal: rupees(sum(spent)), expenseFromTill: rupees(sum(spent.filter((e) => e.paid_from === 'Till'))), feedbackCount: 0, feedbackAverage: null,
-    packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: 0, buyOneGetOneValue: 0, ...dueOfDay(db, date), advanceReceived: 0,
+    packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: rupees(sum(bills, 'free_value')), buyOneGetOneValue: 0, ...dueOfDay(db, date), advanceReceived: 0,
   };
 }

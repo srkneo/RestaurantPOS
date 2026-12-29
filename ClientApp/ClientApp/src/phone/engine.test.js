@@ -76,9 +76,9 @@ describe('orders', () => {
   it('changes and cancels an order until it has a bill', () => {
     const { call, chai, good, order } = shop;
     const { orderId, version } = order();
-    const changed = good('PUT', `/api/orders/${orderId}/items`, { version, items: [{ menuItemId: chai.id, quantity: 3 }] });
+    const changed = good('POST', `/api/orders/${orderId}/items`, { version, items: [{ menuItemId: chai.id, quantity: 3 }] });
     expect(changed).toMatchObject({ version: 2, items: [{ quantity: 3 }] });
-    expect(message(call('PUT', `/api/orders/${orderId}/items`, { version, items: [] }))).toEqual([409, 'This order was changed on another screen.']);
+    expect(message(call('POST', `/api/orders/${orderId}/items`, { version, items: [] }))).toEqual([409, 'This order was changed on another screen.']);
     expect(message(call('POST', `/api/orders/${orderId}/cancel`, { version: 2, reason: ' ' }))).toEqual([400, 'Give a reason for cancelling.']);
     good('POST', `/api/orders/${orderId}/bill`, {});
     expect(call('POST', `/api/orders/${orderId}/cancel`, { version: 2, reason: 'x' })).toMatchObject({ status: 409, body: { code: 'billed' } });
