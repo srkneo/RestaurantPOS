@@ -47,6 +47,18 @@ function Support({ question, page }) {
   );
 }
 
+// HELPTYPE1: under "no answer yet" stand the questions that people ask most, so nobody looks at an empty box.
+function Often({ list, onOpen }) {
+  const { lang, t } = useI18n();
+  if (list.length === 0) return null;
+  return (
+    <div className="help-often">
+      <p className="help-label">{t('helpBox.often')}</p>
+      <ul>{list.map((a) => <li key={a.id}><button type="button" className="btn btn-link" onClick={() => onOpen(a)}>{inLanguage(a.q, lang)}</button></li>)}</ul>
+    </div>
+  );
+}
+
 function Questions({ list, active, onMark, onOpen, label }) {
   const { lang } = useI18n();
   return (
@@ -252,6 +264,7 @@ export default function HelpPanel({ start, onClose }) {
           <div role="status">
             <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
             <p className="pos-hint">{t('helpBox.noneHint')}</p>
+            <Often list={questionsFor(help, pathname, may, 4)} onOpen={read} />
             <Support question={text} page={here} />
           </div>
         )}

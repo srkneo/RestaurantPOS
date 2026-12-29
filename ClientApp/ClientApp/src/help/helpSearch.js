@@ -1,4 +1,5 @@
 import { SAME_WORDS } from './helpWords';
+import { withTyped } from './helpTyped';
 
 // HELP1a (24 Dec 2026): finds the ready answer for a typed question. Own code: no package, no server call and no AI, so it can
 // only show an answer that we wrote and tested. The word index is built once; a letter typed after that only looks words up.
@@ -213,7 +214,11 @@ export const isKnown = (index, text) => index.exact.has(wholeOf(text));
 
 // The best answers, best first. may(answer): is this answer for this person; bonus(answer): a little extra for the page they are on.
 // loose: also what fits badly, for the AI helper that chooses between them.
-export function search(index, text, { may = () => true, bonus = () => 0, limit = 5, loose = false } = {}) {
+export function search(index, text, options = {}) {
+  const found = byMeaning(index, text, options);
+  return options.loose || isKnown(index, text) ? found : withTyped(index, text, found, options);
+}
+function byMeaning(index, text, { may = () => true, bonus = () => 0, limit = 5, loose = false }) {
   const words = wordsOf(text);
   const same = index.exact.get(wholeOf(text)) ?? new Set();
   if (words.length === 0) return [...same].map((n) => index.answers[n]).filter(may).slice(0, limit);
