@@ -3,6 +3,7 @@ import { checkFields } from './refuse.js';
 import { rupees, taxSummary } from './money.js';
 import { businessDate, isDate, store } from './shop.js';
 import { shiftsOf, sum } from './till.js';
+import { dueOfDay } from './khata.js';
 
 const byText = (a, b) => a.localeCompare(b, 'en');
 
@@ -61,6 +62,6 @@ export function dayReport(db, day, now) {
     voidCount: voided.length, voidTotal: rupees(sum(voided, 'total')), voidedBills: voided.map((b) => ({ id: b.id, invoiceNumber: b.number, total: rupees(b.total), reason: b.void_reason })),
     shifts: shiftsOf(db, date, now), creditNotes: [], creditTaxable: 0, creditCgst: 0, creditSgst: 0, creditTotal: 0, netSales: money.total, tipTotal: 0,
     expenseTotal: rupees(sum(spent)), expenseFromTill: rupees(sum(spent.filter((e) => e.paid_from === 'Till'))), feedbackCount: 0, feedbackAverage: null,
-    packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: 0, buyOneGetOneValue: 0, dueGiven: 0, dueCollected: 0, advanceReceived: 0,
+    packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: 0, buyOneGetOneValue: 0, ...dueOfDay(db, date), advanceReceived: 0,
   };
 }

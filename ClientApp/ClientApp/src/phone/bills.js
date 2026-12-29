@@ -14,7 +14,8 @@ const MIXED = 'Dishes outside GST (such as alcohol) cannot be on a GST bill with
 
 const paymentsOf = (db, id) => db.all('SELECT * FROM payment WHERE bill_id = ? ORDER BY id', [id]);
 const paid = (list) => list.reduce((sum, p) => sum + p.amount, 0);
-const dueOf = (bill, list) => (bill.status === 'Void' ? 0 : Math.max(bill.total - paid(list), 0));
+const openOf = (bill, list) => (bill.status === 'Void' ? 0 : Math.max(bill.total - paid(list), 0));
+export const dueOf = (db, bill) => openOf(bill, paymentsOf(db, bill.id));
 const needsBuyer = (b) => b.tax_mode !== 'None' && b.status === 'Unpaid' && b.taxable >= 5000000 && !(text(b.customer_name) && text(b.buyer_address));
 const fixed = (p) => rupees(p).toFixed(2);
 export const billOf = (db, id) => one(db, 'SELECT * FROM bill WHERE id = ?', [id]) ?? missing();
@@ -23,6 +24,7 @@ export function billDto(db, b) {
   const lines = db.all('SELECT * FROM bill_line WHERE bill_id = ? ORDER BY id', [b.id]);
   const payments = paymentsOf(db, b.id);
   const shop = JSON.parse(b.shop);
+  const later = one(db, 'SELECT customer_id, at FROM due WHERE bill_id = ?', [b.id]);
   const tax = (r) => ({ taxableValue: rupees(r.taxable), cgst: rupees(r.cgst), sgst: rupees(r.sgst) });
   return {
     id: b.id, orderId: b.order_id, invoiceNumber: b.number, title: TITLES[b.tax_mode],
@@ -33,13 +35,13 @@ export function billDto(db, b) {
     store: { restaurantName: shop.restaurantName, outletName: shop.outletName, address: shop.address, phone: shop.phone, gstin: b.outside_gst ? null : shop.gstin, fssai: shop.fssai, footer: shop.receiptFooter, header: shop.receiptHeader },
     lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: null, chargeKind: l.kind, complimentary: false, offerDiscount: 0 })),
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
-    amountPaid: rupees(paid(payments)), amountDue: rupees(dueOf(b, payments)), paidAt: b.paid_at,
+    amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
     creditedAt: null, voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
     needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: null, pointsEarned: null, pointsBalance: null, deliveryAddress: null,
     packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: 0, complimentaryReason: null, buyOneGetOneValue: 0,
     discountCategoryName: null, discountCategoryPercent: null, discountReason: null, couponCode: null, customerGroupName: null, customerGroupPercent: null,
-    dueCustomerId: null, dueAt: null, guests: null,
+    dueCustomerId: later?.customer_id ?? null, dueAt: later?.at ?? null, guests: null,
   };
 }
 
@@ -125,7 +127,7 @@ export function pay(db, id, body, now) {
   const method = ['Cash', 'Upi', 'Waived'].find((m) => m.toLowerCase() === String(body.method ?? '').toLowerCase());
   if (!method) bad('Choose Cash or UPI.');
   const before = paymentsOf(db, id);
-  const due = dueOf(bill, before);
+  const due = openOf(bill, before);
   const amount = paise(body.amount);
   if (!(amount > 0)) bad('Enter an amount above 0.');
   if (amount > due) bad(`Only ${fixed(due)} is due on this bill.`);
@@ -198,7 +200,7 @@ export function upiQr(db, id, draw) {
 // For a printer that draws the QR code itself.
 export function qrTexts(db, id) {
   const bill = billOf(db, id);
-  const open = bill.status === 'Unpaid' && billing(db).upiId && dueOf(bill, paymentsOf(db, id)) > 0;
+  const open = bill.status === 'Unpaid' && billing(db).upiId && dueOf(db, bill) > 0;
   return { upi: open ? upiLink(db, id).link : null, feedback: null, review: null, billLink: null };
 }
 
@@ -206,7 +208,7 @@ export function upiLink(db, id) {
   const bill = billOf(db, id);
   const settings = billing(db);
   if (!settings.upiId) bad('Add your UPI ID in billing settings first.');
-  const due = dueOf(bill, paymentsOf(db, id));
+  const due = dueOf(db, bill);
   if (due <= 0) bad('Nothing is due on this bill.');
   const name = encodeURIComponent(settings.upiName || JSON.parse(bill.shop).restaurantName);
   return { link: `upi://pay?pa=${settings.upiId}&pn=${name}&am=${fixed(due)}&cu=INR&tn=${encodeURIComponent(bill.number)}`, amount: rupees(due), upiId: settings.upiId };

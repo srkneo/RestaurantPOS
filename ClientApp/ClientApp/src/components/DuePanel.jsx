@@ -39,7 +39,7 @@ export default function DuePanel({ bill, due, isApprover, onDone, onCancel }) {
     try {
       const res = await send('/api/customers', 'POST', { name: name.trim(), phone: phone.trim(), consent: true });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { setError(data.message || t('common.error')); return; }
+      if (!res.ok) { setError(data.message || Object.values(data.errors ?? {}).flat()[0] || t('common.error')); return; }
       setGuest(data);
     } catch {
       setError(t('common.error'));

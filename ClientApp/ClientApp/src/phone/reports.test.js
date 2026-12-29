@@ -1,56 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { save } from './store.js';
 import { hasSqlite } from './testDb.js';
 import { GSTIN, openShop } from './testShop.js';
+import { emptyShop, sameAsServer } from './testReplay.js';
 import server from './server-day.json';
-
-const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type']);
-const clean = (v) => {
-  if (Array.isArray(v)) return v.map(clean);
-  if (v === null || typeof v !== 'object') return v;
-  return Object.fromEntries(Object.entries(v).filter(([k]) => !LEFT_OUT.has(k)).map(([k, x]) => [k, k === 'correctsId' ? Boolean(x) : clean(x)]));
-};
-
-async function emptyShop(at) {
-  const shop = await openShop({ at });
-  shop.db.run('DELETE FROM item');
-  shop.db.run('DELETE FROM category');
-  save(shop.db, 'owner', { name: 'Rec Owner' });
-  return shop;
-}
-
-// The same day on the phone: the answers of earlier steps are used by name ({b1.id} in an address, "$b1.version" in what is sent).
-function replay({ call, clock }, steps) {
-  const got = {};
-  const at = (path) => path.split('.').reduce((v, k) => v[k], got);
-  const fill = (v) => {
-    if (typeof v === 'string' && v.startsWith('$')) return at(v.slice(1));
-    if (Array.isArray(v)) return v.map(fill);
-    return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v;
-  };
-  return steps.map((s) => {
-    clock.now = new Date(clock.now.getTime() + 100);
-    const { status, body } = call(s.method, s.url.replace(/\{([^}]+)\}/g, (_, path) => at(path)), fill(s.body));
-    if (s.name) got[s.name] = body;
-    return { status, body };
-  });
-}
 
 describe.skipIf(!hasSqlite)('OFFA5 and OFFA6: the drawer, expenses and reports are the same as on the server', () => {
   it('gives the server\'s answer to every step of a day, wrong entries too', async () => {
     const shop = await emptyShop('2026-12-28T15:37:00Z');
-    const answers = replay(shop, server.steps);
-    expect(shop.errors).toEqual([]);
-    server.steps.forEach((s, i) => {
-      const { status, body } = answers[i];
-      const what = `${i} ${s.method} ${s.url}`;
-      expect([what, status]).toEqual([what, s.status]);
-      if (!('answer' in s)) return;
-      if (s.file) {
-        expect([what, body.file]).toEqual([what, s.file]);
-        expect(typeof s.answer === 'string' ? body.text : JSON.parse(body.text)).toEqual(s.answer);
-      } else expect([what, clean(body)]).toEqual([what, s.answer]);
-    });
+    sameAsServer(shop, server.steps);
   });
 
   it('keeps a closed drawer as it was counted, also when a bill of that time is voided or the day changes', async () => {
