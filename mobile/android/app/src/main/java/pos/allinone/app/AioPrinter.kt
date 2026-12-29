@@ -13,15 +13,23 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import android.webkit.JavascriptInterface
+import org.json.JSONObject
+import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.Executors
 
 // APP1a2: window.AioPrinter for the POS page. Answers only while the WebView shows the saved POS address.
-// listPaired(): printers paired in Android Bluetooth settings as JSON; print(address, base64): "ok" or "error:<message>".
+// listPaired(): printers paired in Android Bluetooth settings as JSON.
+// startPrint(id, address, base64) answers at once and later calls window.aioPrinted(id, "ok" | "error:<message>" | "stopped:<message>").
+// print(address, base64) gives the same answer but the page waits for it: only for pages from before PRNWAIT1.
 class AioPrinter(
     private val context: Context,
     private val currentUrl: () -> String?,
-    private val savedUrl: () -> String?
+    private val savedUrl: () -> String?,
+    private val tell: (script: String) -> Unit = {}
 ) {
+    // PRNWAIT1: one print after the other, beside the page. A call from the page stops the whole page until it is answered.
+    private val worker = Executors.newSingleThreadExecutor { work -> Thread(work, "printer").apply { isDaemon = true } }
     private val lock = Any()
     private val idle = Handler(Looper.getMainLooper())
     private var socket: BluetoothSocket? = null
@@ -45,6 +53,15 @@ class AioPrinter(
         return PrintLogic.pairedJson(bonded.map { it.name to it.address })
     }
 
+    @JavascriptInterface
+    fun startPrint(id: String?, address: String?, base64: String?) {
+        if (id == null || !allowed()) return
+        worker.execute {
+            val result = try { print(address, base64) } catch (e: Exception) { "error:Could not print." }
+            tell("window.aioPrinted && window.aioPrinted(${JSONObject.quote(id)}, ${JSONObject.quote(result)})")
+        }
+    }
+
     @SuppressLint("MissingPermission")
     @JavascriptInterface
     fun print(address: String?, base64: String?): String {
@@ -65,10 +82,16 @@ class AioPrinter(
                 try {
                     val s = openSocket(bt, device)
                     val out = s.outputStream
-                    for (part in PrintLogic.chunks(data)) out.write(part)
-                    out.flush()
+                    for (part in PrintLogic.chunks(data)) PrintLogic.within(PrintLogic.PART_MS, { quietly(s) }) {
+                        out.write(part)
+                        out.flush()
+                    }
                     idle.postDelayed(closeIdle, PrintLogic.IDLE_MS)
                     return "ok"
+                } catch (e: PrintLogic.TooLong) {
+                    // Not again: a part of it can be printed already.
+                    closeSocket()
+                    return "stopped:The printer stopped. Check the paper and the lid."
                 } catch (e: Exception) {
                     closeSocket()
                     if (attempt == 2) return "error:Printer did not answer. Check it is on and paired."
@@ -85,10 +108,19 @@ class AioPrinter(
         closeSocket()
         try { bt.cancelDiscovery() } catch (e: SecurityException) { /* not scanning */ }
         val s = device.createRfcommSocketToServiceRecord(UUID.fromString(PrintLogic.SPP_UUID))
-        s.connect()
+        try {
+            PrintLogic.within(PrintLogic.CONNECT_MS, { quietly(s) }) { s.connect() }
+        } catch (e: Exception) {
+            quietly(s)
+            throw IOException("No connection")
+        }
         socket = s
         socketAddress = device.address
         return s
+    }
+
+    private fun quietly(s: BluetoothSocket) {
+        try { s.close() } catch (e: Exception) { /* already closed */ }
     }
 
     private fun closeSocket() {

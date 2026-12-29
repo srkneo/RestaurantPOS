@@ -81,7 +81,8 @@ AllInOne POS turns every bill, KOT, credit note and day report into printer byte
 
 ## This app's printer (APP1a, AllInOne POS Android app)
 
-- Inside the AllInOne POS Android app the page gets `window.AioPrinter` (Kotlin bridge, answers only on the saved POS address): `listPaired()` returns JSON `[{name, address}]` of printers paired in Android Bluetooth settings; `print(address, base64)` returns `ok` or `error:<message>`. Web side: `src/print/routes/app.js`.
+- Inside the AllInOne POS Android app the page gets `window.AioPrinter` (Kotlin bridge, answers only on the saved POS address): `listPaired()` returns JSON `[{name, address}]` of printers paired in Android Bluetooth settings; `startPrint(id, address, base64)` answers at once and calls `window.aioPrinted(id, result)` when the print is ready: `ok`, `error:<message>` or `stopped:<message>` (no paper: the printer takes no more data; the app closes the connection after 10 seconds and does not print again by itself). `print(address, base64)` gives the same answer while the page waits; only pages from before PRNWAIT1 use it. Web side: `src/print/routes/app.js`.
+- Rule (owner, 28 Dec 2026, PRNWAIT1): a sale never waits for a printer. Orders and bills are saved first; a printer that is off, without paper or broken gives only a short message.
 - **Print with** lists **This app's printer** only inside the app; on first use in the app it is chosen automatically (unless the device already has a choice). Under it, **Choose a paired printer** saves the printer on this device (`pos.printer.appPrinter`). No paired printers: "No paired printers. Pair the printer in Android Bluetooth settings first."
 - Errors (`error:...`, or no printer chosen) show the toast with **Use print window**. The app itself (Capacitor project, Classic SPP + BLE printing, debug APK from CI) is APP1a2; see docs/android-app.md.
 

@@ -4,8 +4,12 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 // APP1a2: the printer bridge's rules, tested on the CI machine (./gradlew testDebugUnitTest).
 class PrintLogicTest {
@@ -53,6 +57,36 @@ class PrintLogicTest {
         assertEquals(listOf(4096, 4096, 1808), parts.map { it.size })
         assertArrayEquals(data, parts.fold(ByteArray(0)) { acc, p -> acc + p })
         assertTrue(PrintLogic.chunks(ByteArray(0)).isEmpty())
+    }
+
+    // PRNWAIT1: a printer without paper takes no more data. The wait ends, and the connection is closed.
+    @Test
+    fun aPrinterThatStopsDoesNotHoldTheAppForEver() {
+        val closed = CountDownLatch(1)
+        val began = System.nanoTime()
+        assertThrows(PrintLogic.TooLong::class.java) {
+            PrintLogic.within(100, { closed.countDown() }) {
+                closed.await(20, TimeUnit.SECONDS)
+                throw IOException("socket closed")
+            }
+        }
+        assertEquals(0, closed.count)
+        assertTrue(System.nanoTime() - began < 5_000_000_000)
+    }
+
+    @Test
+    fun aPrinterThatStopsIsNeverCalledReady() {
+        val closed = CountDownLatch(1)
+        assertThrows(PrintLogic.TooLong::class.java) { PrintLogic.within(50, { closed.countDown() }) { closed.await(20, TimeUnit.SECONDS) } }
+    }
+
+    @Test
+    fun workInTimeKeepsTheConnectionAndItsOwnErrors() {
+        var stopped = false
+        assertEquals("ok", PrintLogic.within(200, { stopped = true }) { "ok" })
+        assertThrows(IOException::class.java) { PrintLogic.within(200, { stopped = true }) { throw IOException("off") } }
+        Thread.sleep(400)
+        assertFalse(stopped)
     }
 
     @Test

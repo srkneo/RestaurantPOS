@@ -1,6 +1,7 @@
 package pos.allinone.app
 
 import java.net.URI
+import java.util.concurrent.atomic.AtomicInteger
 
 // APP1a2: plain Kotlin (no Android classes) so the JUnit tests run on the CI machine.
 object PrintLogic {
@@ -8,6 +9,9 @@ object PrintLogic {
     const val SPP_UUID = "00001101-0000-1000-8000-00805F9B34FB"
     const val CHUNK = 4096
     const val IDLE_MS = 30_000L
+    // PRNWAIT1: how long one step may take before the connection is closed.
+    const val CONNECT_MS = 15_000L
+    const val PART_MS = 10_000L
     const val CLOUD_HOST = "vyompos.in"
 
     // The printer bridge answers only on the saved POS address (and never for another site opened in the app).
@@ -55,6 +59,37 @@ object PrintLogic {
         val host = hostOf(withScheme) ?: return null
         return if (host.isEmpty()) null else withScheme.trimEnd('/')
     }
+
+    class TooLong : Exception("The printer stopped.")
+
+    // PRNWAIT1: a printer without paper stops taking data, and a Bluetooth write then waits for ever. After the given time stop() closes the
+    // connection from another thread, which ends the work, and the caller gets TooLong.
+    fun <T> within(milliseconds: Long, stop: () -> Unit, work: () -> T): T {
+        val state = AtomicInteger(RUNNING)
+        val guard = Thread {
+            try {
+                Thread.sleep(milliseconds)
+                if (state.compareAndSet(RUNNING, STOPPED)) stop()
+            } catch (e: InterruptedException) { /* the work was ready in time */ }
+        }
+        guard.isDaemon = true
+        guard.start()
+        try {
+            val result = work()
+            if (!state.compareAndSet(RUNNING, READY)) throw TooLong()
+            return result
+        } catch (e: Exception) {
+            if (state.get() == STOPPED) throw TooLong()
+            throw e
+        } finally {
+            state.compareAndSet(RUNNING, READY)
+            guard.interrupt()
+        }
+    }
+
+    private const val RUNNING = 0
+    private const val READY = 1
+    private const val STOPPED = 2
 
     fun chunks(data: ByteArray, size: Int = CHUNK): List<ByteArray> {
         require(size > 0) { "chunk size must be positive" }
