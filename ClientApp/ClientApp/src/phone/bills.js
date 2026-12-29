@@ -294,6 +294,22 @@ export function setBuyer(db, id, body) {
   return billDto(db, billOf(db, id));
 }
 
+// Same rules as BillFinder.cs: a bill of any day by its count (5), its number (INV/26-27/0005) or the end of a mobile number.
+export function findBills(db, q) {
+  const words = String(q ?? '').trim();
+  if (words.length === 0 || words.length > 24) bad('Type a bill number or a mobile number.');
+  const digits = words.replace(/\D/g, '');
+  const numeric = digits !== '' && /^[\d +-]*$/.test(words);
+  const count = numeric && digits.length <= 7 && digits === words ? Number(digits) : null;
+  const phone = numeric && digits.length >= 4 ? digits.slice(-10) : null;
+  const [where, values] = count === null && phone === null
+    ? ['instr(upper(number), ?) > 0', [words.toUpperCase()]]
+    : ['seq = ? OR substr(customer_phone, -length(?)) = ?', [count, phone, phone]];
+  return db.all(`SELECT * FROM bill WHERE ${where} ORDER BY id DESC LIMIT 20`, values).map((b) => ({
+    id: b.id, orderId: b.order_id, invoiceNumber: b.number, businessDate: b.date, total: rupees(b.total), status: b.status, customerName: b.customer_name, customerPhone: b.customer_phone,
+  }));
+}
+
 export function printed(db, id) {
   const prints = billOf(db, id).prints + 1;
   change(db, 'bill', id, { prints });

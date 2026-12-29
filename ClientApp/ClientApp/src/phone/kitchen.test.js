@@ -107,6 +107,19 @@ describe.skipIf(!hasSqlite)('OFFA12 kitchen screen', () => {
     expect(engine.handle({ method: 'GET', url: KITCHEN }).body.on).toBe(false);
   });
 
+  it('the button Order handed over finishes a paid order, not an unpaid or cancelled one (negative)', async () => {
+    const k = await openKitchen();
+    const paid = k.payAll(k.bill()).body.orderId;
+    expect(k.call('POST', `/api/orders/${paid}/done`)).toMatchObject({ status: 200, body: { done: true } });
+    expect(k.statusOf(paid)).toBe('Completed');
+    expect(k.call('POST', `/api/orders/${paid}/done`).status).toBe(200);
+    const { orderId, version } = k.order();
+    expect(k.call('POST', `/api/orders/${orderId}/done`)).toMatchObject({ status: 409, body: { message: 'Take the payment first.' } });
+    k.good('POST', `/api/orders/${orderId}/cancel`, { version, reason: 'Guest left' });
+    expect(k.call('POST', `/api/orders/${orderId}/done`)).toMatchObject({ status: 409, body: { message: 'This order is cancelled.' } });
+    expect(k.call('POST', '/api/orders/999/done').status).toBe(404);
+  });
+
   it('60 orders in an hour stay in the order they came', async () => {
     const k = await openKitchen();
     const ids = Array.from({ length: 60 }, () => { k.later(1); return k.order().orderId; });
