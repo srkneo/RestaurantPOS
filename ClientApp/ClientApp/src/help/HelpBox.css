@@ -27,6 +27,13 @@
 .help-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 48px; }
 .help-others { margin: 0 0 12px; padding: 0; list-style: none; }
 .help-others .btn { min-height: 44px; padding: 4px 0; text-align: left; white-space: normal; }
+/* HELPTYPE1: "no answer" waits until the person stops typing for a moment; the questions below it are there at once. */
+.help-often { margin-bottom: 12px; }
+.help-often ul { margin: 0; padding: 0; list-style: none; }
+.help-often .btn { min-height: 44px; padding: 4px 0; text-align: left; white-space: normal; }
+.help-panel [role="status"]:has(> .help-others) > .help-often { display: none; }
+.help-panel [role="status"]:has(> .help-often) > :not(.help-often) { animation: help-wait 1.2s step-end both; }
+@keyframes help-wait { from { visibility: hidden; } to { visibility: visible; } }
 .help-ask { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .help-ask .btn { min-height: 48px; text-align: left; white-space: normal; }
 .help-support { display: flex; flex-wrap: wrap; gap: 10px; }
