@@ -9,6 +9,7 @@ A small Android app that opens the business's POS full screen and prints to Blue
 - The POS runs inside the app exactly as in Chrome (offline queue included). Links to other sites open in the phone's browser.
 - The page keeps clear of the phone's status bar, gesture bar and camera cutout (FIX14; Android 15 draws apps edge to edge).
 - Printing: the app gives the page `window.AioPrinter`, used by **Print with → This app's printer** (web side: APP1a1, `src/print/routes/app.js`). It prints to printers paired in Android Bluetooth settings: Bluetooth Classic (SPP) and Bluetooth LE. The bridge answers only on the saved POS address.
+- Choose file (FILEPICK1): a button that takes a file (photo of a dish, logo, menu from a photo, bill photo, product list) opens Android's own window for pictures and files, in both apps (`FilePicker.kt`). Without it such a button did nothing.
 
 ## Install the debug APK (APP1a2)
 
