@@ -21,7 +21,10 @@ function sessionOf(page) {
 
 export function installPhone(page = window, bridge = page.AioDb) {
   const session = sessionOf(page);
-  const engine = createEngine(phoneDb(bridge), { session, report: (error) => page.console.error('phone engine', error) });
+  // The QR code comes in a bundle of its own, right after the start; the first page does not wait for it.
+  let draw = () => { throw new Error('The QR code is not loaded yet.'); };
+  import('./qr.js').then((module) => { draw = module.qrSvg; }).catch(() => {});
+  const engine = createEngine(phoneDb(bridge), { session, qr: (text) => draw(text), report: (error) => page.console.error('phone engine', error) });
   const outside = page.fetch.bind(page);
   page.fetch = async (input, init) => {
     const request = typeof input === 'object' && 'method' in input ? input : null;
@@ -30,6 +33,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
     const sent = request ? { body: await request.clone().text() } : init;
     const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: bodyOf(sent) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
+    if (typeof body?.svg === 'string') return new Response(body.svg, { status, headers: { 'Content-Type': 'image/svg+xml' } });
     return new Response(status === 204 || body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   };
   // Android asked for the lock of the phone and it was right (OfflineActivity.confirmOwner): a new PIN may be chosen.

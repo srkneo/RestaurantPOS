@@ -44,6 +44,8 @@ class OfflineActivity : Activity() {
         setContentView(insideTheBars(web))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
+        // WhatsApp and UPI open from the bill also when the page first saves a number.
+        web.settings.javaScriptCanOpenWindowsAutomatically = true
         web.settings.allowFileAccess = false
         web.settings.allowContentAccess = false
         web.webChromeClient = object : WebChromeClient() {
@@ -111,6 +113,21 @@ class OfflineActivity : Activity() {
 
     // OFFA3: somebody forgot the PIN. Android asks for the fingerprint or the lock of the phone; only then the page may choose a new PIN.
     inner class Owner {
+        // OFFA8: asked when somebody opens the printer page, not at the first start. "phone-bluetooth" tells the page the answer.
+        @JavascriptInterface
+        fun allowBluetooth(): String {
+            if (!LocalPages.isLocal(currentUrl) || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return "ok"
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) return "ok"
+            runOnUiThread { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN), BLUETOOTH_ASK) }
+            return "asking"
+        }
+
+        @JavascriptInterface
+        fun openBluetooth() {
+            if (!LocalPages.isLocal(currentUrl)) return
+            runOnUiThread { try { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } catch (e: Exception) { /* no such page on this phone */ } }
+        }
+
         @JavascriptInterface
         fun confirmOwner(): String {
             if (!LocalPages.isLocal(currentUrl)) return "error"
@@ -170,6 +187,7 @@ class OfflineActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == BLUETOOTH_ASK) web.evaluateJavascript("window.dispatchEvent(new Event('phone-bluetooth'))", null)
         val request = cameraRequest ?: return
         if (requestCode != CAMERA_ASK) return
         cameraRequest = null
@@ -222,6 +240,7 @@ class OfflineActivity : Activity() {
     private companion object {
         const val CAMERA_ASK = 2
         const val OWNER_ASK = 3
+        const val BLUETOOTH_ASK = 4
         const val HOUR = 3_600_000L
 
         // When the page's process stopped, for as long as the app is open.

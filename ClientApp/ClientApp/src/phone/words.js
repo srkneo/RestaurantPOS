@@ -29,6 +29,8 @@ const WORDS = {
   back: ['Back', 'પાછા', 'वापस'],
   failed: ['That did not work. Please try again.', 'તે ન થયું. ફરી પ્રયાસ કરો.', 'यह नहीं हुआ। फिर कोशिश करें।'],
   noPrinter: ['Choose a printer', 'પ્રિન્ટર પસંદ કરો', 'प्रिंटर चुनें'],
+  pairHint: ['No printer yet. Turn the printer on, open Bluetooth here, tap the name of the printer and pair it (the PIN is often 0000 or 1234). Then come back; the printer is in the list.', 'હજુ પ્રિન્ટર નથી. પ્રિન્ટર ચાલુ કરો, અહીંથી Bluetooth ખોલો, પ્રિન્ટરનું નામ દબાવો અને જોડો (PIN મોટે ભાગે 0000 કે 1234). પછી પાછા આવો; પ્રિન્ટર યાદીમાં હશે.', 'अभी कोई प्रिंटर नहीं। प्रिंटर चालू करें, यहाँ से Bluetooth खोलें, प्रिंटर का नाम दबाएँ और जोड़ें (PIN अक्सर 0000 या 1234)। फिर वापस आएँ; प्रिंटर सूची में होगा।'],
+  pairOpen: ['Open Bluetooth', 'Bluetooth ખોલો', 'Bluetooth खोलें'],
   data: ['Backup and new phone', 'બેકઅપ અને નવો ફોન', 'बैकअप और नया फ़ोन'],
   backupTitle: ['Backup by itself', 'આપોઆપ બેકઅપ', 'अपने आप बैकअप'],
   backupHint: ['Your bills are only on this phone. If it is lost or broken, the backup brings everything back. Choose the place once; after that the app makes the backup by itself while you sell, and Google Drive sends it when there is internet.', 'તમારા બિલ ફક્ત આ ફોનમાં છે. ફોન ખોવાય કે બગડે તો બેકઅપ બધું પાછું લાવે છે. જગ્યા એક વાર પસંદ કરો; પછી તમે વેચો ત્યારે એપ આપોઆપ બેકઅપ લે છે, અને ઇન્ટરનેટ હોય ત્યારે Google Drive તેને મોકલે છે.', 'आपके बिल सिर्फ़ इस फ़ोन में हैं। फ़ोन खो जाए या खराब हो जाए तो बैकअप सब वापस लाता है। जगह एक बार चुनें; उसके बाद बेचते समय ऐप अपने आप बैकअप लेता है, और इंटरनेट होने पर Google Drive उसे भेजता है।'],

@@ -9,6 +9,7 @@ import { serialRoute } from './routes/serial';
 import { shopPcRoute } from './routes/shopPc';
 import { appRoute, preferAppRoute } from './routes/app';
 import { preferWindowsRoute, windowsRoute } from './routes/windowsApp';
+import { onPhoneAlone } from '../phone/where';
 import { billCopies, settingFor } from './kotPrinter';
 import BillReceipt from './BillReceipt';
 import KotTicket from './KotTicket';
@@ -41,8 +42,11 @@ export function unregisterRoute(name) {
 }
 
 export function availableRoutes(t = (k) => k) {
-  const list = [{ name: 'browser', label: t('printer.route.browser') }];
+  // OFFA8: the offline Android app has no print window and no helper app: only its own Bluetooth printer.
+  const phone = onPhoneAlone();
+  const list = phone ? [] : [{ name: 'browser', label: t('printer.route.browser') }];
   for (const [name, handler] of routes.entries()) {
+    if (phone && name !== 'app') continue;
     try {
       if (handler?.available?.()) {
         const translated = handler.labelKey ? t(handler.labelKey) : null;
@@ -233,13 +237,14 @@ function printFailed(err, setting, { showToast, t, openWindow }) {
     const [key, fallback] = (err && Object.hasOwn(known, err.code) && known[err.code])
       || ['printer.failed', 'Could not print. Check the printer is on and paired.'];
     const msg = t(key);
-    const actionLabel = t('printer.useWindow');
+    const phone = onPhoneAlone();
+    const actionLabel = t(phone ? 'printer.choose' : 'printer.useWindow');
     showToast(
       msg === key ? fallback : msg,
       'error',
       {
         label: actionLabel === 'printer.useWindow' ? 'Use print window' : actionLabel,
-        onClick: openWindow,
+        onClick: phone ? () => window.location.assign('/printer') : openWindow,
       },
     );
   }
@@ -293,6 +298,8 @@ export async function printDocument({
   const { route } = printer;
   const setting = settingFor(kind, printer.setting);
   const copies = kind === 'bill' ? billCopies(setting) : 1;
+  // OFFA8: a stall without a printer sells without a message about a kitchen slip each time.
+  if (kind === 'kot' && onPhoneAlone() && !setting.appPrinter) return { ok: true, route: 'none' };
   if (!route) {
     window.open(kot == null ? url : documentUrl({ kind, id, round, date, auto, kot, kotRound }), '_blank', 'noopener');
     return { ok: true, route: 'browser' };

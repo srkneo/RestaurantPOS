@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe as group, expect, it, vi } from 'vitest';
 import { installPhone } from './install.js';
 import { phoneDb } from './phoneDb.js';
-import { hasSqlite, openTestDb } from './testDb.js';
+import { hasSqlite, nodeSqlite, openTestDb } from './testDb.js';
 
 const describe = group.skipIf(!hasSqlite);
 
 // The same text interface as the Kotlin class AioDb.
 async function bridgeOf() {
-  const { DatabaseSync } = await import('node:sqlite');
+  const { DatabaseSync } = nodeSqlite;
   const sqlite = new DatabaseSync(':memory:');
   const quiet = (sql) => { try { sqlite.exec(sql); return ''; } catch (error) { return error.message; } };
   return {
@@ -61,6 +61,20 @@ describe('the pages of the offline app', () => {
     const [first, second] = page.AioEngine.answer.mock.calls.map(([id, text]) => [id, JSON.parse(text)]);
     expect(first).toEqual(['q1', { status: 201, type: 'application/json', body: expect.stringContaining('"name":"Tea"') }]);
     expect(second).toEqual(['q2', { status: 404, type: 'application/json', body: 'null' }]);
+  });
+
+  it('get the UPI code as a picture, on both ways', async () => {
+    await send('PUT', '/api/admin/billing-settings', { taxMode: 'None', billPrefix: 'INV', paperWidth: 58, printLanguage: 'en', upiId: 'chai@upi' });
+    const { orderId } = await (await send('POST', '/api/orders', { items: [{ openName: 'Chai', openPrice: 20 }] })).json();
+    const bill = await (await send('POST', `/api/orders/${orderId}/bill`, {})).json();
+    const url = `/api/bills/${bill.id}/upi-qr.svg?due=20`;
+    await vi.waitFor(async () => expect((await page.fetch(url)).status).toBe(200), { timeout: 5000 });
+    const picture = await page.fetch(url);
+    expect(picture.headers.get('content-type')).toBe('image/svg+xml');
+    expect(await picture.text()).toMatch(/^<svg/);
+    page.AioEngine = { answer: vi.fn() };
+    page.aioEngine('q3', { method: 'GET', url, body: null });
+    expect(JSON.parse(page.AioEngine.answer.mock.calls[0][1])).toMatchObject({ status: 200, type: 'image/svg+xml', body: expect.stringContaining('<svg') });
   });
 
   it('hear what became of a file', () => {
