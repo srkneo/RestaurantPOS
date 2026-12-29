@@ -75,6 +75,22 @@ jobs:
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         with:
           gradle-version: 8.11.1
+      # OFFA2b: AllInOne POS Offline carries the pages of the POS inside. A release from before it has no "offline" app.
+      - name: Is the offline app in this version
+        id: offline
+        if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
+        run: if [ -d mobile/android/app/src/offline ]; then echo "app=true" >> "$GITHUB_OUTPUT"; else echo "app=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v7
+        if: steps.offline.outputs.app == 'true'
+        with:
+          node-version: 22
+      - name: Build the pages
+        if: steps.offline.outputs.app == 'true'
+        timeout-minutes: 10
+        working-directory: ClientApp/ClientApp
+        env:
+          VITE_APP_VERSION: ${{ steps.v.outputs.version }}
+        run: npm ci --ignore-scripts && npm run build
       - name: Keystore
         id: sign
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
@@ -91,8 +107,10 @@ jobs:
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         timeout-minutes: 15
         working-directory: mobile/android
-        run: gradle --no-daemon testDebugUnitTest
-      - name: Build the app
+        env:
+          OFFLINE: ${{ steps.offline.outputs.app }}
+        run: if [ "$OFFLINE" = "true" ]; then gradle --no-daemon testOnlineDebugUnitTest testOfflineDebugUnitTest; else gradle --no-daemon testDebugUnitTest; fi
+      - name: Build the apps
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         timeout-minutes: 20
         working-directory: mobile/android
@@ -101,14 +119,20 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
           CODE: ${{ steps.v.outputs.code }}
           SIGNED: ${{ steps.sign.outputs.signed }}
+          OFFLINE: ${{ steps.offline.outputs.app }}
         run: |
-          if [ "$SIGNED" = "true" ]; then task=assembleRelease; out=app/build/outputs/apk/release/app-release.apk; name="allinone-pos-$VERSION.apk";
-          else task=assembleDebug; out=app/build/outputs/apk/debug/app-debug.apk; name="allinone-pos-$VERSION-debug.apk"; fi
+          if [ "$SIGNED" = "true" ]; then kind=release; task=assembleRelease; tail=""; else kind=debug; task=assembleDebug; tail="-debug"; fi
           gradle --no-daemon "$task" -PaioVersionName="$VERSION" -PaioVersionCode="$CODE"
           mkdir -p "$RUNNER_TEMP/apk"
-          cp "$out" "$RUNNER_TEMP/apk/$name"
-          echo "APK_FILE=$RUNNER_TEMP/apk/$name" >> "$GITHUB_ENV"
-      - name: Attach the app to the GitHub release
+          apks=app/build/outputs/apk
+          if [ "$OFFLINE" = "true" ]; then
+            cp "$apks/online/$kind/app-online-$kind.apk" "$RUNNER_TEMP/apk/allinone-pos-$VERSION$tail.apk"
+            cp "$apks/offline/$kind/app-offline-$kind.apk" "$RUNNER_TEMP/apk/allinone-pos-offline-$VERSION$tail.apk"
+          else
+            cp "$apks/$kind/app-$kind.apk" "$RUNNER_TEMP/apk/allinone-pos-$VERSION$tail.apk"
+          fi
+          echo "APK_DIR=$RUNNER_TEMP/apk" >> "$GITHUB_ENV"
+      - name: Attach the apps to the GitHub release
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -118,7 +142,7 @@ jobs:
           tag="v$VERSION"
           for i in $(seq 1 40); do
             if gh release view "$tag" -R "$REPO" > /dev/null 2>&1; then
-              gh release upload "$tag" "$APK_FILE" -R "$REPO" --clobber
+              gh release upload "$tag" "$APK_DIR"/*.apk -R "$REPO" --clobber
               exit 0
             fi
             sleep 30
@@ -128,7 +152,7 @@ jobs:
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         with:
           name: allinone-pos-${{ steps.v.outputs.version }}
-          path: ${{ env.APK_FILE }}
+          path: ${{ env.APK_DIR }}
           retention-days: 30
       - name: Remove the keystore
         if: always()
