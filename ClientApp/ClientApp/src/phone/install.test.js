@@ -16,11 +16,12 @@ async function bridgeOf() {
   };
 }
 
+const memoryStorage = () => { const kept = new Map(); return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) }; };
 let page;
 let outside;
 beforeEach(async () => {
   outside = vi.fn(async () => new Response('outside'));
-  page = { fetch: outside, location: new URL('https://pos.phone/pos'), console: { error: vi.fn() }, AioDb: await bridgeOf() };
+  page = { fetch: outside, location: new URL('https://pos.phone/pos'), console: { error: vi.fn() }, dispatchEvent: vi.fn(), sessionStorage: memoryStorage(), AioDb: await bridgeOf() };
   installPhone(page);
 });
 afterEach(() => vi.restoreAllMocks());

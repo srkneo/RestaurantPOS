@@ -9,8 +9,19 @@ function bodyOf(init) {
   try { return JSON.parse(init.body); } catch { return undefined; }
 }
 
+// Open until the app is closed, or until somebody signs out: a page that loads again does not ask for the PIN again.
+function sessionOf(page) {
+  const KEY = 'phone-open';
+  return {
+    confirmed: false,
+    get: () => page.sessionStorage.getItem(KEY) === 'yes',
+    set: (open) => { if (open) page.sessionStorage.setItem(KEY, 'yes'); else page.sessionStorage.removeItem(KEY); },
+  };
+}
+
 export function installPhone(page = window, bridge = page.AioDb) {
-  const engine = createEngine(phoneDb(bridge), { report: (error) => page.console.error('phone engine', error) });
+  const session = sessionOf(page);
+  const engine = createEngine(phoneDb(bridge), { session, report: (error) => page.console.error('phone engine', error) });
   const outside = page.fetch.bind(page);
   page.fetch = async (input, init) => {
     const request = typeof input === 'object' && 'method' in input ? input : null;
@@ -18,8 +29,11 @@ export function installPhone(page = window, bridge = page.AioDb) {
     if (url.origin !== page.location.origin || !LOCAL.test(url.pathname)) return outside(input, init);
     const sent = request ? { body: await request.clone().text() } : init;
     const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: bodyOf(sent) });
+    if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
     return new Response(status === 204 || body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   };
+  // Android asked for the lock of the phone and it was right (OfflineActivity.confirmOwner): a new PIN may be chosen.
+  page.aioOwnerConfirmed = () => { session.confirmed = true; page.dispatchEvent(new Event('phone-owner-confirmed')); };
   // The app asks the same engine from outside the page (EngineCall.kt): pictures under /api, later the kitchen screen on a second phone.
   page.aioEngine = (id, { method, url, body }) => {
     const answer = engine.handle({ method, url, body: bodyOf({ body }) });

@@ -6,6 +6,7 @@ import * as shop from './shop.js';
 import * as menu from './menu.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
+import * as people from './owner.js';
 import { stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
@@ -17,6 +18,11 @@ const placed = (order) => ok({ message: 'Order placed', orderId: order.id, token
 
 // [method, address, answer]. :n is a number and comes first in the arguments, then { db, body, query, now }.
 const ROUTES = [
+  ['GET', '/api/phone', ({ db, session, now }) => ok(people.phoneState(db, session, now))],
+  ['POST', '/api/phone/setup', ({ db, body, session, now }) => { people.setUp(db, body, session, now); return ok({ ok: true }, 201); }],
+  ['POST', '/api/phone/unlock', ({ db, body, session, now }) => people.unlock(db, body, session, now)],
+  ['PUT', '/api/phone/pin', ({ db, body, session }) => { people.newPin(db, body, session); return ok({ ok: true }); }],
+  ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
   ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
   ['GET', '/api/me/capabilities', () => ok({ capabilities })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
@@ -72,7 +78,15 @@ const ROUTES = [
   ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
 ].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace(':n', '(\\d{1,15})')}$`), answer }));
 
-export function createEngine(db, { clock = () => new Date(), report = () => {} } = {}) {
+// While the app is locked only these answer.
+const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/|$)|auth\/logout$)/;
+
+export function memorySession() {
+  let open = false;
+  return { confirmed: false, get: () => open, set: (value) => { open = value; } };
+}
+
+export function createEngine(db, { clock = () => new Date(), report = () => {}, session = memorySession() } = {}) {
   prepare(db);
   return {
     handle({ method = 'GET', url, body }) {
@@ -82,7 +96,8 @@ export function createEngine(db, { clock = () => new Date(), report = () => {} }
       if (!route) return { status: 404, body: null };
       const ids = route.pattern.exec(path).slice(1).map(Number);
       try {
-        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock() }));
+        if (!OPEN_WHEN_LOCKED.test(path) && people.isLocked(db, session)) return { status: 401, body: null };
+        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock(), session }));
       } catch (error) {
         if (error instanceof Refusal) return { status: error.status, body: error.body };
         report(error);
