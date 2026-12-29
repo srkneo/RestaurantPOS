@@ -39,6 +39,15 @@ class ShopDbTest {
         assertEquals(1, ok("SELECT id FROM t WHERE name = ?", "[\"મસાલા ચા 'x'\"]").length())
     }
 
+    // OFFA5c: store.js adds a new column to a shop that already sells, and sees in sqlite_master that it is there.
+    @Test
+    fun a_new_column_is_seen_in_the_text_of_the_table() {
+        ok("CREATE TABLE shop_line (id INTEGER)")
+        ok("ALTER TABLE shop_line ADD COLUMN free INTEGER NOT NULL DEFAULT 0")
+        val sql = ok("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", "[\"shop_line\"]").getJSONObject(0).getString("sql")
+        assertEquals(true, Regex("\\bfree\\b").containsMatchIn(sql))
+    }
+
     @Test
     fun a_rollback_leaves_nothing_and_a_commit_everything() {
         assertEquals("", db.begin())
