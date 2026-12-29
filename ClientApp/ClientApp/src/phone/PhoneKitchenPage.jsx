@@ -10,6 +10,48 @@ function readState() {
   try { return JSON.parse(window.AioKitchen?.state() ?? '{}'); } catch { return {}; }
 }
 
+const WIFI = 'kitchen-wifi';
+function readWifi() {
+  try { return { name: '', password: '', ...JSON.parse(localStorage.getItem(WIFI)) }; } catch { return { name: '', password: '' }; }
+}
+// The text that a camera knows as a Wi-Fi network; \ ; , : and " get a \ before them.
+export function wifiText({ name, password }) {
+  const safe = (text) => text.replace(/([\\;,:"])/g, '\\$1');
+  return `WIFI:T:${password ? 'WPA' : 'nopass'};S:${safe(name)};${password ? `P:${safe(password)};` : ''};`;
+}
+const pictureOf = (text) => `data:image/svg+xml,${encodeURIComponent(qrSvg(text))}`;
+
+function HotspotCode({ w }) {
+  const [wifi, setWifi] = useState(readWifi);
+  const set = (key) => (e) => {
+    const next = { ...wifi, [key]: e.target.value };
+    setWifi(next);
+    try { localStorage.setItem(WIFI, JSON.stringify(next)); } catch { /* only for this visit */ }
+  };
+  const picture = useMemo(() => (wifi.name.trim() ? pictureOf(wifiText(wifi)) : null), [wifi]);
+  return (
+    <>
+      <p className="mb-0">{w('kitchenWifiHint')}</p>
+      <label className="form-label mb-0" htmlFor="kitchen-wifi-name">{w('kitchenWifiName')}</label>
+      <input id="kitchen-wifi-name" className="form-control" maxLength={32} autoComplete="off" autoCapitalize="none" value={wifi.name} onChange={set('name')} />
+      <label className="form-label mb-0" htmlFor="kitchen-wifi-password">{w('kitchenWifiPassword')}</label>
+      <input id="kitchen-wifi-password" className="form-control" maxLength={63} autoComplete="off" autoCapitalize="none" value={wifi.password} onChange={set('password')} />
+      {picture && (
+        <>
+          <p className="fw-semibold mb-0">{w('kitchenWifiScan')}</p>
+          <img src={picture} alt={wifi.name} className="align-self-center" style={{ width: 'min(100%, 220px)' }} />
+        </>
+      )}
+    </>
+  );
+}
+
+function Knock({ knock, w, lang }) {
+  if (!knock) return <p className="alert alert-warning mb-0" role="status">{w('kitchenNobody')}</p>;
+  const time = new Date(knock.at).toLocaleTimeString({ gu: 'gu-IN', hi: 'hi-IN' }[lang] ?? 'en-IN', { hour: 'numeric', minute: '2-digit' });
+  return <p className={`alert mb-0 ${knock.near ? 'alert-success' : 'alert-warning'}`} role="status">{w(knock.near ? 'kitchenKnock' : 'kitchenKnockFar', { time })}</p>;
+}
+
 export default function PhoneKitchenPage({ again = () => window.location.reload() }) {
   const w = usePhoneWords();
   const { lang } = useI18n();
@@ -31,8 +73,11 @@ export default function PhoneKitchenPage({ again = () => window.location.reload(
     again();
   };
   const remove = (id) => { window.AioKitchen.remove(id); look(); };
-  const address = state.addresses?.[0] && state.port ? `${state.addresses[0]}:${state.port}` : null;
-  const picture = useMemo(() => (address ? `data:image/svg+xml,${encodeURIComponent(qrSvg(`http://${address}/#${state.code}`))}` : null), [address, state.code]);
+  const [wanted, setWanted] = useState(null);
+  const nets = state.port ? state.nets ?? [] : [];
+  const net = nets.find((n) => n.address === wanted) ?? nets[0];
+  const address = net ? `${net.address}:${state.port}` : null;
+  const picture = useMemo(() => (address ? pictureOf(`http://${address}/#${state.code}`) : null), [address, state.code]);
 
   return (
     <main className="container py-3 d-flex flex-column gap-3" style={{ maxWidth: 720 }}>
@@ -56,13 +101,26 @@ export default function PhoneKitchenPage({ again = () => window.location.reload(
           <section className="card"><div className="card-body d-flex flex-column gap-2">
             <h2 className="h5 mb-0">{w('kitchenStep2')}</h2>
             <p className="text-body-secondary mb-0">{w('kitchenStep2Hint')}</p>
+            <HotspotCode w={w} />
           </div></section>
           {address && (
             <section className="card"><div className="card-body d-flex flex-column gap-2">
               <h2 className="h5 mb-0">{w('kitchenStep3')}</h2>
+              {nets.length > 1 && (
+                <fieldset className="d-flex flex-column gap-2">
+                  <legend className="fs-6 mb-0">{w('kitchenWhere')}</legend>
+                  {nets.map((n) => (
+                    <label key={n.address} className="d-flex align-items-center gap-2" style={{ minHeight: 44 }}>
+                      <input type="radio" className="form-check-input mt-0" name="kitchen-net" checked={n === net} onChange={() => setWanted(n.address)} />
+                      {w(n.hotspot ? 'kitchenOnHotspot' : 'kitchenOnWifi')}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <img src={picture} alt={`http://${address}`} className="align-self-center" style={{ width: 'min(100%, 260px)' }} />
               <p className="mb-0">{w('kitchenType', { address })}</p>
               <p className="display-6 text-center mb-0" data-testid="kitchen-code">{state.code}</p>
+              <Knock knock={state.knock} w={w} lang={lang} />
             </div></section>
           )}
           <section className="card"><div className="card-body d-flex flex-column gap-2">

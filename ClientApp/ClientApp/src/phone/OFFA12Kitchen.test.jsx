@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { I18nProvider } from '../i18n/I18nContext';
-import PhoneKitchenPage from './PhoneKitchenPage.jsx';
+import PhoneKitchenPage, { wifiText } from './PhoneKitchenPage.jsx';
 import { hasSqlite } from './testDb.js';
 import { openShop } from './testShop.js';
 
@@ -16,7 +16,7 @@ const PAGE = fs.readFileSync(path.resolve(process.cwd(), '../../mobile/android/a
 describe('OFFA12 page Kitchen screen on the shop phone', () => {
   let state;
   beforeEach(() => {
-    state = { on: false, phones: [], addresses: [] };
+    state = { on: false, phones: [], nets: [] };
     window.AioKitchen = { state: () => JSON.stringify(state), turn: vi.fn(), remove: vi.fn(), openHotspot: vi.fn() };
     window.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
   });
@@ -40,28 +40,67 @@ describe('OFFA12 page Kitchen screen on the shop phone', () => {
   });
 
   it('asks for the hotspot first and shows the code when it is on', () => {
-    state = { on: true, port: 47820, addresses: [], code: '123456', phones: [] };
+    state = { on: true, port: 47820, nets: [], code: '123456', phones: [] };
     show();
     expect(screen.getByRole('status')).toHaveTextContent('The hotspot is off');
     expect(screen.queryByTestId('kitchen-code')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open the hotspot settings' }));
     expect(window.AioKitchen.openHotspot).toHaveBeenCalled();
-    state = { ...state, addresses: ['192.168.43.1'] };
+    state = { ...state, nets: [{ address: '192.168.43.1', hotspot: true }] };
     act(() => { window.dispatchEvent(new Event('phone-kitchen-phones')); });
     expect(screen.getByTestId('kitchen-code')).toHaveTextContent('123456');
     expect(screen.getByAltText('http://192.168.43.1:47820')).toBeInTheDocument();
     expect(screen.getByText(/open 192\.168\.43\.1:47820 in its browser/)).toBeInTheDocument();
   });
 
+  it('KITCHEN2: says whether the kitchen phone came through, and from which network', () => {
+    state = { on: true, port: 47820, nets: [{ address: '10.102.221.170', hotspot: true }], code: '123456', phones: [], knock: null };
+    show();
+    const look = (knock) => { state = { ...state, knock }; act(() => { window.dispatchEvent(new Event('phone-kitchen-phones')); }); return screen.getByRole('status').textContent; };
+    expect(look(null)).toMatch(/has not reached this phone yet.*another Wi-Fi/);
+    expect(look({ at: 1766990000000, near: false })).toMatch(/from another network at/);
+    expect(look({ at: 1766990000000, near: true })).toMatch(/reached this phone at/);
+  });
+
+  it('KITCHEN2: with a hotspot and a Wi-Fi the owner says where the kitchen phone is', () => {
+    state = { on: true, port: 47820, nets: [{ address: '10.102.221.170', hotspot: true }, { address: '192.168.1.7', hotspot: false }], code: '123456', phones: [] };
+    show();
+    expect(screen.getByAltText('http://10.102.221.170:47820')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('the same Wi-Fi'));
+    expect(screen.getByAltText('http://192.168.1.7:47820')).toBeInTheDocument();
+    state = { ...state, nets: [state.nets[0]] };
+    act(() => { window.dispatchEvent(new Event('phone-kitchen-phones')); });
+    expect(screen.getByAltText('http://10.102.221.170:47820')).toBeInTheDocument();
+  });
+
+  it('KITCHEN2: makes a code that connects the kitchen phone to the hotspot, and keeps the name', () => {
+    localStorage.removeItem('kitchen-wifi');
+    state = { on: true, port: 47820, nets: [], code: '123456', phones: [] };
+    show();
+    expect(screen.queryByText(/Scan this first/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Name of the hotspot'), { target: { value: 'Shop phone' } });
+    fireEvent.change(screen.getByLabelText('Password of the hotspot'), { target: { value: 'chai;1234' } });
+    expect(screen.getByAltText('Shop phone')).toBeInTheDocument();
+    cleanup();
+    show();
+    expect(screen.getByLabelText('Name of the hotspot')).toHaveValue('Shop phone');
+    expect(wifiText({ name: 'A;B', password: 'x:"y\\' })).toBe('WIFI:T:WPA;S:A\\;B;P:x\\:\\"y\\\\;;');
+    expect(wifiText({ name: 'Open', password: '' })).toBe('WIFI:T:nopass;S:Open;;');
+    localStorage.setItem('kitchen-wifi', 'damaged');
+    cleanup();
+    show();
+    expect(screen.getByLabelText('Name of the hotspot')).toHaveValue('');
+  });
+
   it('shows the connected phones and takes one away', () => {
-    state = { on: true, port: 47820, addresses: ['192.168.43.1'], code: '123456', phones: [{ id: 'ab12', name: 'Redmi 9', at: 1766990000000 }] };
+    state = { on: true, port: 47820, nets: [{ address: '192.168.43.1', hotspot: true }], code: '123456', phones: [{ id: 'ab12', name: 'Redmi 9', at: 1766990000000 }] };
     show();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Redmi 9' }));
     expect(window.AioKitchen.remove).toHaveBeenCalledWith('ab12');
   });
 
   it('asks before it turns off, and says when the start failed', async () => {
-    state = { on: true, port: 47820, addresses: [], code: '123456', phones: [] };
+    state = { on: true, port: 47820, nets: [], code: '123456', phones: [] };
     const again = show();
     fireEvent.click(screen.getByRole('button', { name: 'Turn off the kitchen screen' }));
     expect(window.AioKitchen.turn).not.toHaveBeenCalled();
