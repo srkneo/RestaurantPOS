@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { backupWarning, fileInfo, hasFiles } from './files';
 import { usePhoneWords } from './words';
+import { useToast } from '../ui/ToastContext';
 
 // OFFA4: the line on top of every page of the offline app: the shop was moved, or a lost phone would lose bills. "Later" is quiet for a day.
 const KEY = 'phone-backup-later';
@@ -9,6 +10,7 @@ const until = () => { try { return Number(localStorage.getItem(KEY)) || 0; } cat
 
 export default function PhoneBackupBanner() {
   const w = usePhoneWords();
+  const { showToast } = useToast();
   const { pathname } = useLocation();
   const [needs, setNeeds] = useState(null);
   const [quiet, setQuiet] = useState(until);
@@ -19,6 +21,13 @@ export default function PhoneBackupBanner() {
     window.addEventListener('phone-files', look);
     return () => { alive = false; window.removeEventListener('phone-files', look); };
   }, [pathname]);
+
+  // OFFA6: why a report file could not be made (install.js).
+  useEffect(() => {
+    const say = ({ detail }) => showToast(detail || w('failed'), 'error');
+    window.addEventListener('phone-says', say);
+    return () => window.removeEventListener('phone-says', say);
+  }, [showToast, w]);
 
   if (!needs || !hasFiles() || pathname === '/phone/data') return null;
   if (!needs.moved && (!needs.warning || (needs.warning.canWait && quiet > needs.at))) return null;

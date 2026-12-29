@@ -33,9 +33,19 @@ export function installPhone(page = window, bridge = page.AioDb) {
     const sent = request ? { body: await request.clone().text() } : init;
     const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: bodyOf(sent) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
+    if (typeof body?.file === 'string') return new Response(body.text, { status, headers: { 'Content-Type': body.type } });
     if (typeof body?.svg === 'string') return new Response(body.svg, { status, headers: { 'Content-Type': 'image/svg+xml' } });
     return new Response(status === 204 || body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   };
+  // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.
+  page.document?.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[download][href^="/api/"]');
+    if (!link || !page.AioFiles?.sendText) return;
+    e.preventDefault();
+    const { body } = engine.handle({ method: 'GET', url: link.getAttribute('href') });
+    if (typeof body?.file === 'string') page.AioFiles.sendText(body.file, body.type, body.text);
+    else page.dispatchEvent(new CustomEvent('phone-says', { detail: body?.message ?? null }));
+  });
   // Android asked for the lock of the phone and it was right (OfflineActivity.confirmOwner): a new PIN may be chosen.
   page.aioOwnerConfirmed = () => { session.confirmed = true; page.dispatchEvent(new Event('phone-owner-confirmed')); };
   // What happened to a file or backup (ShopFiles.kt); the pages listen to it.

@@ -11,20 +11,20 @@ import PrinterStatusChip from '../print/PrinterStatusChip.jsx';
 beforeEach(() => { vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ required: false }) }))); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); delete window.AioDb; delete window.AioPrinter; localStorage.clear(); });
 const show = (element) => render(<MemoryRouter>{element}</MemoryRouter>);
-const ITEMS = [{ to: '/orders', label: 'Orders' }, { to: '/day-close', label: 'Day close' }, { to: '/printer', label: 'Printer' }];
+const ITEMS = [{ to: '/orders', label: 'Orders' }, { to: '/kitchen', label: 'Kitchen' }, { to: '/printer', label: 'Printer' }];
 
 describe('screens in the offline app', () => {
   it('the menu has only the pages that the phone can answer', () => {
     window.AioDb = {};
     show(<NavGroup label="Orders" items={ITEMS} />);
     screen.getByRole('button', { name: 'Orders' }).click();
-    return screen.findByRole('link', { name: 'Printer' }).then(() => expect(screen.queryByRole('link', { name: 'Day close' })).toBeNull());
+    return screen.findByRole('link', { name: 'Printer' }).then(() => expect(screen.queryByRole('link', { name: 'Kitchen' })).toBeNull());
   });
 
   it('elsewhere the menu stays as it was', () => {
     show(<NavGroup label="Orders" items={ITEMS} />);
     screen.getByRole('button', { name: 'Orders' }).click();
-    return screen.findByRole('link', { name: 'Day close' });
+    return screen.findByRole('link', { name: 'Kitchen' });
   });
 
   it('it says that this is the phone, without asking anybody', () => {

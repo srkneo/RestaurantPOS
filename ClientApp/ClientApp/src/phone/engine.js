@@ -6,12 +6,15 @@ import * as shop from './shop.js';
 import * as menu from './menu.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
+import * as till from './till.js';
+import { dayReport } from './dayReport.js';
+import * as reports from './reports.js';
 import * as people from './owner.js';
 import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter'];
+const capabilities = ['simple-counter', 'shifts', 'expenses'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -81,6 +84,25 @@ const ROUTES = [
   ['GET', '/api/bills/:n/upi-qr.svg', (id, { db, qr }) => ok(bills.upiQr(db, id, qr))],
   ['GET', '/api/bills/:n/qr-texts', (id, { db }) => ok(bills.qrTexts(db, id))],
   ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
+
+  ['GET', '/api/shifts/current', ({ db }) => ok(till.currentShift(db))],
+  ['GET', '/api/shifts', ({ db, query, now }) => ok(till.shiftsOf(db, query.date, now))],
+  ['POST', '/api/shifts/open', ({ db, body, now }) => { stopIfMoved(db); return ok(till.openShift(db, body, now)); }],
+  ['POST', '/api/shifts/current/movements', ({ db, body, now }) => { stopIfMoved(db); return ok(till.addMovement(db, body, now)); }],
+  ['POST', '/api/shifts/current/close', ({ db, body, now }) => { stopIfMoved(db); return ok(till.closeShift(db, body, now)); }],
+  ['GET', '/api/expenses', ({ db, query, now }) => ok(till.expensesOf(db, query.date, now))],
+  ['POST', '/api/expenses', ({ db, body, now }) => { stopIfMoved(db); return ok(till.addExpense(db, body, now), 201); }],
+  ['POST', '/api/expenses/:n/correct', (id, { db, body, now }) => { stopIfMoved(db); return ok(till.correctExpense(db, id, body, now)); }],
+  ['GET', '/api/reports/day', ({ db, query, now }) => ok(dayReport(db, query.date, now))],
+  ['GET', '/api/reports/sales', ({ db, query, now }) => ok(reports.salesReport(db, query, now))],
+  ['GET', '/api/reports/gst', ({ db, query, now }) => ok(reports.gstReport(db, query, now))],
+  ['GET', '/api/reports/guests', ({ db, query, now }) => ok(reports.guestReport(db, query, now))],
+  // Files: { file, type, text }.
+  ['GET', '/api/reports/sales.csv', ({ db, query, now }) => ok(reports.salesCsv(db, query, now))],
+  ['GET', '/api/reports/gst.csv', ({ db, query, now }) => ok(reports.gstCsv(db, query, now))],
+  ['GET', '/api/reports/tally.xml', ({ db, query, now }) => ok(reports.tallyXml(db, query, now))],
+  ['GET', '/api/reports/gstr1.csv', ({ db, query }) => ok(reports.gstr1Csv(db, query))],
+  ['GET', '/api/reports/gstr1.json', ({ db, query }) => ok(reports.gstr1Json(db, query))],
 ].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace('.', '\\.').replace(':n', '(\\d{1,15})')}$`), answer }));
 
 // While the app is locked only these answer.
