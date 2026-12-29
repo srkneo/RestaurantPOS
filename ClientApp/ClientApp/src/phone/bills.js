@@ -3,7 +3,8 @@ import { bad, conflict, missing, Refusal, text } from './refuse.js';
 import { change, insert, next, one } from './store.js';
 import { divide, paise, rupees, taxSummary, workOutBill } from './money.js';
 import { billing, businessDate, counterSettings, isDate, isGstin, owner, store } from './shop.js';
-import { addItems, linesOf, orderDto, orderOf, setStatus } from './orders.js';
+import { addItems, linesOf, orderDto, orderOf } from './orders.js';
+import { finishPaid } from './kitchen.js';
 
 const CHANGED = 'This bill was changed on another screen.';
 const LARGE = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
@@ -253,8 +254,7 @@ export function pay(db, id, body, now) {
   insert(db, 'payment', { bill_id: id, method, amount, tendered, change: tendered === null ? null : tendered - amount, reference, at: now.toISOString() });
   const full = amount === due;
   change(db, 'bill', id, { version: bill.version + 1, ...(full && { status: 'Paid', paid_at: now.toISOString() }) });
-  const order = orderOf(db, bill.order_id);
-  if (full && !['Completed', 'Cancelled'].includes(order.status)) setStatus(db, order.id, 'Completed');
+  if (full) finishPaid(db, orderOf(db, bill.order_id), now);
   return billDto(db, billOf(db, id));
 }
 

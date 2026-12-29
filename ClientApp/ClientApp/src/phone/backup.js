@@ -29,7 +29,7 @@ export function sellHereAgain(db) {
 export function finishImport(db, now) {
   const file = read(db, 'importing');
   if (!file) return;
-  db.run("DELETE FROM setting WHERE key IN ('importing', 'moved')");
+  db.run("DELETE FROM setting WHERE key IN ('importing', 'moved', 'kitchen')");
   if (file.kind !== 'move') newSeries(db);
   save(db, 'imported', { ...file, at: now.toISOString() });
 }

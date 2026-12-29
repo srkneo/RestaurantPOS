@@ -83,6 +83,7 @@ const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitche
 // OFFA4: pages of the offline Android app only; the online version and the Shop PC never load them.
 const PhoneBackupBanner = lazy(() => import('./phone/PhoneBackupBanner'));
 const PhoneDataPage = lazy(() => import('./phone/PhoneDataPage'));
+const PhoneKitchenPage = lazy(() => import('./phone/PhoneKitchenPage'));
 
 export function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -258,6 +259,7 @@ function Layout() {
         })}
         <Route path="/admin/menu" element={<RequireRole roles={MENU_ROLES}><MenuPage /></RequireRole>} />
         <Route path="/admin/menu/scan" element={<RequireRole roles={MENU_ROLES}><MenuScanPage /></RequireRole>} />
+        {onPhoneAlone() && <Route path="/phone/kitchen" element={<RequireRole roles={ADMIN_ROLES}><Suspense fallback={<StateMessage kind="loading" />}><PhoneKitchenPage /></Suspense></RequireRole>} />}
         {onPhoneAlone() && <Route path="/phone/data" element={<RequireRole roles={ADMIN_ROLES}><Suspense fallback={<StateMessage kind="loading" />}><PhoneDataPage /></Suspense></RequireRole>} />}
         <Route path="/admin/staff" element={<RequireRole roles={ADMIN_ROLES}><StaffPage /></RequireRole>} />
         <Route path="/t/:token" element={<GuestOrderPage />} />

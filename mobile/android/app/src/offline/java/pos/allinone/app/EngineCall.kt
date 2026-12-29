@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-// OFFA2b: asks the engine in the page from outside the page: pictures under /api today, the kitchen screen on a second phone later (OFFA12).
+// OFFA2b: asks the engine in the page from outside the page: pictures under /api, and the kitchen screen on a second phone (OFFA12).
 // run() gets a piece of JavaScript and runs it in the page; the page answers with AioEngine.answer(id, text). Never call ask() on the main thread.
 class EngineCall(private val run: (String) -> Unit, private val waitMilliseconds: Long = 5000) {
     data class Answer(val status: Int, val type: String, val body: String)

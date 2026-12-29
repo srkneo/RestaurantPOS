@@ -38,6 +38,7 @@
     {"page": "/platform/diagnostics", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/platform/help", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/platform/tests", "reason": "A page of the platform owner. Shops never see it."},
+    {"page": "/phone/kitchen", "reason": "Only in the offline Android app. The page explains itself step by step; the answers for that app come with OFFA11."},
     {"page": "/phone/data", "reason": "Only in the offline Android app. The page explains itself; the answers for that app come with OFFA11."},
     {"page": "/platform/tenants/:id/activity", "reason": "A page of the platform owner. Shops never see it."},
     {"page": "/about", "answers": ["get-help", "support-hours"]},

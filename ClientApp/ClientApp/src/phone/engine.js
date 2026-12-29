@@ -7,6 +7,7 @@ import * as menu from './menu.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
 import * as khata from './khata.js';
+import * as kitchen from './kitchen.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
 import * as reports from './reports.js';
@@ -29,9 +30,12 @@ const ROUTES = [
   ['GET', '/api/phone/backup', ({ db }) => ok(backupNeeds(db))],
   ['POST', '/api/phone/moved', ({ db, now }) => { markMoved(db, now); return ok({ ok: true }); }],
   ['DELETE', '/api/phone/moved', ({ db }) => { sellHereAgain(db); return ok({ ok: true }); }],
+  ['GET', '/api/phone/kitchen', ({ db, now }) => ok({ on: kitchen.kitchenOn(db), ...kitchen.kitchenOrders(db, now) })],
+  ['PUT', '/api/phone/kitchen', ({ db, body, now }) => ok(kitchen.setKitchen(db, body, now))],
+  ['PUT', '/api/phone/kitchen/:n', (id, { db, body, now }) => ok(kitchen.kitchenStep(db, id, body, now))],
   ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
   ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
-  ['GET', '/api/me/capabilities', () => ok({ capabilities })],
+  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: kitchen.kitchenOn(db) ? [...capabilities, 'kitchen-screen'] : capabilities })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
   ['GET', '/api/about', () => ok({ companyName: 'Vyom Solutions', productName: 'AllInOne POS', phone: null, whatsApp: null, email: null, hours: null, website: null, version: null, shopPc: false, phoneAlone: true, licenceCustomer: null, licencePlan: null, deviceCode: null })],
@@ -72,7 +76,7 @@ const ROUTES = [
   ['POST', '/api/orders/:n/items', (id, { db, body, now }) => ok(orders.changeLines(db, id, body, now))],
   ['POST', '/api/orders/:n/add-items', (id, { db, body, now }) => ok(bills.addToOrder(db, id, body, now))],
   ['POST', '/api/orders/:n/complimentary', (id, { db, body, now }) => ok(bills.complimentary(db, id, body, now))],
-  ['PUT', '/api/orders/:n/status', (id, { db, body }) => { orders.setStatus(db, id, body.status, body.version); return ok(null); }],
+  ['PUT', '/api/orders/:n/status', (id, { db, body, now }) => { orders.setStatus(db, id, body.status, body.version, now); return ok(null); }],
   ['POST', '/api/orders/:n/cancel', (id, { db, body }) => ok(orders.cancelOrder(db, id, body))],
   ['GET', '/api/orders/:n/bill', (id, { db }) => ok(bills.billOfOrder(db, id))],
   ['POST', '/api/orders/:n/bill', (id, { db, body, now }) => { stopIfMoved(db); return ok(bills.createBill(db, id, body, now), 201); }],
