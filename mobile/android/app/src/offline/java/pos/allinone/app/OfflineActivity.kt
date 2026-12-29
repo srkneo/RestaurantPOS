@@ -28,7 +28,9 @@ class OfflineActivity : Activity() {
     private lateinit var engine: EngineCall
     @Volatile private var currentUrl: String? = null
     private var cameraRequest: PermissionRequest? = null
-    private var db: android.database.sqlite.SQLiteDatabase? = null
+    private var shop: ShopDb? = null
+    private var files: ShopFiles? = null
+    private val clock = android.os.Handler(android.os.Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,8 +54,17 @@ class OfflineActivity : Activity() {
         }
         web.webViewClient = Pages()
         val onOurPage = { LocalPages.isLocal(currentUrl) }
-        val shop = ShopDb.open(applicationContext).also { db = it }
-        web.addJavascriptInterface(ShopDb(shop, onOurPage), "AioDb")
+        val opened = ShopDb(ShopDb.open(applicationContext), onOurPage).also { shop = it }
+        web.addJavascriptInterface(opened, "AioDb")
+        val keeper = ShopFiles(this, opened, onOurPage) { event -> runOnUiThread { web.evaluateJavascript("window.aioFiles && window.aioFiles($event)", null) } }
+        files = keeper
+        web.addJavascriptInterface(keeper, "AioFiles")
+        clock.postDelayed(object : Runnable {
+            override fun run() {
+                keeper.backupWhenOlder(HOUR)
+                clock.postDelayed(this, HOUR / 4)
+            }
+        }, HOUR / 60)
         web.addJavascriptInterface(engine, "AioEngine")
         web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { LocalPages.ROOT }), "AioPrinter")
         web.addJavascriptInterface(Owner(), "AioPhone")
@@ -117,6 +128,7 @@ class OfflineActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (files?.onResult(requestCode, resultCode, data) == true) return
         if (requestCode == OWNER_ASK && resultCode == RESULT_OK) web.evaluateJavascript("window.aioOwnerConfirmed && window.aioOwnerConfirmed()", null)
     }
 
@@ -166,12 +178,18 @@ class OfflineActivity : Activity() {
 
     override fun onSaveInstanceState(state: Bundle) {
         super.onSaveInstanceState(state)
-        if (db != null) web.saveState(state)
+        if (shop != null) web.saveState(state)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        files?.backupWhenOlder(HOUR)
     }
 
     override fun onDestroy() {
+        clock.removeCallbacksAndMessages(null)
         web.destroy()
-        db?.close()
+        shop?.close()
         super.onDestroy()
     }
 
@@ -204,6 +222,7 @@ class OfflineActivity : Activity() {
     private companion object {
         const val CAMERA_ASK = 2
         const val OWNER_ASK = 3
+        const val HOUR = 3_600_000L
 
         // When the page's process stopped, for as long as the app is open.
         var stopped: List<Long> = emptyList()

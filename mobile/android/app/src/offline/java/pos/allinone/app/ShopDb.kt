@@ -8,10 +8,47 @@ import android.database.sqlite.SQLiteProgram
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
+import pos.allinone.app.ShopFile.number
+import pos.allinone.app.ShopFile.text
+import java.io.File
 
 // OFFA2b: window.AioDb for the pages inside the app (src/phone/phoneDb.js): the shop's data in SQLite, in the app's private storage, which
 // Android encrypts with the phone's lock. One connection and full sync, so a bill that was saved is still there after the battery is empty.
-class ShopDb(private val db: SQLiteDatabase, private val allowed: () -> Boolean) {
+class ShopDb(@Volatile private var db: SQLiteDatabase, private val allowed: () -> Boolean) {
+    val file: File get() = File(db.path)
+
+    fun name(): String = try {
+        db.text("SELECT value FROM setting WHERE key = 'store'")?.let { JSONObject(it).optString("restaurantName") } ?: ""
+    } catch (e: Exception) {
+        ""
+    }
+
+    fun snapshot(to: File) = ShopFile.snapshot(db, file, to)
+
+    // OFFA4: another shop, from a file, on a phone that has not sold anything. The one that was here stays beside it until the new one is open.
+    fun replaceWith(other: File) {
+        val here = file
+        if (bills(db) > 0) throw ShopFile.Refused("hasBills")
+        val old = File(here.path + ".old")
+        db.close()
+        try {
+            here.copyTo(old, overwrite = true)
+            other.copyTo(here, overwrite = true)
+            db = open(here)
+        } catch (e: Exception) {
+            old.copyTo(here, overwrite = true)
+            db = open(here)
+            throw e
+        } finally {
+            old.delete()
+            other.delete()
+        }
+    }
+
+    fun close() = db.close()
+
+    private fun bills(db: SQLiteDatabase): Long =
+        if (db.number("SELECT COUNT(*) FROM sqlite_master WHERE name = 'bill'") == 0L) 0 else db.number("SELECT COUNT(*) FROM bill")
 
     // {"rows":[...]} or {"error":"..."}. Numbers stay numbers and an empty field stays null, both ways.
     @JavascriptInterface
@@ -91,6 +128,10 @@ class ShopDb(private val db: SQLiteDatabase, private val allowed: () -> Boolean)
         fun open(context: Context): SQLiteDatabase {
             val file = context.getDatabasePath("shop.db")
             file.parentFile?.mkdirs()
+            return open(file)
+        }
+
+        fun open(file: File): SQLiteDatabase {
             val db = SQLiteDatabase.openOrCreateDatabase(file, null)
             db.disableWriteAheadLogging()
             db.rawQuery("PRAGMA synchronous = FULL", null).use { it.moveToFirst() }
