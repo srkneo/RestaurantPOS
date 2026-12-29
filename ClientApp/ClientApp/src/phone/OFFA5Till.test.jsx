@@ -9,6 +9,8 @@ import { AuthProvider } from '../AuthContext';
 import { ToastProvider } from '../ui/ToastContext';
 import DayClosePage from '../components/DayClosePage.jsx';
 import ExpensesPage from '../components/ExpensesPage.jsx';
+import DuePanel from '../components/DuePanel.jsx';
+import DuesPage from '../components/DuesPage.jsx';
 import DayReportPage from '../admin/DayReportPage.jsx';
 import ReportsPage from '../admin/ReportsPage.jsx';
 import PhoneBackupBanner from './PhoneBackupBanner.jsx';
@@ -57,7 +59,7 @@ async function sellChai() {
 
 describe('OFFA5 the drawer and expenses in the offline app', () => {
   it('has the pages in its menu', () => {
-    ['/day-close', '/expenses', '/reports/day', '/admin/reports'].forEach((page) => expect(phoneHasPage(page), page).toBe(true));
+    ['/dues', '/day-close', '/expenses', '/reports/day', '/admin/reports'].forEach((page) => expect(phoneHasPage(page), page).toBe(true));
     ['/kitchen', '/stock', '/admin/staff'].forEach((page) => expect(phoneHasPage(page), page).toBe(false));
   });
 
@@ -99,6 +101,46 @@ describe('OFFA5 the drawer and expenses in the offline app', () => {
     show(<DayReportPage />);
     expect((await screen.findAllByText(/40\.00/)).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Chai$/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('OFFA5b khata in the offline app', () => {
+  const unpaid = async () => {
+    const { orderId } = await send('/api/orders', { items: [{ menuItemId: 1, quantity: 2 }] });
+    return send(`/api/orders/${orderId}/bill`, {});
+  };
+  const addGuest = async (name, phone) => {
+    type('Guest mobile number', phone);
+    fireEvent.click(screen.getByRole('button', { name: 'Find' }));
+    await screen.findByTestId('due-add-guest');
+    type('Guest name', name);
+    fireEvent.click(screen.getByLabelText('The guest agrees to be saved in the guest list'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add guest' }));
+  };
+
+  it('puts a bill on due for a new guest and takes a part of the money later', async () => {
+    const done = vi.fn();
+    show(<DuePanel bill={await unpaid()} due={40} isApprover onDone={done} onCancel={() => {}} />);
+    await addGuest('Asha', '98765 43210');
+    expect(await screen.findByTestId('due-chosen')).toHaveTextContent('Asha');
+    fireEvent.click(screen.getByRole('button', { name: 'Put on due' }));
+    await waitFor(() => expect(done).toHaveBeenCalledWith(expect.objectContaining({ status: 'Unpaid', amountDue: 40 })));
+    cleanup();
+
+    show(<DuesPage />);
+    expect(await screen.findByTestId('dues-total')).toHaveTextContent('40');
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await screen.findByRole('heading', { name: /Asha owes/ });
+    type('Amount to collect', '15');
+    fireEvent.click(screen.getByRole('button', { name: 'Collect' }));
+    await waitFor(() => expect(screen.getByTestId('dues-total')).toHaveTextContent('25'));
+  });
+
+  it('says what is wrong with the number of a guest (negative)', async () => {
+    show(<DuePanel bill={await unpaid()} due={40} isApprover onDone={() => {}} onCancel={() => {}} />);
+    await addGuest('Asha', '12');
+    expect(await screen.findByRole('alert')).toHaveTextContent("Enter the guest's mobile number.");
+    expect(db.all('SELECT * FROM customer')).toEqual([]);
   });
 });
 

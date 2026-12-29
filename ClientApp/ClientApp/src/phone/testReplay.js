@@ -1,0 +1,45 @@
+// The same day on the phone as on the server. server-day.json and server-khata.json hold what was sent to the server and what it answered.
+import { expect } from 'vitest';
+import { save } from './store.js';
+import { openShop } from './testShop.js';
+
+const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
+  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken']);
+const YES_OR_NO = ['correctsId', 'dueCustomerId'];
+const clean = (v) => {
+  if (Array.isArray(v)) return v.map(clean);
+  if (v === null || typeof v !== 'object') return v;
+  return Object.fromEntries(Object.entries(v).filter(([k]) => !LEFT_OUT.has(k)).map(([k, x]) => [k, YES_OR_NO.includes(k) ? Boolean(x) : clean(x)]));
+};
+
+export async function emptyShop(at) {
+  const shop = await openShop({ at });
+  shop.db.run('DELETE FROM item');
+  shop.db.run('DELETE FROM category');
+  save(shop.db, 'owner', { name: 'Rec Owner' });
+  return shop;
+}
+
+// The answers of earlier steps are used by name: {b1.id} in an address, "$b1.version" in what is sent.
+export function sameAsServer({ call, clock, errors }, steps) {
+  const got = {};
+  const at = (path) => path.split('.').reduce((v, k) => v[k], got);
+  const fill = (v) => {
+    if (typeof v === 'string' && v.startsWith('$')) return at(v.slice(1));
+    if (Array.isArray(v)) return v.map(fill);
+    return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v;
+  };
+  steps.forEach((s, i) => {
+    clock.now = new Date(clock.now.getTime() + 100);
+    const { status, body } = call(s.method, s.url.replace(/\{([^}]+)\}/g, (_, path) => at(path)), fill(s.body));
+    if (s.name) got[s.name] = body;
+    const what = `${i} ${s.method} ${s.url}`;
+    expect([what, status]).toEqual([what, s.status]);
+    if (!('answer' in s)) return;
+    if (s.file) {
+      expect([what, body.file]).toEqual([what, s.file]);
+      expect(typeof s.answer === 'string' ? body.text : JSON.parse(body.text)).toEqual(s.answer);
+    } else expect([what, clean(body)]).toEqual([what, clean(s.answer)]);
+  });
+  expect(errors).toEqual([]);
+}

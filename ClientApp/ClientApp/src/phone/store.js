@@ -31,6 +31,8 @@ export const TABLES = {
   cash_move: `id INTEGER PRIMARY KEY AUTOINCREMENT, shift_id INTEGER NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL`,
   expense: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, category TEXT NOT NULL, amount INTEGER NOT NULL, paid_from TEXT NOT NULL, note TEXT,
     at TEXT NOT NULL, corrects_id INTEGER`,
+  customer: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, at TEXT NOT NULL',
+  due: 'bill_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, at TEXT NOT NULL, amount INTEGER NOT NULL',
 };
 
 const INDEXES = [
@@ -44,6 +46,7 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_payment_at ON payment (at)',
   'CREATE INDEX IF NOT EXISTS ix_cash_move ON cash_move (shift_id)',
   'CREATE INDEX IF NOT EXISTS ix_expense_date ON expense (date)',
+  'CREATE INDEX IF NOT EXISTS ix_due_customer ON due (customer_id)',
 ];
 
 export function prepare(db) {

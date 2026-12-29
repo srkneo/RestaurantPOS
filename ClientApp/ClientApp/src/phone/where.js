@@ -1,5 +1,5 @@
 // OFFA3: is this the offline Android app (the phone itself is the POS), and which pages does it have so far? A page is added here when the
 // engine can answer it; until then it is not in the menu.
 export const onPhoneAlone = () => typeof window !== 'undefined' && Boolean(window.AioDb);
-export const PHONE_PAGES = ['/pos', '/orders', '/day-close', '/expenses', '/reports/day', '/admin/reports', '/printer', '/admin/menu', '/admin/store', '/admin/billing', '/phone/data'];
+export const PHONE_PAGES = ['/pos', '/orders', '/dues', '/day-close', '/expenses', '/reports/day', '/admin/reports', '/printer', '/admin/menu', '/admin/store', '/admin/billing', '/phone/data'];
 export const phoneHasPage = (to) => PHONE_PAGES.includes(to);

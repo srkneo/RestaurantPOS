@@ -6,6 +6,7 @@ import * as shop from './shop.js';
 import * as menu from './menu.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
+import * as khata from './khata.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
 import * as reports from './reports.js';
@@ -14,7 +15,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'shifts', 'expenses'];
+const capabilities = ['simple-counter', 'shifts', 'expenses', 'due'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -84,6 +85,15 @@ const ROUTES = [
   ['GET', '/api/bills/:n/upi-qr.svg', (id, { db, qr }) => ok(bills.upiQr(db, id, qr))],
   ['GET', '/api/bills/:n/qr-texts', (id, { db }) => ok(bills.qrTexts(db, id))],
   ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
+
+  ['GET', '/api/customers', ({ db, query }) => ok(khata.customers(db, query.search))],
+  ['GET', '/api/customers/by-phone', ({ db, query }) => ok(khata.customerByPhone(db, query.phone))],
+  ['POST', '/api/customers', ({ db, body, now }) => ok(khata.addCustomer(db, body, now), 201)],
+  ['GET', '/api/dues/settings', ({ db }) => ok(khata.dueSettings(db))],
+  ['PUT', '/api/dues/settings', ({ db, body }) => ok(khata.saveDueSettings(db, body))],
+  ['GET', '/api/dues', ({ db }) => ok(khata.dues(db))],
+  ['GET', '/api/dues/:n', (id, { db }) => ok(khata.duesOfGuest(db, id))],
+  ['POST', '/api/bills/:n/due', (id, { db, body, now }) => { stopIfMoved(db); return ok(khata.putOnDue(db, id, body, now)); }],
 
   ['GET', '/api/shifts/current', ({ db }) => ok(till.currentShift(db))],
   ['GET', '/api/shifts', ({ db, query, now }) => ok(till.shiftsOf(db, query.date, now))],
