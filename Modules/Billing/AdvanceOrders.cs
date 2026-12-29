@@ -257,14 +257,16 @@ namespace POSSystem.Billing
             var order = await Load(id);
             if (order.Version != version) throw new OrderConflictException(AdvanceRules.Changed);
             if (order.Status != AdvanceStatus.Booked) throw new OrderConflictException("This advance order is already in the kitchen or cancelled.");
-            await Release(_orders, order);
+            await Release(_db, _orders, order);
             await _db.SaveChangesAsync();
             return order;
         }
 
         // Makes the kitchen order. Throws ArgumentException when the order can no longer be made (sold out, turned off ...).
-        public static async Task Release(IOrderService orders, AdvanceOrder order)
+        public static async Task Release(AppDbContext db, IOrderService orders, AdvanceOrder order)
         {
+            // The kitchen ticket and the staff report show a name, never the id of the login.
+            var bookedBy = order.BookedBy == null ? null : await db.Users.AsNoTracking().Where(u => u.Id == order.BookedBy).Select(u => u.DisplayName ?? u.Email).FirstOrDefaultAsync();
             var kitchen = await orders.CreateOrder(new OrderRequest
             {
                 OrderType = order.OrderType,
@@ -273,7 +275,7 @@ namespace POSSystem.Billing
                 DeliveryAddress = order.DeliveryAddress,
                 Items = AdvanceRules.Items(order),
                 ClientOrderId = order.ClientOrderId,
-                TakenBy = order.BookedBy
+                TakenBy = bookedBy
             });
             order.KitchenOrderId = kitchen.Id;
             order.Status = AdvanceStatus.Released;
@@ -311,7 +313,7 @@ namespace POSSystem.Billing
                 if (order == null || order.Status != AdvanceStatus.Booked) continue;
                 try
                 {
-                    await Release(scope.ServiceProvider.GetRequiredService<IOrderService>(), order);
+                    await Release(db, scope.ServiceProvider.GetRequiredService<IOrderService>(), order);
                     released++;
                 }
                 catch (ArgumentException e)

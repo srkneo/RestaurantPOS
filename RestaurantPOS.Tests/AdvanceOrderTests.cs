@@ -185,6 +185,33 @@ namespace RestaurantPOS.Tests
             Assert.Equal(300m, report.AdvanceReceived);
         }
 
+        // ADVN1: the kitchen ticket of an advance order said "By" and the id of the login, not the name of the person.
+        [Theory]
+        [InlineData("Meena", "Meena")]
+        [InlineData(null, "meena@shop.example")]
+        [InlineData("nobody", null)]
+        public async Task TheKitchenTicket_NamesWhoBookedIt_NotTheIdOfTheLogin(string? displayName, string? expected)
+        {
+            var s = Build();
+            await TurnOn(s);
+            var when = DateTime.UtcNow.AddDays(1);
+            var id = (await Booked(s, when)).GetProperty("id").GetInt32();
+            using (var scope = s.F.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                if (displayName != "nobody")
+                    db.Users.Add(new AppUser { Id = "login-7", UserName = "meena@shop.example", Email = "meena@shop.example", DisplayName = displayName!, TenantId = 1, OutletId = 1 });
+                (await db.AdvanceOrders.IgnoreQueryFilters().SingleAsync(a => a.Id == id)).BookedBy = "login-7";
+                await db.SaveChangesAsync();
+            }
+
+            Assert.Equal(1, await Release(s, when.AddMinutes(-59)));
+
+            using var after = s.F.Services.CreateScope();
+            var kitchen = await after.ServiceProvider.GetRequiredService<AppDbContext>().KitchenOrders.IgnoreQueryFilters().SingleAsync(o => o.CustomerName == "Riya");
+            Assert.Equal(expected, kitchen.TakenBy);
+        }
+
         [Fact]
         public async Task Booking_IsRefused_WhenTurnedOffOrWrong()
         {
