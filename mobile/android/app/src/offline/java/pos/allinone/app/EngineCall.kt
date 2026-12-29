@@ -11,7 +11,10 @@ import java.util.concurrent.TimeUnit
 // OFFA2b: asks the engine in the page from outside the page: pictures under /api, and the kitchen screen on a second phone (OFFA12).
 // run() gets a piece of JavaScript and runs it in the page; the page answers with AioEngine.answer(id, text). Never call ask() on the main thread.
 class EngineCall(private val run: (String) -> Unit, private val waitMilliseconds: Long = 5000) {
-    data class Answer(val status: Int, val type: String, val body: String)
+    // base64: the body is a picture (photo of a dish, logo).
+    data class Answer(val status: Int, val type: String, val body: String, val base64: Boolean = false) {
+        fun bytes(): ByteArray = if (base64) android.util.Base64.decode(body, android.util.Base64.DEFAULT) else body.toByteArray()
+    }
 
     private class Waiting(val latch: CountDownLatch = CountDownLatch(1), @Volatile var text: String? = null)
 
@@ -27,7 +30,7 @@ class EngineCall(private val run: (String) -> Unit, private val waitMilliseconds
             Handler(Looper.getMainLooper()).post { run("window.aioEngine && window.aioEngine(${JSONObject.quote(id)}, $call)") }
             if (!mine.latch.await(waitMilliseconds, TimeUnit.MILLISECONDS)) return Answer(503, "text/plain", "")
             val answer = JSONObject(mine.text ?: "{}")
-            return Answer(answer.optInt("status", 500), answer.optString("type", "application/json"), answer.optString("body", ""))
+            return Answer(answer.optInt("status", 500), answer.optString("type", "application/json"), answer.optString("body", ""), answer.optBoolean("base64"))
         } finally {
             waiting.remove(id)
         }
