@@ -1,0 +1,33 @@
+name: Same version everywhere
+# SAMEVER1 (owner, 28 Dec 2026): when the three release workflows of a tag are done, look whether the online version, the Windows app, the Shop PC
+# and both Android apps have the same number, and send one Telegram message (scripts/check-versions.mjs). By hand: Run workflow.
+on:
+  workflow_run:
+    workflows: ['Release', 'Windows release', 'Android release']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    # Release candidates (v1.2.3-rc1) go only to the test server.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.workflow_run.head_branch, '-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Compare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TRIGGER_ID: ${{ github.event.workflow_run.id }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          TG_TOKEN: ${{ secrets.POS_TG_TOKEN }}
+          TG_CHAT: ${{ secrets.POS_TG_CHAT }}
+        run: node scripts/check-versions.mjs
