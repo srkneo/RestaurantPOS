@@ -24,7 +24,9 @@ class KitchenServer(
     private val page: () -> ByteArray,
     private val near: (InetAddress) -> Boolean,
     private val ask: (method: String, url: String, body: String?) -> EngineCall.Answer,
-    private val joined: () -> Unit = {}
+    private val joined: () -> Unit = {},
+    // KITCHEN2: a phone knocked; false: it is in another network. The page on the shop phone shows it, so that everybody sees where it stops.
+    private val knocked: (near: Boolean) -> Unit = {}
 ) {
     class Request(val method: String, val path: String, val headers: Map<String, String>, val body: String)
     class Response(val status: Int, val type: String, val body: ByteArray)
@@ -47,7 +49,7 @@ class KitchenServer(
                 null
             }
         } ?: return false
-        val pool = ThreadPoolExecutor(4, 4, 30, TimeUnit.SECONDS, ArrayBlockingQueue(30), { work -> Thread(work, "kitchen").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardPolicy())
+        val pool = ThreadPoolExecutor(8, 8, 30, TimeUnit.SECONDS, ArrayBlockingQueue(30), { work -> Thread(work, "kitchen").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardPolicy())
         socket = open
         workers = pool
         Thread({ listen(open, pool) }, "kitchen-door").apply { isDaemon = true }.start()
@@ -65,7 +67,9 @@ class KitchenServer(
     private fun listen(open: ServerSocket, pool: ThreadPoolExecutor) {
         while (!open.isClosed) {
             val guest = try { open.accept() } catch (e: IOException) { if (open.isClosed) return else continue }
-            if (!near(guest.inetAddress) || pool.queue.remainingCapacity() == 0) quietly(guest) else try { pool.execute { serve(guest) } } catch (e: Exception) { quietly(guest) }
+            val known = near(guest.inetAddress)
+            knocked(known)
+            if (!known || pool.queue.remainingCapacity() == 0) quietly(guest) else try { pool.execute { serve(guest) } } catch (e: Exception) { quietly(guest) }
         }
     }
 
@@ -75,7 +79,12 @@ class KitchenServer(
         try {
             guest.soTimeout = 5000
             guest.tcpNoDelay = true
-            val request = read(BufferedInputStream(guest.getInputStream()))
+            val input = BufferedInputStream(guest.getInputStream())
+            // Some browsers try https first. A quick no, and they come back with http at once.
+            input.mark(1)
+            if (input.read() == TLS) return
+            input.reset()
+            val request = read(input)
             write(guest.getOutputStream(), if (request == null) said(400, "bad") else try { handle(request) } catch (e: Exception) { said(500, "failed") })
         } catch (e: Exception) { /* the other phone went away */ } finally {
             quietly(guest)
@@ -125,6 +134,7 @@ class KitchenServer(
     companion object {
         val PORTS = 47820..47829
         private const val LONGEST_LINE = 2048
+        private const val TLS = 0x16
         private const val MOST_HEADERS = 50
         private const val LONGEST_BODY = 1024
 

@@ -28,7 +28,8 @@ class KitchenTest {
     private val asked = mutableListOf<String>()
     private var engine = EngineCall.Answer(200, "application/json", "{\"orders\":[]}")
     private var near = true
-    private val server = KitchenServer(door, { "<html>".toByteArray() }, { near }, { method, url, body -> asked.add("$method $url ${body ?: ""}".trim()); engine })
+    private val knocks = java.util.Collections.synchronizedList(mutableListOf<Boolean>())
+    private val server = KitchenServer(door, { "<html>".toByteArray() }, { near }, { method, url, body -> asked.add("$method $url ${body ?: ""}".trim()); engine }, {}, { knocks.add(it) })
 
     @After
     fun stop() = server.stop()
@@ -128,6 +129,21 @@ class KitchenTest {
         assertTrue(server.start(0..0))
         near = false
         Socket(InetAddress.getByName("127.0.0.1"), server.port).use { assertEquals(-1, it.getInputStream().read()) }
+        near = true
+        assertEquals(200, call("GET", "/").first)
+        assertEquals(listOf(false, true), knocks.toList())
+    }
+
+    // KITCHEN2: Safari and Chrome may try https first, and open connections that they do not use yet.
+    @Test
+    fun a_browser_that_tries_https_first_or_waits_does_not_hold_up_the_page() {
+        assertTrue(server.start(0..0))
+        val start = System.nanoTime()
+        Socket(InetAddress.getByName("127.0.0.1"), server.port).use { it.getOutputStream().write(byteArrayOf(0x16, 3, 1, 2, 0)); assertEquals(-1, it.getInputStream().read()) }
+        val idle = List(6) { Socket(InetAddress.getByName("127.0.0.1"), server.port) }
+        assertEquals(200, call("GET", "/").first)
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 3000)
+        idle.forEach { it.close() }
     }
 
     @Test
