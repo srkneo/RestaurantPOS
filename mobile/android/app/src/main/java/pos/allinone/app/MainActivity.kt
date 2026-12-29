@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -94,6 +95,7 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
         web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, answer: ValueCallback<Array<Uri>>, wanted: FileChooserParams) = picker.show(answer, wanted)
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread { cameraAsked(request) }
             }
@@ -149,6 +151,14 @@ class MainActivity : Activity() {
     // SCAN3: the camera button of the POS scans barcodes. Only the POS itself gets the camera, never the microphone, and
     // Android asks the person the first time.
     private var cameraRequest: PermissionRequest? = null
+    private val picker = FilePicker(this)
+
+    @Deprecated("The new way needs a library; this one works for all versions.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        picker.onResult(requestCode, resultCode, data)
+    }
 
     private fun cameraAsked(request: PermissionRequest) {
         if (!CameraLogic.allowed(request.origin?.toString(), savedUrl(), request.resources)) {

@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -31,6 +32,7 @@ class OfflineActivity : Activity() {
     private var shop: ShopDb? = null
     private var files: ShopFiles? = null
     private var kitchen: KitchenBridge? = null
+    private val picker = FilePicker(this)
     private val clock = android.os.Handler(android.os.Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
@@ -51,6 +53,7 @@ class OfflineActivity : Activity() {
         web.settings.allowContentAccess = false
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) = runOnUiThread { cameraAsked(request) }
+            override fun onShowFileChooser(view: WebView, answer: ValueCallback<Array<Uri>>, wanted: FileChooserParams) = picker.show(answer, wanted)
             override fun onPermissionRequestCanceled(request: PermissionRequest) {
                 if (cameraRequest === request) cameraRequest = null
             }
@@ -150,6 +153,7 @@ class OfflineActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (picker.onResult(requestCode, resultCode, data)) return
         if (files?.onResult(requestCode, resultCode, data) == true) return
         if (requestCode == OWNER_ASK && resultCode == RESULT_OK) web.evaluateJavascript("window.aioOwnerConfirmed && window.aioOwnerConfirmed()", null)
     }
