@@ -2,6 +2,7 @@
 import { checkFields, text } from './refuse.js';
 import { one, read, save } from './store.js';
 import { paise } from './money.js';
+import { hasLogo } from './pictures.js';
 
 const STORE = { restaurantName: 'My shop', outletName: 'Main', address: null, phone: null, gstin: null, fssai: null, receiptFooter: null, receiptHeader: null };
 const BILLING = { taxMode: 'None', pricesIncludeTax: true, billPrefix: 'INV', upiId: null, upiName: null, paperWidth: 58, printLanguage: 'en', smallChangeLimit: 5, specifiedPremises: false, logoOnBill: false, billQrOnBill: false, picturesOnBill: false };
@@ -41,7 +42,7 @@ export function saveStore(db, body) {
   save(db, 'store', next);
   return storeProfile(db);
 }
-export const storeProfile = (db) => ({ ...store(db), hasLogo: false });
+export const storeProfile = (db) => ({ ...store(db), hasLogo: hasLogo(db) });
 
 export function saveBilling(db, body) {
   const errors = {};
@@ -58,7 +59,7 @@ export function saveBilling(db, body) {
   checkFields(errors);
   save(db, 'billing', {
     ...now, taxMode: mode, pricesIncludeTax: body.pricesIncludeTax !== false, billPrefix: prefix, upiId: text(body.upiId), upiName: text(body.upiName),
-    paperWidth: body.paperWidth, printLanguage: body.printLanguage, picturesOnBill: body.picturesOnBill ?? now.picturesOnBill,
+    paperWidth: body.paperWidth, printLanguage: body.printLanguage, picturesOnBill: body.picturesOnBill ?? now.picturesOnBill, logoOnBill: body.logoOnBill ?? now.logoOnBill,
     smallChangeLimit: Math.round(body.smallChangeLimit ?? now.smallChangeLimit),
   });
   return billing(db);
@@ -76,7 +77,7 @@ export function printSettings(db) {
   const b = billing(db);
   return {
     paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: false, feedbackReady: false, reprintNeedsPin: false,
-    smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: false, billQrOnBill: false, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
+    smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: b.logoOnBill && hasLogo(db), billQrOnBill: false, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
   };
 }
 export const openItemMost = (db) => paise(counterSettings(db).openItemMaxPrice || 2000);

@@ -98,7 +98,7 @@ class OfflineActivity : Activity() {
             val path = request.url.path ?: "/"
             if (LocalPages.isApi(path)) {
                 val answer = engine.ask(request.method, path + (request.url.encodedQuery?.let { "?$it" } ?: ""))
-                return page(answer.status, answer.type, answer.body.toByteArray())
+                return page(answer.status, answer.type, answer.bytes())
             }
             val asset = LocalPages.assetFor(path) ?: return page(404, "text/plain", ByteArray(0))
             return try {

@@ -4,7 +4,7 @@ import { save } from './store.js';
 import { openShop } from './testShop.js';
 
 const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
-  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId']);
+  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId']);
 const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId'];
 const COUNTED = ['addOnIds', 'choiceIds', 'groupIds', 'menuItemIds'];
 const clean = (v) => {
@@ -22,12 +22,16 @@ export async function emptyShop(at) {
 }
 
 // The answers of earlier steps are used by name: {b1.id} in an address, "$b1.version" in what is sent.
+// A file is written as its first bytes and its size: { start: [255, 216, 255], size: 307200 }.
+const fileOf = ({ start, size }) => Buffer.concat([Buffer.from(start), Buffer.alloc(size - start.length, 7)]).toString('base64');
+
 export function sameAsServer({ call, clock, errors }, steps) {
   const got = {};
   const at = (path) => path.split('.').reduce((v, k) => v[k], got);
   const fill = (v) => {
     if (typeof v === 'string' && v.startsWith('$')) return at(v.slice(1));
     if (Array.isArray(v)) return v.map(fill);
+    if (v?.start) return fileOf(v);
     return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v;
   };
   steps.forEach((s, i) => {

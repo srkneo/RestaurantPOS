@@ -63,6 +63,23 @@ describe('the pages of the offline app', () => {
     expect(second).toEqual(['q2', { status: 404, type: 'application/json', body: 'null' }]);
   });
 
+  it('send a photo as a file and get it back, on both ways; a form without a file is refused', async () => {
+    const tea = await (await send('POST', '/api/admin/menu/categories', { name: 'Tea' })).json();
+    const { id } = await (await send('POST', '/api/admin/menu/items', { name: 'Chai', price: 20, categoryId: tea.id, taxRate: 5 })).json();
+    const bytes = new Uint8Array(100000).map((_, i) => ([0xff, 0xd8, 0xff][i] ?? i % 251));
+    const form = new FormData();
+    form.append('file', new File([bytes], 'x.jpg', { type: 'image/jpeg' }));
+    const { photoVersion } = await (await page.fetch(`/api/admin/menu/items/${id}/photo`, { method: 'PUT', body: form })).json();
+    expect(photoVersion).toBeGreaterThan(0);
+    const shown = await page.fetch(`/api/menu/items/${id}/photo?v=${photoVersion}`);
+    expect(shown.headers.get('content-type')).toBe('image/jpeg');
+    expect(Buffer.from(await shown.arrayBuffer()).equals(Buffer.from(bytes))).toBe(true);
+    page.AioEngine = { answer: vi.fn() };
+    page.aioEngine('p', { method: 'GET', url: `/api/menu/items/${id}/photo`, body: null });
+    expect(JSON.parse(page.AioEngine.answer.mock.calls[0][1])).toEqual({ status: 200, type: 'image/jpeg', base64: true, body: Buffer.from(bytes).toString('base64') });
+    expect((await page.fetch(`/api/admin/menu/items/${id}/photo`, { method: 'PUT', body: new FormData() })).status).toBe(400);
+  });
+
   it('get the UPI code as a picture, on both ways', async () => {
     await send('PUT', '/api/admin/billing-settings', { taxMode: 'None', billPrefix: 'INV', paperWidth: 58, printLanguage: 'en', upiId: 'chai@upi' });
     const { orderId } = await (await send('POST', '/api/orders', { items: [{ openName: 'Chai', openPrice: 20 }] })).json();

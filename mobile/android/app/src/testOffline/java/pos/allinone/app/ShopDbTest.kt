@@ -99,4 +99,19 @@ class ShopDbTest {
         engine.answer("unknown", "{}")
         engine.answer(null, null)
     }
+
+    // OFFA7d
+    @Test
+    fun a_photo_comes_out_as_the_same_bytes() {
+        lateinit var engine: EngineCall
+        val photo = ByteArray(70_000) { it.toByte() }
+        val text = android.util.Base64.encodeToString(photo, android.util.Base64.NO_WRAP)
+        engine = EngineCall({ script -> engine.answer(Regex("\"([0-9a-f-]{36})\"").find(script)!!.groupValues[1], "{\"status\":200,\"type\":\"image/jpeg\",\"base64\":true,\"body\":\"$text\"}") }, 300)
+        val answers = mutableListOf<EngineCall.Answer>()
+        val caller = thread { answers.add(engine.ask("GET", "/api/menu/items/1/photo")) }
+        while (caller.isAlive) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(5) }
+        assertEquals("image/jpeg", answers.single().type)
+        assertTrue(photo.contentEquals(answers.single().bytes()))
+        assertTrue("<svg/>".toByteArray().contentEquals(EngineCall.Answer(200, "image/svg+xml", "<svg/>").bytes()))
+    }
 }

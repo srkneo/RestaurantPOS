@@ -29,6 +29,8 @@ import './MenuPage.css';
 
 const GST_RATES = [0, 5, 12, 18, 28];
 const API = '/api/admin/menu';
+// OFFA7d: smaller in the phone, because every photo is also in each backup.
+const ON_PHONE = { side: 400, quality: 0.7 };
 
 async function readErrors(res) {
   try {
@@ -82,7 +84,7 @@ export default function MenuPage() {
   const [pendingPhotoFile, setPendingPhotoFile] = useState(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState(null);
   const [photoSearchOpen, setPhotoSearchOpen] = useState(false);
-  const [photoSearchAvailable, setPhotoSearchAvailable] = useState(null);
+  const [photoSearchAvailable, setPhotoSearchAvailable] = useState(onPhoneAlone() ? false : null);
   const [photoDragOver, setPhotoDragOver] = useState(false);
   // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
   const { has } = useCapabilities();
@@ -197,7 +199,7 @@ export default function MenuPage() {
     setPhotoBusy(true);
     setErrors((prev) => ({ ...prev, general: undefined }));
     try {
-      const prepared = await resizePhotoToJpeg(picked);
+      const prepared = await resizePhotoToJpeg(picked, alone ? ON_PHONE : undefined);
       if (current) {
         const res = await uploadPhotoFile(current.id, prepared);
         if (!res.ok) {
@@ -236,7 +238,7 @@ export default function MenuPage() {
 
   // Paste anywhere in the open item dialog. Plain text is left alone, so pasting into Name or Description still works.
   useEffect(() => {
-    if (dialog !== 'item' || photoSearchOpen || alone) return undefined;
+    if (dialog !== 'item' || photoSearchOpen) return undefined;
     const onPaste = (e) => {
       const picked = pickPhotoFromTransfer(e.clipboardData);
       const target = e.target;
@@ -254,7 +256,7 @@ export default function MenuPage() {
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dialog, photoSearchOpen, alone]);
+  }, [dialog, photoSearchOpen]);
 
   const onPhotoDragOver = (e) => {
     e.preventDefault();
@@ -570,7 +572,7 @@ export default function MenuPage() {
 
       <FormDialog open={dialog === 'item'} title={current ? t('menu.editItem', { name: current.name }) : t('menu.addItem')} submitLabel={t('staff.save')}
         busy={busy} error={generalError} onCancel={() => { if (!photoSearchOpen) close(); }} onSubmit={save}>
-        {!alone && <div className={`pos-photo-box${photoDragOver ? ' is-drop' : ''}`} aria-describedby="item-photo-paste-hint"
+        <div className={`pos-photo-box${photoDragOver ? ' is-drop' : ''}`} aria-describedby={alone ? undefined : 'item-photo-paste-hint'}
           onDragEnter={onPhotoDragOver} onDragOver={onPhotoDragOver} onDragLeave={onPhotoDragLeave} onDrop={onPhotoDrop}>
           {photoDragOver && <span className="pos-photo-drop-label">{t('menu.photo.dropHere')}</span>}
           <div className="pos-photo-preview">
@@ -598,14 +600,14 @@ export default function MenuPage() {
               </button>
             )}
             {photoBusy && <span className="pos-hint mb-0">{t('menu.photo.saving')}</span>}
-            <span id="item-photo-paste-hint" className="pos-hint mb-0 d-block w-100">{t('menu.photo.pasteHint')}</span>
+            {!alone && <span id="item-photo-paste-hint" className="pos-hint mb-0 d-block w-100">{t('menu.photo.pasteHint')}</span>}
             {current?.photoCredit && current?.photoCreditUrl && (
               <a href={current.photoCreditUrl} target="_blank" rel="noopener noreferrer" className="small text-muted d-block w-100">
                 {t('menu.photo.creditBy', { name: current.photoCredit })}
               </a>
             )}
           </div>
-        </div>}
+        </div>
         <Field id="item-name" label={t('menu.name')} error={errors.name}>
           <input id="item-name" className={`form-control${errors.name ? ' is-invalid' : ''}`} maxLength={100} value={form.name ?? ''} onChange={set('name')} />
         </Field>
