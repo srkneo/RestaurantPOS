@@ -4,11 +4,11 @@ import { insert, save, TABLES } from './store.js';
 import { openTestDb } from './testDb.js';
 
 export const GSTIN = '24AAACC1206D1ZM';
-export async function openShop({ at = '2026-12-28T10:00:00Z', gst = true } = {}) {
+export async function openShop({ at = '2026-12-28T10:00:00Z', gst = true, qr } = {}) {
   const db = await openTestDb();
   const clock = { now: new Date(at) };
   const errors = [];
-  const engine = createEngine(db, { clock: () => clock.now, report: (e) => errors.push(e) });
+  const engine = createEngine(db, { clock: () => clock.now, report: (e) => errors.push(e), qr });
   const call = (method, url, body) => engine.handle({ method, url, body });
   const good = (method, url, body) => {
     const answer = call(method, url, body);

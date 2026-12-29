@@ -78,8 +78,10 @@ const ROUTES = [
   ['PUT', '/api/bills/:n/customer-phone', (id, { db, body }) => ok(bills.setPhone(db, id, body))],
   ['PUT', '/api/bills/:n/buyer', (id, { db, body }) => ok(bills.setBuyer(db, id, body))],
   ['POST', '/api/bills/:n/printed', (id, { db }) => ok(bills.printed(db, id))],
+  ['GET', '/api/bills/:n/upi-qr.svg', (id, { db, qr }) => ok(bills.upiQr(db, id, qr))],
+  ['GET', '/api/bills/:n/qr-texts', (id, { db }) => ok(bills.qrTexts(db, id))],
   ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
-].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace(':n', '(\\d{1,15})')}$`), answer }));
+].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace('.', '\\.').replace(':n', '(\\d{1,15})')}$`), answer }));
 
 // While the app is locked only these answer.
 const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/(setup|unlock|pin))?|auth\/logout)$/;
@@ -89,7 +91,9 @@ export function memorySession() {
   return { confirmed: false, get: () => open, set: (value) => { open = value; } };
 }
 
-export function createEngine(db, { clock = () => new Date(), report = () => {}, session = memorySession() } = {}) {
+const notReady = () => { throw new Refusal(503, null); };
+
+export function createEngine(db, { clock = () => new Date(), report = () => {}, session = memorySession(), qr = notReady } = {}) {
   prepare(db);
   db.tx(() => finishImport(db, clock()));
   return {
@@ -101,7 +105,7 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
       const ids = route.pattern.exec(path).slice(1).map(Number);
       try {
         if (!OPEN_WHEN_LOCKED.test(path) && people.isLocked(db, session)) return { status: 401, body: null };
-        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock(), session }));
+        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock(), session, qr }));
       } catch (error) {
         if (error instanceof Refusal) return { status: error.status, body: error.body };
         report(error);

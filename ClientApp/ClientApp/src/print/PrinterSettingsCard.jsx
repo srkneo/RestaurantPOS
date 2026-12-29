@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
@@ -11,6 +11,8 @@ import { onShopPcChange, refreshShopPc } from './routes/shopPc';
 import ShopPrinterSettings from './ShopPrinterSettings';
 import PrinterSetupWizard from './PrinterSetupWizard';
 import { listPaired, preferAppRoute } from './routes/app';
+import { onPhoneAlone } from '../phone/where';
+import PhonePairHelp from '../phone/PhonePairHelp';
 import { preferWindowsRoute } from './routes/windowsApp';
 import WindowsPrinterPick from './WindowsPrinterPick';
 import KotPrinterPick from './KotPrinterPick';
@@ -20,6 +22,7 @@ export default function PrinterSettingsCard() {
   const groceryOnly = useGroceryOnly();
   const { showToast } = useToast();
   const [setting, setSetting] = useState(() => { preferAppRoute(); preferWindowsRoute(); return getPrinter(); });
+  const lookAgain = useCallback(() => setSetting({ ...getPrinter() }), []);
   const [, setShopPcSeen] = useState(0);
   const [setupOpen, setSetupOpen] = useState(false);
   // PRN4: ask the server once whether a shop PC printer exists (after the page's own requests), then list it.
@@ -127,7 +130,7 @@ export default function PrinterSettingsCard() {
         return (
           <div className="pos-hint mb-0 d-flex flex-column gap-2">
             {paired.length === 0 ? (
-              <p className="mb-0">{t('printer.noPaired')}</p>
+              onPhoneAlone() ? <PhonePairHelp onLook={lookAgain} /> : <p className="mb-0">{t('printer.noPaired')}</p>
             ) : (
               <div>
                 <label htmlFor="printer-app-device" className="form-label">{t('printer.pickPaired')}</label>

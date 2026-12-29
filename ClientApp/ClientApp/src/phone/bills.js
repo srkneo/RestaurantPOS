@@ -190,6 +190,18 @@ export function printed(db, id) {
   return { printCount: prints };
 }
 
+// The picture for the customer's phone, on the screen and on paper. draw comes from qr.js.
+export function upiQr(db, id, draw) {
+  return { svg: draw(upiLink(db, id).link) };
+}
+
+// For a printer that draws the QR code itself.
+export function qrTexts(db, id) {
+  const bill = billOf(db, id);
+  const open = bill.status === 'Unpaid' && billing(db).upiId && dueOf(bill, paymentsOf(db, id)) > 0;
+  return { upi: open ? upiLink(db, id).link : null, feedback: null, review: null, billLink: null };
+}
+
 export function upiLink(db, id) {
   const bill = billOf(db, id);
   const settings = billing(db);

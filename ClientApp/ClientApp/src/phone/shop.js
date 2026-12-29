@@ -1,6 +1,6 @@
 // The shop's own details and settings on the phone, and its business day (India time; the day changes at 4 in the morning like on the server).
 import { checkFields, text } from './refuse.js';
-import { read, save } from './store.js';
+import { one, read, save } from './store.js';
 import { paise } from './money.js';
 
 const STORE = { restaurantName: 'My shop', outletName: 'Main', address: null, phone: null, gstin: null, fssai: null, receiptFooter: null, receiptHeader: null };
@@ -58,16 +58,25 @@ export function saveBilling(db, body) {
   checkFields(errors);
   save(db, 'billing', {
     ...now, taxMode: mode, pricesIncludeTax: body.pricesIncludeTax !== false, billPrefix: prefix, upiId: text(body.upiId), upiName: text(body.upiName),
-    paperWidth: body.paperWidth, printLanguage: body.printLanguage, smallChangeLimit: Math.round(body.smallChangeLimit ?? now.smallChangeLimit),
+    paperWidth: body.paperWidth, printLanguage: body.printLanguage, picturesOnBill: body.picturesOnBill ?? now.picturesOnBill,
+    smallChangeLimit: Math.round(body.smallChangeLimit ?? now.smallChangeLimit),
   });
   return billing(db);
+}
+
+// A Bluetooth printer knows only English letters. A shop with Gujarati or Hindi on its bill gets the bill as a picture without having to know that.
+function needsPictures(db, settings) {
+  const plain = (words) => /^[\x20-\x7e]*$/.test(words ?? '');
+  const shop = store(db);
+  return settings.printLanguage !== 'en' || ![shop.restaurantName, shop.outletName, shop.address, shop.receiptHeader, shop.receiptFooter].every(plain)
+    || Boolean(one(db, "SELECT id FROM item WHERE deleted = 0 AND name GLOB '*[^ -~]*' LIMIT 1"));
 }
 
 export function printSettings(db) {
   const b = billing(db);
   return {
     paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: false, feedbackReady: false, reprintNeedsPin: false,
-    smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: false, billQrOnBill: false, picturesOnBill: b.picturesOnBill,
+    smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: false, billQrOnBill: false, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
   };
 }
 export const openItemMost = (db) => paise(counterSettings(db).openItemMaxPrice || 2000);

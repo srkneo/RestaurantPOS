@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useGroceryOnly } from '../CapabilityContext';
 import { useToast } from '../ui/ToastContext';
@@ -11,6 +11,8 @@ import {
 import { chooseBlePrinter } from './routes/ble';
 import { chooseSerialPrinter } from './routes/serial';
 import { listPaired } from './routes/app';
+import { onPhoneAlone } from '../phone/where';
+import PhonePairHelp from '../phone/PhonePairHelp';
 import WindowsPrinterPick from './WindowsPrinterPick';
 
 // PRN5a: "Set up printer" in three steps: how is it connected (recommended first), choose the printer once, test print.
@@ -60,6 +62,8 @@ export default function PrinterSetupWizard({ open, onClose }) {
   // PRN7a: a Bluetooth test that did not print clearly is printed once more at Bluetooth speed Safe first.
   const [safeRetried, setSafeRetried] = useState(false);
   const [retryNote, setRetryNote] = useState('');
+  const [, setLooked] = useState(0);
+  const lookAgain = useCallback(() => setLooked((n) => n + 1), []);
 
   useEffect(() => {
     if (!open) return;
@@ -215,7 +219,7 @@ export default function PrinterSetupWizard({ open, onClose }) {
             <h3 className="h6 mb-0">{tr(t, 'printer.step.choose', 'Choose printer')}</h3>
             {route === 'app' ? (
               paired.length === 0 ? (
-                <p className="mb-0">{tr(t, 'printer.noPaired', 'No paired printers. Pair the printer in Android Bluetooth settings first.')}</p>
+                onPhoneAlone() ? <PhonePairHelp onLook={lookAgain} /> : <p className="mb-0">{tr(t, 'printer.noPaired', 'No paired printers. Pair the printer in Android Bluetooth settings first.')}</p>
               ) : (
                 <div>
                   <label htmlFor="setup-app-printer" className="form-label">{tr(t, 'printer.pickPaired', 'Choose a paired printer')}</label>
