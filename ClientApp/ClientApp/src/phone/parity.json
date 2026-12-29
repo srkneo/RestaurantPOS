@@ -2,13 +2,12 @@
   "about": "Owner, 29 Dec 2026: the offline Android app gets every feature of the online version. scripts/offline-gap.mjs reads all /api addresses of the screens and every feature of Capabilities.cs: each one is answered by engine.js, or stands here with the part that brings it (later) or the reason why it can never work without internet (never). What has no decision is named in the message after a release. The longest beginning wins.",
   "features": {
     "tables": "OFFA16", "reservations": "OFFA16", "tokens": "OFFA16", "advance-orders": "OFFA16",
-    "stock": "OFFA15", "recipes": "OFFA15", "combos": "OFFA7c", "sell-by-weight": "OFFA7b",
+    "stock": "OFFA15", "recipes": "OFFA15", "combos": "OFFA7c",
     "loyalty": "OFFA14", "offers": "OFFA14", "credit-notes": "OFFA14", "tips": "OFFA14", "retail": "OFFA19",
     "qr-ordering": "never: guests order over the internet",
     "feedback": "never: guests write over the internet"
   },
   "later": {
-    "/api/admin/menu/addon-groups": "OFFA7a", "/api/admin/menu/items/:n/addon-groups": "OFFA7a", "/api/admin/menu/items/:n/options": "OFFA7a",
     "/api/admin/menu/items/:n/combo": "OFFA7c", "/api/menu/items/:n/photo": "OFFA7d", "/api/admin/store/logo": "OFFA7d", "/api/store/logo": "OFFA7d",
     "/api/subscription": "OFFA9", "/api/signup/plans": "OFFA9", "/api/help/questions": "OFFA11",
     "/api/bills/:n/credit-note": "OFFA14", "/api/credit-notes": "OFFA14", "/api/bills/:n/tips": "OFFA14", "/api/tips": "OFFA14", "/api/offers": "OFFA14",

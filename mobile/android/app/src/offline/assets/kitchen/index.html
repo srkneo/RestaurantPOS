@@ -34,6 +34,7 @@ select { margin-left: 12px; background: #26332E; color: #F2F5F3; border: 1px sol
 .very .time { color: #FF7B7B; }
 ul { margin: 14px 0; padding: 0; list-style: none; font-size: 24px; font-weight: 600; }
 li { margin-bottom: 8px; overflow-wrap: anywhere; }
+.more { display: block; font-size: 19px; color: #B4C0BA; }
 .note { display: block; font-size: 19px; font-style: italic; color: #F2C14E; }
 .new { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #F2C14E; color: #16211D; font-size: 14px; }
 .do { display: flex; }
@@ -199,6 +200,7 @@ button:disabled { opacity: .5; }
     o.items.forEach(function (i) {
       var li = el('li', '', i.quantity + ' × ' + i.name);
       if (newest > 1 && i.round === newest && !ready) li.appendChild(el('span', 'new', w('fresh')));
+      if (i.options) li.appendChild(el('span', 'more', i.options));
       if (i.note) li.appendChild(el('span', 'note', i.note));
       list.appendChild(li);
     });

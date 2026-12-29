@@ -1,9 +1,10 @@
 // The menu on the phone: categories and dishes or products, with the same checks and messages as Modules/Menu/MenuEndpoints.cs.
-// Sizes, extras, weighed items and photos come with a later part; the screens get empty lists for them until then.
+// Sizes, extras and dishes by weight: options.js. Photos and combos come with a later part (parity.json).
 import { bad, checkFields, missing, text } from './refuse.js';
 import { change, insert, one } from './store.js';
 import { paise, rupees } from './money.js';
 import { indiaTime } from './shop.js';
+import { forSale } from './options.js';
 
 const RATES = [0, 5, 12, 18, 28];
 const IN_ORDER = `SELECT i.*, c.name AS category, c.sort AS category_sort, c.opens, c.closes FROM item i LEFT JOIN category c ON c.id = i.category_id
@@ -13,11 +14,11 @@ export const isOpen = (opens, closes, time) => !opens || !closes || opens === cl
 
 const common = (i) => ({
   id: i.id, name: i.name, price: rupees(i.price), category: i.category ?? '', categoryId: i.category_id, description: i.description, isVeg: Boolean(i.veg),
-  isAvailable: Boolean(i.available), taxRate: i.rate / 100, sortOrder: i.sort, sellUnit: 'piece', isFavorite: Boolean(i.favorite), photoVersion: null,
+  isAvailable: Boolean(i.available), taxRate: i.rate / 100, sortOrder: i.sort, sellUnit: i.unit, isFavorite: Boolean(i.favorite), photoVersion: null,
   shortCode: i.code, buyOneGetOne: false,
 });
 export const sellable = (db, now) => db.all(IN_ORDER).filter((i) => isOpen(i.opens, i.closes, indiaTime(now)))
-  .map((i) => ({ ...common(i), isDeleted: false, outletId: 1, variants: [], addOns: [], includes: null, groups: [] }));
+  .map((i) => ({ ...common(i), isDeleted: false, outletId: 1, ...forSale(db, i.id), includes: null }));
 
 const forOwner = (i) => ({ ...common(i), stationId: null, photoCredit: null, photoCreditUrl: null, outsideGst: Boolean(i.outside_gst) });
 export const items = (db) => db.all(IN_ORDER).map(forOwner);
@@ -63,6 +64,7 @@ export function saveItem(db, body, id = null) {
   checkFields(errors);
   const row = {
     name, price, category_id: body.categoryId, description: text(body.description), veg: body.isVeg ? 1 : 0, available: body.isAvailable === false ? 0 : 1,
+    ...(body.sellUnit != null && { unit: ['kg', 'litre'].includes(body.sellUnit) ? body.sellUnit : 'piece' }),
     rate: body.taxRate * 100, sort: Number(body.sortOrder) || 0, code, outside_gst: (body.outsideGst ?? Boolean(now?.outside_gst)) ? 1 : 0,
   };
   const saved = id ?? insert(db, 'item', row);

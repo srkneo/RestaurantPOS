@@ -4,6 +4,7 @@ import { Refusal } from './refuse.js';
 import { prepare } from './store.js';
 import * as shop from './shop.js';
 import * as menu from './menu.js';
+import * as options from './options.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
 import * as khata from './khata.js';
@@ -16,7 +17,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'shifts', 'expenses', 'due'];
+const capabilities = ['simple-counter', 'sell-by-weight', 'shifts', 'expenses', 'due'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -68,6 +69,15 @@ const ROUTES = [
   ['PUT', '/api/admin/menu/items/:n', (id, { db, body }) => ok(menu.saveItem(db, body, id))],
   ['PUT', '/api/admin/menu/items/:n/availability', (id, { db, body }) => ok(menu.setAvailable(db, id, body.isAvailable))],
   ['PUT', '/api/admin/menu/items/:n/favorite', (id, { db, body }) => ok(menu.setFavorite(db, id, body.isFavorite))],
+  ['GET', '/api/admin/menu/items/:n/options', (id, { db }) => ok(options.itemOptions(db, id))],
+  ['PUT', '/api/admin/menu/items/:n/options', (id, { db, body }) => ok(options.saveOptions(db, id, body))],
+  ['GET', '/api/admin/menu/items/:n/addon-groups', (id, { db }) => ok(options.groupsOnItem(db, id))],
+  ['PUT', '/api/admin/menu/items/:n/addon-groups', (id, { db, body }) => ok(options.putGroupsOnItem(db, id, body))],
+  ['GET', '/api/admin/menu/addon-groups', ({ db }) => ok(options.groups(db))],
+  ['GET', '/api/admin/menu/addon-groups/:n', (id, { db }) => ok(options.group(db, id))],
+  ['POST', '/api/admin/menu/addon-groups', ({ db, body }) => ok(options.saveGroup(db, body), 201)],
+  ['PUT', '/api/admin/menu/addon-groups/:n', (id, { db, body }) => ok(options.saveGroup(db, body, id))],
+  ['DELETE', '/api/admin/menu/addon-groups/:n', (id, { db }) => { options.removeGroup(db, id); return none; }],
   ['DELETE', '/api/admin/menu/items/:n', (id, { db }) => { menu.removeItem(db, id); return none; }],
 
   ['GET', '/api/orders', ({ db, query, now }) => ok(orders.ordersOf(db, query.date, now))],
