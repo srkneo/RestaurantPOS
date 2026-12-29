@@ -29,6 +29,13 @@ export default function PhoneBackupBanner() {
     return () => window.removeEventListener('phone-says', say);
   }, [showToast, w]);
 
+  // OFFA12: the kitchen on the second phone marked an order ready.
+  useEffect(() => {
+    const say = ({ detail }) => { if (detail?.status === 'Ready') showToast(w('kitchenReady', { token: detail.token })); };
+    window.addEventListener('phone-kitchen', say);
+    return () => window.removeEventListener('phone-kitchen', say);
+  }, [showToast, w]);
+
   if (!needs || !hasFiles() || pathname === '/phone/data') return null;
   if (!needs.moved && (!needs.warning || (needs.warning.canWait && quiet > needs.at))) return null;
   const later = () => {

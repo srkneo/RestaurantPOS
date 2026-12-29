@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!-- OFFA12: the kitchen screen for a second phone, given out by KitchenServer.kt. One small file without a library and in old JavaScript,
+     because an old phone, a tablet or a TV can be the kitchen screen. Everything from the shop is shown as text, never as HTML. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #101714; color: #F2F5F3; font-family: system-ui, Roboto, sans-serif; }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; align-items: center; padding: 12px 16px; background: #1C2622; }
+header h1 { margin: 0; flex: 1 1 140px; font-size: 22px; overflow-wrap: anywhere; }
+#net { font-weight: 700; color: #5FD9A6; }
+#net.off { color: #FF9C8A; }
+select, button, input { font: inherit; border-radius: 12px; min-height: 48px; }
+select { margin-left: 12px; background: #26332E; color: #F2F5F3; border: 1px solid #3A4842; padding: 0 8px; }
+#say { margin: 0; padding: 14px 16px; background: #FF9F43; color: #2A1600; font-size: 20px; font-weight: 700; }
+#door { max-width: 420px; margin: 8vh auto; padding: 16px; text-align: center; }
+#door p { font-size: 20px; }
+#door input { display: block; width: 100%; margin: 12px 0; padding: 0 12px; font-size: 32px; letter-spacing: 8px; text-align: center; border: 0; }
+.main { display: block; width: 100%; min-height: 60px; border: 0; background: #5FD9A6; color: #0A2A1E; font-size: 20px; font-weight: 700; }
+.bad { color: #FF9C8A; }
+#list { padding: 8px; display: flex; flex-wrap: wrap; align-items: flex-start; }
+.card { flex: 1 1 290px; max-width: 460px; margin: 8px; padding: 16px; border-radius: 16px; background: #1C2622; border-top: 8px solid #5FD9A6; }
+.card.late { border-top-color: #FF9F43; }
+.card.very { border-top-color: #FF4D4D; }
+.card.ready { opacity: .75; border-top-color: #3A4842; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.token { font-size: 48px; font-weight: 800; line-height: 1; }
+.time { font-size: 20px; font-weight: 700; color: #B4C0BA; text-align: right; }
+.late .time { color: #FF9F43; }
+.very .time { color: #FF7B7B; }
+ul { margin: 14px 0; padding: 0; list-style: none; font-size: 24px; font-weight: 600; }
+li { margin-bottom: 8px; overflow-wrap: anywhere; }
+.note { display: block; font-size: 19px; font-style: italic; color: #F2C14E; }
+.new { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #F2C14E; color: #16211D; font-size: 14px; }
+.do { display: flex; }
+.do button { flex: 1; margin-right: 8px; border: 0; font-weight: 700; min-height: 60px; background: #26332E; color: #F2F5F3; }
+.do button:last-child { margin-right: 0; }
+.do .go { background: #5FD9A6; color: #0A2A1E; }
+button:disabled { opacity: .5; }
+#none { padding: 15vh 16px; text-align: center; font-size: 24px; color: #B4C0BA; }
+#awake { position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; }
+</style>
+</head>
+<body>
+<header><h1 id="shop"></h1><span id="net" role="status"></span><select id="lang" aria-label="Language"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></header>
+<p id="say" role="alert" hidden></p>
+<section id="door" hidden>
+  <p id="doorText"></p>
+  <input id="code" inputmode="numeric" maxlength="6" autocomplete="off">
+  <p id="doorBad" class="bad" role="alert"></p>
+  <button id="enter" class="main" type="button"></button>
+</section>
+<p id="none" hidden></p>
+<div id="list"></div>
+<video id="awake" muted playsinline></video>
+<script>
+(function () {
+  'use strict';
+  var WORDS = {
+    kitchen: ['Kitchen', 'રસોડું', 'रसोई'],
+    live: ['Connected', 'જોડાયેલું', 'जुड़ा है'],
+    off: ['No connection', 'જોડાણ નથી', 'जुड़ा नहीं'],
+    gone: ['No connection to the shop phone. Is its hotspot on? Is this phone in its Wi-Fi?', 'દુકાનના ફોન સાથે જોડાણ નથી. તેનું હોટસ્પોટ ચાલુ છે? આ ફોન તેના Wi-Fi માં છે?', 'दुकान के फ़ोन से जुड़ाव नहीं है। क्या उसका हॉटस्पॉट चालू है? क्या यह फ़ोन उसके Wi-Fi में है?'],
+    locked: ['Open the POS on the shop phone and enter the PIN there.', 'દુકાનના ફોનમાં POS ખોલો અને ત્યાં PIN નાખો.', 'दुकान के फ़ोन में POS खोलें और वहाँ PIN डालें।'],
+    start: ['Tap to open the kitchen screen. A bell rings at each new order.', 'કિચન સ્ક્રીન ખોલવા ટેપ કરો. દરેક નવા ઓર્ડરે ઘંટડી વાગશે.', 'किचन स्क्रीन खोलने के लिए टैप करें। हर नए ऑर्डर पर घंटी बजेगी।'],
+    type: ['Type the 6-digit code from the shop phone.', 'દુકાનના ફોનમાં દેખાતો 6 આંકડાનો કોડ લખો.', 'दुकान के फ़ोन पर दिख रहा 6 अंकों का कोड लिखें।'],
+    open: ['Open', 'ખોલો', 'खोलें'],
+    wrong: ['This code is not right or is too old. Look at the shop phone again.', 'આ કોડ ખોટો કે જૂનો છે. દુકાનનો ફોન ફરી જુઓ.', 'यह कोड ग़लत या पुराना है। दुकान का फ़ोन फिर देखें।'],
+    wait: ['Too many wrong codes. Wait one minute.', 'ઘણા ખોટા કોડ. એક મિનિટ રાહ જુઓ.', 'बहुत बार ग़लत कोड। एक मिनट रुकें।'],
+    none: ['No orders now.', 'હમણાં કોઈ ઓર્ડર નથી.', 'अभी कोई ऑर्डर नहीं।'],
+    cook: ['Start', 'શરૂ કરો', 'शुरू करें'],
+    ready: ['Ready', 'તૈયાર', 'तैयार'],
+    back: ['Not ready', 'તૈયાર નથી', 'तैयार नहीं'],
+    given: ['Given', 'આપી દીધું', 'दे दिया'],
+    unpaid: ['Not paid yet', 'પૈસા બાકી', 'पैसे बाकी'],
+    cooking: ['Cooking', 'બની રહ્યું છે', 'बन रहा है'],
+    fresh: ['NEW', 'નવું', 'नया'],
+    closed: ['Token {n}: do not cook it any more. It was cancelled or closed.', 'ટોકન {n}: હવે ન બનાવો. તે રદ કે બંધ થયો છે.', 'टोकन {n}: अब न बनाएँ। वह रद्द या बंद हो गया।'],
+    failed: ['That did not work. Try again.', 'તે ન થયું. ફરી પ્રયાસ કરો.', 'यह नहीं हुआ। फिर कोशिश करें।'],
+    min: ['min', 'મિનિટ', 'मिनट']
+  };
+  var EVERY = 2000, LOST_AFTER = 6000, SAID_FOR = 12000;
+  function $(id) { return document.getElementById(id); }
+  function keep(name, value) { try { if (value === null) localStorage.removeItem(name); else localStorage.setItem(name, value); } catch (e) { /* only for this visit */ } }
+  function kept(name) { try { return localStorage.getItem(name); } catch (e) { return null; } }
+  var lang = kept('kitchen-lang') || (navigator.language || 'en').slice(0, 2);
+  if (lang !== 'gu' && lang !== 'hi') lang = 'en';
+  var key = kept('kitchen-key'), code = (/^#(\d{6})$/.exec(location.hash) || [])[1] || '';
+  var opened = false, orders = null, shop = '', lateAfter = 15, lastGood = Date.now(), lost = '', busy = {}, asking = false, saidUntil = 0, saying = null, sound = null, drawn = '';
+
+  function w(name) { return WORDS[name][{ en: 0, gu: 1, hi: 2 }[lang]]; }
+  function el(tag, cls, words) { var e = document.createElement(tag); if (cls) e.className = cls; if (words !== undefined) e.textContent = words; return e; }
+
+  function call(method, path, body, done) {
+    var x = new XMLHttpRequest();
+    x.open(method, path);
+    x.timeout = 5000;
+    if (key) x.setRequestHeader('X-Kitchen', key);
+    if (body) x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () { var a = null; try { a = JSON.parse(x.responseText); } catch (e) { /* no answer in it */ } done(x.status, a); };
+    x.onerror = x.ontimeout = function () { done(0, null); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+
+  // The first tap allows sound and keeps the screen on: a small moving picture, because the browser's own way needs https.
+  function wake() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      if (!sound && A) sound = new A();
+      if (sound && sound.resume) sound.resume();
+    } catch (e) { /* no sound on this phone */ }
+    try {
+      var c = document.createElement('canvas'), g = c.getContext('2d'), on = false;
+      c.width = c.height = 2;
+      g.fillRect(0, 0, 2, 2);
+      setInterval(function () { on = !on; g.fillStyle = on ? '#111' : '#000'; g.fillRect(0, 0, 2, 2); }, 1000);
+      $('awake').srcObject = c.captureStream(1);
+      var p = $('awake').play();
+      if (p && p.catch) p.catch(function () { /* the screen goes dark as set in the phone */ });
+    } catch (e) { /* the screen goes dark as set in the phone */ }
+  }
+
+  function ring() {
+    if (!sound) return;
+    try {
+      [0, 0.25, 0.5].forEach(function (at) {
+        var o = sound.createOscillator(), v = sound.createGain();
+        o.frequency.value = 880;
+        o.connect(v); v.connect(sound.destination);
+        v.gain.setValueAtTime(0.4, sound.currentTime + at);
+        v.gain.exponentialRampToValueAtTime(0.01, sound.currentTime + at + 0.2);
+        o.start(sound.currentTime + at); o.stop(sound.currentTime + at + 0.2);
+      });
+    } catch (e) { /* no sound on this phone */ }
+  }
+
+  function say(words) { saying = words; saidUntil = Date.now() + SAID_FOR; draw(); }
+  var rounds = function (o) { return Math.max.apply(null, o.items.map(function (i) { return i.round || 1; }).concat(1)); };
+
+  function take(data) {
+    var before = orders;
+    orders = data.orders;
+    shop = data.shop;
+    lateAfter = data.lateAfter;
+    if (!before) return;
+    var old = {}, now = {};
+    before.forEach(function (o) { old[o.id] = o; });
+    orders.forEach(function (o) { now[o.id] = true; });
+    if (orders.some(function (o) { return o.status === 'Received' && (!old[o.id] || rounds(o) > rounds(old[o.id])); })) ring();
+    before.forEach(function (o) { if (!now[o.id] && o.status !== 'Ready' && !busy[o.id]) { ring(); say(w('closed').replace('{n}', o.token)); } });
+  }
+
+  function look() {
+    if (!opened || asking) return;
+    asking = true;
+    call('GET', '/orders', null, function (status, data) {
+      asking = false;
+      if (status === 200 && data) { lastGood = Date.now(); lost = ''; take(data); }
+      else if (status === 401) { key = null; keep('kitchen-key', null); orders = null; opened = false; }
+      else if (status === 503) lost = 'locked';
+      else if (Date.now() - lastGood > LOST_AFTER) lost = 'gone';
+      draw();
+    });
+  }
+
+  function step(o, status) {
+    busy[o.id] = true;
+    draw();
+    call('POST', '/orders/' + o.id, { status: status, version: o.version }, function (answer) {
+      if (answer === 200 && status === 'Completed') orders = orders.filter(function (x) { return x.id !== o.id; });
+      delete busy[o.id];
+      if (answer !== 200 && answer !== 409) say(w('failed'));
+      draw();
+      look();
+    });
+  }
+
+  function button(o, words, status, go) {
+    var b = el('button', go ? 'go' : '', words);
+    b.type = 'button';
+    b.disabled = !!busy[o.id] || lost !== '';
+    b.onclick = function () { step(o, status); };
+    return b;
+  }
+
+  function card(o) {
+    var minutes = Math.floor(o.seconds / 60), ready = o.status === 'Ready', newest = rounds(o);
+    var c = el('article', 'card' + (ready ? ' ready' : minutes >= 2 * lateAfter ? ' very' : minutes >= lateAfter ? ' late' : ''));
+    c.setAttribute('data-token', o.token);
+    var top = el('div', 'top');
+    top.appendChild(el('span', 'token', o.token));
+    top.appendChild(el('span', 'time', (ready ? w('ready') + ' · ' : o.status === 'Preparing' ? w('cooking') + ' · ' : '') + minutes + ' ' + w('min')));
+    c.appendChild(top);
+    var list = el('ul');
+    o.items.forEach(function (i) {
+      var li = el('li', '', i.quantity + ' × ' + i.name);
+      if (newest > 1 && i.round === newest && !ready) li.appendChild(el('span', 'new', w('fresh')));
+      if (i.note) li.appendChild(el('span', 'note', i.note));
+      list.appendChild(li);
+    });
+    c.appendChild(list);
+    var row = el('div', 'do');
+    if (ready) {
+      row.appendChild(button(o, w('back'), 'Preparing', false));
+      if (o.settled) row.appendChild(button(o, w('given'), 'Completed', true)); else row.appendChild(el('strong', 'bad', w('unpaid')));
+    } else {
+      if (o.status === 'Received') row.appendChild(button(o, w('cook'), 'Preparing', false));
+      row.appendChild(button(o, w('ready'), 'Ready', true));
+    }
+    c.appendChild(row);
+    return c;
+  }
+
+  function draw() {
+    document.documentElement.lang = lang;
+    $('lang').value = lang;
+    $('shop').textContent = (shop ? shop + ' · ' : '') + w('kitchen');
+    $('net').textContent = opened ? w(lost ? 'off' : 'live') : '';
+    $('net').className = lost ? 'off' : '';
+    $('door').hidden = opened;
+    $('code').hidden = !!(key || code);
+    $('doorText').textContent = w(key || code ? 'start' : 'type');
+    $('enter').textContent = w('open');
+    var words = lost ? w(lost) : Date.now() < saidUntil ? saying : '';
+    $('say').hidden = !opened || !words;
+    $('say').textContent = words;
+    var all = opened && orders || [];
+    $('none').hidden = !opened || !orders || all.length > 0;
+    $('none').textContent = w('none');
+    // Only when something changed: a finger that is just on a button would miss it otherwise.
+    var now = JSON.stringify([lang, lost, busy, all.map(function (o) { return [o.id, o.status, o.version, o.settled, Math.floor(o.seconds / 60), o.items]; })]);
+    if (now === drawn) return;
+    drawn = now;
+    var list = $('list');
+    while (list.firstChild) list.removeChild(list.firstChild);
+    all.filter(function (o) { return o.status !== 'Ready'; }).concat(all.filter(function (o) { return o.status === 'Ready'; })).forEach(function (o) { list.appendChild(card(o)); });
+  }
+
+  function open() { opened = true; lastGood = Date.now(); $('doorBad').textContent = ''; draw(); look(); }
+
+  $('enter').onclick = function () {
+    wake();
+    if (key) { open(); return; }
+    var typed = code || $('code').value.trim();
+    $('enter').disabled = true;
+    var phone = (/\(([^)]*)\)/.exec(navigator.userAgent) || [])[1] || '';
+    call('POST', '/join', { code: typed, name: phone.split(';').pop() }, function (status, data) {
+      $('enter').disabled = false;
+      if (status === 200 && data && data.key) {
+        key = data.key;
+        keep('kitchen-key', key);
+        try { history.replaceState(null, '', '/'); } catch (e) { /* the code stays in the address; it works only once */ }
+        code = '';
+        open();
+        return;
+      }
+      code = '';
+      $('doorBad').textContent = w(status === 429 ? 'wait' : status === 403 ? 'wrong' : 'gone');
+      draw();
+    });
+  };
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') $('enter').click(); };
+  $('lang').onchange = function () { lang = $('lang').value; keep('kitchen-lang', lang); draw(); };
+  setInterval(look, EVERY);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); });
+  draw();
+})();
+</script>
+</body>
+</html>

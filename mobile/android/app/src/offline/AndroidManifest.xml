@@ -3,6 +3,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- OFFA12: the kitchen screen on a second phone. The notification says that it is on; the shop phone stays awake for it. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:label="AllInOne POS Offline"
         android:usesCleartextTraffic="false"
@@ -20,6 +27,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".KitchenService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
         <!-- OFFA4: only the file that the owner sends herself, see ShareProvider.kt -->
         <provider
             android:name=".ShareProvider"

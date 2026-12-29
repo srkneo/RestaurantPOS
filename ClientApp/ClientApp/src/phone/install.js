@@ -50,9 +50,12 @@ export function installPhone(page = window, bridge = page.AioDb) {
   page.aioOwnerConfirmed = () => { session.confirmed = true; page.dispatchEvent(new Event('phone-owner-confirmed')); };
   // What happened to a file or backup (ShopFiles.kt); the pages listen to it.
   page.aioFiles = (event) => page.dispatchEvent(new CustomEvent('phone-files', { detail: event }));
-  // The app asks the same engine from outside the page (EngineCall.kt): pictures under /api, later the kitchen screen on a second phone.
+  // Another phone joined the kitchen screen or the network changed (KitchenBridge.kt).
+  page.aioKitchen = () => page.dispatchEvent(new Event('phone-kitchen-phones'));
+  // The app asks the same engine from outside the page (EngineCall.kt): pictures under /api, and the kitchen screen on a second phone.
   page.aioEngine = (id, { method, url, body }) => {
     const answer = engine.handle({ method, url, body: bodyOf({ body }) });
+    if (method === 'PUT' && answer.status === 200 && url.startsWith('/api/phone/kitchen/')) page.dispatchEvent(new CustomEvent('phone-kitchen', { detail: answer.body }));
     const picture = typeof answer.body?.svg === 'string';
     page.AioEngine.answer(id, JSON.stringify({
       status: answer.status, type: picture ? 'image/svg+xml' : 'application/json', body: picture ? answer.body.svg : JSON.stringify(answer.body),

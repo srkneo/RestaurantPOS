@@ -18,7 +18,7 @@ export const linesOf = (db, id) => db.all('SELECT * FROM order_item WHERE order_
 export const orderDto = (db, o) => ({
   id: o.id, tokenNumber: o.token, tableId: null, table: null, status: o.status, createdAt: o.created_at, items: linesOf(db, o.id).map(lineDto), orderType: o.type,
   customerName: o.customer_name, customerPhone: o.customer_phone, businessDate: o.date, version: o.version, cancelReason: o.cancel_reason, takenBy: o.taken_by,
-  readyAt: null, calledAt: null, deliveryAddress: null, guests: null,
+  readyAt: o.ready_at, calledAt: null, deliveryAddress: null, guests: null,
 });
 export const orderOf = (db, id) => one(db, 'SELECT * FROM orders WHERE id = ?', [id]) ?? missing();
 
@@ -102,7 +102,7 @@ export function addItems(db, id, body, now) {
   const lines = pickLines(db, body.items, now);
   const round = 1 + (one(db, 'SELECT MAX(round) AS n FROM order_item WHERE order_id = ?', [id]).n ?? 0);
   lines.forEach((line) => insert(db, 'order_item', { order_id: id, round, ...line }));
-  change(db, 'orders', id, { version: order.version + 1, ...(['Ready', 'Served'].includes(order.status) && { status: 'Received' }) });
+  change(db, 'orders', id, { version: order.version + 1, ...(['Ready', 'Served'].includes(order.status) && { status: 'Received', ready_at: null }) });
   return bill;
 }
 
@@ -115,9 +115,10 @@ export function cancelOrder(db, id, body) {
   return orderDto(db, orderOf(db, id));
 }
 
-export function setStatus(db, id, status, version) {
+export function setStatus(db, id, status, version, now) {
   const order = orderOf(db, id);
   if (version != null && version !== order.version) conflict(CHANGED);
   if (!NEXT[order.status].includes(status)) throw new Refusal(400, { message: `Cannot change status from ${order.status} to ${status}` });
-  change(db, 'orders', id, { status, version: order.version + 1 });
+  const ready = status === 'Ready' ? { ready_at: now.toISOString() } : status === 'Preparing' ? { ready_at: null } : {};
+  change(db, 'orders', id, { status, version: order.version + 1, ...ready });
 }

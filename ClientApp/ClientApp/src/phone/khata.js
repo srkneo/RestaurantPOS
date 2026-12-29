@@ -4,7 +4,8 @@ import { bad, checkFields, conflict, missing, Refusal, text } from './refuse.js'
 import { insert, one, read, save } from './store.js';
 import { paise, rupees } from './money.js';
 import { businessDate } from './shop.js';
-import { setStatus } from './orders.js';
+import { orderOf } from './orders.js';
+import { finishPaid } from './kitchen.js';
 import { billDto, billOf, dueOf } from './bills.js';
 
 const MOST_GUESTS = 200;
@@ -73,8 +74,7 @@ export function putOnDue(db, id, body, now) {
   if (amount <= 0) conflict('Nothing is due on this bill.');
   insert(db, 'due', { bill_id: id, customer_id: guest.id, at: now.toISOString(), amount });
   db.run('UPDATE bill SET version = version + 1 WHERE id = ?', [id]);
-  const order = one(db, 'SELECT * FROM orders WHERE id = ?', [bill.order_id]);
-  if (!['Completed', 'Cancelled'].includes(order.status)) setStatus(db, order.id, 'Completed');
+  finishPaid(db, orderOf(db, bill.order_id), now);
   return billDto(db, billOf(db, id));
 }
 

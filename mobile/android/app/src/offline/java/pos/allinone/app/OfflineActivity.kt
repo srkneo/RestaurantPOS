@@ -30,6 +30,7 @@ class OfflineActivity : Activity() {
     private var cameraRequest: PermissionRequest? = null
     private var shop: ShopDb? = null
     private var files: ShopFiles? = null
+    private var kitchen: KitchenBridge? = null
     private val clock = android.os.Handler(android.os.Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
@@ -70,6 +71,10 @@ class OfflineActivity : Activity() {
         web.addJavascriptInterface(engine, "AioEngine")
         web.addJavascriptInterface(AioPrinter(applicationContext, { currentUrl }, { LocalPages.ROOT }) { script -> runOnUiThread { web.evaluateJavascript(script, null) } }, "AioPrinter")
         web.addJavascriptInterface(Owner(), "AioPhone")
+        val kitchenScreen = KitchenBridge(this, engine, onOurPage) { runOnUiThread { web.evaluateJavascript("window.aioKitchen && window.aioKitchen()", null) } }
+        kitchen = kitchenScreen
+        web.addJavascriptInterface(kitchenScreen, "AioKitchen")
+        kitchenScreen.startWhenOn()
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(LocalPages.ROOT)
     }
 
@@ -206,6 +211,7 @@ class OfflineActivity : Activity() {
 
     override fun onDestroy() {
         clock.removeCallbacksAndMessages(null)
+        kitchen?.close()
         web.destroy()
         shop?.close()
         super.onDestroy()

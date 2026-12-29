@@ -12,7 +12,7 @@ export const TABLES = {
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
     outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0`,
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
-    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT`,
+    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT`,
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
     rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
     free INTEGER NOT NULL DEFAULT 0`,
@@ -53,7 +53,7 @@ const INDEXES = [
 // Columns that came later. A shop that already sells, or a file from an older version of the app, gets them here.
 // Only SELECT gives rows on Android (ShopDb.kt), so no PRAGMA.
 const ADDED = [
-  ['orders', 'free_reason', 'TEXT'], ['order_item', 'free', 'INTEGER NOT NULL DEFAULT 0'],
+  ['orders', 'free_reason', 'TEXT'], ['orders', 'ready_at', 'TEXT'], ['order_item', 'free', 'INTEGER NOT NULL DEFAULT 0'],
   ['bill', 'free_value', 'INTEGER NOT NULL DEFAULT 0'], ['bill', 'free_reason', 'TEXT'], ['bill_line', 'free', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 
