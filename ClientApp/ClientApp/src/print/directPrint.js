@@ -29,8 +29,8 @@ routes.set('windows-app', windowsRoute);
 // These routes reconnect inside send (BLE gatt.connect, serial re-opens the remembered port, the app re-opens the socket).
 export const PRINT_RETRY_MS = 1500;
 const RECONNECT_ROUTES = new Set(['ble', 'serial', 'app']);
-// Setup problems: trying again cannot help, so the toast shows at once.
-const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter', 'tooBig', 'windowsNoPrinter', 'windowsOffline']);
+// Setup problems, and a printer that stopped in the middle: trying again cannot help, so the toast shows at once.
+const SETUP_CODES = new Set(['notFound', 'serialNotFound', 'usbBusy', 'shopNoPrinter', 'shopNoUsb', 'appNoPrinter', 'appStopped', 'tooBig', 'windowsNoPrinter', 'windowsOffline']);
 
 export function registerRoute(name, handler) {
   if (!name || !handler) return;
@@ -231,6 +231,7 @@ function printFailed(err, setting, { showToast, t, openWindow }) {
       shopNoAnswer: ['printer.shopNoAnswer', 'Printer did not answer.'],
       shopNoUsb: ['printer.shopNoUsb', 'USB printer not found on the shop PC.'],
       appNoPrinter: ['printer.appNoPrinter', 'No printer chosen in the app. Choose a paired printer.'],
+      appStopped: ['printer.appStopped', 'The printer stopped. Check the paper and the lid, then print again.'],
       windowsNoPrinter: ['printer.windowsNoPrinter', 'This printer is not in Windows any more. Choose a printer on the Printer page.'],
       windowsOffline: ['printer.windowsOffline', 'The printer is off or not connected to this PC.'],
     };

@@ -3750,6 +3750,7 @@
   "printer.pickPaired": "Choose a paired printer",
   "printer.noPaired": "No paired printers. Pair the printer in Android Bluetooth settings first.",
   "printer.appNoPrinter": "No printer chosen in the app. Choose a paired printer.",
+  "printer.appStopped": "The printer stopped. Check the paper and the lid, then print again.",
   "printer.route.windowsApp": "Printer on this Windows PC",
   "printer.windowsPick": "Choose a printer installed in Windows",
   "printer.windowsNone": "Windows has no printer yet. Install the printer in Windows first, then tap Look again.",

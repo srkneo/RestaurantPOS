@@ -3750,6 +3750,7 @@
   "printer.pickPaired": "जुड़ा हुआ प्रिंटर चुनें",
   "printer.noPaired": "कोई जुड़ा हुआ प्रिंटर नहीं। पहले Android Bluetooth सेटिंग्स में प्रिंटर जोड़ें।",
   "printer.appNoPrinter": "ऐप में कोई प्रिंटर नहीं चुना गया। जुड़ा हुआ प्रिंटर चुनें।",
+  "printer.appStopped": "प्रिंटर रुक गया। कागज़ और ढक्कन देखें, फिर दोबारा प्रिंट करें।",
   "printer.route.windowsApp": "इस Windows PC का प्रिंटर",
   "printer.windowsPick": "Windows में इंस्टॉल किया हुआ प्रिंटर चुनें",
   "printer.windowsNone": "Windows में अभी कोई प्रिंटर नहीं है। पहले Windows में प्रिंटर इंस्टॉल करें, फिर दोबारा देखें दबाएं।",

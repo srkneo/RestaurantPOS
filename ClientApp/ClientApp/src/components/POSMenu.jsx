@@ -438,12 +438,9 @@ const POSMenu = () => {
       setLastPlaced({ id: open.orderId, tokenNumber: open.tokenNumber, round });
       // PRN5b: the new round's KOT prints by itself when this device has auto-print KOT on.
       const kotPrinted = withKot && autoPrintAllowed('kot', userRoles);
-      if (kotPrinted) {
-        const kot = printDocument({ kind: 'kot', id: open.orderId, round: round > 1 ? round : null, showToast, t });
-        if (andBill) await Promise.resolve(kot).catch(() => {}); // KOTP1: the kitchen slip goes out before the bill
-      }
+      const slip = kotPrinted ? printDocument({ kind: 'kot', id: open.orderId, round: round > 1 ? round : null, showToast, t }) : null;
       // BUGFIX5: a KOT that did not print by itself (print window) prints first in the bill's print window.
-      if (andBill) await billAndPrint(open.orderId, kotPrinted || !withKot ? null : { id: open.orderId, round: round > 1 ? round : null });
+      if (andBill) await billAndPrint(open.orderId, kotPrinted || !withKot ? null : { id: open.orderId, round: round > 1 ? round : null }, slip);
       resetOrder();
       refreshTables();
     } catch {
@@ -458,7 +455,8 @@ const POSMenu = () => {
     return Boolean(p?.route) && p.route !== 'browser';
   })();
   const placingRef = useRef(false);
-  const billAndPrint = async (orderId, kot = null) => {
+  // PRNWAIT1 (owner, 28 Dec 2026): the sale never waits for the printer. The bill is made at once; its print follows after the kitchen slip.
+  const billAndPrint = async (orderId, kot = null, slip = null) => {
     try {
       let res = await fetch(`/api/orders/${orderId}/bill`, {
         method: 'POST',
@@ -476,7 +474,9 @@ const POSMenu = () => {
         return;
       }
       showToast(t('pos.billMade'));
-      await printDocument({ kind: 'bill', id: data.id, kot: kot?.id ?? null, kotRound: kot?.round ?? null, showToast, t });
+      const print = () => printDocument({ kind: 'bill', id: data.id, kot: kot?.id ?? null, kotRound: kot?.round ?? null, showToast, t });
+      if (slip) void Promise.resolve(slip).catch(() => {}).then(print);
+      else void print();
     } catch {
       showToast(t('pos.billFailed'), 'error');
     }
@@ -590,14 +590,11 @@ const POSMenu = () => {
         setLastPlaced({ id: data.orderId, tokenNumber: data.tokenNumber });
         // PRN5b: the KOT prints by itself when this device has auto-print KOT on.
         const kotPrinted = withKot && autoPrintAllowed('kot', userRoles);
-        if (kotPrinted) {
-          const kot = printDocument({ kind: 'kot', id: data.orderId, showToast, t });
-          if (andBill) await Promise.resolve(kot).catch(() => {}); // KOTP1: the kitchen slip goes out before the bill
-        }
+        const slip = kotPrinted ? printDocument({ kind: 'kot', id: data.orderId, showToast, t }) : null;
         refreshTables();
         resetOrder();
         // BUGFIX5: a KOT that did not print by itself (print window) prints first in the bill's print window.
-        if (andBill) await billAndPrint(data.orderId, kotPrinted || !withKot ? null : { id: data.orderId });
+        if (andBill) await billAndPrint(data.orderId, kotPrinted || !withKot ? null : { id: data.orderId }, slip);
         else if ((simple || orderSettings?.payFirst === true) && !isWaiter) setBillOrderId(data.orderId);
       }
     } catch {

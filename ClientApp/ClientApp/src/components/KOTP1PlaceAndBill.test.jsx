@@ -148,4 +148,22 @@ describe('KOTP1 KOT & bill on the POS', () => {
     expect(posts(calls, '/api/orders/21/bill')).toHaveLength(1);
     expect(open).toHaveBeenCalledTimes(1);
   });
+
+  // PRNWAIT1: the printer has no paper or is off and gives no answer. The order and the bill are saved, and the next order can start.
+  it('a printer that never answers does not hold the sale (negative)', async () => {
+    localStorage.setItem('pos.printer', JSON.stringify({ route: 'app', appPrinter: '00:11:22:33:44:55', widthMm: 58, autoPrintKot: true }));
+    const startPrint = vi.fn();
+    vi.stubGlobal('AioPrinter', { listPaired: () => '[]', print: () => { throw new Error('The page may not wait.'); }, startPrint });
+    const calls = stubApi({ roles: ['admin'], bill: { status: 200, body: { id: 77, amountDue: 90 } } });
+    renderPos(true);
+
+    await addFries();
+    fireEvent.click(await screen.findByRole('button', { name: 'KOT & print bill' }, { timeout: 5000 }));
+
+    expect(await screen.findByText('Bill made and sent to print.')).toBeInTheDocument();
+    expect(posts(calls, '/api/orders/21/bill')).toHaveLength(1);
+    expect(screen.queryByText('Placing order...')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Fries' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled());
+  });
 });
