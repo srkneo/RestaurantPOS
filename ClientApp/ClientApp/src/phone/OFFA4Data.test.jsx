@@ -98,6 +98,21 @@ describe('move to a new phone', () => {
     expect(sent[1]).toEqual(['DELETE', '/api/phone/moved']);
   });
 
+  it('switches the fingerprint off and on, and shows it only on a phone that has one saved', async () => {
+    const { unmount } = show(<PhoneDataPage />);
+    await screen.findByText('No backup yet');
+    expect(screen.queryByRole('switch')).toBeNull();
+    unmount();
+    window.AioPhone = { fingerReady: () => true };
+    show(<PhoneDataPage />);
+    const box = await screen.findByRole('switch', { name: 'Fingerprint opens the app' });
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    await vi.waitFor(() => expect(box).not.toBeChecked());
+    expect(sent).toEqual([['PUT', '/api/phone/finger']]);
+    delete window.AioPhone;
+  });
+
   it('a copy does not stop the shop', async () => {
     show(<PhoneDataPage />);
     await screen.findByText('No backup yet');

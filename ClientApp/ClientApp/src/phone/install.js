@@ -24,6 +24,7 @@ function sessionOf(page) {
   const KEY = 'phone-open';
   return {
     confirmed: false,
+    finger: false,
     get: () => page.sessionStorage.getItem(KEY) === 'yes',
     set: (open) => { if (open) page.sessionStorage.setItem(KEY, 'yes'); else page.sessionStorage.removeItem(KEY); },
   };
@@ -59,6 +60,8 @@ export function installPhone(page = window, bridge = page.AioDb) {
   });
   // Android asked for the lock of the phone and it was right (OfflineActivity.confirmOwner): a new PIN may be chosen.
   page.aioOwnerConfirmed = () => { session.confirmed = true; page.dispatchEvent(new Event('phone-owner-confirmed')); };
+  // Android asked for the finger (FingerOpen.kt): ok, cancel, many or failed.
+  page.aioFinger = (result) => { session.finger = result === 'ok'; page.dispatchEvent(new CustomEvent('phone-finger', { detail: result })); };
   // What happened to a file or backup (ShopFiles.kt); the pages listen to it.
   page.aioFiles = (event) => page.dispatchEvent(new CustomEvent('phone-files', { detail: event }));
   // Another phone joined the kitchen screen or the network changed (KitchenBridge.kt).

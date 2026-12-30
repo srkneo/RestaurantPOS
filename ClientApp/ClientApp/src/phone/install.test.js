@@ -94,6 +94,15 @@ describe('the pages of the offline app', () => {
     expect(JSON.parse(page.AioEngine.answer.mock.calls[0][1])).toMatchObject({ status: 200, type: 'image/svg+xml', body: expect.stringContaining('<svg') });
   });
 
+  it('hear what Android says about the finger: only ok opens the app', async () => {
+    const open = async () => (await send('POST', '/api/phone/finger', {})).status;
+    page.aioFinger('cancel');
+    expect(page.dispatchEvent.mock.calls.at(-1)[0]).toMatchObject({ type: 'phone-finger', detail: 'cancel' });
+    expect(await open()).toBe(403);
+    page.aioFinger('ok');
+    expect([await open(), await open()]).toEqual([200, 403]);
+  });
+
   it('hear what became of a file', () => {
     page.aioFiles({ type: 'saved', kind: 'move' });
     const [event] = page.dispatchEvent.mock.calls.at(-1);

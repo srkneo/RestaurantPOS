@@ -14,11 +14,18 @@ const waitUntil = (db) => read(db, 'pin-wait')?.until ?? 0;
 
 export const isLocked = (db, session) => Boolean(pinOf(db)) && !session.get();
 
+// FINGER1: the finger opens the app instead of the PIN, unless the owner switched it off.
+const fingerOn = (db) => read(db, 'finger')?.on !== false;
+export function setFinger(db, body, session) {
+  if (isLocked(db, session)) throw new Refusal(403, { message: 'Open the app first.' });
+  save(db, 'finger', { on: body.on === true });
+}
+
 export function phoneState(db, session, now) {
   const pin = pinOf(db);
   return {
     setUp: Boolean(read(db, 'set-up')), locked: isLocked(db, session), salt: pin?.salt ?? null, shop: store(db).restaurantName,
-    waitSeconds: Math.max(0, Math.ceil((waitUntil(db) - now.getTime()) / 1000)), moved: isMoved(db),
+    waitSeconds: Math.max(0, Math.ceil((waitUntil(db) - now.getTime()) / 1000)), moved: isMoved(db), finger: fingerOn(db),
   };
 }
 
@@ -65,6 +72,15 @@ export function unlock(db, body, session, now) {
   save(db, 'pin-wait', { wrong: 0, until: 0 });
   session.set(true);
   return { status: 200, body: { ok: true } };
+}
+
+// Android asked for the finger and it was right (FingerOpen.kt): session.finger says so, once.
+export function fingerOpen(db, session) {
+  const right = session.finger === true;
+  session.finger = false;
+  if (!right || !fingerOn(db)) throw new Refusal(403, { code: 'no-finger' });
+  save(db, 'pin-wait', { wrong: 0, until: 0 });
+  session.set(true);
 }
 
 // A new PIN: from inside the app, or after Android itself asked for the phone's own lock (OfflineActivity.confirmOwner).

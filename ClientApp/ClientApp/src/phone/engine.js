@@ -32,6 +32,8 @@ const ROUTES = [
   ['GET', '/api/phone', ({ db, session, now }) => ok(people.phoneState(db, session, now))],
   ['POST', '/api/phone/setup', ({ db, body, session, now }) => { people.setUp(db, body, session, now); return ok({ ok: true }, 201); }],
   ['POST', '/api/phone/unlock', ({ db, body, session, now }) => people.unlock(db, body, session, now)],
+  ['POST', '/api/phone/finger', ({ db, session }) => { people.fingerOpen(db, session); return ok({ ok: true }); }],
+  ['PUT', '/api/phone/finger', ({ db, body, session }) => { people.setFinger(db, body, session); return ok({ ok: true }); }],
   ['PUT', '/api/phone/pin', ({ db, body, session }) => { people.newPin(db, body, session); return ok({ ok: true }); }],
   ['GET', '/api/phone/backup', ({ db }) => ok(backupNeeds(db))],
   ['POST', '/api/phone/moved', ({ db, now }) => { markMoved(db, now); return ok({ ok: true }); }],
@@ -174,7 +176,7 @@ const ROUTES = [
 ].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace('.', '\\.').replaceAll(':n', '(\\d{1,15})')}$`), answer }));
 
 // While the app is locked only these answer.
-const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/(setup|unlock|pin))?|auth\/logout)$/;
+const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/(setup|unlock|pin|finger))?|auth\/logout)$/;
 
 export function memorySession() {
   let open = false;
