@@ -12,7 +12,9 @@ export const TABLES = {
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
     outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT 'piece', bogo INTEGER NOT NULL DEFAULT 0`,
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
-    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT`,
+    date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT, table_id INTEGER, freed_at TEXT, done_at TEXT, called_at TEXT,
+    address TEXT, guests INTEGER`,
+  dining_table: 'id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT NOT NULL, active INTEGER NOT NULL, sort INTEGER NOT NULL, section TEXT',
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
     rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
     free INTEGER NOT NULL DEFAULT 0, size_id INTEGER, extra_ids TEXT, choice_ids TEXT, options TEXT, grams INTEGER, includes TEXT`,
@@ -23,7 +25,7 @@ export const TABLES = {
     customer_name TEXT, customer_phone TEXT, buyer_gstin TEXT, buyer_address TEXT, cashier TEXT, shop TEXT NOT NULL, prints INTEGER NOT NULL DEFAULT 0,
     paid_at TEXT, void_reason TEXT, voided_at TEXT, free_value INTEGER NOT NULL DEFAULT 0, free_reason TEXT, points_earned INTEGER, points_balance INTEGER, bogo INTEGER NOT NULL DEFAULT 0,
     bogo_value INTEGER NOT NULL DEFAULT 0, off_category INTEGER, off_category_name TEXT, off_category_percent REAL, off_reason TEXT, coupon_id INTEGER, coupon_code TEXT,
-    coupon_counted INTEGER NOT NULL DEFAULT 0, group_name TEXT, group_percent REAL`,
+    coupon_counted INTEGER NOT NULL DEFAULT 0, group_name TEXT, group_percent REAL, address TEXT, guests INTEGER, waiter TEXT`,
   bill_line: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, item_id INTEGER, name TEXT NOT NULL, quantity INTEGER NOT NULL,
     price INTEGER NOT NULL, rate INTEGER NOT NULL, amount INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL,
     sgst INTEGER NOT NULL, kind TEXT, free INTEGER NOT NULL DEFAULT 0, options TEXT, offer INTEGER NOT NULL DEFAULT 0`,
@@ -63,6 +65,7 @@ export const TABLES = {
 };
 
 const INDEXES = [
+  'CREATE INDEX IF NOT EXISTS ix_orders_table ON orders (table_id, date)',
   'CREATE INDEX IF NOT EXISTS ix_orders_date ON orders (date)',
   'CREATE INDEX IF NOT EXISTS ix_order_item ON order_item (order_id)',
   'CREATE INDEX IF NOT EXISTS ix_bill_date ON bill (date)',
@@ -99,6 +102,8 @@ const ADDED = [
   ['item', 'bogo', 'INTEGER NOT NULL DEFAULT 0'], ['bill_line', 'offer', 'INTEGER NOT NULL DEFAULT 0'],
   ...['bogo', 'bogo_value', 'coupon_counted'].map((c) => ['bill', c, 'INTEGER NOT NULL DEFAULT 0']), ['bill', 'off_category', 'INTEGER'], ['bill', 'coupon_id', 'INTEGER'],
   ...['off_category_name', 'off_reason', 'coupon_code', 'group_name'].map((c) => ['bill', c, 'TEXT']), ...['off_category_percent', 'group_percent'].map((c) => ['bill', c, 'REAL']),
+  ...['freed_at', 'done_at', 'called_at', 'address'].map((c) => ['orders', c, 'TEXT']), ['orders', 'table_id', 'INTEGER'], ['orders', 'guests', 'INTEGER'],
+  ['bill', 'address', 'TEXT'], ['bill', 'guests', 'INTEGER'], ['bill', 'waiter', 'TEXT'],
   ['customer', 'last_visit', 'TEXT'], ['customer', 'email', 'TEXT'],
 ];
 

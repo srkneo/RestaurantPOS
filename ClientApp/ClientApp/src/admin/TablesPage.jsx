@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import { onPhoneAlone } from '../phone/where';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import '../components/OrderHistory.css';
@@ -116,7 +117,7 @@ export default function TablesPage() {
                 <h1>{t('tables.title')}</h1>
                 {loadState !== 'blocked' && (
                     <>
-                        <Link className="btn btn-outline-primary px-3 ms-auto me-2" to="/admin/tables/qr">{t('qr.link')}</Link>
+                        {!onPhoneAlone() && <Link className="btn btn-outline-primary px-3 ms-auto me-2" to="/admin/tables/qr">{t('qr.link')}</Link>}
                         <button className="btn btn-primary px-3" onClick={() => {
                             setMode('add');
                             setCurrent(null);

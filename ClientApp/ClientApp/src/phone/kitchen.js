@@ -1,9 +1,9 @@
 // OFFA12 (owner, 28 Dec 2026): the kitchen screen on a second phone over the hotspot of the shop phone, without internet. KitchenServer.kt gives
 // that phone its page and passes on only what is in this file: no names, phone numbers, prices, bills or settings go to the kitchen.
 import { bad, conflict, missing } from './refuse.js';
-import { one, read, save } from './store.js';
+import { change, one, read, save } from './store.js';
 import { businessDate, store } from './shop.js';
-import { linesOf, setStatus } from './orders.js';
+import { isSettled, linesOf, SETTLED, setStatus } from './orders.js';
 
 const MINUTE = 60000;
 const READY_SHOWN = 15 * MINUTE;
@@ -11,9 +11,6 @@ const LATE_AFTER = 15;
 const STEPS = { Received: ['Preparing', 'Ready'], Preparing: ['Ready'], Ready: ['Preparing', 'Completed'] };
 
 export const kitchenOn = (db) => read(db, 'kitchen')?.on === true;
-
-const SETTLED = "SELECT b.order_id FROM bill b LEFT JOIN due d ON d.bill_id = b.id WHERE b.status = 'Paid' OR (b.status = 'Unpaid' AND d.bill_id IS NOT NULL)";
-const isSettled = (db, orderId) => one(db, `SELECT 1 AS yes WHERE ? IN (${SETTLED})`, [orderId]) !== null;
 
 // A paid order is finished at once, as long as no kitchen still has to cook it.
 export function finishPaid(db, order, now) {
@@ -34,6 +31,7 @@ export function handedOver(db, id, now) {
   if (order.status === 'Cancelled') conflict('This order is cancelled.');
   if (!isSettled(db, id)) conflict('Take the payment first.');
   if (order.status !== 'Completed') setStatus(db, id, 'Completed', null, now);
+  if (order.table_id !== null && order.freed_at === null) change(db, 'orders', id, { freed_at: now.toISOString() });
   return { done: true };
 }
 
@@ -45,7 +43,7 @@ export function kitchenOrders(db, now) {
   return {
     shop: store(db).restaurantName, lateAfter: LATE_AFTER,
     orders: list.filter(shownInKitchen(now)).map((o) => ({
-      id: o.id, token: o.token, status: o.status, version: o.version, settled: isSettled(db, o.id),
+      id: o.id, token: o.token, table: o.table_id === null ? null : one(db, 'SELECT number FROM dining_table WHERE id = ?', [o.table_id])?.number ?? null, status: o.status, version: o.version, settled: isSettled(db, o.id),
       seconds: Math.max(0, Math.round((now.getTime() - Date.parse(o.status === 'Ready' ? o.ready_at : o.created_at)) / 1000)),
       items: linesOf(db, o.id).map((l) => ({ name: l.name, options: l.options, includes: l.includes, quantity: l.quantity, note: l.note, round: l.round })),
     })),

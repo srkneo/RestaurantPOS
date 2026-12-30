@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
+import { onPhoneAlone } from '../phone/where';
+import { usePhoneWords } from '../phone/words';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, Field } from '../ui/forms';
 import { outletTypeName } from './outletTypeName';
@@ -37,6 +39,9 @@ function parseQuickAmountsText(value) {
 // server are sent back unchanged on save, so the server's 403 for those switches never triggers from this page.
 export default function SettingsPage() {
     const t = useT();
+    // OFFA16a: in the offline app the owner decides alone, and it is only for India.
+    const alone = onPhoneAlone();
+    const w = usePhoneWords();
     const { showToast } = useToast();
     // FIX7: the first token belongs to token numbers; without them the section is only the business day.
     const { has } = useCapabilities();
@@ -66,6 +71,7 @@ export default function SettingsPage() {
     const [quickLitreText, setQuickLitreText] = useState('');
     const [outletType, setOutletType] = useState(null);
     const [loadState, setLoadState] = useState('loading');
+    const hadTables = useRef(null);
     const [errors, setErrors] = useState({});
     const [busy, setBusy] = useState(false);
 
@@ -75,6 +81,7 @@ export default function SettingsPage() {
             if (res.ok) {
                 const data = await res.json();
                 setForm(data);
+                hadTables.current = data.dineInEnabled;
                 setQuickKgText(formatQuickAmounts(data.quickAmountsKg));
                 setQuickLitreText(formatQuickAmounts(data.quickAmountsLitre));
                 setLoadState('ready');
@@ -159,6 +166,8 @@ export default function SettingsPage() {
             setQuickLitreText(formatQuickAmounts(updated.quickAmountsLitre));
             setErrors({});
             showToast(t('settings.saved'));
+            // Tables came or went: the menu is built once at the start of the page.
+            if (alone && updated.dineInEnabled !== hadTables.current) window.location.reload();
         }
         setBusy(false);
     };
@@ -172,17 +181,18 @@ export default function SettingsPage() {
             {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
             {loadState === 'ready' && (
                 <>
-                    <section className="pos-card p-3 d-flex flex-column gap-2">
+                    {!alone && <section className="pos-card p-3 d-flex flex-column gap-2">
                         <h2 className="h5 mb-0">{t('settings.outletTypeTitle')}</h2>
                         <p className="mb-0 fw-semibold" role="status">
                             {outletType ? t('settings.outletType', { name: outletTypeName(t, outletType.outletType, outletType.name) }) : t('settings.outletTypeUnknown')}
                         </p>
                         <p className="pos-hint mb-0">{t(groceryOnly ? 'settings.outletTypeHintShop' : 'settings.outletTypeHint')}</p>
-                    </section>
+                    </section>}
                     <form className="pos-card p-3 d-flex flex-column gap-3" noValidate onSubmit={save}>
                         {!groceryOnly && (<>
                         <h2 className="h5 mb-0">{t('settings.orderTypes')}</h2>
                         {checkbox('dineInEnabled', 'set-dinein', 'settings.dineInEnabled')}
+                        {alone && <p className="pos-hint mb-0">{w('tablesHint')}</p>}
                         {checkbox('takeawayEnabled', 'set-takeaway', 'settings.takeawayEnabled')}
                         {/* DLV1a/DLV1b: off until the owner turns it on. */}
                         {checkbox('deliveryEnabled', 'set-delivery', 'settings.deliveryEnabled')}
@@ -220,7 +230,7 @@ export default function SettingsPage() {
                             </div>
                         )}
                         </>)}
-                        {checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
+                        {!alone && checkbox('allowSupportAccess', 'set-support', 'settings.allowSupportAccess')}
                         <h2 className="h5 mb-0">{t(tokensOn ? 'settings.tokens' : 'settings.businessDay')}</h2>
                         {tokensOn && (
                             <>
@@ -424,7 +434,7 @@ export default function SettingsPage() {
                             />
                         </Field>
                         </>)}
-                        <Field
+                        {!alone && <Field
                             id="set-zone"
                             label={t('settings.timeZone')}
                             error={errors.timezone}
@@ -438,7 +448,7 @@ export default function SettingsPage() {
                                 {!TIME_ZONES.some(([id]) => id === form.timeZone) && <option value={form.timeZone}>{form.timeZone}</option>}
                                 {TIME_ZONES.map(([id, label]) => <option key={id} value={id}>{label} – {id}</option>)}
                             </select>
-                        </Field>
+                        </Field>}
                         {errors.general !== undefined && (
                             <p className="text-danger mb-0" role="alert">{errors.general || t('common.error')}</p>
                         )}
