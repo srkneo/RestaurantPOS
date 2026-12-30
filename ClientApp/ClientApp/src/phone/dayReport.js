@@ -1,4 +1,5 @@
 // OFFA5: the end-of-day (Z) report of the phone, with the fields and sums of DayCloseService.DayReport.
+import { advanceTaken } from './advance.js';
 import { checkFields } from './refuse.js';
 import { rupees, taxSummary } from './money.js';
 import { businessDate, isDate, store } from './shop.js';
@@ -35,7 +36,7 @@ export const itemsSold = (bills) => groupBy(bills.flatMap((b) => b.lines).filter
   .map(([itemName, rows]) => ({ itemName, quantity: sum(rows, 'quantity'), amount: rupees(sum(rows)) }))
   .sort((a, b) => b.amount - a.amount || byText(a.itemName, b.itemName));
 
-export const paidBy = (bills) => ['Cash', 'Upi', 'Waived', 'Points'].map((method) => {
+export const paidBy = (bills) => ['Cash', 'Upi', 'Waived', 'Points', 'Advance'].map((method) => {
   const mine = bills.flatMap((b) => b.payments).filter((p) => p.method === method);
   return { method, count: mine.length, amount: rupees(sum(mine)) };
 }).filter((p) => ['Cash', 'Upi'].includes(p.method) || p.count > 0);
@@ -65,6 +66,6 @@ export function dayReport(db, day, now) {
     shifts: shiftsOf(db, date, now), creditNotes: notes.map(noteRow), creditTaxable: rupees(sum(notes, 'taxable')), creditCgst: rupees(sum(notes, 'cgst')),
     creditSgst: rupees(sum(notes, 'sgst')), creditTotal: rupees(sum(notes, 'total')), netSales: rupees(sum(bills, 'total') - sum(notes, 'total')), tipTotal: tipTotal(db, date),
     expenseTotal: rupees(sum(spent)), expenseFromTill: rupees(sum(spent.filter((e) => e.paid_from === 'Till'))), feedbackCount: 0, feedbackAverage: null,
-    packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: rupees(sum(bills, 'free_value')), buyOneGetOneValue: rupees(sum(bills, 'bogo_value')), ...dueOfDay(db, date), advanceReceived: 0,
+    packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: rupees(sum(bills, 'free_value')), buyOneGetOneValue: rupees(sum(bills, 'bogo_value')), ...dueOfDay(db, date), advanceReceived: advanceTaken(db, date),
   };
 }

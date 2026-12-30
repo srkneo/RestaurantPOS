@@ -16,17 +16,19 @@ import * as offers from './offers.js';
 import * as stock from './stock.js';
 import * as tables from './tables.js';
 import * as settings from './settings.js';
+import * as advance from './advance.js';
+import * as bookings from './reservations.js';
 import { importMenu, scanned } from './menuImport.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
 import * as reports from './reports.js';
 import * as people from './owner.js';
-import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
+import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
+const capabilities = ['advance-orders', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const noTables = notHere('Tables', 'tables');
@@ -48,7 +50,7 @@ const ROUTES = [
   ['PUT', '/api/phone/kitchen/:n', (id, { db, body, now }) => ok(kitchen.kitchenStep(db, id, body, now))],
   ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
   ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
-  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: [...capabilities, shop.counterSettings(db).dineInEnabled ? 'tables' : 'simple-counter', ...(kitchen.kitchenOn(db) ? ['kitchen-screen'] : [])] })],
+  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: [...capabilities, ...(shop.counterSettings(db).dineInEnabled ? ['tables', 'reservations'] : ['simple-counter']), ...(kitchen.kitchenOn(db) ? ['kitchen-screen'] : [])] })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
   ['GET', '/api/about', () => ok({ companyName: 'Vyom Solutions', productName: 'AllInOne POS', phone: null, whatsApp: null, email: null, hours: null, website: null, version: null, shopPc: false, phoneAlone: true, licenceCustomer: null, licencePlan: null, deviceCode: null })],
@@ -74,7 +76,18 @@ const ROUTES = [
   ['POST', '/api/admin/tables', ({ db, body }) => ok(tables.saveTable(db, body), 201)],
   ['PUT', '/api/admin/tables/:n', (id, { db, body }) => ok(tables.saveTable(db, body, id))],
   ['DELETE', '/api/admin/tables/:n', (id, { db }) => { tables.removeTable(db, id); return none; }],
-  ['GET', '/api/advance-orders/settings', notHere('Advance orders', 'advance-orders')],
+  ['GET', '/api/advance-orders/settings', ({ db }) => ok(advance.advanceSettings(db))],
+  ['PUT', '/api/advance-orders/settings', ({ db, body }) => ok(advance.saveAdvanceSettings(db, body))],
+  ['GET', '/api/advance-orders', ({ db, query, now }) => ok(advance.advanceOrders(db, query, now))],
+  ['POST', '/api/advance-orders', ({ db, body, now }) => { stopIfMoved(db); return ok(advance.book(db, body, now), 201); }],
+  ['POST', '/api/advance-orders/:n/payments', (id, { db, body, now }) => { stopIfMoved(db); return ok(advance.payAdvance(db, id, body, now)); }],
+  ['POST', '/api/advance-orders/:n/cancel', (id, { db, body }) => ok(advance.cancelAdvance(db, id, body))],
+  ['POST', '/api/advance-orders/:n/release', (id, { db, body, now }) => { stopIfMoved(db); return ok(advance.releaseNow(db, id, body, now)); }],
+  ['GET', '/api/reservations', ({ db, query, now }) => ok(bookings.reservationsOf(db, query.date, now))],
+  ['GET', '/api/reservations/upcoming', ({ db, query, now }) => ok(bookings.upcoming(db, query, now))],
+  ['POST', '/api/reservations', ({ db, body, now }) => ok(bookings.addReservation(db, body, now), 201)],
+  ['PUT', '/api/reservations/:n', (id, { db, body, now }) => ok(bookings.changeReservation(db, id, body, now))],
+  ['POST', '/api/reservations/:n/status', (id, { db, body }) => ok(bookings.setReservation(db, id, body))],
 
   ['GET', '/api/menus', () => ok({ menus: [], defaultMenuId: null })],
   ['GET', '/api/admin/menus', () => ok({ menus: [], defaultMenuId: null })],
@@ -224,6 +237,15 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
   prepare(db);
   db.tx(() => finishImport(db, clock()));
   return {
+    // What comes due by itself: advance orders become orders. Gives [{ token, name, due }]. Called once a minute (install.js).
+    tick() {
+      try {
+        return people.isSetUp(db) && !isMoved(db) ? db.tx(() => advance.releaseDue(db, clock())) : [];
+      } catch (error) {
+        report(error);
+        return [];
+      }
+    },
     handle({ method = 'GET', url, body }) {
       const [path, search = ''] = url.split('?');
       const query = Object.fromEntries(new URLSearchParams(search));

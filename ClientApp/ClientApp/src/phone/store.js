@@ -14,6 +14,13 @@ export const TABLES = {
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
     date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT, table_id INTEGER, freed_at TEXT, done_at TEXT, called_at TEXT,
     address TEXT, guests INTEGER`,
+  advance_order: `id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, customer_name TEXT NOT NULL, customer_phone TEXT NOT NULL, address TEXT, due TEXT NOT NULL,
+    items TEXT NOT NULL, items_text TEXT NOT NULL, value INTEGER NOT NULL, note TEXT, status TEXT NOT NULL, order_id INTEGER, released_at TEXT, problem TEXT, cancel_reason TEXT,
+    client_id TEXT UNIQUE, version INTEGER NOT NULL`,
+  advance_payment: `id INTEGER PRIMARY KEY AUTOINCREMENT, advance_id INTEGER NOT NULL, method TEXT NOT NULL, amount INTEGER NOT NULL, reference TEXT, at TEXT NOT NULL,
+    bill_id INTEGER, used INTEGER`,
+  reservation: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, people INTEGER NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL, at TEXT NOT NULL,
+    table_id INTEGER, note TEXT, status TEXT NOT NULL`,
   dining_table: 'id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT NOT NULL, active INTEGER NOT NULL, sort INTEGER NOT NULL, section TEXT',
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
     rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
@@ -65,6 +72,9 @@ export const TABLES = {
 };
 
 const INDEXES = [
+  'CREATE INDEX IF NOT EXISTS ix_advance_due ON advance_order (due)',
+  'CREATE INDEX IF NOT EXISTS ix_advance_order ON advance_order (order_id)',
+  'CREATE INDEX IF NOT EXISTS ix_reservation_at ON reservation (at)',
   'CREATE INDEX IF NOT EXISTS ix_orders_table ON orders (table_id, date)',
   'CREATE INDEX IF NOT EXISTS ix_orders_date ON orders (date)',
   'CREATE INDEX IF NOT EXISTS ix_order_item ON order_item (order_id)',

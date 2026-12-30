@@ -56,6 +56,10 @@ export function installPhone(page = window, bridge = page.AioDb) {
     if (typeof body?.svg === 'string') return new Response(body.svg, { status, headers: { 'Content-Type': 'image/svg+xml' } });
     return new Response(status === 204 || body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   };
+  // OFFA16b: advance orders that come due while the app is open.
+  const tick = () => engine.tick().forEach((order) => page.dispatchEvent(new CustomEvent('phone-advance', { detail: order })));
+  page.setInterval?.(tick, 60000);
+  page.setTimeout?.(tick, 5000);
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.
   page.document?.addEventListener('click', (e) => {
     const link = e.target.closest?.('a[download][href^="/api/"], a[download][href^="data:text/csv"]');

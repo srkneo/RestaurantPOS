@@ -29,6 +29,13 @@ export default function PhoneBackupBanner() {
     return () => window.removeEventListener('phone-says', say);
   }, [showToast, w]);
 
+  // OFFA16b: an advance order came due and is a normal order now.
+  useEffect(() => {
+    const say = ({ detail }) => showToast(w('advanceDue', { name: detail.name, token: detail.token }));
+    window.addEventListener('phone-advance', say);
+    return () => window.removeEventListener('phone-advance', say);
+  }, [showToast, w]);
+
   // OFFA12: the kitchen on the second phone marked an order ready.
   useEffect(() => {
     const say = ({ detail }) => { if (detail?.status === 'Ready') showToast(w('kitchenReady', { token: detail.token })); };
