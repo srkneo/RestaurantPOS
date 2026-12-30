@@ -10,6 +10,7 @@ import * as pictures from './pictures.js';
 import * as orders from './orders.js';
 import * as bills from './bills.js';
 import * as khata from './khata.js';
+import * as guests from './guests.js';
 import * as credit from './credit.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
@@ -20,7 +21,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips'];
+const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -124,9 +125,16 @@ const ROUTES = [
   ['POST', '/api/bills/:n/tips', (id, { db, body, now }) => { stopIfMoved(db); return ok(credit.addTip(db, id, body, now), 201); }],
   ['GET', '/api/tips', ({ db, query, now }) => ok(credit.tipReport(db, query.date, now))],
 
-  ['GET', '/api/customers', ({ db, query }) => ok(khata.customers(db, query.search))],
-  ['GET', '/api/customers/by-phone', ({ db, query }) => ok(khata.customerByPhone(db, query.phone))],
-  ['POST', '/api/customers', ({ db, body, now }) => ok(khata.addCustomer(db, body, now), 201)],
+  ['GET', '/api/customers', ({ db, query }) => ok(guests.customers(db, query.search))],
+  ['GET', '/api/customers/by-phone', ({ db, query }) => ok(guests.customerByPhone(db, query.phone))],
+  ['POST', '/api/customers', ({ db, body, now }) => ok(guests.addCustomer(db, body, now), 201)],
+  ['GET', '/api/customers/settings', ({ db }) => ok(guests.loyalty(db))],
+  ['PUT', '/api/customers/settings', ({ db, body }) => ok(guests.saveLoyalty(db, body))],
+  ['PUT', '/api/customers/:n', (id, { db, body }) => ok(guests.saveCustomer(db, id, body))],
+  ['DELETE', '/api/customers/:n', (id, { db }) => { guests.forget(db, id); return none; }],
+  ['GET', '/api/customers/:n/moves', (id, { db }) => ok(guests.moves(db, id))],
+  ['GET', '/api/customers/:n/history', (id, { db, now }) => ok(guests.history(db, id, now))],
+  ['GET', '/api/customers/:n/reorder', (id, { db, query }) => ok(guests.reorder(db, id, query.orderId))],
   ['GET', '/api/dues/settings', ({ db }) => ok(khata.dueSettings(db))],
   ['PUT', '/api/dues/settings', ({ db, body }) => ok(khata.saveDueSettings(db, body))],
   ['GET', '/api/dues', ({ db }) => ok(khata.dues(db))],

@@ -6,6 +6,7 @@ import { paise, rupees } from './money.js';
 import { billing, businessDate, isDate, owner } from './shop.js';
 import { billDto, billNumber, billOf, yearOf } from './bills.js';
 import { currentOf, move, sum } from './till.js';
+import { takeBack } from './guests.js';
 
 const METHODS = ['Cash', 'Upi'];
 const methodOf = (value) => METHODS.find((m) => m.toLowerCase() === String(value ?? '').toLowerCase());
@@ -42,7 +43,8 @@ export function addCreditNote(db, id, body, now) {
   if (bill.date >= today) bad('This bill is from today. Void it instead.');
   const reason = text(body.reason) ?? bad('Give a reason for the credit note.');
   if (reason.length > 200) bad('The reason can be at most 200 characters.');
-  const paid = sum(db.all('SELECT amount FROM payment WHERE bill_id = ?', [id]));
+  // Points come back as points; only money is given back.
+  const paid = sum(db.all("SELECT amount FROM payment WHERE bill_id = ? AND method <> 'Points'", [id]));
   const method = paid > 0 ? methodOf(body.refundMethod) ?? bad('Choose how the money is given back: Cash or UPI.') : null;
   const year = yearOf(today);
   // The same letter as the bills after a lost phone (backup.js), so that no number is given twice.
@@ -50,6 +52,7 @@ export function addCreditNote(db, id, body, now) {
   const number = billNumber(`CN${series}`, year, next(db, `credit-${year}-${series}`));
   const note = insert(db, 'credit_note', { bill_id: id, number, date: today, at: now.toISOString(), reason, refund_method: method, refund: paid, approved_by: owner(db).name });
   db.run('UPDATE bill SET version = version + 1 WHERE id = ?', [id]);
+  takeBack(db, bill, now);
   const shift = method === 'Cash' ? currentOf(db) : null;
   if (shift) move(db, shift, 'Out', paid, `Refund ${number}`, now);
   return creditNote(db, note);
