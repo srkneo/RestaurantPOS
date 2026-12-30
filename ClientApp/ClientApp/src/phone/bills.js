@@ -8,6 +8,7 @@ import { finishPaid } from './kitchen.js';
 import { billName } from './options.js';
 import { creditedAt, notCredited } from './credit.js';
 import { earn, redeem, takeBack } from './guests.js';
+import { bogoOffers, categoryChoice, giveBackUse, inCategory, ownerDiscount, takeUse } from './offers.js';
 
 const CHANGED = 'This bill was changed on another screen.';
 const LARGE = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
@@ -37,14 +38,15 @@ export function billDto(db, b) {
     customerPhone: b.customer_phone, itemsTotal: rupees(b.items_total), discount: rupees(b.discount), ...tax(b), roundOff: rupees(b.round_off),
     total: rupees(b.total), voidReason: b.void_reason, voidedAt: b.voided_at, printCount: b.prints, version: b.version,
     store: { restaurantName: shop.restaurantName, outletName: shop.outletName, address: shop.address, phone: shop.phone, gstin: b.outside_gst ? null : shop.gstin, fssai: shop.fssai, footer: shop.receiptFooter, header: shop.receiptHeader },
-    lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: l.options, chargeKind: l.kind, complimentary: Boolean(l.free), offerDiscount: 0 })),
+    lines: lines.map((l) => ({ itemName: l.name, quantity: l.quantity, unitPrice: rupees(l.price), taxRate: l.rate / 100, amount: rupees(l.amount), discount: rupees(l.discount), ...tax(l), options: l.options, chargeKind: l.kind, complimentary: Boolean(l.free), offerDiscount: rupees(l.offer) })),
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
     creditedAt: creditedAt(db, b.id), voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
     needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: null, pointsEarned: b.points_earned, pointsBalance: b.points_balance, deliveryAddress: null,
-    packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: 0,
-    discountCategoryName: null, discountCategoryPercent: null, discountReason: null, couponCode: null, customerGroupName: null, customerGroupPercent: null,
+    packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: rupees(b.bogo_value),
+    discountCategoryName: b.off_category_name, discountCategoryPercent: b.off_category_percent, discountReason: b.off_reason, couponCode: b.coupon_code,
+    customerGroupName: b.group_name, customerGroupPercent: b.group_percent,
     dueCustomerId: later?.customer_id ?? null, dueAt: later?.at ?? null, guests: null,
   };
 }
@@ -88,9 +90,16 @@ export function createBill(db, orderId, body, now) {
   if (outside && !ordered.every((l) => l.outside_gst)) bad(MIXED);
   const taxMode = outside ? 'None' : settings.taxMode;
   const lines = billLines(ordered, taxMode);
-  const discount = discountOf(body, lines.reduce((sum, l) => sum + l.quantity * l.price, 0));
+  const bogo = body.applyBuyOneGetOne !== false;
+  const offers = bogo ? bogoOffers(db, ordered) : lines.map(() => 0);
+  const category = categoryChoice(db, body, ordered);
+  const base = leftOf(lines, offers, category?.lines);
+  if (category && paise(body.discountAmount ?? 0) > base) bad(`The discount is more than the ${category.name} dishes on this bill (${fixed(base)}).`);
+  const given = ownerDiscount(db, body, order, base, now);
+  const discount = given ? given.amount : discountOf(body, base);
+  if (category && discount <= 0) bad('Give the category discount in percent or rupees.');
   const packing = ordered.every((l) => l.free) ? 0 : packingOf(db, body);
-  const money = workOutBill({ lines, taxMode, included: settings.pricesIncludeTax, discount, charges: packingLine(packing) });
+  const money = workOutBill({ lines, taxMode, included: settings.pricesIncludeTax, discount, charges: packingLine(packing), offers, discountOn: category?.lines });
   const date = businessDate(db, now);
   const year = yearOf(date);
   const seq = next(db, `bill-${year}-${settings.series ?? ''}`);
@@ -99,12 +108,17 @@ export function createBill(db, orderId, body, now) {
     tax_mode: taxMode, included: settings.pricesIncludeTax ? 1 : 0, outside_gst: outside ? 1 : 0, items_total: money.itemsTotal, discount, taxable: money.taxable,
     cgst: money.cgst, sgst: money.sgst, round_off: money.roundOff, total: money.total, packing, delivery: 0, label: 'Takeaway', token: order.token,
     customer_name: order.customer_name, customer_phone: order.customer_phone, cashier: owner(db).name, shop: JSON.stringify(shop),
+    bogo: bogo ? 1 : 0, bogo_value: offers.reduce((sum, o) => sum + o, 0), coupon_id: given?.coupon_id ?? null, coupon_code: given?.coupon_code ?? null,
+    group_name: given?.group_name ?? null, group_percent: given?.group_percent ?? null, off_category: category?.id ?? null, off_category_name: category?.name ?? null,
+    off_category_percent: category ? body.discountPercent ?? null : null, off_reason: category?.reason ?? null,
   });
   keepLines(db, id, money);
   onTheHouse(db, id, order, ordered, now);
   return billDto(db, billOf(db, id));
 }
 
+// What is left to give a discount on: after buy one get one, of these lines only.
+const leftOf = (lines, offers, only) => lines.reduce((sum, l, i) => sum + (only && !only[i] ? 0 : l.quantity * l.price - offers[i]), 0);
 const packingLine = (amount) => [{ kind: 'Packing', name: 'Packing charge', amount }];
 // A dish on the house stays on the bill with 0 and no tax.
 const billLines = (ordered, taxMode) => ordered.map((l) => ({ item_id: l.item_id, name: billName(l), options: l.options, quantity: l.quantity, price: l.free ? 0 : l.price, rate: taxMode === 'Regular' ? l.rate : 0, free: l.free }));
@@ -123,13 +137,15 @@ function workOutAgain(db, bill, now) {
   const ordered = linesOf(db, bill.order_id);
   if (bill.outside_gst ? ordered.some((l) => !l.outside_gst) : bill.tax_mode !== 'None' && ordered.some((l) => l.outside_gst)) bad(MIXED);
   const lines = billLines(ordered, bill.tax_mode);
-  const discount = Math.min(bill.discount, lines.reduce((sum, l) => sum + l.quantity * l.price, 0));
+  const offers = bill.bogo ? bogoOffers(db, ordered) : lines.map(() => 0);
+  const discountOn = bill.off_category ? inCategory(db, ordered, bill.off_category) : null;
+  const discount = Math.min(bill.discount, leftOf(lines, offers, discountOn));
   const packing = ordered.every((l) => l.free) ? 0 : bill.packing;
-  const money = workOutBill({ lines, taxMode: bill.tax_mode, included: Boolean(bill.included), discount, charges: packingLine(packing) });
+  const money = workOutBill({ lines, taxMode: bill.tax_mode, included: Boolean(bill.included), discount, charges: packingLine(packing), offers, discountOn });
   db.run('DELETE FROM bill_line WHERE bill_id = ?', [bill.id]);
   keepLines(db, bill.id, money);
   change(db, 'bill', bill.id, {
-    items_total: money.itemsTotal, discount, taxable: money.taxable, cgst: money.cgst, sgst: money.sgst, round_off: money.roundOff, total: money.total, packing, version: bill.version + 1,
+    items_total: money.itemsTotal, discount, taxable: money.taxable, cgst: money.cgst, sgst: money.sgst, round_off: money.roundOff, total: money.total, packing, version: bill.version + 1, bogo_value: offers.reduce((sum, o) => sum + o, 0),
   });
   onTheHouse(db, bill.id, orderOf(db, bill.order_id), ordered, now);
 }
@@ -262,6 +278,7 @@ export function pay(db, id, body, now) {
   const full = amount === due;
   change(db, 'bill', id, { version: bill.version + 1, ...(full && { status: 'Paid', paid_at: now.toISOString() }) });
   if (full) {
+    takeUse(db, bill);
     earn(db, bill, paymentsOf(db, id), now);
     finishPaid(db, orderOf(db, bill.order_id), now);
   }
@@ -277,6 +294,7 @@ export function voidBill(db, id, body, now) {
   if (reason.length > 200) bad('The reason can be at most 200 characters.');
   change(db, 'bill', id, { status: 'Void', void_reason: reason, voided_at: now.toISOString(), version: bill.version + 1 });
   takeBack(db, bill, now);
+  giveBackUse(db, bill);
   return billDto(db, billOf(db, id));
 }
 

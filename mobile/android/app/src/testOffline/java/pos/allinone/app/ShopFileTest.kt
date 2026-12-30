@@ -97,7 +97,7 @@ class ShopFileTest {
     // OFFA5: the drawer and the expenses come along to the new phone.
     @Test
     fun a_shop_with_a_drawer_and_expenses_is_whole() {
-        listOf("shift", "cash_move", "expense", "customer", "due", "item_option", "choice_group", "item_group", "combo_part", "picture", "credit_note", "tip", "point_move").forEach { ShopFile.unpack(ByteArrayInputStream(fileOf(shop("Till $it", 1, "CREATE TABLE $it (id INTEGER)"))), into) }
+        listOf("shift", "cash_move", "expense", "customer", "due", "item_option", "choice_group", "item_group", "combo_part", "picture", "credit_note", "tip", "point_move", "coupon", "guest_group").forEach { ShopFile.unpack(ByteArrayInputStream(fileOf(shop("Till $it", 1, "CREATE TABLE $it (id INTEGER)"))), into) }
     }
 
     @Test
