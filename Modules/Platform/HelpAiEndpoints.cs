@@ -23,6 +23,7 @@ namespace POSSystem.Platform
         public static IServiceCollection AddHelpAi(this IServiceCollection services)
         {
             services.AddHelpAiShopPc();
+            services.AddHelpLook();
             services.AddSingleton<IBedrock, Bedrock>();
             services.AddScoped<CloudHelpAi>();
             services.AddScoped<IHelpAi>(sp => !sp.GetRequiredService<LicenceService>().Required ? sp.GetRequiredService<CloudHelpAi>()
@@ -46,6 +47,7 @@ namespace POSSystem.Platform
                 .WithName("AskHelpAi").WithSummary("Picks one of the ready answers for a typed question, or none; it never writes an answer");
 
             app.MapHelpAiShopPc();
+            app.MapHelpLookEndpoints();
 
             var platform = app.MapGroup("/api/platform/help/ai").RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole)).WithTags("Platform");
 

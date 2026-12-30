@@ -135,7 +135,7 @@ namespace RestaurantPOS.Tests
             var many = Enumerable.Range(1, 100).Select(n => new HelpAiChoice($"answer-{n}", $"Question {n}?"));
             var bad = new HelpAiChoice?[] { null, new(null, "x"), new("none", "x"), new("Root ::= x", "x"), new("a\"b", "x"), new("no-title", " "), new("answer-1", "again") };
             var q = HelpAiRules.Check(new AskHelpAi("help me", bad.Concat(many).ToArray()!), 1)!;
-            Assert.Equal(HelpAiSettings.Current.Titles + 4, q.Choices.Count);
+            Assert.Equal(HelpAiSettings.Current.Titles + 6, q.Choices.Count); // 4 questions back, 2 look-ups (HELP3)
             Assert.Equal(q.Choices.Count, q.Choices.Select(c => c.Id).Distinct().Count());
             Assert.All(q.Choices, c => Assert.StartsWith("answer-", c.Id));
             Assert.Null(HelpAiRules.Check(new AskHelpAi("help me", bad.Take(6).ToArray()!), 1));
