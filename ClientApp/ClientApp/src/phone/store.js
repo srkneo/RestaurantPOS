@@ -40,6 +40,10 @@ export const TABLES = {
   item_group: 'id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, group_id INTEGER NOT NULL, sort INTEGER NOT NULL',
   combo_part: 'id INTEGER PRIMARY KEY AUTOINCREMENT, combo_id INTEGER NOT NULL, part_id INTEGER NOT NULL, quantity INTEGER NOT NULL',
   picture: 'id INTEGER PRIMARY KEY, type TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL',
+  credit_note: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL UNIQUE, number TEXT NOT NULL UNIQUE, date TEXT NOT NULL, at TEXT NOT NULL, reason TEXT NOT NULL,
+    refund_method TEXT, refund INTEGER NOT NULL, approved_by TEXT`,
+  tip: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, token INTEGER NOT NULL, date TEXT NOT NULL, method TEXT NOT NULL, amount INTEGER NOT NULL,
+    waiter TEXT NOT NULL, at TEXT NOT NULL`,
   due: 'bill_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, at TEXT NOT NULL, amount INTEGER NOT NULL',
 };
 
@@ -57,6 +61,8 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_due_customer ON due (customer_id)',
   'CREATE INDEX IF NOT EXISTS ix_item_option ON item_option (item_id)',
   'CREATE INDEX IF NOT EXISTS ix_item_group ON item_group (item_id)',
+  'CREATE INDEX IF NOT EXISTS ix_credit_note_date ON credit_note (date)',
+  'CREATE INDEX IF NOT EXISTS ix_tip_date ON tip (date)',
   'CREATE INDEX IF NOT EXISTS ix_combo_part ON combo_part (combo_id)',
 ];
 

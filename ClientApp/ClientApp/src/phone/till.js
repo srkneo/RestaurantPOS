@@ -16,7 +16,7 @@ function cash(value, message, least = 0) {
   return amount;
 }
 
-const current = (db) => one(db, 'SELECT * FROM shift WHERE closed_at IS NULL');
+export const currentOf = (db) => one(db, 'SELECT * FROM shift WHERE closed_at IS NULL');
 const movesOf = (db, id) => db.all('SELECT * FROM cash_move WHERE shift_id = ? ORDER BY id', [id]);
 
 // Cash taken since the drawer was opened. A bill that was voided after it was paid does not count: the cash went back.
@@ -41,37 +41,37 @@ export function shiftDto(db, shift) {
   };
 }
 
-export const currentShift = (db) => { const shift = current(db); return { shift: shift && shiftDto(db, shift) }; };
+export const currentShift = (db) => { const shift = currentOf(db); return { shift: shift && shiftDto(db, shift) }; };
 export function shiftsOf(db, date, now) {
   if (date && !isDate(date)) checkFields({ date: ['Use the date format yyyy-MM-dd.'] });
   return db.all('SELECT * FROM shift WHERE date = ? ORDER BY opened_at', [date || businessDate(db, now)]).map((s) => shiftDto(db, s));
 }
 
 export function openShift(db, body, now) {
-  if (current(db)) conflict('A shift is already open. Close it first.');
+  if (currentOf(db)) conflict('A shift is already open. Close it first.');
   const opening = cash(body.openingCash, 'Enter the cash in the drawer, from 0 to 10,00,000.');
   insert(db, 'shift', { date: businessDate(db, now), opened_at: now.toISOString(), opening, version: 1 });
-  return shiftDto(db, current(db));
+  return shiftDto(db, currentOf(db));
 }
 
-function move(db, shift, kind, amount, reason, now) {
+export function move(db, shift, kind, amount, reason, now) {
   insert(db, 'cash_move', { shift_id: shift.id, kind, amount, reason: reason.slice(0, 100), at: now.toISOString() });
   db.run('UPDATE shift SET version = version + 1 WHERE id = ?', [shift.id]);
 }
 
 export function addMovement(db, body, now) {
-  const shift = current(db) ?? bad('Open a shift first.');
+  const shift = currentOf(db) ?? bad('Open a shift first.');
   const kind = pick(['In', 'Out'], body.kind) ?? bad('Choose cash in or cash out.');
   const amount = cash(body.amount, ABOVE_0, 1);
   const reason = text(body.reason) ?? bad('Give a reason, for example "Milk vendor".');
   if (reason.length > 100) bad('The reason can be at most 100 characters.');
   move(db, shift, kind, amount, reason, now);
-  return shiftDto(db, current(db));
+  return shiftDto(db, currentOf(db));
 }
 
 // The figures are kept as they were when the drawer was counted; a bill voided later does not change a closed shift.
 export function closeShift(db, body, now) {
-  const shift = current(db) ?? bad('No shift is open.');
+  const shift = currentOf(db) ?? bad('No shift is open.');
   if (shift.version !== body.version) conflict('This shift was changed on another screen. Check the amounts again.');
   const counted = cash(body.countedCash, 'Enter the cash counted, from 0 to 10,00,000.');
   const note = text(body.note);
@@ -105,7 +105,7 @@ export function addExpense(db, body, now, drawer = true) {
   const note = text(body.note);
   if (note?.length > 100) bad('The note can be at most 100 characters.');
   if (paidFrom === 'Till' && drawer) {
-    const shift = current(db) ?? bad('Open a till shift first, or choose paid from elsewhere.');
+    const shift = currentOf(db) ?? bad('Open a till shift first, or choose paid from elsewhere.');
     move(db, shift, 'Out', amount, `Expense: ${category}${note ? ` - ${note}` : ''}`, now);
   }
   return expenseDto(expenseOf(db, insert(db, 'expense', { date: businessDate(db, now), category, amount, paid_from: paidFrom, note, at: now.toISOString() })));
@@ -119,7 +119,7 @@ export function correctExpense(db, id, body, now) {
   if (old.date !== businessDate(db, now)) bad('Only an expense of today can be corrected.');
   if (old.corrects_id !== null) bad('This line is a correction already.');
   if (one(db, 'SELECT id FROM expense WHERE corrects_id = ?', [id])) conflict('This expense was already corrected.');
-  const shift = current(db);
+  const shift = currentOf(db);
   const drawer = old.paid_from === 'Till' && shift !== null && shift.opened_at <= old.at;
   if (drawer) move(db, shift, 'In', old.amount, `Correction of expense: ${old.category} - ${reason}`, now);
   insert(db, 'expense', { date: old.date, category: old.category, amount: -old.amount, paid_from: old.paid_from, note: `Correction: ${reason}`, at: now.toISOString(), corrects_id: id });
