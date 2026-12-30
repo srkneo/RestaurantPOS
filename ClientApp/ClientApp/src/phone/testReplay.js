@@ -4,8 +4,8 @@ import { save } from './store.js';
 import { openShop } from './testShop.js';
 
 const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
-  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId', 'approvedBy', 'customerSince', 'by', 'stockItemId', 'batchId', 'since']);
-const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId', 'creditedAt', 'lastVisitAt', 'tableId', 'readyAt'];
+  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId', 'approvedBy', 'customerSince', 'by', 'stockItemId', 'batchId', 'since', 'scheduledFor', 'releasedAt']);
+const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId', 'creditedAt', 'lastVisitAt', 'tableId', 'readyAt', 'kitchenOrderId'];
 const COUNTED = ['addOnIds', 'choiceIds', 'groupIds', 'menuItemIds'];
 const clean = (v) => {
   if (Array.isArray(v)) return v.map(clean);
@@ -22,7 +22,7 @@ export async function emptyShop(at) {
 }
 
 // The answers of earlier steps are used by name: {b1.id} in an address, "$b1.version" in what is sent.
-// { "...": "$set" } takes over everything of an earlier answer.
+// "@90" is the time in 90 minutes. { "...": "$set" } takes over everything of an earlier answer.
 // A file is written as its first bytes and its size: { start: [255, 216, 255], size: 307200 }.
 const fileOf = ({ start, size }) => Buffer.concat([Buffer.from(start), Buffer.alloc(size - start.length, 7)]).toString('base64');
 
@@ -31,6 +31,7 @@ export function sameAsServer({ call, clock, errors }, steps) {
   const at = (path) => path.split('.').reduce((v, k) => v[k], got);
   const fill = (v) => {
     if (typeof v === 'string' && v.startsWith('$')) return at(v.slice(1));
+    if (typeof v === 'string' && /^@\d+$/.test(v)) return new Date(clock.now.getTime() + Number(v.slice(1)) * 60000).toISOString();
     if (Array.isArray(v)) return v.map(fill);
     if (v?.start) return fileOf(v);
     return v && typeof v === 'object' ? Object.assign({}, ...Object.entries(v).map(([k, x]) => (k === '...' ? fill(x) : { [k]: fill(x) }))) : v;

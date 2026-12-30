@@ -13,6 +13,7 @@ const MOST_WAIT = 3600000;
 const pinOf = (db) => read(db, 'pin');
 const waitUntil = (db) => read(db, 'pin-wait')?.until ?? 0;
 
+export const isSetUp = (db) => read(db, 'set-up') !== null;
 export const isLocked = (db, session) => Boolean(pinOf(db)) && !session.get();
 
 // FINGER1: the finger opens the app instead of the PIN, unless the owner switched it off.

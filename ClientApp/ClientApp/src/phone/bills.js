@@ -8,6 +8,7 @@ import { finishPaid } from './kitchen.js';
 import { billName } from './options.js';
 import { creditedAt, notCredited } from './credit.js';
 import { earn, redeem, takeBack } from './guests.js';
+import { advanceFor } from './advance.js';
 import { bogoOffers, categoryChoice, giveBackUse, inCategory, ownerDiscount, takeUse } from './offers.js';
 
 const CHANGED = 'This bill was changed on another screen.';
@@ -120,6 +121,14 @@ export function createBill(db, orderId, body, now) {
   });
   keepLines(db, id, money);
   onTheHouse(db, id, order, ordered, now);
+  // Money taken with an advance order pays this bill first.
+  for (const p of advanceFor(db, orderId)) {
+    const due = dueOf(db, billOf(db, id));
+    if (due <= 0) break;
+    const used = Math.min(p.amount, due);
+    take(db, billOf(db, id), { method: 'Advance', amount: used, reference: `Advance order ${p.advance}` }, now);
+    change(db, 'advance_payment', p.id, { bill_id: id, used });
+  }
   return billDto(db, billOf(db, id));
 }
 
@@ -260,6 +269,18 @@ function forChange(db, id, version) {
   return bill;
 }
 
+// Writes one payment down. true: the bill is paid with it.
+function take(db, bill, payment, now) {
+  const full = payment.amount === dueOf(db, bill);
+  insert(db, 'payment', { bill_id: bill.id, tendered: null, change: null, ...payment, at: now.toISOString() });
+  change(db, 'bill', bill.id, { version: bill.version + 1, ...(full && { status: 'Paid', paid_at: now.toISOString() }) });
+  if (full) {
+    takeUse(db, bill);
+    earn(db, bill, paymentsOf(db, bill.id), now);
+  }
+  return full;
+}
+
 export function pay(db, id, body, now) {
   const bill = forChange(db, id, body.version);
   if (bill.status === 'Void') bad('This bill is void.');
@@ -285,14 +306,8 @@ export function pay(db, id, body, now) {
   const points = method === 'Points' ? redeem(db, bill, amount, now) : 0;
   const tendered = method === 'Cash' && body.tendered != null ? paise(body.tendered) : null;
   if (tendered !== null && !(tendered >= amount)) bad('The cash received is less than the amount.');
-  insert(db, 'payment', { bill_id: id, method, amount, tendered, change: tendered === null ? null : tendered - amount, reference: points ? `${points} points` : reference, at: now.toISOString() });
-  const full = amount === due;
-  change(db, 'bill', id, { version: bill.version + 1, ...(full && { status: 'Paid', paid_at: now.toISOString() }) });
-  if (full) {
-    takeUse(db, bill);
-    earn(db, bill, paymentsOf(db, id), now);
-    finishPaid(db, orderOf(db, bill.order_id), now);
-  }
+  const full = take(db, bill, { method, amount, tendered, change: tendered === null ? null : tendered - amount, reference: points ? `${points} points` : reference }, now);
+  if (full) finishPaid(db, orderOf(db, bill.order_id), now);
   return billDto(db, billOf(db, id));
 }
 

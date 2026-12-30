@@ -33,7 +33,8 @@ export function ordersOf(db, date, now) {
 }
 
 // Name, price and GST are copied from the menu, so a later menu change never alters this order.
-function pickLines(db, wanted, now) {
+// later: an advance order is priced today; whether a dish is sold out counts on its own day.
+export function pickLines(db, wanted, now, later = false) {
   if (!Array.isArray(wanted) || wanted.length === 0) bad('Order must contain at least one item.');
   const most = counterSettings(db).maxItemQuantity;
   wanted.forEach((l) => {
@@ -52,8 +53,8 @@ function pickLines(db, wanted, now) {
     }
     const item = one(db, 'SELECT i.*, c.opens, c.closes FROM item i LEFT JOIN category c ON c.id = i.category_id WHERE i.id = ? AND i.deleted = 0', [l.menuItemId ?? 0]);
     if (!item) bad('An item in the order is not on the menu.');
-    if (!item.available) bad(`${item.name} is sold out.`);
-    if (!isOpen(item.opens, item.closes, indiaTime(now))) bad(`${item.name} is served only ${item.opens}-${item.closes}.`);
+    if (!item.available && !later) bad(`${item.name} is sold out.`);
+    if (!later && !isOpen(item.opens, item.closes, indiaTime(now))) bad(`${item.name} is served only ${item.opens}-${item.closes}.`);
     return { item_id: item.id, ...priceLine(db, item, l), includes: includesOf(db, item.id), rate: item.rate, outside_gst: item.outside_gst, open: 0, ...rest };
   });
 }
@@ -65,13 +66,15 @@ export function mobileOf(phone) {
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
 const NEEDS_MOBILE = "Enter the customer's 10-digit mobile number for a delivery order.";
+export function deliveryAddress(value) {
+  const address = String(value ?? '').split(/\s+/).filter(Boolean).join(' ');
+  return address.length >= 5 && address.length <= 300 ? address : bad('Enter the delivery address (5 to 300 characters).');
+}
 function deliveryOf(body, name, phone) {
   if (body.table > 0) bad('A delivery order has no table. Choose Dine-in for a table.');
   if (!name) bad("Enter the customer's name for a delivery order.");
   const mobile = mobileOf(phone) ?? bad(NEEDS_MOBILE);
-  const address = String(body.deliveryAddress ?? '').split(/\s+/).filter(Boolean).join(' ');
-  if (address.length < 5 || address.length > 300) bad('Enter the delivery address (5 to 300 characters).');
-  return { customer_phone: mobile, address };
+  return { customer_phone: mobile, address: deliveryAddress(body.deliveryAddress) };
 }
 function tableFor(db, body, settings) {
   if (!(body.table > 0)) return settings.simpleCounter ? null : bad('Choose a table for a dine-in order.');
