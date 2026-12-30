@@ -6,6 +6,7 @@ import { businessDate, counterSettings, indiaTime, isDate, openItemMost, owner }
 import { isOpen } from './menu.js';
 import { idList, priceLine } from './options.js';
 import { includesOf } from './combos.js';
+import { takeForOrder } from './stock.js';
 
 const PHONE = /^\+?(?=(?:\D*\d){6})[0-9 -]{6,20}$/;
 const NEXT = { Received: ['Preparing', 'Ready', 'Served', 'Completed'], Preparing: ['Ready', 'Served', 'Completed'], Ready: ['Preparing', 'Served', 'Completed'], Served: ['Completed'], Completed: [], Cancelled: [] };
@@ -123,4 +124,5 @@ export function setStatus(db, id, status, version, now) {
   if (!NEXT[order.status].includes(status)) throw new Refusal(400, { message: `Cannot change status from ${order.status} to ${status}` });
   const ready = status === 'Ready' ? { ready_at: now.toISOString() } : status === 'Preparing' ? { ready_at: null } : {};
   change(db, 'orders', id, { status, version: order.version + 1, ...ready });
+  if (status === 'Completed') takeForOrder(db, order, now);
 }

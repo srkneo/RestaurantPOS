@@ -7,6 +7,7 @@ import { billing, businessDate, isDate, owner } from './shop.js';
 import { billDto, billNumber, billOf, yearOf } from './bills.js';
 import { currentOf, move, sum } from './till.js';
 import { takeBack } from './guests.js';
+import { returnForOrder } from './stock.js';
 
 const METHODS = ['Cash', 'Upi'];
 const methodOf = (value) => METHODS.find((m) => m.toLowerCase() === String(value ?? '').toLowerCase());
@@ -53,6 +54,7 @@ export function addCreditNote(db, id, body, now) {
   const note = insert(db, 'credit_note', { bill_id: id, number, date: today, at: now.toISOString(), reason, refund_method: method, refund: paid, approved_by: owner(db).name });
   db.run('UPDATE bill SET version = version + 1 WHERE id = ?', [id]);
   takeBack(db, bill, now);
+  returnForOrder(db, bill.order_id, `Credit note, bill ${bill.number}`, now);
   const shift = method === 'Cash' ? currentOf(db) : null;
   if (shift) move(db, shift, 'Out', paid, `Refund ${number}`, now);
   return creditNote(db, note);
