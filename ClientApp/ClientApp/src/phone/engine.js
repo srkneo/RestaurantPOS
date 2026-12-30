@@ -12,6 +12,7 @@ import * as bills from './bills.js';
 import * as khata from './khata.js';
 import * as guests from './guests.js';
 import * as credit from './credit.js';
+import * as offers from './offers.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
@@ -21,7 +22,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty'];
+const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -135,6 +136,17 @@ const ROUTES = [
   ['GET', '/api/customers/:n/moves', (id, { db }) => ok(guests.moves(db, id))],
   ['GET', '/api/customers/:n/history', (id, { db, now }) => ok(guests.history(db, id, now))],
   ['GET', '/api/customers/:n/reorder', (id, { db, query }) => ok(guests.reorder(db, id, query.orderId))],
+  ['GET', '/api/offers/coupons', ({ db }) => ok(offers.coupons(db))],
+  ['POST', '/api/offers/coupons', ({ db, body }) => ok(offers.saveCoupon(db, body), 201)],
+  ['PUT', '/api/offers/coupons/:n', (id, { db, body }) => ok(offers.saveCoupon(db, body, id))],
+  ['GET', '/api/offers/coupon-check', ({ db, query, now }) => ok(offers.checkCoupon(db, query, now))],
+  ['GET', '/api/offers/groups', ({ db }) => ok(offers.guestGroups(db))],
+  ['POST', '/api/offers/groups', ({ db, body }) => ok(offers.saveGuestGroup(db, body), 201)],
+  ['PUT', '/api/offers/groups/:n', (id, { db, body }) => ok(offers.saveGuestGroup(db, body, id))],
+  ['DELETE', '/api/offers/groups/:n', (id, { db }) => { offers.removeGuestGroup(db, id); return none; }],
+  ['PUT', '/api/offers/guests/:n/group', (id, { db, body }) => ok(offers.putInGroup(db, id, body))],
+  ['GET', '/api/offers/guest-group', ({ db, query }) => ok(offers.groupOfPhone(db, query.phone))],
+
   ['GET', '/api/dues/settings', ({ db }) => ok(khata.dueSettings(db))],
   ['PUT', '/api/dues/settings', ({ db, body }) => ok(khata.saveDueSettings(db, body))],
   ['GET', '/api/dues', ({ db }) => ok(khata.dues(db))],

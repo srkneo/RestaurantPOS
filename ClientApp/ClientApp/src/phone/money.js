@@ -54,15 +54,18 @@ function totals(rows) {
 }
 
 // lines: [{ name, quantity, price, rate }]; taxMode: Regular, Composition or None; charges: [{ kind, name, amount }] after the discount,
-// taxed at the highest rate of the bill.
-export function workOutBill({ lines, taxMode, included, discount = 0, charges = [] }) {
+// taxed at the highest rate of the bill. offers: paise off each line first (buy one get one); discountOn: which lines share the discount (one category).
+export function workOutBill({ lines, taxMode, included, discount = 0, charges = [], offers = null, discountOn = null }) {
   if (!lines.length) refuse('A bill needs at least one item.');
   const amounts = lines.map((l) => l.quantity * l.price);
   const itemsTotal = amounts.reduce((a, b) => a + b, 0);
-  if (discount < 0 || discount > itemsTotal) refuse('The discount must be between 0 and the items total.');
+  const left = amounts.map((a, i) => a - (offers?.[i] ?? 0));
+  if (left.some((a, i) => a < 0 || a > amounts[i])) refuse('An offer must be between 0 and its line.');
+  const base = left.map((a, i) => (discountOn && !discountOn[i] ? 0 : a));
+  if (discount < 0 || discount > base.reduce((a, b) => a + b, 0)) refuse('The discount must be between 0 and the items total.');
   const regular = taxMode === 'Regular';
-  const shares = shareDiscount(amounts, discount);
-  const rows = lines.map((l, i) => ({ ...l, amount: amounts[i], discount: shares[i], ...taxOf(amounts[i] - shares[i], l.rate, regular, included) }));
+  const shares = shareDiscount(base, discount);
+  const rows = lines.map((l, i) => ({ ...l, amount: amounts[i], discount: amounts[i] - left[i] + shares[i], ...(offers && { offer: offers[i] }), ...taxOf(left[i] - shares[i], l.rate, regular, included) }));
   const highest = regular ? Math.max(0, ...lines.map((l) => l.rate)) : 0;
   const extra = charges.filter((c) => c.amount !== 0).map((c) => {
     if (c.amount < 0) refuse('A charge cannot be below 0.');

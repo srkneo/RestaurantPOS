@@ -663,11 +663,11 @@ export default function MenuPage() {
               aria-describedby={form.outsideGst ? 'item-outside-gst-hint' : undefined} />
             <label htmlFor="item-outside-gst" className="mb-0 fw-semibold">{t('menu.outsideGst')}</label>
           </div>
-          {!alone && <div className="pos-check">
+          <div className="pos-check">
             <input id="item-bogo" type="checkbox" className="form-check-input" checked={!!form.buyOneGetOne} onChange={set('buyOneGetOne')}
               aria-describedby={form.buyOneGetOne ? 'item-bogo-hint' : undefined} />
             <label htmlFor="item-bogo" className="mb-0 fw-semibold">{t('menu.bogo')}</label>
-          </div>}
+          </div>
         </div>
         {form.outsideGst && <p id="item-outside-gst-hint" className="pos-hint mb-0">{t('menu.outsideGst.hint')}</p>}
         {form.buyOneGetOne && <p id="item-bogo-hint" className="pos-hint mb-0">{t('menu.bogo.hint')}</p>}

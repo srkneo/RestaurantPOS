@@ -18,7 +18,7 @@ export const isOpen = (opens, closes, time) => !opens || !closes || opens === cl
 const common = (i) => ({
   id: i.id, name: i.name, price: rupees(i.price), category: i.category ?? '', categoryId: i.category_id, description: i.description, isVeg: Boolean(i.veg),
   isAvailable: Boolean(i.available), taxRate: i.rate / 100, sortOrder: i.sort, sellUnit: i.unit, isFavorite: Boolean(i.favorite), photoVersion: i.photo,
-  shortCode: i.code, buyOneGetOne: false,
+  shortCode: i.code, buyOneGetOne: Boolean(i.bogo),
 });
 export const sellable = (db, now) => db.all(IN_ORDER).filter((i) => isOpen(i.opens, i.closes, indiaTime(now)))
   .map((i) => ({ ...common(i), isDeleted: false, outletId: 1, ...forSale(db, i.id), includes: includesOf(db, i.id) }));
@@ -68,6 +68,7 @@ export function saveItem(db, body, id = null) {
   const row = {
     name, price, category_id: body.categoryId, description: text(body.description), veg: body.isVeg ? 1 : 0, available: body.isAvailable === false ? 0 : 1,
     ...(body.sellUnit != null && { unit: ['kg', 'litre'].includes(body.sellUnit) ? body.sellUnit : 'piece' }),
+    ...(body.buyOneGetOne != null && { bogo: body.buyOneGetOne ? 1 : 0 }),
     rate: body.taxRate * 100, sort: Number(body.sortOrder) || 0, code, outside_gst: (body.outsideGst ?? Boolean(now?.outside_gst)) ? 1 : 0,
   };
   const saved = id ?? insert(db, 'item', row);
