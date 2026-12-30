@@ -35,10 +35,10 @@ export const itemsSold = (bills) => groupBy(bills.flatMap((b) => b.lines).filter
   .map(([itemName, rows]) => ({ itemName, quantity: sum(rows, 'quantity'), amount: rupees(sum(rows)) }))
   .sort((a, b) => b.amount - a.amount || byText(a.itemName, b.itemName));
 
-export const paidBy = (bills) => ['Cash', 'Upi', 'Waived'].map((method) => {
+export const paidBy = (bills) => ['Cash', 'Upi', 'Waived', 'Points'].map((method) => {
   const mine = bills.flatMap((b) => b.payments).filter((p) => p.method === method);
   return { method, count: mine.length, amount: rupees(sum(mine)) };
-}).filter((p) => p.method !== 'Waived' || p.count > 0);
+}).filter((p) => ['Cash', 'Upi'].includes(p.method) || p.count > 0);
 
 export const taxRows = (bills) => taxSummary(bills.flatMap((b) => b.lines)).map((r) => ({ taxRate: r.rate / 100, taxableValue: rupees(r.taxable), cgst: rupees(r.cgst), sgst: rupees(r.sgst) }));
 

@@ -7,6 +7,7 @@ import { addItems, linesOf, orderDto, orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
 import { billName } from './options.js';
 import { creditedAt, notCredited } from './credit.js';
+import { earn, redeem, takeBack } from './guests.js';
 
 const CHANGED = 'This bill was changed on another screen.';
 const LARGE = "Bills of Rs 50,000 or more need the customer's name and address (GST rule). Add them under Customer GST details.";
@@ -41,7 +42,7 @@ export function billDto(db, b) {
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
     creditedAt: creditedAt(db, b.id), voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
-    needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: null, pointsEarned: null, pointsBalance: null, deliveryAddress: null,
+    needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: null, pointsEarned: b.points_earned, pointsBalance: b.points_balance, deliveryAddress: null,
     packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: 0,
     discountCategoryName: null, discountCategoryPercent: null, discountReason: null, couponCode: null, customerGroupName: null, customerGroupPercent: null,
     dueCustomerId: later?.customer_id ?? null, dueAt: later?.at ?? null, guests: null,
@@ -238,7 +239,7 @@ export function pay(db, id, body, now) {
   notCredited(db, id);
   if (bill.status === 'Paid') bad('This bill is already paid.');
   if (needsBuyer(bill)) bad(LARGE);
-  const method = ['Cash', 'Upi', 'Waived'].find((m) => m.toLowerCase() === String(body.method ?? '').toLowerCase());
+  const method = ['Cash', 'Upi', 'Waived', 'Points'].find((m) => m.toLowerCase() === String(body.method ?? '').toLowerCase());
   if (!method) bad('Choose Cash or UPI.');
   const before = paymentsOf(db, id);
   const due = openOf(bill, before);
@@ -254,12 +255,16 @@ export function pay(db, id, body, now) {
   }
   const reference = text(body.reference);
   if (reference?.length > 40) bad('The reference can be at most 40 characters.');
+  const points = method === 'Points' ? redeem(db, bill, amount, now) : 0;
   const tendered = method === 'Cash' && body.tendered != null ? paise(body.tendered) : null;
   if (tendered !== null && !(tendered >= amount)) bad('The cash received is less than the amount.');
-  insert(db, 'payment', { bill_id: id, method, amount, tendered, change: tendered === null ? null : tendered - amount, reference, at: now.toISOString() });
+  insert(db, 'payment', { bill_id: id, method, amount, tendered, change: tendered === null ? null : tendered - amount, reference: points ? `${points} points` : reference, at: now.toISOString() });
   const full = amount === due;
   change(db, 'bill', id, { version: bill.version + 1, ...(full && { status: 'Paid', paid_at: now.toISOString() }) });
-  if (full) finishPaid(db, orderOf(db, bill.order_id), now);
+  if (full) {
+    earn(db, bill, paymentsOf(db, id), now);
+    finishPaid(db, orderOf(db, bill.order_id), now);
+  }
   return billDto(db, billOf(db, id));
 }
 
@@ -271,6 +276,7 @@ export function voidBill(db, id, body, now) {
   if (!reason) bad('Give a reason for voiding the bill.');
   if (reason.length > 200) bad('The reason can be at most 200 characters.');
   change(db, 'bill', id, { status: 'Void', void_reason: reason, voided_at: now.toISOString(), version: bill.version + 1 });
+  takeBack(db, bill, now);
   return billDto(db, billOf(db, id));
 }
 

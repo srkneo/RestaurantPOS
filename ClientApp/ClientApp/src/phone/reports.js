@@ -187,12 +187,12 @@ function voucher(type, date, number, words, entries) {
 // One sales voucher a day.
 function salesVoucher([date, bills]) {
   const paid = (method) => sum(bills.flatMap((b) => b.payments).filter((p) => p.method === method));
-  const [cash, upi, waived] = ['Cash', 'Upi', 'Waived'].map(paid);
+  const [cash, upi, waived, points] = ['Cash', 'Upi', 'Waived', 'Points'].map(paid);
   const [all, cgst, sgst, roundOff] = ['total', 'cgst', 'sgst', 'round_off'].map((key) => sum(bills, key));
   const numbers = bills.map((b) => b.number).sort();
   return voucher('Sales', date, `POS-${date.replaceAll('-', '')}`, `POS sales of ${date.split('-').reverse().join('-')}: ${bills.length} bills (${numbers[0]} to ${numbers.at(-1)})`,
-    [['Cash', -cash], ['UPI Collections', -upi], ['POS Unpaid Bills', -(all - cash - upi - waived)], ['Sales', all - cgst - sgst - roundOff], ['Output CGST', cgst],
-      ['Output SGST', sgst], ['Round Off', roundOff], ['Round Off', -waived]]);
+    [['Cash', -cash], ['UPI Collections', -upi], ['POS Unpaid Bills', -(all - cash - upi - waived - points)], ['Sales', all - cgst - sgst - roundOff], ['Output CGST', cgst],
+      ['Output SGST', sgst], ['Round Off', roundOff], ['Round Off', -waived], ['Loyalty Points Redeemed', -points]]);
 }
 
 // A credit note turns its bill round: the money given back, and what was never paid, on the other side.

@@ -1,6 +1,6 @@
-// OFFA5b: khata. A regular guest takes the food today and pays on a later day. The rules and messages of Modules/Billing/Dues.cs and of the guest
-// list in Modules/Loyalty/Loyalty.cs (without points). A bill on due stays Unpaid; the money comes in with the usual payment of the bill.
-import { bad, checkFields, conflict, missing, Refusal, text } from './refuse.js';
+// OFFA5b: khata. A regular guest takes the food today and pays on a later day. The rules and messages of Modules/Billing/Dues.cs; the guests
+// themselves are in guests.js. A bill on due stays Unpaid; the money comes in with the usual payment of the bill.
+import { bad, conflict, Refusal } from './refuse.js';
 import { insert, one, read, save } from './store.js';
 import { paise, rupees } from './money.js';
 import { businessDate } from './shop.js';
@@ -8,46 +8,9 @@ import { orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
 import { billDto, billOf, dueOf } from './bills.js';
 import { notCredited } from './credit.js';
+import { customerOf } from './guests.js';
 
-const MOST_GUESTS = 200;
 const MOST = 100000000; // Rs 10,00,000
-
-// Indian numbers are kept as their last 10 digits: +91 98250 12345 and 09825012345 are the same guest.
-export function plainPhone(value) {
-  let digits = String(value ?? '').replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
-  else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-  return digits.length >= 6 && digits.length <= 15 ? digits : null;
-}
-
-const customerDto = (c) => ({
-  id: c.id, name: c.name, phone: c.phone, points: 0, visits: 0, spent: 0, lastVisitAt: null, consentAt: c.at, groupId: null, email: null,
-  birthdayDay: null, birthdayMonth: null, anniversaryDay: null, anniversaryMonth: null, noMessages: false, favourite: false,
-});
-const customerOf = (db, id) => one(db, 'SELECT * FROM customer WHERE id = ?', [id]);
-
-export function customers(db, search) {
-  const words = String(search ?? '').trim();
-  const digits = words.replace(/\D/g, '');
-  const like = (value) => `%${value.replace(/[\\%_]/g, '\\$&')}%`;
-  const [where, params] = digits.length >= 3 ? ["phone LIKE ? OR name LIKE ? ESCAPE '\\'", [like(digits), like(words)]] : ["name LIKE ? ESCAPE '\\'", [like(words)]];
-  return db.all(`SELECT * FROM customer WHERE ${where} ORDER BY at DESC, name LIMIT ${MOST_GUESTS}`, params).map(customerDto);
-}
-
-export const customerByPhone = (db, phone) => {
-  const found = one(db, 'SELECT * FROM customer WHERE phone = ?', [plainPhone(phone)]);
-  return found ? customerDto(found) : missing();
-};
-
-export function addCustomer(db, body, now) {
-  if (body.consent !== true) checkFields({ consent: ['Ask the guest first: they must agree to be remembered for loyalty points.'] });
-  const name = text(body.name);
-  if (!name || name.length > 60) checkFields({ name: ["Enter the guest's name (up to 60 characters)."] });
-  const phone = plainPhone(body.phone);
-  if (!phone) checkFields({ phone: ["Enter the guest's mobile number."] });
-  if (one(db, 'SELECT id FROM customer WHERE phone = ?', [phone])) checkFields({ phone: ['A guest with this mobile number is already in the list.'] });
-  return customerDto(customerOf(db, insert(db, 'customer', { name, phone, at: now.toISOString() })));
-}
 
 // On from the start: a small shop needs no setting first. The owner can turn it off in Billing settings.
 export const dueSettings = (db) => ({ dueEnabled: true, maxDuePerGuest: 5000, ...read(db, 'dues') });
@@ -92,7 +55,7 @@ export function dues(db) {
     const g = guests.get(b.customer_id) ?? { bills: 0, total: 0, oldestAt: b.at };
     guests.set(b.customer_id, { ...g, bills: g.bills + 1, total: g.total + b.due });
   });
-  return [...guests].map(([customerId, g]) => {
+  return [...guests].filter(([customerId]) => customerOf(db, customerId)).map(([customerId, g]) => {
     const { name, phone } = customerOf(db, customerId);
     return { customerId, name, phone, bills: g.bills, total: rupees(g.total), oldestAt: g.oldestAt };
   });

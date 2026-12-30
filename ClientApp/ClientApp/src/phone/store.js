@@ -21,7 +21,7 @@ export const TABLES = {
     items_total INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL, sgst INTEGER NOT NULL,
     round_off INTEGER NOT NULL, total INTEGER NOT NULL, packing INTEGER NOT NULL, delivery INTEGER NOT NULL, label TEXT NOT NULL, token INTEGER NOT NULL,
     customer_name TEXT, customer_phone TEXT, buyer_gstin TEXT, buyer_address TEXT, cashier TEXT, shop TEXT NOT NULL, prints INTEGER NOT NULL DEFAULT 0,
-    paid_at TEXT, void_reason TEXT, voided_at TEXT, free_value INTEGER NOT NULL DEFAULT 0, free_reason TEXT`,
+    paid_at TEXT, void_reason TEXT, voided_at TEXT, free_value INTEGER NOT NULL DEFAULT 0, free_reason TEXT, points_earned INTEGER, points_balance INTEGER`,
   bill_line: `id INTEGER PRIMARY KEY AUTOINCREMENT, bill_id INTEGER NOT NULL, item_id INTEGER, name TEXT NOT NULL, quantity INTEGER NOT NULL,
     price INTEGER NOT NULL, rate INTEGER NOT NULL, amount INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL,
     sgst INTEGER NOT NULL, kind TEXT, free INTEGER NOT NULL DEFAULT 0, options TEXT`,
@@ -32,7 +32,11 @@ export const TABLES = {
   cash_move: `id INTEGER PRIMARY KEY AUTOINCREMENT, shift_id INTEGER NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL`,
   expense: `id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, category TEXT NOT NULL, amount INTEGER NOT NULL, paid_from TEXT NOT NULL, note TEXT,
     at TEXT NOT NULL, corrects_id INTEGER`,
-  customer: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, at TEXT NOT NULL',
+  customer: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, at TEXT NOT NULL, points INTEGER NOT NULL DEFAULT 0,
+    visits INTEGER NOT NULL DEFAULT 0, spent INTEGER NOT NULL DEFAULT 0, last_visit TEXT, group_id INTEGER, email TEXT, birthday_day INTEGER, birthday_month INTEGER,
+    anniversary_day INTEGER, anniversary_month INTEGER, no_messages INTEGER NOT NULL DEFAULT 0, favourite INTEGER NOT NULL DEFAULT 0`,
+  point_move: `id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id INTEGER NOT NULL, bill_id INTEGER, kind TEXT NOT NULL, points INTEGER NOT NULL, balance INTEGER NOT NULL,
+    at TEXT NOT NULL, note TEXT`,
   item_option: `id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL, sort INTEGER NOT NULL,
     available INTEGER NOT NULL`,
   choice_group: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, least INTEGER NOT NULL, most INTEGER NOT NULL, sort INTEGER NOT NULL, available INTEGER NOT NULL,
@@ -63,6 +67,8 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_item_group ON item_group (item_id)',
   'CREATE INDEX IF NOT EXISTS ix_credit_note_date ON credit_note (date)',
   'CREATE INDEX IF NOT EXISTS ix_tip_date ON tip (date)',
+  'CREATE INDEX IF NOT EXISTS ix_point_move ON point_move (customer_id)',
+  'CREATE INDEX IF NOT EXISTS ix_point_move_bill ON point_move (bill_id)',
   'CREATE INDEX IF NOT EXISTS ix_combo_part ON combo_part (combo_id)',
 ];
 
@@ -73,6 +79,10 @@ const ADDED = [
   ['bill', 'free_value', 'INTEGER NOT NULL DEFAULT 0'], ['bill', 'free_reason', 'TEXT'], ['bill_line', 'free', 'INTEGER NOT NULL DEFAULT 0'],
   ['item', 'unit', "TEXT NOT NULL DEFAULT 'piece'"], ['order_item', 'size_id', 'INTEGER'], ['order_item', 'extra_ids', 'TEXT'], ['order_item', 'choice_ids', 'TEXT'],
   ['order_item', 'options', 'TEXT'], ['order_item', 'grams', 'INTEGER'], ['order_item', 'includes', 'TEXT'], ['bill_line', 'options', 'TEXT'],
+  ['bill', 'points_earned', 'INTEGER'], ['bill', 'points_balance', 'INTEGER'],
+  ...['points', 'visits', 'spent', 'no_messages', 'favourite'].map((c) => ['customer', c, 'INTEGER NOT NULL DEFAULT 0']),
+  ...['group_id', 'birthday_day', 'birthday_month', 'anniversary_day', 'anniversary_month'].map((c) => ['customer', c, 'INTEGER']),
+  ['customer', 'last_visit', 'TEXT'], ['customer', 'email', 'TEXT'],
 ];
 
 export function prepare(db) {
