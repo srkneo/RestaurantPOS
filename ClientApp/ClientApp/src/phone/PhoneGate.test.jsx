@@ -119,4 +119,47 @@ describe('the start of the offline app', () => {
     expect(await screen.findByText('The POS')).toBeInTheDocument();
     expect(calls[0].slice(0, 2)).toEqual(['PUT', '/api/phone/pin']);
   });
+
+  const finger = (detail) => act(async () => { window.dispatchEvent(new CustomEvent('phone-finger', { detail })); });
+  it('asks for the finger by itself when the app starts, and opens the POS', async () => {
+    state = { ...state, setUp: true, locked: true, salt: SALT, finger: true };
+    window.AioPhone = { confirmOwner: vi.fn(), fingerReady: () => true, askFinger: vi.fn() };
+    show();
+    await screen.findByLabelText('Enter your PIN');
+    expect(window.AioPhone.askFinger.mock.calls).toEqual([['Open with fingerprint', 'Use the PIN']]);
+    await finger('cancel');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await finger('many');
+    expect(screen.getByRole('alert')).toHaveTextContent('Use your PIN.');
+    expect(calls).toEqual([]);
+    press('Open with fingerprint');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await finger('ok');
+    expect(await screen.findByText('The POS')).toBeInTheDocument();
+    expect(calls.map((c) => c.slice(0, 2))).toEqual([['POST', '/api/phone/finger']]);
+  });
+
+  it('does not ask by itself right after Sign out, and says when the phone refuses (negative)', async () => {
+    state = { ...state, setUp: true, salt: SALT, finger: true };
+    window.AioPhone = { fingerReady: () => true, askFinger: vi.fn() };
+    show();
+    await screen.findByText('The POS');
+    state = { ...state, locked: true };
+    act(() => { window.dispatchEvent(new Event('phone-locked')); });
+    await screen.findByRole('button', { name: 'Open with fingerprint' });
+    expect(window.AioPhone.askFinger).not.toHaveBeenCalled();
+    answer = () => [403, { code: 'no-finger' }];
+    await finger('ok');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Use your PIN.');
+    expect(screen.queryByText('The POS')).toBeNull();
+  });
+
+  it.each([['the owner switched it off', { finger: false }, { fingerReady: () => true }], ['no finger is saved in this phone', { finger: true }, { fingerReady: () => false }], ['the app is an older one', { finger: true }, {}]])('shows only the PIN when %s', async (_, more, bridge) => {
+    state = { ...state, setUp: true, locked: true, salt: SALT, ...more };
+    window.AioPhone = { askFinger: vi.fn(), ...bridge };
+    show();
+    await screen.findByLabelText('Enter your PIN');
+    expect(screen.queryByRole('button', { name: 'Open with fingerprint' })).toBeNull();
+    expect(window.AioPhone.askFinger).not.toHaveBeenCalled();
+  });
 });

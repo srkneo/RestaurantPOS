@@ -30,7 +30,7 @@ const unlock = (proof) => call('POST', '/api/phone/unlock', { proof });
 
 describe('the first set-up', () => {
   it('makes the shop with its name, mobile and starter menu, and opens the app', () => {
-    expect(call('GET', '/api/phone').body).toEqual({ setUp: false, locked: false, salt: null, shop: 'My shop', waitSeconds: 0, moved: false });
+    expect(call('GET', '/api/phone').body).toEqual({ setUp: false, locked: false, salt: null, shop: 'My shop', waitSeconds: 0, moved: false, finger: true });
     expect(call('POST', '/api/phone/setup', SHOP).status).toBe(201);
     expect(call('GET', '/api/admin/store').body).toMatchObject({ restaurantName: 'Asha Tea', phone: '9825012345' });
     expect(call('GET', '/api/menuitems').body.map((i) => [i.name, i.price])).toContainEqual(['Masala Chai', 15]);
@@ -95,6 +95,25 @@ describe('the PIN', () => {
     expect(unlock(RIGHT).status).toBe(403);
     expect(unlock(WRONG).status).toBe(200);
     expect(call('PUT', '/api/phone/pin', { salt: SALT, proof: RIGHT }).status).toBe(200);
+  });
+
+  it('opens with a finger only when Android said so, once, and not when the owner switched it off', () => {
+    const finger = () => call('POST', '/api/phone/finger').status;
+    const now = () => call('GET', '/api/phone').body;
+    openApp();
+    expect(finger()).toBe(403);
+    expect(call('PUT', '/api/phone/finger', { on: false }).status).toBe(403);
+    for (let i = 0; i < 5; i += 1) unlock(WRONG);
+    session.finger = true;
+    expect(finger()).toBe(200);
+    expect(now()).toMatchObject({ locked: false, waitSeconds: 0 });
+    openApp();
+    expect(finger()).toBe(403);
+    unlock(RIGHT);
+    call('PUT', '/api/phone/finger', { on: false });
+    openApp();
+    session.finger = true;
+    expect([now().finger, finger(), now().locked]).toEqual([false, 403, true]);
   });
 
   it('goes with the shop to the new phone', async () => {

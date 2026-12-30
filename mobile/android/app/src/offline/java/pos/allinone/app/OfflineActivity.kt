@@ -33,6 +33,7 @@ class OfflineActivity : Activity() {
     private var files: ShopFiles? = null
     private var kitchen: KitchenBridge? = null
     private val picker = FilePicker(this)
+    private val finger = FingerOpen(this) { result -> web.evaluateJavascript("window.aioFinger && window.aioFinger('$result')", null) }
     private val clock = android.os.Handler(android.os.Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
@@ -136,6 +137,16 @@ class OfflineActivity : Activity() {
             runOnUiThread { try { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } catch (e: Exception) { /* no such page on this phone */ } }
         }
 
+        // FINGER1: may the page offer the finger, and ask for it. The answer comes with window.aioFinger: ok, cancel, many or failed.
+        @JavascriptInterface
+        fun fingerReady(): Boolean = LocalPages.isLocal(currentUrl) && finger.ready()
+
+        @JavascriptInterface
+        fun askFinger(title: String?, usePin: String?) {
+            if (!LocalPages.isLocal(currentUrl) || title.isNullOrBlank() || usePin.isNullOrBlank()) return
+            runOnUiThread { finger.ask(title, usePin) }
+        }
+
         @JavascriptInterface
         fun confirmOwner(): String {
             if (!LocalPages.isLocal(currentUrl)) return "error"
@@ -215,6 +226,7 @@ class OfflineActivity : Activity() {
 
     override fun onDestroy() {
         clock.removeCallbacksAndMessages(null)
+        finger.close()
         kitchen?.close()
         web.destroy()
         shop?.close()

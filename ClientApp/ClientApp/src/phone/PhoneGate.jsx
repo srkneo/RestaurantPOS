@@ -6,6 +6,7 @@ import { STARTER_MENUS } from './starterMenus';
 import { isPin, newSalt, proofOf } from './pin';
 import { usePhoneWords } from './words';
 import { hasFiles } from './files';
+import { fingerReady } from './finger';
 import HaveShop from './HaveShop';
 
 // OFFA3: what the offline app shows before the POS: the set-up on the first day, then the PIN each time the app is opened. The POS behind it
@@ -103,7 +104,25 @@ function NewPin({ onDone, onBack }) {
   );
 }
 
-function Locked({ state, onDone, onForgot }) {
+// FINGER1: asked by itself when the app starts, not right after somebody signed out. The button asks again.
+function useFinger({ on, atOnce, onDone, setProblem }) {
+  const w = usePhoneWords();
+  const [ready] = useState(() => on && fingerReady());
+  const ask = useCallback(() => { setProblem(''); window.AioPhone.askFinger(w('finger'), w('fingerPin')); }, [w, setProblem]);
+  const [first] = useState(() => ready && atOnce);
+  useEffect(() => { if (first) ask(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const heard = async ({ detail }) => {
+      if (detail === 'ok' && (await post('/api/phone/finger', {})).ok) onDone();
+      else if (detail !== 'cancel') setProblem(w(detail === 'many' ? 'fingerMany' : 'fingerFailed'));
+    };
+    window.addEventListener('phone-finger', heard);
+    return () => window.removeEventListener('phone-finger', heard);
+  }, [onDone, setProblem, w]);
+  return ready ? ask : null;
+}
+
+function Locked({ state, atOnce, onDone, onForgot }) {
   const w = usePhoneWords();
   const [pin, setPin] = useState('');
   const [problem, setProblem] = useState('');
@@ -114,6 +133,8 @@ function Locked({ state, onDone, onForgot }) {
     const timer = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(timer);
   }, [wait]);
+
+  const askFinger = useFinger({ on: state.finger, atOnce, onDone, setProblem });
 
   const open = async (e) => {
     e.preventDefault();
@@ -145,6 +166,7 @@ function Locked({ state, onDone, onForgot }) {
       <PinField id="phone-pin" label={w('enterPin')} value={pin} onChange={setPin} autoFocus />
       <Problem>{wait > 0 ? w('wait', { seconds: wait }) : problem}</Problem>
       <button type="submit" className="btn btn-primary btn-lg" disabled={busy || wait > 0 || !isPin(pin)}>{w('open')}</button>
+      {askFinger && <button type="button" className="btn btn-outline-primary btn-lg" onClick={askFinger}>{w('finger')}</button>}
       {window.AioPhone && <div><button type="button" className="btn btn-link p-0" onClick={forgot}>{w('forgot')}</button><p className="small text-body-secondary mb-0">{w('forgotHint')}</p></div>}
     </form>
   );
@@ -154,11 +176,13 @@ function Gate({ children }) {
   const [state, setState] = useState(null);
   const [choosing, setChoosing] = useState(false);
   const [having, setHaving] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
   const look = useCallback(() => fetch('/api/phone').then((res) => res.json()).then((now) => { setState(now); setChoosing(false); }), []);
   useEffect(() => {
     look();
-    window.addEventListener('phone-locked', look);
-    return () => window.removeEventListener('phone-locked', look);
+    const locked = () => { setSignedOut(true); look(); };
+    window.addEventListener('phone-locked', locked);
+    return () => window.removeEventListener('phone-locked', locked);
   }, [look]);
 
   // The POS starts on its first page: after "Sign out" the address is still the sign-in page of the online version.
@@ -166,7 +190,7 @@ function Gate({ children }) {
 
   if (!state) return null;
   if (state.setUp && !state.locked) return children;
-  let page = <Locked state={state} onDone={opened} onForgot={() => setChoosing(true)} />;
+  let page = <Locked state={state} atOnce={!signedOut} onDone={opened} onForgot={() => setChoosing(true)} />;
   if (!state.setUp) page = having ? <HaveShop onBack={() => setHaving(false)} /> : <SetUp onDone={opened} onHave={() => setHaving(true)} />;
   else if (choosing) page = <NewPin onDone={opened} onBack={() => setChoosing(false)} />;
   return <main className="pos-login">{page}</main>;
