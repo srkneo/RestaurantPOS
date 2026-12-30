@@ -51,7 +51,7 @@ describe.skipIf(!hasSqlite)('OFFA12 kitchen screen', () => {
     const k = await openKitchen();
     k.good('POST', '/api/orders', { orderType: 'Takeaway', customerName: 'Meena Patel', customerPhone: '9876543210', items: [{ menuItemId: k.chai.id, quantity: 2, note: 'less sugar' }] });
     const answer = k.good('GET', KITCHEN);
-    expect(Object.keys(answer.orders[0]).sort()).toEqual(['id', 'items', 'seconds', 'settled', 'status', 'token', 'version']);
+    expect(Object.keys(answer.orders[0]).sort()).toEqual(['id', 'items', 'seconds', 'settled', 'status', 'table', 'token', 'version']);
     expect(answer.orders[0].items).toEqual([{ name: 'Masala Chai', options: null, includes: null, quantity: 2, note: 'less sugar', round: 1 }]);
     expect(JSON.stringify(answer)).not.toMatch(/Meena|98765|price|total/i);
   });

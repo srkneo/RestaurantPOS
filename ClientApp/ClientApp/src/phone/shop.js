@@ -15,7 +15,13 @@ const COUNTER = {
 
 export const store = (db) => ({ ...STORE, ...read(db, 'store') });
 export const billing = (db) => ({ ...BILLING, ...read(db, 'billing') });
-export const counterSettings = (db) => ({ ...COUNTER, ...read(db, 'outlet') });
+// The till opens the bill at once after an order, unless the shop has tables; without tables it is a quick counter.
+const PAY_FIRST = ['takeaway-counter', 'juice-bar', 'food-truck'];
+export function counterSettings(db) {
+  const saved = read(db, 'outlet');
+  const all = { ...COUNTER, payFirst: PAY_FIRST.includes(read(db, 'set-up')?.type), ...saved };
+  return { ...all, simpleCounter: !all.dineInEnabled };
+}
 export const owner = (db) => ({ name: 'Owner', ...read(db, 'owner') });
 
 const HOUR = 3600000;

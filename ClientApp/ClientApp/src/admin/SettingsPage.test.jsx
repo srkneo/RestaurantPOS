@@ -68,4 +68,14 @@ describe('Settings page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Save settings' }));
     expect(await screen.findByText('Turn on at least one order type.')).toBeInTheDocument();
   });
+
+  it('OFFA16a: the offline app leaves out what only the online version needs, and says what Dine-in does', async () => {
+    window.AioDb = {};
+    try {
+      mockApi();
+      renderPage();
+      expect(await screen.findByText(/With Dine-in the shop works with tables/)).toBeInTheDocument();
+      expect([screen.queryByText(/set by your provider/), screen.queryByLabelText('Time zone')]).toEqual([null, null]);
+    } finally { delete window.AioDb; }
+  });
 });

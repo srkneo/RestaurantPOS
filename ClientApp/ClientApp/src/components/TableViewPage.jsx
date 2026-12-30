@@ -86,6 +86,8 @@ export default function TableViewPage() {
     // the tiles again after any reconnect, so nothing is missed while the connection was down.
     let stopped = false;
     connection.onreconnected(refresh);
+    // OFFA16a: in the offline app the kitchen on the second phone says it this way.
+    window.addEventListener('phone-kitchen', refresh);
     const startLive = (attempt) => connection.start()
       .then(() => { if (attempt > 0) refresh(); })
       .catch((err) => {
@@ -96,6 +98,7 @@ export default function TableViewPage() {
     const started = startLive(0);
     return () => {
       stopped = true;
+      window.removeEventListener('phone-kitchen', refresh);
       started.then(() => connection.stop());
     };
   }, [load]);

@@ -14,6 +14,8 @@ import * as guests from './guests.js';
 import * as credit from './credit.js';
 import * as offers from './offers.js';
 import * as stock from './stock.js';
+import * as tables from './tables.js';
+import * as settings from './settings.js';
 import { importMenu, scanned } from './menuImport.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
@@ -24,9 +26,10 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
+const capabilities = ['sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
+const noTables = notHere('Tables', 'tables');
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
 
 // [method, address, answer]. :n is a number and comes first in the arguments, then { db, body, query, now }.
@@ -45,7 +48,7 @@ const ROUTES = [
   ['PUT', '/api/phone/kitchen/:n', (id, { db, body, now }) => ok(kitchen.kitchenStep(db, id, body, now))],
   ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
   ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
-  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: kitchen.kitchenOn(db) ? [...capabilities, 'kitchen-screen'] : capabilities })],
+  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: [...capabilities, shop.counterSettings(db).dineInEnabled ? 'tables' : 'simple-counter', ...(kitchen.kitchenOn(db) ? ['kitchen-screen'] : [])] })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
   ['GET', '/api/about', () => ok({ companyName: 'Vyom Solutions', productName: 'AllInOne POS', phone: null, whatsApp: null, email: null, hours: null, website: null, version: null, shopPc: false, phoneAlone: true, licenceCustomer: null, licencePlan: null, deviceCode: null })],
@@ -55,14 +58,22 @@ const ROUTES = [
   ['GET', '/api/admin/discount-limit', () => ok({ cashierMaxDiscountPercent: null })],
   ['GET', '/api/admin/approval-rules', () => ok({ reprintNeedsPin: false })],
   ['GET', '/api/store', ({ db }) => { const s = shop.store(db); return ok({ restaurantName: s.restaurantName, outletName: s.outletName, hasLogo: pictures.hasLogo(db) }); }],
-  ['GET', '/api/store/settings', ({ db }) => ok(shop.counterSettings(db))],
+  ['GET', '/api/store/settings', ({ db }) => ok(settings.settings(db))],
+  ['GET', '/api/admin/settings', ({ db }) => ok(settings.settings(db))],
+  ['PUT', '/api/admin/settings', ({ db, body }) => ok(settings.saveSettings(db, body))],
+  ['GET', '/api/admin/settings/outlet-type', ({ db }) => ok(settings.outletType(db))],
   ['GET', '/api/print-settings', ({ db }) => ok(shop.printSettings(db))],
   ['GET', '/api/print/shop-printer', () => ok({ available: false })],
   ['GET', '/api/admin/store', ({ db }) => ok(shop.storeProfile(db))],
   ['PUT', '/api/admin/store', ({ db, body }) => ok(shop.saveStore(db, body))],
   ['GET', '/api/admin/billing-settings', ({ db }) => ok(shop.billing(db))],
   ['PUT', '/api/admin/billing-settings', ({ db, body }) => ok(shop.saveBilling(db, body))],
-  ['GET', '/api/tables', notHere('Tables', 'tables')],
+  ['GET', '/api/tables', ({ db, now }) => (shop.counterSettings(db).dineInEnabled ? ok(tables.tableBoard(db, now)) : noTables())],
+  ['POST', '/api/tables/:n/clear', (id, { db, now }) => { tables.clearTable(db, id, now); return ok(null); }],
+  ['GET', '/api/admin/tables', ({ db }) => ok(tables.allTables(db))],
+  ['POST', '/api/admin/tables', ({ db, body }) => ok(tables.saveTable(db, body), 201)],
+  ['PUT', '/api/admin/tables/:n', (id, { db, body }) => ok(tables.saveTable(db, body, id))],
+  ['DELETE', '/api/admin/tables/:n', (id, { db }) => { tables.removeTable(db, id); return none; }],
   ['GET', '/api/advance-orders/settings', notHere('Advance orders', 'advance-orders')],
 
   ['GET', '/api/menus', () => ok({ menus: [], defaultMenuId: null })],
@@ -100,11 +111,16 @@ const ROUTES = [
 
   ['GET', '/api/orders', ({ db, query, now }) => ok(orders.ordersOf(db, query.date, now))],
   ['POST', '/api/orders', ({ db, body, now }) => { stopIfMoved(db); return placed(orders.createOrder(db, body, now)); }],
+  ['GET', '/api/orders/last-address', ({ db, query }) => { const last = orders.lastAddress(db, query.phone); return last ? ok(last) : none; }],
   ['GET', '/api/orders/:n', (id, { db }) => ok(orders.orderDto(db, orders.orderOf(db, id)))],
   ['POST', '/api/orders/:n/items', (id, { db, body, now }) => ok(orders.changeLines(db, id, body, now))],
   ['POST', '/api/orders/:n/add-items', (id, { db, body, now }) => ok(bills.addToOrder(db, id, body, now))],
   ['POST', '/api/orders/:n/complimentary', (id, { db, body, now }) => ok(bills.complimentary(db, id, body, now))],
   ['PUT', '/api/orders/:n/status', (id, { db, body, now }) => { orders.setStatus(db, id, body.status, body.version, now); return ok(null); }],
+  ['POST', '/api/orders/:n/move', (id, { db, body, now }) => ok(tables.moveOrder(db, id, body, now))],
+  ['POST', '/api/orders/:n/move-items', (id, { db, body, now }) => ok(tables.moveItems(db, id, body, now))],
+  ['POST', '/api/orders/:n/merge', (id, { db, body }) => ok(tables.mergeOrders(db, id, body))],
+  ['POST', '/api/orders/:n/split', (id, { db, body, now }) => ok(tables.splitOrder(db, id, body, now))],
   ['POST', '/api/orders/:n/done', (id, { db, now }) => ok(kitchen.handedOver(db, id, now))],
   ['POST', '/api/orders/:n/cancel', (id, { db, body }) => ok(orders.cancelOrder(db, id, body))],
   ['GET', '/api/orders/:n/bill', (id, { db }) => ok(bills.billOfOrder(db, id))],

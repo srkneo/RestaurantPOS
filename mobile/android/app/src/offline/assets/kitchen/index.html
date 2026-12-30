@@ -29,6 +29,7 @@ select { margin-left: 12px; background: #26332E; color: #F2F5F3; border: 1px sol
 .card.ready { opacity: .75; border-top-color: #3A4842; }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .token { font-size: 48px; font-weight: 800; line-height: 1; }
+.where { margin: 10px 0 0; font-size: 26px; font-weight: 800; color: #F2C14E; }
 .time { font-size: 20px; font-weight: 700; color: #B4C0BA; text-align: right; }
 .late .time { color: #FF9F43; }
 .very .time { color: #FF7B7B; }
@@ -62,6 +63,7 @@ button:disabled { opacity: .5; }
 (function () {
   'use strict';
   var WORDS = {
+    table: ['Table {n}', 'ટેબલ {n}', 'टेबल {n}'],
     kitchen: ['Kitchen', 'રસોડું', 'रसोई'],
     live: ['Connected', 'જોડાયેલું', 'जुड़ा है'],
     off: ['No connection', 'જોડાણ નથી', 'जुड़ा नहीं'],
@@ -196,6 +198,7 @@ button:disabled { opacity: .5; }
     top.appendChild(el('span', 'token', o.token));
     top.appendChild(el('span', 'time', (ready ? w('ready') + ' · ' : o.status === 'Preparing' ? w('cooking') + ' · ' : '') + minutes + ' ' + w('min')));
     c.appendChild(top);
+    if (o.table) c.appendChild(el('p', 'where', w('table').replace('{n}', o.table)));
     var list = el('ul');
     o.items.forEach(function (i) {
       var li = el('li', '', i.quantity + ' × ' + i.name);

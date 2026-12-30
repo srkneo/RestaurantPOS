@@ -6,6 +6,7 @@ import { store } from './shop.js';
 import { isMoved } from './backup.js';
 import { STARTER_MENUS } from './starterMenus.js';
 import { paise } from './money.js';
+import { saveTable } from './tables.js';
 
 const TRIES = 5;
 const MOST_WAIT = 3600000;
@@ -45,6 +46,15 @@ function addStarterMenu(db, type) {
   });
 }
 
+// These shops serve at tables; the others start as a quick counter. Both can change it in the settings.
+const WITH_TABLES = { restaurant: { tables: 6, first: 'DineIn' }, cafe: { tables: 4, first: 'Takeaway' } };
+function addTables(db, type) {
+  const { tables, first } = WITH_TABLES[type] ?? {};
+  if (!tables) return;
+  save(db, 'outlet', { ...read(db, 'outlet'), dineInEnabled: true, defaultOrderType: first });
+  for (let n = 1; n <= tables; n += 1) saveTable(db, { tableNumber: String(n), sortOrder: n });
+}
+
 export function setUp(db, body, session, now) {
   if (read(db, 'set-up')) throw new Refusal(409, { message: 'This phone is already set up.' });
   const name = text(body.name);
@@ -55,6 +65,7 @@ export function setUp(db, body, session, now) {
   savePin(db, body);
   save(db, 'store', { ...read(db, 'store'), restaurantName: name, phone: mobile });
   save(db, 'set-up', { type: body.type, mobile, at: now.toISOString() });
+  addTables(db, body.type);
   if (body.sample !== false) addStarterMenu(db, body.type);
   session.set(true);
 }

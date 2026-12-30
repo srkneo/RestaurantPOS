@@ -1,7 +1,7 @@
 // OFFA6: the sales and GST reports of the phone and their files (Excel, Tally, GSTR-1), with the fields, sums and texts of SalesReports.cs,
 // GstReports.cs and TallyExport.cs. server-day.json holds what the server answered; reports.test.js compares every field and every line.
 import { bad } from './refuse.js';
-import { rupees, taxSummary } from './money.js';
+import { divide, rupees, taxSummary } from './money.js';
 import { businessDate, indiaHour, isDate, store } from './shop.js';
 import { sum } from './till.js';
 import { billsBetween, groupBy, itemsSold, moneyOf, paidBy, taxRows } from './dayReport.js';
@@ -53,7 +53,12 @@ export function salesReport(db, query, now) {
 // No tables on the phone, so no guests either; the page then says so.
 export function guestReport(db, query, now) {
   const [from, to] = range(db, query, now);
-  return { from, to, guests: 0, dineInBills: 0, billsWithGuests: 0, total: 0, averagePerGuest: 0, days: [] };
+  const bills = db.all("SELECT b.date, b.guests, b.total, o.type FROM bill b JOIN orders o ON o.id = b.order_id WHERE b.date >= ? AND b.date <= ? AND b.status <> 'Void' ORDER BY b.date, b.id", [from, to]);
+  const counted = bills.filter((b) => b.guests > 0);
+  const add = (list, key) => list.reduce((sum, b) => sum + b[key], 0);
+  const row = (list) => ({ guests: add(list, 'guests'), total: rupees(add(list, 'total')), averagePerGuest: list.length ? rupees(divide(add(list, 'total'), add(list, 'guests'))) : 0 });
+  const days = [...new Set(counted.map((b) => b.date))].map((date) => { const list = counted.filter((b) => b.date === date); return { date, bills: list.length, ...row(list) }; });
+  return { from, to, dineInBills: bills.filter((b) => b.type === 'DineIn').length, billsWithGuests: counted.length, ...row(counted), days };
 }
 
 function gstOf(db, from, to) {

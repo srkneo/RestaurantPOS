@@ -1,16 +1,16 @@
 {
   "about": "Owner, 29 Dec 2026: the offline Android app gets every feature of the online version. Offline means that the data of the shop is in the phone; what needs the internet works while the phone has it and says 'This needs internet' while it has not (OFFA20). scripts/offline-gap.mjs reads all /api addresses of the screens and every feature of Capabilities.cs: each one is answered by engine.js, or stands here with the part that brings it (later) or the reason why this app never needs it (never). What has no decision is named in the message after a release. The longest beginning wins.",
   "features": {
-    "tables": "OFFA16", "reservations": "OFFA16", "tokens": "OFFA16", "advance-orders": "OFFA16",
+    "reservations": "OFFA16", "tokens": "OFFA16", "advance-orders": "OFFA16",
     "retail": "OFFA19", "qr-ordering": "OFFA20d",
     "feedback": "OFFA20c"
   },
   "later": {
     "/api/subscription": "OFFA9", "/api/signup/plans": "OFFA9",
     "/api/help/questions": "OFFA11",
-    "/api/admin/tables": "OFFA16", "/api/tables/:n/clear": "OFFA16", "/api/orders/:n/merge": "OFFA16", "/api/orders/:n/move": "OFFA16", "/api/orders/:n/move-items": "OFFA16", "/api/orders/:n/split": "OFFA16", "/api/orders/last-address": "OFFA16", "/api/reservations": "OFFA16", "/api/advance-orders": "OFFA16", "/api/tokens": "OFFA16", "/api/stations": "OFFA16",
+    "/api/reservations": "OFFA16", "/api/advance-orders": "OFFA16", "/api/tokens": "OFFA16", "/api/stations": "OFFA16",
     "/api/staff": "OFFA17", "/api/admin/audit": "OFFA17", "/api/approvals": "OFFA17",
-    "/api/reports/analysis": "OFFA18", "/api/admin/menus": "OFFA18", "/api/review-qr.svg": "OFFA18", "/api/admin/settings": "OFFA18",
+    "/api/reports/analysis": "OFFA18", "/api/admin/menus": "OFFA18", "/api/review-qr.svg": "OFFA18",
     "/api/retail": "OFFA19",
     "/api/admin/menu/photo-search": "OFFA20a", "/api/admin/menu/items/:n/photo/pixabay": "OFFA20a", "/api/client-errors": "OFFA20a", "/api/catalog/barcode": "OFFA20a", "/api/retail/products/price-sheet": "OFFA20a",
     "/api/help/ai": "OFFA20b",
