@@ -83,13 +83,13 @@ export default function RecipeDialog({ item, onClose }) {
       {stock !== null && stock.length > 0 && (
         <div className="d-flex flex-column gap-2">
           {rows.map((r, i) => (
-            <div key={i} className="d-flex flex-wrap align-items-center gap-2">
-              <select className="form-select w-auto flex-grow-1" value={r.stockItemId} aria-label={t('recipe.rowItem', { n: i + 1 })}
+            <div key={i} className="d-flex align-items-center gap-2">
+              <select className="form-select w-auto flex-grow-1" style={{ minWidth: 0 }} value={r.stockItemId} aria-label={t('recipe.rowItem', { n: i + 1 })}
                 onChange={(e) => update(i, { stockItemId: e.target.value })}>
                 <option value="">{t('recipe.choose')}</option>
                 {stock.map((s) => <option key={s.id} value={String(s.id)}>{s.name}</option>)}
               </select>
-              <input className="form-control w-auto" size={7} inputMode="decimal" value={r.quantity} aria-label={t('recipe.rowQty', { n: i + 1 })}
+              <input className="form-control flex-shrink-0" style={{ width: 88 }} inputMode="decimal" value={r.quantity} aria-label={t('recipe.rowQty', { n: i + 1 })}
                 onChange={(e) => update(i, { quantity: e.target.value })} />
               <span className="text-body-secondary">{unitOf(r.stockItemId)}</span>
               <button type="button" className="btn btn-outline-danger btn-sm" aria-label={t('recipe.removeRow', { n: i + 1 })}

@@ -554,7 +554,7 @@ export default function MenuPage() {
                           <RowMenu label={t('orders.more')}>
                             <button type="button" className="pos-more-item" onClick={() => setOptionsFor(item)}>{t('options.button')}</button>
                             {has('combos') && <button type="button" className="pos-more-item" onClick={() => setComboFor(item)}>{t('combo.button')}</button>}
-                            {!alone && <button type="button" className="pos-more-item" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>}
+                            <button type="button" className="pos-more-item" onClick={() => setRecipeFor(item)}>{t('recipe.button')}</button>
                             {has('stock') && <button type="button" className="pos-more-item" onClick={() => setStockLinkFor(item)}>{t('stockLink.button')}</button>}
                             <button type="button" className="pos-more-item text-danger" onClick={() => setDeleting(item)}>{t('menu.delete')}</button>
                           </RowMenu>

@@ -46,6 +46,12 @@ export const TABLES = {
   item_group: 'id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, group_id INTEGER NOT NULL, sort INTEGER NOT NULL',
   coupon: `id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, value INTEGER NOT NULL, min_bill INTEGER, max_discount INTEGER,
     valid_from TEXT, valid_to TEXT, max_uses INTEGER, used INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL`,
+  stock_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, unit TEXT NOT NULL, quantity INTEGER NOT NULL, low INTEGER NOT NULL, cost INTEGER,
+    deleted INTEGER NOT NULL DEFAULT 0`,
+  stock_move: `id INTEGER PRIMARY KEY AUTOINCREMENT, stock_id INTEGER NOT NULL, kind TEXT NOT NULL, change INTEGER NOT NULL, after INTEGER NOT NULL, cost INTEGER, note TEXT,
+    supplier TEXT, order_id INTEGER, expires TEXT, batch TEXT, remaining INTEGER, at TEXT NOT NULL, who TEXT`,
+  recipe_line: 'id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, stock_id INTEGER NOT NULL, quantity INTEGER NOT NULL',
+  stock_link: 'id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL UNIQUE, stock_id INTEGER NOT NULL',
   guest_group: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, percent INTEGER NOT NULL',
   combo_part: 'id INTEGER PRIMARY KEY AUTOINCREMENT, combo_id INTEGER NOT NULL, part_id INTEGER NOT NULL, quantity INTEGER NOT NULL',
   picture: 'id INTEGER PRIMARY KEY, type TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL',
@@ -74,6 +80,9 @@ const INDEXES = [
   'CREATE INDEX IF NOT EXISTS ix_tip_date ON tip (date)',
   'CREATE INDEX IF NOT EXISTS ix_point_move ON point_move (customer_id)',
   'CREATE INDEX IF NOT EXISTS ix_point_move_bill ON point_move (bill_id)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_move ON stock_move (stock_id, at)',
+  'CREATE INDEX IF NOT EXISTS ix_stock_move_order ON stock_move (order_id)',
+  'CREATE INDEX IF NOT EXISTS ix_recipe_line ON recipe_line (item_id)',
   'CREATE INDEX IF NOT EXISTS ix_combo_part ON combo_part (combo_id)',
 ];
 

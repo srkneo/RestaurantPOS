@@ -13,6 +13,7 @@ import * as khata from './khata.js';
 import * as guests from './guests.js';
 import * as credit from './credit.js';
 import * as offers from './offers.js';
+import * as stock from './stock.js';
 import { importMenu, scanned } from './menuImport.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
@@ -23,7 +24,7 @@ import { backupNeeds, finishImport, markMoved, sellHereAgain, stopIfMoved } from
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers'];
+const capabilities = ['simple-counter', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
@@ -141,6 +142,20 @@ const ROUTES = [
   ['GET', '/api/customers/:n/reorder', (id, { db, query }) => ok(guests.reorder(db, id, query.orderId))],
   ['POST', '/api/admin/menu/scan', ({ db, body }) => ok(scanned(db, body))],
   ['POST', '/api/admin/menu/import', ({ db, body }) => ok(importMenu(db, body))],
+
+  ['GET', '/api/stock', ({ db }) => ok(stock.stockList(db))],
+  ['POST', '/api/stock', ({ db, body, now }) => ok(stock.addStock(db, body, now), 201)],
+  ['GET', '/api/stock/report', ({ db, query, now }) => ok(stock.stockReport(db, query, now))],
+  ['GET', '/api/stock/expiry', ({ db, query, now }) => ok(stock.expiry(db, query, now))],
+  ['POST', '/api/stock/batches/:n/waste', (id, { db, now }) => ok(stock.wasteBatch(db, id, now))],
+  ['PUT', '/api/stock/:n', (id, { db, body }) => ok(stock.changeStock(db, id, body))],
+  ['DELETE', '/api/stock/:n', (id, { db }) => { stock.removeStock(db, id); return none; }],
+  ['GET', '/api/stock/:n/moves', (id, { db, query }) => ok(stock.movesOf(db, id, query))],
+  ['POST', '/api/stock/:n/moves', (id, { db, body, now }) => ok(stock.moveStock(db, id, body, now))],
+  ['GET', '/api/menu/:n/recipe', (id, { db }) => ok(stock.recipe(db, id))],
+  ['PUT', '/api/menu/:n/recipe', (id, { db, body }) => ok(stock.saveRecipe(db, id, body))],
+  ['GET', '/api/menu/:n/stock-link', (id, { db }) => ok(stock.stockLink(db, id))],
+  ['PUT', '/api/menu/:n/stock-link', (id, { db, body }) => ok(stock.saveStockLink(db, id, body))],
 
   ['GET', '/api/offers/coupons', ({ db }) => ok(offers.coupons(db))],
   ['POST', '/api/offers/coupons', ({ db, body }) => ok(offers.saveCoupon(db, body), 201)],

@@ -71,7 +71,7 @@ export default function StockReportPage() {
             <h2 className="h5">{t('stockReport.items')}</h2>
             {report.items.length === 0 ? <p className="pos-hint mb-0">{t('stockReport.empty')}</p> : (
               <div className="table-responsive">
-                <table className="table align-middle mb-0">
+                <table className="table align-middle mb-0 pos-cards-table">
                   <thead>
                     <tr>
                       <th scope="col">{t('stockReport.item')}</th>
@@ -86,13 +86,13 @@ export default function StockReportPage() {
                   <tbody>
                     {report.items.map((i) => (
                       <tr key={i.id}>
-                        <td>{i.name}</td>
-                        <td className="text-end text-nowrap">{qty(i.bought)} {i.unit}</td>
-                        <td className="text-end text-nowrap">{formatMoney(i.boughtCost)}</td>
-                        <td className="text-end text-nowrap">{qty(i.used)} {i.unit}</td>
-                        <td className="text-end text-nowrap">{qty(i.wasted)} {i.unit}</td>
-                        <td className="text-end text-nowrap">{qty(i.quantity)} {i.unit}</td>
-                        <td className="text-end text-nowrap">{i.value != null ? formatMoney(i.value) : '–'}</td>
+                        <td className="pos-cards-head-cell">{i.name}</td>
+                        <td className="text-end text-nowrap" data-label={t('stockReport.bought')}>{qty(i.bought)} {i.unit}</td>
+                        <td className="text-end text-nowrap" data-label={t('stockReport.cost')}>{formatMoney(i.boughtCost)}</td>
+                        <td className="text-end text-nowrap" data-label={t('stockReport.used')}>{qty(i.used)} {i.unit}</td>
+                        <td className="text-end text-nowrap" data-label={t('stockReport.wasted')}>{qty(i.wasted)} {i.unit}</td>
+                        <td className="text-end text-nowrap" data-label={t('stockReport.inStock')}>{qty(i.quantity)} {i.unit}</td>
+                        <td className="text-end text-nowrap" data-label={t('stockReport.valueCol')}>{i.value != null ? formatMoney(i.value) : '–'}</td>
                       </tr>
                     ))}
                   </tbody>

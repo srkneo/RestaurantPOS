@@ -61,7 +61,7 @@ async function sellChai() {
 describe('OFFA5 the drawer and expenses in the offline app', () => {
   it('has the pages in its menu', () => {
     ['/dues', '/day-close', '/expenses', '/reports/day', '/admin/reports'].forEach((page) => expect(phoneHasPage(page), page).toBe(true));
-    ['/kitchen', '/stock', '/admin/staff'].forEach((page) => expect(phoneHasPage(page), page).toBe(false));
+    ['/kitchen', '/tables', '/admin/staff'].forEach((page) => expect(phoneHasPage(page), page).toBe(false));
   });
 
   it('opens the drawer, sells, pays for milk and closes with the right difference', async () => {
