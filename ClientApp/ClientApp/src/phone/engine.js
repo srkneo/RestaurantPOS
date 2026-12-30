@@ -13,6 +13,7 @@ import * as khata from './khata.js';
 import * as guests from './guests.js';
 import * as credit from './credit.js';
 import * as offers from './offers.js';
+import { importMenu, scanned } from './menuImport.js';
 import * as kitchen from './kitchen.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
@@ -138,6 +139,9 @@ const ROUTES = [
   ['GET', '/api/customers/:n/moves', (id, { db }) => ok(guests.moves(db, id))],
   ['GET', '/api/customers/:n/history', (id, { db, now }) => ok(guests.history(db, id, now))],
   ['GET', '/api/customers/:n/reorder', (id, { db, query }) => ok(guests.reorder(db, id, query.orderId))],
+  ['POST', '/api/admin/menu/scan', ({ db, body }) => ok(scanned(db, body))],
+  ['POST', '/api/admin/menu/import', ({ db, body }) => ok(importMenu(db, body))],
+
   ['GET', '/api/offers/coupons', ({ db }) => ok(offers.coupons(db))],
   ['POST', '/api/offers/coupons', ({ db, body }) => ok(offers.saveCoupon(db, body), 201)],
   ['PUT', '/api/offers/coupons/:n', (id, { db, body }) => ok(offers.saveCoupon(db, body, id))],

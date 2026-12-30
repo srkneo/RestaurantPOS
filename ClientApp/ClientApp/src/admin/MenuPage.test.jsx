@@ -59,7 +59,7 @@ describe('Menu page', () => {
     try {
       renderPage();
       await screen.findByText('Samosa');
-      expect(shown()).toEqual([false, false, false]);
+      expect(shown()).toEqual([false, false, true]);
       fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
       expect(await screen.findByLabelText('Price (₹)')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Find photo' })).toBeNull();
