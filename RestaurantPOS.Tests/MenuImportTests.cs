@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -243,6 +244,67 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.TooManyRequests, (await As(f, "admin").PostAsync("/api/admin/menu/scan", Photos(Jpeg))).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await As(f, "admin", "2").PostAsync("/api/admin/menu/scan", Photos(Jpeg))).StatusCode);
             Assert.Equal(MenuImportEndpoints.ScansPerDay + 1, reader.Calls);
+        }
+
+        // ---------- SCANOFF1: the offline Android app, nobody signed in ----------
+
+        private static readonly string Phone = new string('a', 32);
+        private static string Offline(string phone) => $"{OfflineMenuScan.Address}?phone={phone}";
+
+        [Fact]
+        public async Task OfflineScan_NeedsNoSignIn_SavesNothing_AndOnlyTheAppMayReadTheAnswer()
+        {
+            using var f = Build(new FakeReader());
+            using var request = new HttpRequestMessage(HttpMethod.Post, Offline(Phone)) { Content = Photos(Jpeg, Jpeg) };
+            request.Headers.Add("Origin", OfflineMenuScan.AppOrigin);
+            var response = await f.CreateClient().SendAsync(request);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(OfflineMenuScan.AppOrigin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            Assert.Equal(OfflineMenuScan.PerPhone - 1, doc.RootElement.GetProperty("scansLeftToday").GetInt32());
+            // It says nothing about the menu of a shop on this server ("Fries" is on one).
+            Assert.All(doc.RootElement.GetProperty("items").EnumerateArray(), i => Assert.False(i.GetProperty("alreadyOnMenu").GetBoolean()));
+            using var menu = JsonDocument.Parse(await As(f, "admin").GetStringAsync("/api/admin/menu/items"));
+            Assert.Single(menu.RootElement.EnumerateArray());
+
+            using var other = new HttpRequestMessage(HttpMethod.Post, Offline(Phone)) { Content = Photos(Jpeg) };
+            other.Headers.Add("Origin", "https://other.example");
+            Assert.False((await f.CreateClient().SendAsync(other)).Headers.Contains("Access-Control-Allow-Origin"));
+        }
+
+        [Fact]
+        public async Task OfflineScan_RefusesWrongFilesAndUnknownPhones()
+        {
+            var reader = new FakeReader();
+            using var f = Build(reader);
+            Assert.Equal(HttpStatusCode.BadRequest, (await f.CreateClient().PostAsync(Offline("x"), Photos(Jpeg))).StatusCode);
+            var notImage = await f.CreateClient().PostAsync(Offline(Phone), Photos(Encoding.UTF8.GetBytes("%PDF-1.7 not a photo")));
+            Assert.Equal(HttpStatusCode.BadRequest, notImage.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await f.CreateClient().PostAsync(Offline(Phone), Photos(Jpeg, Jpeg, Jpeg, Jpeg, Jpeg))).StatusCode);
+            Assert.Equal(0, reader.Calls);
+        }
+
+        [Fact]
+        public async Task OfflineScan_IsLimitedPerPhone_AndForTheWholeDay_WithoutTouchingOnlineShops()
+        {
+            var reader = new FakeReader();
+            using var plain = Build(reader);
+            using var f = plain.WithWebHostBuilder(b => b.UseSetting("OfflineApp:MenuScansPerDay", "7").UseSetting("RateLimits:LoginPerMinute", "1000"));
+            for (var i = 0; i < OfflineMenuScan.PerPhone; i++)
+                Assert.Equal(HttpStatusCode.OK, (await f.CreateClient().PostAsync(Offline(Phone), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.TooManyRequests, (await f.CreateClient().PostAsync(Offline(Phone), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await f.CreateClient().PostAsync(Offline(new string('b', 32)), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await f.CreateClient().PostAsync(Offline(new string('c', 32)), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.TooManyRequests, (await f.CreateClient().PostAsync(Offline(new string('d', 32)), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await As(f, "admin").PostAsync("/api/admin/menu/scan", Photos(Jpeg))).StatusCode);
+        }
+
+        [Fact]
+        public async Task OfflineScan_WithoutGeminiKey_TakesNoScan()
+        {
+            using var f = Build(new UnavailableReader());
+            for (var i = 0; i <= OfflineMenuScan.PerPhone; i++)
+                Assert.Equal(HttpStatusCode.ServiceUnavailable, (await f.CreateClient().PostAsync(Offline(Phone), Photos(Jpeg))).StatusCode);
         }
 
         // ---------- Import endpoint ----------

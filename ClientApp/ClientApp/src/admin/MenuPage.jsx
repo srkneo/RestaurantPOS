@@ -426,7 +426,7 @@ export default function MenuPage() {
       <div className="pos-page-head">
         <h1>{t('menu.title')}</h1>
         <div className="d-flex flex-wrap gap-2">
-          {!alone && <Link className="btn btn-outline-primary px-3" to="/admin/menu/scan">{t('menu.scan')}</Link>}
+          <Link className="btn btn-outline-primary px-3" to="/admin/menu/scan">{t('menu.scan')}</Link>
           <button type="button" className="btn btn-primary px-3" disabled={categories.length === 0} onClick={() => openItem(null)}>{t('menu.addItem')}</button>
         </div>
       </div>

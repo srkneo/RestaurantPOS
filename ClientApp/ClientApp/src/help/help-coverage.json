@@ -847,6 +847,7 @@
     {"text": "An add-on group is not on the menu.", "answer": "menu-addon-groups"},
     {"text": "You can have up to 24 favourite dishes. Remove one first.", "answer": "menu-favourite"},
     {"text": "You can scan {ScansPerDay} times a day. Try again tomorrow, or add items by hand.", "answer": "menu-from-photo"},
+    {"text": "No more menu scans today. Try again tomorrow, or add items by hand.", "answer": "menu-from-photo"},
     {"text": "Choose a size for {item.Name}.", "answer": "sizes-window"},
     {"text": "{item.Name} ({variant.Name}) is sold out.", "answer": "menu-sold-out"},
     {"text": "{item.Name} has no sizes.", "answer": "sizes-window"},

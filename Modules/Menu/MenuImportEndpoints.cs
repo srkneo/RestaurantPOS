@@ -33,6 +33,7 @@ namespace POSSystem.Menu
         public static IServiceCollection AddMenuScan(this IServiceCollection services)
         {
             services.AddMemoryCache();
+            services.AddOfflineMenuScan();
             services.AddHttpClient<IMenuReader, GeminiMenuReader>(c => c.Timeout = TimeSpan.FromSeconds(60));
             return services;
         }
@@ -43,26 +44,8 @@ namespace POSSystem.Menu
 
             admin.MapPost("/scan", async (HttpRequest request, AppDbContext db, IMenuReader reader, IMemoryCache cache, CancellationToken ct) =>
             {
-                if (!request.HasFormContentType)
-                    return Problem("photos", "Send the menu photos as a form upload.");
-                var form = await request.ReadFormAsync(ct);
-                var files = form.Files;
-                if (files.Count == 0 || files.Count > MaxPhotos)
-                    return Problem("photos", $"Choose 1 to {MaxPhotos} photos of the menu.");
-
-                var photos = new List<MenuPhoto>();
-                foreach (var file in files)
-                {
-                    if (file.Length == 0 || file.Length > MaxPhotoBytes)
-                        return Problem("photos", "Each photo must be at most 5 MB.");
-                    using var buffer = new MemoryStream();
-                    await file.CopyToAsync(buffer, ct);
-                    var bytes = buffer.ToArray();
-                    // Trust the file content, not its name or the browser's content type.
-                    var type = LogoAndAuditEndpoints.DetectImageType(bytes);
-                    if (type == null) return Problem("photos", "Use JPG, PNG or WebP photos.");
-                    photos.Add(new MenuPhoto(bytes, type));
-                }
+                var (photos, wrong) = await ReadPhotos(request, ct);
+                if (photos == null) return Problem("photos", wrong);
 
                 // Each restaurant gets a fixed number of scans per day (counted on this server).
                 var key = $"menu-scans:{db.CurrentTenantId}:{DateTime.UtcNow:yyyyMMdd}";
@@ -151,10 +134,37 @@ namespace POSSystem.Menu
                 return Results.Ok(new MenuImportResult(toAdd.Count, skipped, newCategories));
             }).WithName("ImportMenuItems").WithSummary("Add checked menu rows (from a scan or a CSV); items already on the menu are skipped");
 
+            app.MapOfflineMenuScan();
             return app;
         }
 
-        private static IResult Problem(string field, string message) =>
+        // 1 to 4 photos from a form, or what is wrong with them. Also for the offline app (OfflineMenuScan.cs).
+        internal static async Task<(List<MenuPhoto>? Photos, string Wrong)> ReadPhotos(HttpRequest request, CancellationToken ct)
+        {
+            if (!request.HasFormContentType)
+                return (null, "Send the menu photos as a form upload.");
+            var form = await request.ReadFormAsync(ct);
+            var files = form.Files;
+            if (files.Count == 0 || files.Count > MaxPhotos)
+                return (null, $"Choose 1 to {MaxPhotos} photos of the menu.");
+
+            var photos = new List<MenuPhoto>();
+            foreach (var file in files)
+            {
+                if (file.Length == 0 || file.Length > MaxPhotoBytes)
+                    return (null, "Each photo must be at most 5 MB.");
+                using var buffer = new MemoryStream();
+                await file.CopyToAsync(buffer, ct);
+                var bytes = buffer.ToArray();
+                // Trust the file content, not its name or the browser's content type.
+                var type = LogoAndAuditEndpoints.DetectImageType(bytes);
+                if (type == null) return (null, "Use JPG, PNG or WebP photos.");
+                photos.Add(new MenuPhoto(bytes, type));
+            }
+            return (photos, string.Empty);
+        }
+
+        internal static IResult Problem(string field, string message) =>
             Results.ValidationProblem(new Dictionary<string, string[]> { [field] = new[] { message } });
 
         private static async Task<HashSet<string>> ExistingNames(AppDbContext db)

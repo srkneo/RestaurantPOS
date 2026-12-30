@@ -1,6 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
+import { scanMenu } from './online.js';
 
 const LOCAL = /^\/(api|orderHub)(\/|$|\?)/;
 
@@ -41,6 +42,12 @@ export function installPhone(page = window, bridge = page.AioDb) {
     const request = typeof input === 'object' && 'method' in input ? input : null;
     const url = new URL(request?.url ?? String(input), page.location.href);
     if (url.origin !== page.location.origin || !LOCAL.test(url.pathname)) return outside(input, init);
+    // SCANOFF1: our server reads the photos; the engine then says which dishes are on the menu already.
+    if (url.pathname === '/api/admin/menu/scan' && engine.handle({ url: '/api/auth/me' }).status === 200) {
+      const read = await scanMenu(page, outside, init?.body);
+      if (read.status !== 200) return new Response(JSON.stringify(read.body), { status: read.status, headers: { 'Content-Type': 'application/json' } });
+      init = { method: 'POST', body: JSON.stringify(read.body) };
+    }
     const sent = request ? { body: await request.clone().text() } : init;
     const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: await sentWith(sent) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
@@ -51,9 +58,10 @@ export function installPhone(page = window, bridge = page.AioDb) {
   };
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.
   page.document?.addEventListener('click', (e) => {
-    const link = e.target.closest?.('a[download][href^="/api/"]');
+    const link = e.target.closest?.('a[download][href^="/api/"], a[download][href^="data:text/csv"]');
     if (!link || !page.AioFiles?.sendText) return;
     e.preventDefault();
+    if (link.getAttribute('href').startsWith('data:')) { page.AioFiles.sendText(link.download, 'text/csv', decodeURIComponent(link.getAttribute('href').split(',').slice(1).join(','))); return; }
     const { body } = engine.handle({ method: 'GET', url: link.getAttribute('href') });
     if (typeof body?.file === 'string') page.AioFiles.sendText(body.file, body.type, body.text);
     else page.dispatchEvent(new CustomEvent('phone-says', { detail: body?.message ?? null }));

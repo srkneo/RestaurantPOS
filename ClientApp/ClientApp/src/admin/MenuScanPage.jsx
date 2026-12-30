@@ -5,6 +5,8 @@ import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
 import { readErrors, send, Field } from '../ui/forms';
 import { MAX_PHOTOS, CSV_TEMPLATE, toRows, emptyRow, rowProblem, toImportItems, csvToRows, shrinkImage } from './menuScan';
+import { onPhoneAlone } from '../phone/where';
+import { usePhoneWords } from '../phone/words';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -12,6 +14,7 @@ const GST_RATES = [0, 5, 12, 18, 28];
 
 export default function MenuScanPage() {
   const t = useT();
+  const w = usePhoneWords();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -120,8 +123,9 @@ export default function MenuScanPage() {
       {error && <p className="text-danger" role="alert">{error}</p>}
       {step === 'reading' && <StateMessage kind="loading" message={t('scan.reading')} />}
       {step === 'pick' && (
-        <div className="pos-card d-flex flex-column gap-3">
+        <div className="pos-card d-flex flex-column gap-3 p-3">
           <p className="mb-0">{t('scan.intro')}</p>
+          {onPhoneAlone() && <p className="pos-hint mb-0">{w('scanHint')}</p>}
           <Field id="scan-photos" label={t('scan.photos')}>
             <input id="scan-photos" type="file" className="form-control" accept="image/jpeg,image/png,image/webp" multiple onChange={choosePhotos} />
           </Field>
@@ -148,8 +152,8 @@ export default function MenuScanPage() {
               </select>
             </Field>
           </div>
-          <div className="pos-card table-responsive">
-            <table className="table align-middle">
+          <div className="pos-card pos-cards-wrap table-responsive">
+            <table className="table align-middle pos-cards-table">
               <thead>
                 <tr>
                   <th>{t('scan.add')}</th>
@@ -163,24 +167,24 @@ export default function MenuScanPage() {
               <tbody>
                 {rows.map((row, i) => (
                   <tr key={row.key}>
-                    <td>
+                    <td className="pos-cards-head-cell">
                       <input type="checkbox" className="form-check-input" aria-label={`${t('scan.add')} ${row.name}`} checked={row.include} onChange={(e) => update(row.key, 'include', e.target.checked)} />
                       {row.alreadyOnMenu && <span className="pos-status pos-status-inactive ms-2">{t('scan.alreadyOnMenu')}</span>}
                     </td>
-                    <td>
+                    <td data-label={t('menu.category')}>
                       <input className="form-control" aria-label={`${t('menu.category')} ${i + 1}`} maxLength={100} value={row.category} onChange={(e) => update(row.key, 'category', e.target.value)} />
                     </td>
-                    <td>
+                    <td data-label={t('menu.name')}>
                       <input className="form-control" aria-label={`${t('menu.name')} ${i + 1}`} maxLength={100} value={row.name} onChange={(e) => update(row.key, 'name', e.target.value)} />
                     </td>
-                    <td>
+                    <td data-label={t('menu.price')}>
                       <input type="text" inputMode="decimal" className="form-control" style={{ width: 110 }} aria-label={`${t('menu.price')} ${i + 1}`} value={row.price} onChange={(e) => update(row.key, 'price', e.target.value)} />
                     </td>
-                    <td>
-                      <input type="checkbox" className="form-check-input" aria-label={`${t('menu.veg')} ${i + 1}`} checked={row.isVeg} onChange={(e) => update(row.key, 'isVeg', e.target.checked)} />
+                    <td data-label={t('menu.veg')}>
+                      <input type="checkbox" className="form-check-input flex-shrink-0" style={{ width: '1.25em', height: '1.25em' }} aria-label={`${t('menu.veg')} ${i + 1}`} checked={row.isVeg} onChange={(e) => update(row.key, 'isVeg', e.target.checked)} />
                     </td>
-                    <td>
-                      <input className="form-control" aria-label={`${t('menu.description')} ${i + 1}`} maxLength={500} value={row.description} onChange={(e) => update(row.key, 'description', e.target.value)} />
+                    <td data-label={t('menu.description')}>
+                      <input className="form-control" style={{ minWidth: 0 }} aria-label={`${t('menu.description')} ${i + 1}`} maxLength={500} value={row.description} onChange={(e) => update(row.key, 'description', e.target.value)} />
                     </td>
                   </tr>
                 ))}

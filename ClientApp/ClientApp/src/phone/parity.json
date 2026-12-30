@@ -11,13 +11,13 @@
     "/api/stock": "OFFA15", "/api/menu/:n/recipe": "OFFA15", "/api/menu/:n/stock-link": "OFFA15",
     "/api/admin/tables": "OFFA16", "/api/tables/:n/clear": "OFFA16", "/api/orders/:n/merge": "OFFA16", "/api/orders/:n/move": "OFFA16", "/api/orders/:n/move-items": "OFFA16", "/api/orders/:n/split": "OFFA16", "/api/orders/last-address": "OFFA16", "/api/reservations": "OFFA16", "/api/advance-orders": "OFFA16", "/api/tokens": "OFFA16", "/api/stations": "OFFA16",
     "/api/staff": "OFFA17", "/api/admin/audit": "OFFA17", "/api/approvals": "OFFA17",
-    "/api/reports/analysis": "OFFA18", "/api/admin/menus": "OFFA18", "/api/admin/menu/import": "OFFA18", "/api/review-qr.svg": "OFFA18", "/api/admin/settings": "OFFA18",
+    "/api/reports/analysis": "OFFA18", "/api/admin/menus": "OFFA18", "/api/review-qr.svg": "OFFA18", "/api/admin/settings": "OFFA18",
     "/api/retail": "OFFA19",
     "/api/admin/menu/photo-search": "OFFA20a", "/api/admin/menu/items/:n/photo/pixabay": "OFFA20a", "/api/client-errors": "OFFA20a", "/api/catalog/barcode": "OFFA20a", "/api/retail/products/price-sheet": "OFFA20a",
     "/api/help/ai": "OFFA20b",
     "/api/public": "OFFA20c", "/api/feedback": "OFFA20c", "/api/admin/feedback": "OFFA20c", "/api/bills/:n/feedback": "OFFA20c", "/api/bills/:n/bill-qr.svg": "OFFA20c",
     "/api/qr": "OFFA20d", "/api/admin/tables/:n/qr": "OFFA20d", "/api/admin/tables/qr": "OFFA20d",
-    "/api/admin/menu/scan": "OFFA20e", "/api/retail/purchases/photo": "OFFA20e"
+    "/api/retail/purchases/photo": "OFFA20e"
   },
   "never": {
     "/api/platform": "the pages of Vyom Solutions",

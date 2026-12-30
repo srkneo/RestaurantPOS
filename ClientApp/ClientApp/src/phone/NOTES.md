@@ -24,3 +24,4 @@ Owner, 28 Dec 2026: the POS on one Android phone or tablet, without a PC and wit
 - **In the app** (`mobile/android/app/src/offline`): Kotlin gives the page `window.AioDb` (`phoneDb.js` says how it answers); `main.jsx` then loads `install.js`, which sends every /api call to the engine. Without `AioDb` nothing of this folder is loaded.
 - **Not here yet**: see `parity.json`. Not planned: several devices that bill (Shop PC), accounts.
 - **SQLite on Android 8 is 3.18**: no UPSERT, RETURNING or window functions.
+- **Many dishes at once** (SCANOFF1): `menuImport.js` saves the checked list (file or photos). The photos are read on our server, `Modules/Menu/OfflineMenuScan.cs` (nobody signs in, nothing is kept, limits for a phone, an address and the day). `online.js` is the only place that talks to our server: it sends only what the thing needs, never the shop, and answers "This needs internet" when there is none.

@@ -1,0 +1,37 @@
+// OFFA20: the shop is in the phone; a few things need our server. Only what such a thing needs goes there, never the shop.
+// Without internet, or when the server does not answer, the page gets "This needs internet" in its own language.
+import { phoneWord } from './words.js';
+
+const SERVER = 'https://vyompos.in';
+const said = (status, title) => ({ status, body: { title } });
+const lang = (page) => { try { return page.localStorage.getItem('pos.lang'); } catch { return null; } };
+
+// Our server counts the menu scans of a phone by a number that says nothing about the shop.
+function phoneNumber(page) {
+  const made = () => [...page.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  try {
+    const kept = page.localStorage.getItem('phone-id') ?? made();
+    page.localStorage.setItem('phone-id', kept);
+    return kept;
+  } catch {
+    return made();
+  }
+}
+
+// Gives { status, body } like the engine.
+export async function scanMenu(page, send, form) {
+  if (page.navigator?.onLine === false) return said(503, phoneWord(lang(page), 'needsInternet'));
+  let res;
+  try {
+    res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/menu-scan?phone=${phoneNumber(page)}`, { method: 'POST', body: form });
+  } catch {
+    // A page cannot see why this failed: no internet, or a server that does not know this address yet (first try of the owner, 29 Dec: Wi-Fi was on).
+    const there = await send(`${page.phoneServer ?? SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false);
+    return said(503, phoneWord(lang(page), there ? 'scanLater' : 'needsInternet'));
+  }
+  const body = await res.json().catch(() => null);
+  if (res.ok) return { status: 200, body };
+  if (res.status === 429) return said(429, phoneWord(lang(page), 'scanMany'));
+  // 400: what is wrong with the photos. Anything else, also a server that does not know this address yet: later.
+  return res.status === 400 && body?.errors ? { status: 400, body } : said(res.status, phoneWord(lang(page), 'scanLater'));
+}
