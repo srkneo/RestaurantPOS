@@ -18,6 +18,22 @@ function phoneNumber(page) {
   }
 }
 
+// The Android side (PhoneAbout.kt): the version, a fingerprint of the phone, and whether it came from the Play Store.
+export const aboutPhone = (page) => { try { return JSON.parse(page.AioPhone.about()); } catch { return {}; } };
+
+// OFFA9: what = '' (how long is it paid?) or '/claim' (I have paid). status 0: no answer, with the words for the page.
+export async function askLicence(page, send, what, facts) {
+  const { version, number } = aboutPhone(page);
+  const nothing = said(0, phoneWord(lang(page), 'needsInternet'));
+  if (page.navigator?.onLine === false) return nothing;
+  try {
+    const res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/licence${what}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...facts, phone: phoneNumber(page), machine: number, version }) });
+    return { status: res.status, body: await res.json().catch(() => null) };
+  } catch {
+    return nothing;
+  }
+}
+
 // Gives { status, body } like the engine.
 export async function scanMenu(page, send, form) {
   if (page.navigator?.onLine === false) return said(503, phoneWord(lang(page), 'needsInternet'));

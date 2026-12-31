@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { backupWarning, fileInfo, hasFiles } from './files';
 import { usePhoneWords } from './words';
+import { licenceWords } from './licenceWords';
+import { useI18n } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 
 // OFFA4: the line on top of every page of the offline app: the shop was moved, or a lost phone would lose bills. "Later" is quiet for a day.
@@ -10,6 +12,7 @@ const until = () => { try { return Number(localStorage.getItem(KEY)) || 0; } cat
 
 export default function PhoneBackupBanner({ owner = true }) {
   const w = usePhoneWords();
+  const { lang } = useI18n();
   const { showToast } = useToast();
   const { pathname } = useLocation();
   const [needs, setNeeds] = useState(null);
@@ -43,19 +46,38 @@ export default function PhoneBackupBanner({ owner = true }) {
     return () => window.removeEventListener('phone-kitchen', say);
   }, [showToast, w]);
 
+  // OFFA9: the licence ends soon or has ended. When new orders stop, everybody sees it.
+  const [paid, setPaid] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const look = () => fetch('/api/phone/licence').then((res) => (res.ok ? res.json() : null)).then((now) => { if (alive) setPaid(now); }).catch(() => {});
+    look();
+    window.addEventListener('phone-licence', look);
+    return () => { alive = false; window.removeEventListener('phone-licence', look); };
+  }, [pathname]);
+  const licence = paid?.state && pathname !== '/phone/licence' && !['trial', 'active'].includes(paid.state) && (owner || paid.locked) ? (
+    <div className={`alert ${paid.locked ? 'alert-danger' : 'alert-warning'} rounded-0 mb-0 py-2 d-flex flex-wrap align-items-center gap-2`} role={paid.locked ? 'alert' : 'status'}>
+      <span>{licenceWords(w, lang, paid)}</span>
+      {owner && <Link to="/phone/licence" className="btn btn-sm btn-outline-dark">{w('payGo')}</Link>}
+    </div>
+  ) : null;
+
   // The staff see only what stops them: the shop was moved. The backup is the owner's (OFFA17).
-  if (!needs || !hasFiles() || pathname === '/phone/data' || (!owner && !needs.moved)) return null;
-  if (!needs.moved && (!needs.warning || (needs.warning.canWait && quiet > needs.at))) return null;
+  if (!needs || !hasFiles() || pathname === '/phone/data' || (!owner && !needs.moved)) return licence;
+  if (!needs.moved && (!needs.warning || (needs.warning.canWait && quiet > needs.at))) return licence;
   const later = () => {
     const next = Date.now() + 86400000;
     try { localStorage.setItem(KEY, String(next)); } catch { /* quiet until the app opens again */ }
     setQuiet(next);
   };
   return (
+    <>
+    {licence}
     <div className="alert alert-warning rounded-0 mb-0 py-2 d-flex flex-wrap align-items-center gap-2" role="status">
       <span>{needs.moved ? w('moved') : w(needs.warning.word, { days: needs.warning.days })}</span>
       {owner && <Link to="/phone/data" className="btn btn-sm btn-outline-dark">{w('warnGo')}</Link>}
       {!needs.moved && needs.warning.canWait && <button type="button" className="btn btn-sm btn-outline-dark" onClick={later}>{w('later')}</button>}
     </div>
+    </>
   );
 }

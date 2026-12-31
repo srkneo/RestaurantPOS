@@ -27,6 +27,7 @@ import * as reports from './reports.js';
 import { analysis } from './analysis.js';
 import * as people from './owner.js';
 import * as staff from './staff.js';
+import * as paid from './licence.js';
 import { log, startLog } from './audit.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
@@ -63,6 +64,7 @@ const ROUTES = [
   ['PUT', '/api/admin/review-link', ({ db, body }) => ok(shop.saveReviewLink(db, body))],
   ['GET', '/api/review-qr.svg', ({ db, qr }) => { const { reviewUrl } = shop.reviewLink(db); return reviewUrl ? ok({ svg: qr(reviewUrl) }) : { status: 404, body: null }; }],
   ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
+  ['GET', '/api/phone/licence', ({ db, now }) => ok(paid.licence(db, now))],
   ['GET', '/api/admin/audit', ({ db, query }) => ok(log(db, query))],
   ['GET', '/api/phone/staff', ({ db }) => ok(staff.people(db))],
   ['POST', '/api/phone/staff', ({ db, body }) => ok(staff.savePerson(db, body), 201)],
@@ -146,7 +148,7 @@ const ROUTES = [
   ['DELETE', '/api/admin/menu/items/:n', (id, { db }) => { menu.removeItem(db, id); return none; }],
 
   ['GET', '/api/orders', ({ db, query, now }) => ok(orders.ordersOf(db, query.date, now))],
-  ['POST', '/api/orders', ({ db, body, now }) => { stopIfMoved(db); staff.allowOpenItems(db, body, now); return placed(orders.createOrder(db, body, now)); }],
+  ['POST', '/api/orders', ({ db, body, now }) => { stopIfMoved(db); paid.stopIfEnded(db, now); staff.allowOpenItems(db, body, now); return placed(orders.createOrder(db, body, now)); }],
   ['GET', '/api/orders/last-address', ({ db, query }) => { const last = orders.lastAddress(db, query.phone); return last ? ok(last) : none; }],
   ['GET', '/api/orders/:n', (id, { db }) => ok(orders.orderDto(db, orders.orderOf(db, id)))],
   ['POST', '/api/orders/:n/items', (id, { db, body, now }) => { staff.allowOpenItems(db, body, now); return ok(orders.changeLines(db, id, body, now)); }],
@@ -267,11 +269,18 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
   prepare(db);
   db.tx(() => finishImport(db, clock()));
   return {
+    // OFFA9, for install.js: is it time to ask our server, what to send, and the answer. Not an address, so no page can call it.
+    licence: {
+      due: () => paid.licenceDue(db, clock()),
+      ask: () => paid.licenceAsk(db),
+      heard: (answer) => { startLog(db, clock()); db.tx(() => paid.licenceHeard(db, answer, clock())); return paid.licence(db, clock()); },
+    },
     // What comes due by itself: advance orders become orders. Gives [{ token, name, due }]. Called once a minute (install.js).
     tick() {
       try {
         staff.setUser(db, undefined);
         startLog(db, clock());
+        paid.rememberTime(db, clock());
         return people.isSetUp(db) && !isMoved(db) ? db.tx(() => advance.releaseDue(db, clock())) : [];
       } catch (error) {
         report(error);

@@ -18,6 +18,7 @@
     "POST /api/orders/:n/move-items",
     "GET /api/orders/last-address",
     "GET /api/phone/backup",
+    "GET /api/phone/licence",
     "GET /api/phone/kitchen",
     "PUT /api/phone/kitchen/:n",
     "GET /api/print-settings",

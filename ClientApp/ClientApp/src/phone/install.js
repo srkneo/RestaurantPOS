@@ -1,7 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { scanMenu } from './online.js';
+import { aboutPhone, askLicence, scanMenu } from './online.js';
 import { proofOf } from './pin.js';
 
 const LOCAL = /^\/(api|orderHub)(\/|$|\?)/;
@@ -49,6 +49,16 @@ export function installPhone(page = window, bridge = page.AioDb) {
   import('./qr.js').then((module) => { draw = module.qrSvg; }).catch(() => {});
   const engine = createEngine(phoneDb(bridge), { session, qr: (text) => draw(text), report: (error) => page.console.error('phone engine', error) });
   const outside = page.fetch.bind(page);
+  // OFFA9: once a day by itself, and when the owner presses the button. A no from the server (403) is an answer too.
+  const checkLicence = async (what = '', facts = {}) => {
+    const mine = engine.licence.ask();
+    if (!mine) return { status: 409, body: null };
+    const answer = await askLicence(page, outside, what, { ...mine, ...facts });
+    if (answer.status !== 200 && (what || answer.status !== 403)) return { status: answer.status || 503, body: { message: answer.body?.message ?? answer.body?.title ?? null } };
+    const now = engine.licence.heard(answer);
+    page.dispatchEvent(new Event('phone-licence'));
+    return { status: 200, body: now };
+  };
   page.fetch = async (input, init) => {
     const request = typeof input === 'object' && 'method' in input ? input : null;
     const url = new URL(request?.url ?? String(input), page.location.href);
@@ -59,9 +69,18 @@ export function installPhone(page = window, bridge = page.AioDb) {
       if (read.status !== 200) return new Response(JSON.stringify(read.body), { status: read.status, headers: { 'Content-Type': 'application/json' } });
       init = { method: 'POST', body: JSON.stringify(read.body) };
     }
+    if (/^\/api\/phone\/licence\/(check|claim)$/.test(url.pathname)) {
+      const me = engine.handle({ url: '/api/auth/me' });
+      if (me.body?.roles?.[0] !== 'admin') return new Response(null, { status: me.status === 401 ? 401 : 403 });
+      const claim = url.pathname.endsWith('claim');
+      const { status, body } = await checkLicence(claim ? '/claim' : '', claim ? { plan: bodyOf(init)?.plan } : {});
+      return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    }
     const sent = request ? { body: await request.clone().text() } : init;
     const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent)) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
+    // An app from the Play Store may not sell in another way than Google's: there the page shows no price.
+    if (url.pathname === '/api/phone/licence' && status === 200 && aboutPhone(page).play) body.offers = [];
     if (typeof body?.file === 'string') return new Response(body.text, { status, headers: { 'Content-Type': body.type } });
     if (typeof body?.image === 'string') return new Response(toBytes(body.image), { status, headers: { 'Content-Type': body.type } });
     if (typeof body?.svg === 'string') return new Response(body.svg, { status, headers: { 'Content-Type': 'image/svg+xml' } });
@@ -71,6 +90,9 @@ export function installPhone(page = window, bridge = page.AioDb) {
   const tick = () => engine.tick().forEach((order) => page.dispatchEvent(new CustomEvent('phone-advance', { detail: order })));
   page.setInterval?.(tick, 60000);
   page.setTimeout?.(tick, 5000);
+  const daily = () => { if (engine.licence.due()) checkLicence().catch(() => {}); };
+  page.setInterval?.(daily, 3600000);
+  page.setTimeout?.(daily, 10000);
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.
   page.document?.addEventListener('click', (e) => {
     const link = e.target.closest?.('a[download][href^="/api/"], a[download][href^="data:text/csv"]');
