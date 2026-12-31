@@ -36,6 +36,15 @@
 @keyframes help-wait { from { visibility: hidden; } to { visibility: visible; } }
 .help-ask { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .help-ask .btn { min-height: 48px; text-align: left; white-space: normal; }
+/* HELP3: what was looked up, and the list to pick from. */
+.help-look { width: 100%; }
+.help-look h4 { margin: 12px 0 6px; font-size: 16px; }
+.help-facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.help-answer .help-ask { width: 100%; }
+.help-thing { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; align-items: center; min-height: 48px; }
+.help-thing small { color: var(--pos-muted); }
+.help-number { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.help-number .form-control { width: 110px; min-height: 44px; }
 .help-support { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 640px) {
   .help-panel { width: 100%; padding: 0 16px 24px; }

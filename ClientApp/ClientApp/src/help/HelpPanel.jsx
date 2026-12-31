@@ -14,6 +14,9 @@ import { loadHelp, pageBonus, questionsFor, refreshHelp } from './helpData';
 import { supportLink, supportText } from './helpMessage';
 import { keepQuestion, sendWaiting } from './helpQuestions';
 import { pageWay, stepsOf } from './helpSteps';
+import LookCard from './look/LookCard';
+import { askText } from './look/lookData';
+import { mayLook, readLook } from './look/lookParse';
 
 const inLanguage = (texts, lang) => texts[lang] || texts.en;
 
@@ -117,6 +120,8 @@ export default function HelpPanel({ start, onClose }) {
   const [titles, setTitles] = useState(0);
   const [pick, setPick] = useState(null);
   const [chosen, setChosen] = useState(false);
+  // HELP3: a question about a real order, bill or price ("is bill 120 paid?") that is looked up on the server.
+  const [look, setLook] = useState(null);
   const thinking = useRef(null);
   const moved = useRef(false);
 
@@ -153,7 +158,20 @@ export default function HelpPanel({ start, onClose }) {
     if (!help) return [];
     return asked ? search(help.index, text, { may, bonus: pageBonus(pathname), limit: 6 }) : questionsFor(help, pathname, may);
   }, [help, text, asked, may, pathname]);
-  const list = asked ? found.slice(0, 5) : found;
+  // The look-up is one line of the list: on top when nothing else can be meant, otherwise below the answers.
+  const looked = useMemo(() => {
+    const ask = help && asked ? readLook(text) : null;
+    if (!ask || !mayLook(ask, who)) return null;
+    const answered = isKnown(help.index, text);
+    if (answered && ask.kind === 'item') return null;
+    return { id: 'look', look: ask, first: ask.over || (ask.first && !answered) };
+  }, [help, asked, text, who]);
+  const list = useMemo(() => {
+    const answers = asked ? found.slice(0, looked ? 4 : 5) : found;
+    if (!looked) return answers;
+    const line = { ...looked, q: { en: askText(looked.look, t) } };
+    return looked.first ? [line, ...answers] : [...answers, line];
+  }, [asked, found, looked, t]);
   // A question that found nothing is kept once, when the person stops typing it for a moment and later closes Help or asks us.
   const none = help && asked && !answer && list.length === 0 ? text : null;
   const unanswered = useRef(null);
@@ -173,6 +191,10 @@ export default function HelpPanel({ start, onClose }) {
   const read = (a, byAi = false) => {
     if (!a) return;
     quiet();
+    if (a.look) {
+      setLook(a.look);
+      return;
+    }
     setChosen(byAi);
     setAnswer(a);
     setVerdict(null);
@@ -184,18 +206,20 @@ export default function HelpPanel({ start, onClose }) {
     quiet();
     thinking.current = mine;
     setPick({ busy: true });
-    const said = await askAi(help, text, { may, bonus: pageBonus(pathname), titles, signal: mine.signal });
+    const said = await askAi(help, text, { may, bonus: pageBonus(pathname), titles, who, signal: mine.signal });
     if (thinking.current !== mine) return;
     thinking.current = null;
     // Without help from the AI the list stays, and Enter opens its first question.
     moved.current = true;
     if (said?.answer) read(said.answer, true);
+    else if (said?.look) setLook(said.look);
     else setPick(said);
     if (said?.none) unanswered.current = { text, language: lang, page: pathname };
   };
-  const canThink = titles > 0 && help && asked && !answer && wordsOf(text).length > 1 && !isKnown(help.index, text);
+  const canThink = titles > 0 && help && asked && !answer && !looked?.first && wordsOf(text).length > 1 && !isKnown(help.index, text);
   const toList = () => {
     setAnswer(null);
+    setLook(null);
     setTimeout(() => input.current?.focus(), 0);
   };
   const didNotHelp = () => {
@@ -238,13 +262,14 @@ export default function HelpPanel({ start, onClose }) {
   const others = (asked ? found : questionsFor(help ?? { pageQuestions: { '*': [] }, byId: new Map() }, pathname, may)).filter((a) => a.id !== answer?.id).slice(0, 3);
   const here = pageWay(pathname, t).at(-1);
   const page = answer && pageOf(answer, who);
+  const listed = help && !answer && !look;
   return (
     <div className="help-back" role="presentation" onClick={() => onClose()}>
       <div ref={box} className="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-box-title" onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
         <DialogHeader id="help-box-title" title={t('helpBox.title')} onClose={() => onClose()} />
-        <input ref={input} id="help-question" className="form-control" role="combobox" aria-expanded={!answer && list.length > 0} aria-controls="help-list" aria-autocomplete="list" aria-label={t('helpBox.ask')}
-          aria-activedescendant={!answer && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={200} value={text}
-          onChange={(e) => { setText(e.target.value); setMark(0); setAnswer(null); quiet(); moved.current = false; }} onKeyDown={onBoxKey} />
+        <input ref={input} id="help-question" className="form-control" role="combobox" aria-expanded={!answer && !look && list.length > 0} aria-controls="help-list" aria-autocomplete="list" aria-label={t('helpBox.ask')}
+          aria-activedescendant={!answer && !look && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={200} value={text}
+          onChange={(e) => { setText(e.target.value); setMark(0); setAnswer(null); setLook(null); quiet(); moved.current = false; }} onKeyDown={onBoxKey} />
         {failed && (
           <div role="alert">
             <p className="mb-2">{t('helpBox.notLoaded')}</p>
@@ -252,15 +277,15 @@ export default function HelpPanel({ start, onClose }) {
           </div>
         )}
         {!help && !failed && <p className="pos-hint mb-0" role="status">{t('common.loading')}</p>}
-        {canThink && !pick && <button type="button" className="btn btn-primary" onClick={think}>{t('helpAi.find')}</button>}
-        {pick && !answer && <AiSays pick={pick} may={may} help={help} onOpen={read} question={text} page={here} near={list.length > 0} />}
-        {help && !answer && list.length > 0 && !pick?.ask && (
+        {canThink && !pick && !look && <button type="button" className="btn btn-primary" onClick={think}>{t('helpAi.find')}</button>}
+        {pick && !answer && !look && <AiSays pick={pick} may={may} help={help} onOpen={read} question={text} page={here} near={list.length > 0} />}
+        {listed && list.length > 0 && !pick?.ask && (
           <>
             {!pick?.none && <p className="help-label">{t(asked ? 'helpBox.found' : 'helpBox.often')}</p>}
             <Questions list={list} active={active} onMark={setMark} onOpen={read} label={t(asked ? 'helpBox.found' : 'helpBox.often')} />
           </>
         )}
-        {help && !answer && asked && list.length === 0 && !pick && (
+        {listed && asked && list.length === 0 && !pick && (
           <div role="status">
             <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
             <p className="pos-hint">{t('helpBox.noneHint')}</p>
@@ -268,7 +293,8 @@ export default function HelpPanel({ start, onClose }) {
             <Support question={text} page={here} />
           </div>
         )}
-        {answer && (
+        {look && <LookCard key={JSON.stringify(look)} ask={look} who={who} onBack={toList} onOpenPage={(to) => { navigate(to); onClose(); }} />}
+        {answer && !look && (
           <article className="help-answer" aria-labelledby="help-answer-title">
             <button type="button" className="btn btn-link help-return" onClick={toList}><Icon name="chevron-left" />{t('helpBox.back')}</button>
             <h3 id="help-answer-title" ref={title} tabIndex={-1}>{inLanguage(answer.q, lang)}</h3>

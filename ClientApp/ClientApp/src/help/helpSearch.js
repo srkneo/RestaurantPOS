@@ -49,6 +49,9 @@ export function wordsOf(text) {
   return [...new Set(all.filter((w) => !SMALL.has(w)).map(keep).filter((w) => w && !SMALL.has(w)))];
 }
 
+// Every word of a text in its order, also the small ones: as typed, and the word that the search keeps for it.
+export const tokensOf = (text) => norm(text).split(SPLIT).filter(Boolean).map((raw) => ({ raw, word: keep(raw) }));
+
 // How a word in English letters sounds: "khaata", "khata" and "kaata" are typed for the same word.
 export const soundOf = (w) => w.replace(/w/g, 'v').replace(/ph/g, 'f').replace(/z/g, 'j').replace(/([kgcjtdpbs])h+/g, '$1').replace(/ee|ii|y/g, 'i').replace(/oo|uu/g, 'u')
   .replace(/(.)\1+/g, '$1').replace(/(?<=.)[aeiou]+$/, '');

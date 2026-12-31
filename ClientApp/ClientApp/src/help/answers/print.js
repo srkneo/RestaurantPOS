@@ -451,4 +451,17 @@ export default [
       { en: 'Do not type names, phone numbers or passwords here.', gu: 'અહીં નામ, ફોન નંબર કે પાસવર્ડ ન લખો.', hi: 'यहाँ नाम, फ़ोन नंबर या पासवर्ड न लिखें।' },
     ],
   },
+  {
+    id: 'help-look',
+    q: { en: 'Can Help tell me about one order, bill or price?', gu: 'મદદ મને કોઈ એક ઓર્ડર, બિલ કે ભાવ વિશે કહી શકે?', hi: 'क्या मदद मुझे किसी एक ऑर्डर, बिल या कीमत के बारे में बता सकती है?' },
+    words: { en: 'look up a bill; look up an order; ask about my bills; find a bill by its number; bill number se dekhna; ek bill jovu', gu: 'બિલ નંબરથી જોવું', hi: 'बिल नंबर से देखना' },
+    steps: [
+      { en: 'Alt+H → type the number: "is bill 120 paid?", "why was order 45 cancelled?"', gu: 'Alt+H → નંબર સાથે લખો: "બિલ 120 ચૂકવાયું?", "ઓર્ડર 45 કેમ રદ થયો?"', hi: 'Alt+H → नंबर के साथ लिखें: "बिल 120 का भुगतान हुआ?", "ऑर्डर 45 क्यों रद्द हुआ?"' },
+      { en: 'Prices and stock: "price of tea", "how much sugar is left".', gu: 'ભાવ અને સ્ટોક: "ચાનો ભાવ", "ખાંડ કેટલી બાકી છે".', hi: 'कीमत और स्टॉक: "चाय की कीमत", "चीनी कितनी बची है"।' },
+      { en: 'An old bill by the mobile number: "bill of 98250 12345".', gu: 'મોબાઇલ નંબરથી જૂનું બિલ: "98250 12345 નું બિલ".', hi: 'मोबाइल नंबर से पुराना बिल: "98250 12345 का बिल"।' },
+      { en: 'No number? Help shows a list. Tap the right one.', gu: 'નંબર નથી? મદદ યાદી બતાવે છે. સાચા પર ટેપ કરો.', hi: 'नंबर नहीं? मदद सूची दिखाती है। सही वाले पर टैप करें।' },
+      { en: 'Help only shows it. Nothing is changed.', gu: 'મદદ ફક્ત બતાવે છે. કંઈ બદલાતું નથી.', hi: 'मदद सिर्फ़ दिखाती है। कुछ नहीं बदलता।' },
+      { en: 'You see: what happened, when, and the name if you may see it.', gu: 'તમને દેખાશે: શું થયું, ક્યારે, અને જોવાની છૂટ હોય તો નામ.', hi: 'आपको दिखेगा: क्या हुआ, कब, और देखने की अनुमति हो तो नाम।' },
+    ],
+  },
 ];
