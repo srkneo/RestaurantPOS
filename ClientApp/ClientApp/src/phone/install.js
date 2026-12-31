@@ -1,7 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { aboutPhone, askLicence, scanMenu } from './online.js';
+import { aboutPhone, askLicence, askPhotos, scanMenu, tellErrors } from './online.js';
 import { proofOf } from './pin.js';
 
 const LOCAL = /^\/(api|orderHub)(\/|$|\?)/;
@@ -47,8 +47,13 @@ export function installPhone(page = window, bridge = page.AioDb) {
   // The QR code comes in a bundle of its own, right after the start; the first page does not wait for it.
   let draw = () => { throw new Error('The QR code is not loaded yet.'); };
   import('./qr.js').then((module) => { draw = module.qrSvg; }).catch(() => {});
-  const engine = createEngine(phoneDb(bridge), { session, qr: (text) => draw(text), report: (error) => page.console.error('phone engine', error) });
   const outside = page.fetch.bind(page);
+  const tell = (report) => { tellErrors(page, outside, report); };
+  const report = (error) => {
+    page.console.error('phone engine', error);
+    tell({ message: String(error?.message ?? error).slice(0, 500), stack: String(error?.stack ?? '').slice(0, 4000), url: page.location.pathname, source: 'offline engine', version: aboutPhone(page).version });
+  };
+  const engine = createEngine(phoneDb(bridge), { session, qr: (text) => draw(text), report });
   // OFFA9: once a day by itself, and when the owner presses the button. A no from the server (403) is an answer too.
   const checkLicence = async (what = '', facts = {}) => {
     const mine = engine.licence.ask();
@@ -68,6 +73,20 @@ export function installPhone(page = window, bridge = page.AioDb) {
       const read = await scanMenu(page, outside, init?.body);
       if (read.status !== 200) return new Response(JSON.stringify(read.body), { status: read.status, headers: { 'Content-Type': 'application/json' } });
       init = { method: 'POST', body: JSON.stringify(read.body) };
+    }
+    if (url.pathname === '/api/client-errors') {
+      const seen = bodyOf(init);
+      if (seen?.message) tell({ ...seen, source: `offline ${seen.source ?? 'error'}` });
+      return new Response(null, { status: 204 });
+    }
+    // OFFA20a: the engine says first whether this person may; then our server is asked.
+    const pick = /^\/api\/admin\/menu\/items\/\d+\/photo\/pixabay$/.test(url.pathname);
+    if (pick || url.pathname === '/api/admin/menu/photo-search') {
+      const words = pick ? '?q=photo' : url.search;
+      const may = engine.handle({ url: `/api/admin/menu/photo-search${words}` });
+      const found = may.status === 200 ? await askPhotos(page, outside, pick ? `/${Number(bodyOf(init)?.photoId) || 0}` : words) : may;
+      if (!pick || found.status !== 200) return new Response(JSON.stringify(found.body), { status: found.status, headers: { 'Content-Type': 'application/json' } });
+      init = { method: 'POST', body: JSON.stringify(found.body) };
     }
     if (/^\/api\/phone\/licence\/(check|claim)$/.test(url.pathname)) {
       const me = engine.handle({ url: '/api/auth/me' });
@@ -90,7 +109,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
   const tick = () => engine.tick().forEach((order) => page.dispatchEvent(new CustomEvent('phone-advance', { detail: order })));
   page.setInterval?.(tick, 60000);
   page.setTimeout?.(tick, 5000);
-  const daily = () => { if (engine.licence.due()) checkLicence().catch(() => {}); };
+  const daily = () => { tell(null); if (engine.licence.due()) checkLicence().catch(() => {}); };
   page.setInterval?.(daily, 3600000);
   page.setTimeout?.(daily, 10000);
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.

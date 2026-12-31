@@ -122,6 +122,8 @@
     "PUT /api/admin/menu/items/:n/photo",
     "DELETE /api/admin/menu/items/:n/photo",
     "POST /api/admin/menu/scan",
+    "GET /api/admin/menu/photo-search",
+    "POST /api/admin/menu/items/:n/photo/pixabay",
     "GET /api/admin/menu/stations",
     "POST /api/admin/menu/stations",
     "PUT /api/admin/menu/stations/:n",

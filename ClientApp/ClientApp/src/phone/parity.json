@@ -7,7 +7,7 @@
   "later": {
     "/api/help/questions": "OFFA11",
     "/api/retail": "OFFA19",
-    "/api/admin/menu/photo-search": "OFFA20a", "/api/admin/menu/items/:n/photo/pixabay": "OFFA20a", "/api/client-errors": "OFFA20a", "/api/catalog/barcode": "OFFA20a", "/api/retail/products/price-sheet": "OFFA20a",
+    "/api/catalog/barcode": "OFFA19", "/api/retail/products/price-sheet": "OFFA19",
     "/api/help/ai": "OFFA20b",
     "/api/public": "OFFA20c", "/api/feedback": "OFFA20c", "/api/admin/feedback": "OFFA20c", "/api/bills/:n/feedback": "OFFA20c", "/api/bills/:n/bill-qr.svg": "OFFA20c",
     "/api/qr": "OFFA20d", "/api/admin/tables/:n/qr": "OFFA20d", "/api/admin/tables/qr": "OFFA20d",
@@ -23,6 +23,7 @@
     "/api/admin/menu/sync": "a Shop PC gets its menu from the online version",
     "/api/kitchen-pair": "OFFA12 has its own way", "/api/staff/kitchen-pair": "OFFA12 has its own way",
     "/api/print/raw": "Shop PC",
-    "/api/app": "downloads of the website"
+    "/api/app": "downloads of the website",
+    "/api/client-errors": "install.js sends them to /api/offline-app/errors"
   }
 }

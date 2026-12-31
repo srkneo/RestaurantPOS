@@ -48,7 +48,7 @@ describe('Menu page', () => {
     expect(within(row).getByRole('img', { name: 'Non-veg' })).toBeInTheDocument();
   });
 
-  it('the offline app does not show what it cannot do yet (negative)', async () => {
+  it('the offline app shows the photo search too, but no hint for a mouse and Ctrl+V', async () => {
     mockApi();
     renderPage();
     await screen.findByText('Samosa');
@@ -62,7 +62,8 @@ describe('Menu page', () => {
       expect(shown()).toEqual([true, true, true]);
       fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
       expect(await screen.findByLabelText('Price (₹)')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Find photo' })).toBeNull();
+      expect(await screen.findByRole('button', { name: 'Find photo' })).toBeInTheDocument();
+      expect(document.getElementById('item-photo-paste-hint')).toBeNull();
       expect(document.getElementById('item-photo-file')).not.toBeNull();
     } finally { delete window.AioDb; }
   });

@@ -51,3 +51,34 @@ export async function scanMenu(page, send, form) {
   // 400: what is wrong with the photos. Anything else, also a server that does not know this address yet: later.
   return res.status === 400 && body?.errors ? { status: 400, body } : said(res.status, phoneWord(lang(page), 'scanLater'));
 }
+
+// OFFA20a: photos of dishes from Pixabay. what = '?q=words' or '/number'; the answer has the words for the page in message.
+export async function askPhotos(page, send, what) {
+  const nothing = { status: 503, body: { message: phoneWord(lang(page), 'needsInternet') } };
+  if (page.navigator?.onLine === false) return nothing;
+  try {
+    const res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/photos${what}${what.includes('?') ? '&' : '?'}phone=${phoneNumber(page)}`);
+    return { status: res.status, body: await res.json().catch(() => null) };
+  } catch {
+    return nothing;
+  }
+}
+
+// OFFA20a: an error of the app: its text, the page and the version, never anything of the shop. Without internet up to 20 wait in the phone.
+const ERRORS = 'phone-errors';
+export async function tellErrors(page, send, report = null) {
+  const kept = () => { try { return JSON.parse(page.localStorage.getItem(ERRORS)) ?? []; } catch { return []; } };
+  const keep = (list) => { try { page.localStorage.setItem(ERRORS, JSON.stringify(list)); } catch { /* the phone is full */ } };
+  if (report) keep([...kept(), report].slice(-20));
+  if (page.navigator?.onLine === false || page.phoneTelling) return;
+  page.phoneTelling = true;
+  try {
+    for (let next = kept()[0], tries = 0; next && tries < 20; next = kept()[0], tries += 1) {
+      const { status } = await send(`${page.phoneServer ?? SERVER}/api/offline-app/errors`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+      if (status === 429 || status >= 500) return;
+      keep(kept().slice(1));
+    }
+  } catch { /* later */ } finally {
+    page.phoneTelling = false;
+  }
+}
