@@ -62,6 +62,7 @@ namespace POSSystem.Platform
                 .WithName("CreateOwnerResetCode").WithSummary("A one-time code (24 hours) for a shop owner who forgot the password");
 
             app.MapLicenceSelfServiceEndpoints();
+            app.MapPhoneLicenceEndpoints();
             return app;
         }
 

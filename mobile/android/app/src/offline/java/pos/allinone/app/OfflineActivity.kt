@@ -147,6 +147,10 @@ class OfflineActivity : Activity() {
             runOnUiThread { finger.ask(title, usePin) }
         }
 
+        // OFFA9: the licence needs the version, a fingerprint of the phone (one free trial for a phone) and whether the app came from the Play Store.
+        @JavascriptInterface
+        fun about(): String = if (LocalPages.isLocal(currentUrl)) PhoneAbout.text(this@OfflineActivity) else "{}"
+
         @JavascriptInterface
         fun confirmOwner(): String {
             if (!LocalPages.isLocal(currentUrl)) return "error"
