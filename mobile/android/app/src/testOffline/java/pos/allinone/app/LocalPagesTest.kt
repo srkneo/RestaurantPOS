@@ -34,7 +34,7 @@ class LocalPagesTest {
     fun api_and_links_to_other_apps() {
         assertTrue(LocalPages.isApi("/api/bills/1/upi-qr.svg"))
         assertFalse(LocalPages.isApi("/apiary"))
-        listOf("https://wa.me/919825012345", "upi://pay?pa=a@b", "tel:123").forEach { assertTrue(LocalPages.mayOpenOutside(it)) }
+        listOf("https://wa.me/919825012345", "upi://pay?pa=a@b", "tel:123", "sms:+919825012345?body=Hi").forEach { assertTrue(LocalPages.mayOpenOutside(it)) }
         listOf("intent://x#Intent;end", "javascript:alert(1)", "file:///data", "content://x").forEach { assertFalse(LocalPages.mayOpenOutside(it)) }
     }
 
