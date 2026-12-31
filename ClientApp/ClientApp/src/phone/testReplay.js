@@ -5,8 +5,8 @@ import { openShop } from './testShop.js';
 
 const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
   'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId', 'approvedBy', 'customerSince', 'by', 'stockItemId', 'batchId', 'since', 'scheduledFor', 'releasedAt']);
-const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId', 'creditedAt', 'lastVisitAt', 'tableId', 'readyAt', 'kitchenOrderId', 'stationId', 'calledAt'];
-const COUNTED = ['addOnIds', 'choiceIds', 'groupIds', 'menuItemIds'];
+const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId', 'creditedAt', 'lastVisitAt', 'tableId', 'readyAt', 'kitchenOrderId', 'stationId', 'calledAt', 'defaultMenuId'];
+const COUNTED = ['addOnIds', 'choiceIds', 'groupIds', 'menuItemIds', 'categoryIds'];
 const clean = (v) => {
   if (Array.isArray(v)) return v.map(clean);
   if (v === null || typeof v !== 'object') return v;

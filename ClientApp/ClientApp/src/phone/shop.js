@@ -34,6 +34,15 @@ export const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && !Num
 const GSTIN = /^[0-3][0-9][A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 export const isGstin = (value) => GSTIN.test(value);
 
+// The Google page for reviews; every bill then gets its QR code (Modules/Billing/ReviewLink.cs).
+export const reviewLink = (db) => ({ reviewUrl: read(db, 'review') });
+export function saveReviewLink(db, body) {
+  const url = text(body.reviewUrl);
+  if (url && (url.length > 300 || !/^https:\/\/[^\s/]+/i.test(url))) checkFields({ reviewurl: ['Paste the full https:// link of your Google review page.'] });
+  save(db, 'review', url);
+  return reviewLink(db);
+}
+
 export function saveStore(db, body) {
   const errors = {};
   const next = Object.fromEntries(Object.keys(STORE).map((key) => [key, text(body[key])]));
@@ -82,7 +91,7 @@ function needsPictures(db, settings) {
 export function printSettings(db) {
   const b = billing(db);
   return {
-    paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: false, feedbackReady: false, reprintNeedsPin: false,
+    paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: Boolean(reviewLink(db).reviewUrl), feedbackReady: false, reprintNeedsPin: false,
     smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: b.logoOnBill && hasLogo(db), billQrOnBill: false, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
   };
 }

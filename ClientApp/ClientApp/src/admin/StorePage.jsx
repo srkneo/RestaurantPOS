@@ -204,7 +204,7 @@ export default function StorePage() {
                         {errors.logo && <div className="invalid-feedback d-block">{errors.logo}</div>}
                     </section>
                     {/* GROCUI6: the review QR prints on food bills only. */}
-                    {!groceryOnly && !onPhoneAlone() && <ReviewLinkCard />}
+                    {!groceryOnly && <ReviewLinkCard />}
                     {!groceryOnly && !onPhoneAlone() && <FeedbackSettingCard />}
                 </>
             )}
