@@ -1146,6 +1146,8 @@
     {"text": "Goods of this bill went back to the supplier already, so it can't be cancelled. Put the stock right with a stock count.", "answer": "gb-wrong"}
   ],
   "messagesWithoutAnswer": [
+    {"text":"Use phone=4 to 10 digits.","reason":"The Help box sends this number itself; a person never sees it."},
+    {"text":"Use day=YYYY-MM-DD.","reason":"The Help box sends this date itself; a person never sees it."},
     {"text": "It took longer than 4 seconds.", "reason": "The message says itself what to do."},
     {"text": "This PC has no AI helper. The Help box works without it.", "reason": "The message says itself what to do."},
     {"text": "The file is bigger than it should be.", "reason": "Checks of the program itself: a person has nothing to do there."},
