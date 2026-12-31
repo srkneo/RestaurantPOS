@@ -150,6 +150,30 @@ namespace RestaurantPOS.Tests
             Assert.Equal((HttpStatusCode.Forbidden, PhoneLicence.Stopped), Refusal(await Ask(key: key)));
         }
 
+        // OFFA20f: the page Send feedback of the app, with the licence as the proof, and whom to call.
+        [Fact]
+        public async Task The_app_sends_feedback_and_hears_the_answer_and_whom_to_call()
+        {
+            var (_, body) = await Ask();
+            var client = _cloud.CreateClient();
+            client.DefaultRequestHeaders.Add("Origin", Origin);
+            var id = Guid.NewGuid().ToString("N");
+            var item = new { clientId = id, kind = "idea", text = "Please add a dark bill", page = "/account/feedback", business = "Asha Tea", userName = "Asha", role = "admin", phone = "9825012345", version = "3.3.0", device = "Android", language = "gu", createdAt = Now };
+            async Task<HttpResponseMessage> Send(string phone, object[] items, string[] open) => await client.PostAsJsonAsync("/api/licence/feedback", new { key = Key(body), deviceId = phone, items, open });
+
+            var sent = await Send(_phone, new object[] { item }, Array.Empty<string>());
+            Assert.Equal((HttpStatusCode.OK, Origin), (sent.StatusCode, sent.Headers.GetValues("Access-Control-Allow-Origin").Single()));
+            Assert.Contains("(phone app)", _both.Telegram.Texts.Last());
+            Change(_cloud, db => { var row = db.SoftwareFeedbacks.Single(f => f.ClientId == id); Assert.Equal("phone", row.Edition); (row.Status, row.Answer) = ("done", "It is there now."); });
+            var lines = JsonDocument.Parse(await (await Send(_phone, Array.Empty<object>(), new[] { id })).Content.ReadAsStringAsync()).RootElement.GetProperty("lines");
+            Assert.Equal(("done", "It is there now."), (lines[0].GetProperty("status").GetString(), lines[0].GetProperty("answer").GetString()));
+            Assert.Equal(HttpStatusCode.Forbidden, (await Send(Guid.NewGuid().ToString("N"), new object[] { item }, Array.Empty<string>())).StatusCode);
+
+            Change(_cloud, db => db.SupportSettings.Single().WhatsApp = "9876500000");
+            var support = JsonDocument.Parse(await client.GetStringAsync("/api/offline-app/support")).RootElement;
+            Assert.Equal(("Vyom Solutions", "9876500000"), (support.GetProperty("companyName").GetString(), support.GetProperty("whatsApp").GetString()));
+        }
+
         [Fact]
         public async Task Only_the_pages_of_the_app_may_ask_from_another_address()
         {
