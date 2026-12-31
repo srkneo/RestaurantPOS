@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Data;
+using POSSystem.Models;
 
 namespace POSSystem.Billing
 {
@@ -25,20 +26,25 @@ namespace POSSystem.Billing
             return (count, digits.Length < MinPhoneDigits ? null : digits.Length > 10 ? digits[^10..] : digits);
         }
 
+        // The bills that fit the typed text; the Orders page and the Help box (HELP3) use the same rule.
+        public static IQueryable<Bill> Fitting(IQueryable<Bill> bills, string text)
+        {
+            var (count, phone) = Read(text);
+            var number = text.ToUpperInvariant();
+            return count == null && phone == null
+                ? bills.Where(b => b.InvoiceNumber.ToUpper().Contains(number))
+                : bills.Where(b => (count != null && b.Sequence == count)
+                    || (phone != null && b.CustomerPhone != null && b.CustomerPhone.Replace(" ", "").Replace("-", "").EndsWith(phone)));
+        }
+
         public static WebApplication MapBillFinderEndpoints(this WebApplication app)
         {
             app.MapGet("/api/bills/find", async (string? q, AppDbContext db) =>
             {
                 var text = (q ?? string.Empty).Trim();
                 if (text.Length is 0 or > 24) return Results.BadRequest(new { message = "Type a bill number or a mobile number." });
-                var (count, phone) = Read(text);
-                var number = text.ToUpperInvariant();
                 var outlet = db.CurrentOutletId;
-                var bills = db.Bills.AsNoTracking().Where(b => b.OutletId == outlet);
-                bills = count == null && phone == null
-                    ? bills.Where(b => b.InvoiceNumber.ToUpper().Contains(number))
-                    : bills.Where(b => (count != null && b.Sequence == count)
-                        || (phone != null && b.CustomerPhone != null && b.CustomerPhone.Replace(" ", "").Replace("-", "").EndsWith(phone)));
+                var bills = Fitting(db.Bills.AsNoTracking().Where(b => b.OutletId == outlet), text);
                 return Results.Ok(await bills.OrderByDescending(b => b.Id).Take(Most)
                     .Select(b => new FoundBillDto(b.Id, b.KitchenOrderId, b.InvoiceNumber, b.BusinessDate, b.Total, b.Status.ToString(), b.CustomerName, b.CustomerPhone))
                     .ToListAsync());

@@ -13,7 +13,7 @@ namespace POSSystem.Platform
     // state: "found" (id), "none" (no answer fits) or "off" (not available now: the box shows what its own search found).
     public record HelpAiAnswerDto(string State, string? Id = null);
 
-    // A checked question: at most 200 letters without names or long numbers, and at most 24 choices.
+    // A checked question: at most 200 letters without names or long numbers, and at most 26 choices.
     public sealed record HelpAiQuestion(string Text, IReadOnlyList<(string Id, string Title)> Choices, int Business);
     // Id null = none of the choices.
     public sealed record HelpAiReply(string? Id);
@@ -39,7 +39,9 @@ namespace POSSystem.Platform
         public const string None = "none";
         // The best answers of the search ("titles" in help-ai.json: 20), and up to 4 questions back ("the bill or the kitchen ticket?").
         public const int MaxAsks = 4;
-        public static int MaxChoices => HelpAiSettings.Current.Titles + MaxAsks;
+        // HELP3: "look up this order" and "look up this bill", for a question with a number.
+        public const int MaxLooks = 2;
+        public static int MaxChoices => HelpAiSettings.Current.Titles + MaxAsks + MaxLooks;
 
         // null = nothing to ask: no text, or no choice that is well formed.
         public static HelpAiQuestion? Check(AskHelpAi? asked, int business)
