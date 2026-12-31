@@ -12,6 +12,7 @@ export const TABLES = {
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
     outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT 'piece', bogo INTEGER NOT NULL DEFAULT 0, station_id INTEGER`,
   person: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, role TEXT NOT NULL, active INTEGER NOT NULL, proof TEXT NOT NULL',
+  audit: 'id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT NOT NULL, action TEXT NOT NULL, type TEXT NOT NULL, entity TEXT, details TEXT NOT NULL',
   station: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL',
   menu_card: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL, category_ids TEXT',
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
@@ -135,15 +136,25 @@ export function prepare(db) {
 
 export const one = (db, sql, params = []) => db.all(sql, params)[0] ?? null;
 
+// OFFA17: audit.js sees the changes here. watcher: { sees(table), row(table, id, before, after), setting(key, before, after), note(...) } or null.
+const WATCHERS = new WeakMap();
+export const watch = (db, watcher) => WATCHERS.set(db, watcher);
+export const note = (db, ...what) => WATCHERS.get(db)?.note(...what);
+
 export function insert(db, table, row) {
   const keys = Object.keys(row);
   db.run(`INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`, Object.values(row));
-  return one(db, 'SELECT last_insert_rowid() AS id').id;
+  const { id } = one(db, 'SELECT last_insert_rowid() AS id');
+  WATCHERS.get(db)?.row(table, id, null, row);
+  return id;
 }
 
 export function change(db, table, id, row) {
   const keys = Object.keys(row);
+  const watcher = WATCHERS.get(db);
+  const before = watcher?.sees(table) ? one(db, `SELECT * FROM ${table} WHERE id = ?`, [id]) : null;
   db.run(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, [...Object.values(row), id]);
+  if (before) watcher.row(table, id, before, row);
 }
 
 export function read(db, key) {
@@ -151,7 +162,10 @@ export function read(db, key) {
   return row ? JSON.parse(row.value) : null;
 }
 
-export const save = (db, key, value) => db.run('INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)', [key, JSON.stringify(value)]);
+export function save(db, key, value) {
+  WATCHERS.get(db)?.setting(key, read(db, key), value);
+  db.run('INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)', [key, JSON.stringify(value)]);
+}
 
 // The next number of a series: tokens of a day, bills of a year. Runs inside the same transaction as the order or bill that takes it.
 export function next(db, key, first = 1) {

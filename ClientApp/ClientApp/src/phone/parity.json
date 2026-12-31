@@ -7,7 +7,6 @@
   "later": {
     "/api/subscription": "OFFA9", "/api/signup/plans": "OFFA9",
     "/api/help/questions": "OFFA11",
-    "/api/admin/audit": "OFFA17",
     "/api/retail": "OFFA19",
     "/api/admin/menu/photo-search": "OFFA20a", "/api/admin/menu/items/:n/photo/pixabay": "OFFA20a", "/api/client-errors": "OFFA20a", "/api/catalog/barcode": "OFFA20a", "/api/retail/products/price-sheet": "OFFA20a",
     "/api/help/ai": "OFFA20b",
