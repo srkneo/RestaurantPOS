@@ -7,7 +7,7 @@
   "later": {
     "/api/retail": "OFFA19",
     "/api/catalog/barcode": "OFFA19", "/api/retail/products/price-sheet": "OFFA19",
-    "/api/public": "OFFA20c", "/api/feedback": "OFFA20c", "/api/admin/feedback": "OFFA20c", "/api/bills/:n/feedback": "OFFA20c", "/api/bills/:n/bill-qr.svg": "OFFA20c",
+    "/api/public": "OFFA20c", "/api/admin/feedback": "OFFA20c", "/api/bills/:n/feedback": "OFFA20c", "/api/bills/:n/bill-qr.svg": "OFFA20c",
     "/api/qr": "OFFA20d", "/api/admin/tables/:n/qr": "OFFA20d", "/api/admin/tables/qr": "OFFA20d",
     "/api/retail/purchases/photo": "OFFA20e"
   },

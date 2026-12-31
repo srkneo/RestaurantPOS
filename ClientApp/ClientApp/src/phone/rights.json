@@ -2,6 +2,8 @@
   "about": "OFFA17: who may call what besides the owner. everybody = also a waiter, till = cashier and manager, manager = manager; an address that is not here is only for the owner. Asked from the server on 29 Dec 2026 with a manager, a cashier and a waiter signed in (403 without a text = not allowed). A new address of engine.js: look at RequireRole of its endpoint and add it here.",
   "everybody": [
     "GET /api/about",
+    "GET /api/feedback",
+    "POST /api/feedback",
     "POST /api/auth/logout",
     "GET /api/auth/me",
     "GET /api/licence/status",

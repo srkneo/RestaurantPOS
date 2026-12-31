@@ -99,3 +99,23 @@ export async function askHelp(page, send, address, body) {
 
 // The user guide is on our website; the browser of the phone shows it. null = no internet.
 export const guideOutside = (page, href) => (page.navigator?.onLine === false ? null : (page.phoneServer ?? SERVER) + href);
+
+// OFFA20f: the support details of the page About, and the feedback of this shop. Both give null when there is no answer.
+export async function askSupport(page, send) {
+  if (page.navigator?.onLine === false) return null;
+  try {
+    const res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/support`);
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+export async function sendFeedback(page, send, ask) {
+  if (page.navigator?.onLine === false) return null;
+  try {
+    const res = await send(`${page.phoneServer ?? SERVER}/api/licence/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...ask, deviceId: phoneNumber(page) }), signal: AbortSignal.timeout(8000) });
+    return res.ok ? (await res.json()).lines : null;
+  } catch {
+    return null;
+  }
+}

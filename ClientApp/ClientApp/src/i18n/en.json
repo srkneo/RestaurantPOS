@@ -2555,6 +2555,7 @@
   "feed.device": "Browser",
   "feed.web": "web",
   "feed.shopPc": "shop PC",
+  "feed.phoneApp": "phone app",
   "feed.licence": "licence {id}",
   "feed.open": "Open",
   "feed.whatsApp": "Write on WhatsApp",

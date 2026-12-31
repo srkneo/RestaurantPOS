@@ -218,4 +218,17 @@ describe('OFFA20a what goes to our server', () => {
     outside.mockImplementation(async () => { throw new TypeError('Failed to fetch'); });
     expect((await page.fetch('/api/help/ai')).status).toBe(503);
   });
+
+  it('OFFA20f feedback goes out with the licence, also later, and About shows the version of the app', async () => {
+    page.AioPhone = { about: () => '{"version":"3.3.0","number":null,"play":false}' };
+    const text = { kind: 'problem', text: 'The bill is too small', page: '/account/feedback', language: 'en', clientId: 'ab'.repeat(16) };
+    expect(await (await send('POST', '/api/feedback', text)).json()).toEqual({ id: 1, sent: false }); // no licence yet
+    expect(outside).not.toHaveBeenCalled();
+    page.AioDb.query("INSERT INTO setting (key, value) VALUES ('licence', '{\"key\":\"POS-1\"}'), ('set-up', '{\"mobile\":\"9825012345\",\"type\":\"tea-stall\"}')", '[]');
+    outside.mockImplementation(async () => json(200, { lines: [{ clientId: text.clientId, status: 'work', answer: null, answeredAt: null }] }));
+    expect(await (await page.fetch('/api/feedback')).json()).toMatchObject([{ sent: true, status: 'work' }]);
+    const [url, init] = outside.mock.calls[0];
+    expect([url, JSON.parse(init.body)]).toEqual(['https://vyompos.in/api/licence/feedback', expect.objectContaining({ key: 'POS-1', deviceId: page.localStorage.getItem('phone-id'), open: [] })]);
+    expect((await (await page.fetch('/api/about')).json()).version).toBe('3.3.0');
+  });
 });
