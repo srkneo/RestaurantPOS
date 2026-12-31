@@ -196,4 +196,26 @@ describe('OFFA20a what goes to our server', () => {
     page.localStorage.setItem('phone-errors', 'broken');
     expect((await send('POST', '/api/client-errors', { message: 'again' })).status).toBe(204);
   });
+
+  it('OFFA20b the Help box asks the AI helper, takes added answers and tells what found none', async () => {
+    page.AioPhone = { about: () => '{"version":"3.3.0","number":null,"play":false}' };
+    outside.mockImplementation(async (url, init) => (url.includes('questions') ? new Response(null, { status: 204 }) : json(200, init ? { state: 'found', id: 'add-staff' } : url.includes('answers') ? { answers: [] } : { on: true, titles: 20 })));
+    expect(await (await page.fetch('/api/help/ai')).json()).toEqual({ on: true, titles: 20 });
+    expect(await (await send('POST', '/api/help/ai', { text: 'cashier kaise', choices: [{ id: 'add-staff', title: 'x' }] })).json()).toEqual({ state: 'found', id: 'add-staff' });
+    expect((await send('POST', '/api/help/questions', { text: 'xyz', language: 'gu', page: '/pos', answerId: null })).status).toBe(204);
+    expect(await (await page.fetch('/api/public/guide/help-answers')).json()).toEqual({ answers: [] });
+    const phone = page.localStorage.getItem('phone-id');
+    expect(outside.mock.calls.map(([url, init]) => [url, init ? JSON.parse(init.body) : null])).toEqual([
+      [`${OURS}help-ai?phone=${phone}`, null], [`${OURS}help-ai`, { text: 'cashier kaise', choices: [{ id: 'add-staff', title: 'x' }], phone, version: '3.3.0' }],
+      [`${OURS}questions`, { text: 'xyz', language: 'gu', page: '/pos', answerId: null, phone, version: '3.3.0' }], [`${OURS}help-answers?phone=${phone}`, null]]);
+  });
+
+  it('OFFA20b without internet the Help box goes on with the answers in the phone (negative)', async () => {
+    page.navigator.onLine = false;
+    expect((await page.fetch('/api/help/ai')).status).toBe(503);
+    expect((await send('POST', '/api/help/questions', { text: 'xyz' })).status).toBe(503); // helpQuestions.js keeps it for later
+    page.navigator.onLine = true;
+    outside.mockImplementation(async () => { throw new TypeError('Failed to fetch'); });
+    expect((await page.fetch('/api/help/ai')).status).toBe(503);
+  });
 });

@@ -1,8 +1,9 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { aboutPhone, askLicence, askPhotos, scanMenu, tellErrors } from './online.js';
+import { aboutPhone, askLicence, askHelp, askPhotos, guideOutside, helpAddress, scanMenu, tellErrors } from './online.js';
 import { proofOf } from './pin.js';
+import { phoneWord } from './words.js';
 
 const LOCAL = /^\/(api|orderHub)(\/|$|\?)/;
 
@@ -79,6 +80,13 @@ export function installPhone(page = window, bridge = page.AioDb) {
       if (seen?.message) tell({ ...seen, source: `offline ${seen.source ?? 'error'}` });
       return new Response(null, { status: 204 });
     }
+    const method = init?.method ?? request?.method ?? 'GET';
+    const help = helpAddress(method, url.pathname);
+    if (help) {
+      const open = engine.handle({ url: '/api/auth/me' }).status === 200;
+      const { status, body } = open ? await askHelp(page, outside, help, method === 'GET' ? null : bodyOf(init) ?? {}) : { status: 401, body: null };
+      return new Response(status === 204 || body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    }
     // OFFA20a: the engine says first whether this person may; then our server is asked.
     const pick = /^\/api\/admin\/menu\/items\/\d+\/photo\/pixabay$/.test(url.pathname);
     if (pick || url.pathname === '/api/admin/menu/photo-search') {
@@ -96,7 +104,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
       return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
     }
     const sent = request ? { body: await request.clone().text() } : init;
-    const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent)) });
+    const { status, body } = engine.handle({ method, url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent)) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
     // An app from the Play Store may not sell in another way than Google's: there the page shows no price.
     if (url.pathname === '/api/phone/licence' && status === 200 && aboutPhone(page).play) body.offers = [];
@@ -114,6 +122,14 @@ export function installPhone(page = window, bridge = page.AioDb) {
   page.setTimeout?.(daily, 10000);
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.
   page.document?.addEventListener('click', (e) => {
+    const guide = e.target.closest?.('a[href^="/api/public/guide"]');
+    if (guide) {
+      e.preventDefault();
+      const there = guideOutside(page, guide.getAttribute('href'));
+      if (there) page.location.assign(there);
+      else page.dispatchEvent(new CustomEvent('phone-says', { detail: phoneWord(page.document.documentElement.lang, 'needsInternet') }));
+      return;
+    }
     const link = e.target.closest?.('a[download][href^="/api/"], a[download][href^="data:text/csv"]');
     if (!link || !page.AioFiles?.sendText) return;
     e.preventDefault();

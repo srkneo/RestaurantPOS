@@ -82,3 +82,20 @@ export async function tellErrors(page, send, report = null) {
     page.phoneTelling = false;
   }
 }
+
+// OFFA20b: the Help box has its answers in the phone. With internet: the AI helper, answers that were added later, and the questions that found none.
+const HELP = { 'GET /api/help/ai': 'help-ai', 'POST /api/help/ai': 'help-ai', 'POST /api/help/questions': 'questions', 'GET /api/public/guide/help-answers': 'help-answers' };
+export const helpAddress = (method, path) => HELP[`${method.toUpperCase()} ${path}`] ?? null;
+export async function askHelp(page, send, address, body) {
+  if (page.navigator?.onLine === false) return { status: 503, body: null };
+  const [phone, url] = [phoneNumber(page), `${page.phoneServer ?? SERVER}/api/offline-app/${address}`];
+  try {
+    const res = await (body ? send(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, phone, version: aboutPhone(page).version }) }) : send(`${url}?phone=${phone}`));
+    return { status: res.status, body: await res.json().catch(() => null) };
+  } catch {
+    return { status: 503, body: null };
+  }
+}
+
+// The user guide is on our website; the browser of the phone shows it. null = no internet.
+export const guideOutside = (page, href) => (page.navigator?.onLine === false ? null : (page.phoneServer ?? SERVER) + href);
