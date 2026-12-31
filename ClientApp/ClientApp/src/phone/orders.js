@@ -2,7 +2,8 @@
 import { bad, conflict, missing, Refusal, text } from './refuse.js';
 import { change, insert, next, one } from './store.js';
 import { paise, rupees } from './money.js';
-import { businessDate, counterSettings, indiaTime, isDate, openItemMost, owner } from './shop.js';
+import { businessDate, counterSettings, indiaTime, isDate, openItemMost } from './shop.js';
+import { user } from './staff.js';
 import { isOpen } from './menu.js';
 import { idList, priceLine } from './options.js';
 import { includesOf } from './combos.js';
@@ -111,7 +112,7 @@ export function createOrder(db, body, now) {
   const date = businessDate(db, now);
   const id = insert(db, 'orders', {
     token: next(db, `token-${date}`, settings.firstToken), status: 'Received', type, customer_name: name, ...more, date,
-    created_at: now.toISOString(), version: 1, client_id: body.clientOrderId ?? null, taken_by: owner(db).name,
+    created_at: now.toISOString(), version: 1, client_id: body.clientOrderId ?? null, taken_by: user(db).name,
   });
   lines.forEach((line) => insert(db, 'order_item', { order_id: id, round: 1, ...line }));
   return orderOf(db, id);

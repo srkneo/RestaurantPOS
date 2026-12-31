@@ -79,7 +79,7 @@ function SetUp({ onDone, onHave }) {
   );
 }
 
-function NewPin({ onDone, onBack }) {
+function NewPin({ salt: kept, onDone, onBack }) {
   const w = usePhoneWords();
   const [pin, setPin] = useState('');
   const [again, setAgain] = useState('');
@@ -87,10 +87,10 @@ function NewPin({ onDone, onBack }) {
   const save = async (e) => {
     e.preventDefault();
     if (pin !== again) { setProblem(w('pinDiffers')); return; }
-    const salt = newSalt();
+    const salt = kept ?? newSalt(); // the same one: the PINs of the staff hang on it
     const res = await post('/api/phone/pin', { salt, proof: await proofOf(pin, salt) }, 'PUT');
     if (res.ok) onDone();
-    else setProblem(w('failed'));
+    else setProblem((await res.json().catch(() => null))?.message ?? w('failed'));
   };
   return (
     <form className="pos-login-card" onSubmit={save}>
@@ -192,7 +192,7 @@ function Gate({ children }) {
   if (state.setUp && !state.locked) return children;
   let page = <Locked state={state} atOnce={!signedOut} onDone={opened} onForgot={() => setChoosing(true)} />;
   if (!state.setUp) page = having ? <HaveShop onBack={() => setHaving(false)} /> : <SetUp onDone={opened} onHave={() => setHaving(true)} />;
-  else if (choosing) page = <NewPin onDone={opened} onBack={() => setChoosing(false)} />;
+  else if (choosing) page = <NewPin salt={state.salt} onDone={opened} onBack={() => setChoosing(false)} />;
   return <main className="pos-login">{page}</main>;
 }
 

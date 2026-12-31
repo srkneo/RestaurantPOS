@@ -9,6 +9,7 @@ import { finishPaid } from './kitchen.js';
 import { billDto, billOf, dueOf } from './bills.js';
 import { notCredited } from './credit.js';
 import { customerOf } from './guests.js';
+import { approver } from './staff.js';
 
 const MOST = 100000000; // Rs 10,00,000
 
@@ -23,7 +24,7 @@ export function saveDueSettings(db, body) {
 
 const noGuest = () => { throw new Refusal(404, { message: 'Guest not found.' }); };
 
-// The server asks a cashier for a manager PIN above the limit; the owner passes. On this phone everybody is the owner.
+// Above the limit a cashier needs a manager PIN.
 export function putOnDue(db, id, body, now) {
   if (!one(db, 'SELECT id FROM bill WHERE id = ?', [id])) throw new Refusal(404, { message: 'Bill not found.' });
   const bill = billOf(db, id);
@@ -37,6 +38,9 @@ export function putOnDue(db, id, body, now) {
   const guest = customerOf(db, body.customerId) ?? noGuest();
   const amount = dueOf(db, bill);
   if (amount <= 0) conflict('Nothing is due on this bill.');
+  const most = paise(dueSettings(db).maxDuePerGuest);
+  const owed = openBills(db).filter((b) => b.customer_id === guest.id).reduce((sum, b) => sum + b.due, 0) + amount;
+  if (owed > most) approver(db, body, now, `${guest.name} would owe ${rupees(owed)} rupees, more than the limit of ${rupees(most)} rupees. A manager PIN is needed.`);
   insert(db, 'due', { bill_id: id, customer_id: guest.id, at: now.toISOString(), amount });
   db.run('UPDATE bill SET version = version + 1 WHERE id = ?', [id]);
   finishPaid(db, orderOf(db, bill.order_id), now);

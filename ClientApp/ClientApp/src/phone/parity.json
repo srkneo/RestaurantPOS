@@ -7,7 +7,7 @@
   "later": {
     "/api/subscription": "OFFA9", "/api/signup/plans": "OFFA9",
     "/api/help/questions": "OFFA11",
-    "/api/staff": "OFFA17", "/api/admin/audit": "OFFA17", "/api/approvals": "OFFA17",
+    "/api/admin/audit": "OFFA17",
     "/api/retail": "OFFA19",
     "/api/admin/menu/photo-search": "OFFA20a", "/api/admin/menu/items/:n/photo/pixabay": "OFFA20a", "/api/client-errors": "OFFA20a", "/api/catalog/barcode": "OFFA20a", "/api/retail/products/price-sheet": "OFFA20a",
     "/api/help/ai": "OFFA20b",
@@ -19,6 +19,7 @@
     "/api/platform": "the pages of Vyom Solutions",
     "/api/licence": "only the Shop PC; the offline app gets its own licence (OFFA9)",
     "/api/auth": "the app opens with a PIN",
+    "/api/staff": "people with a name and a PIN: /api/phone/staff",
     "/api/setup": "the app has its own set-up", "/api/signup": "the app has its own set-up",
     "/api/admin/menu/sync": "a Shop PC gets its menu from the online version",
     "/api/kitchen-pair": "OFFA12 has its own way", "/api/staff/kitchen-pair": "OFFA12 has its own way",

@@ -22,7 +22,7 @@ describe('PARITY1 what the offline app does not have yet', () => {
 
   it('the longest beginning decides, and every plan names its part', () => {
     expect(planOf(now.parity, '/api/admin/tables/:n/qr.svg')).toBe('OFFA20d');
-    expect(planOf(now.parity, '/api/staff')).toBe('OFFA17');
+    expect(planOf(now.parity, '/api/retail/new')).toBe('OFFA19');
     Object.values(now.parity.later).forEach((part) => expect(part).toMatch(/^OFFA\d+[a-z]?$/));
     Object.values(now.parity.never).forEach((why) => expect(why.length).toBeGreaterThan(5));
   });

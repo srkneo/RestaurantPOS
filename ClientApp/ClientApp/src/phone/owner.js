@@ -7,6 +7,7 @@ import { isMoved } from './backup.js';
 import { STARTER_MENUS } from './starterMenus.js';
 import { paise } from './money.js';
 import { saveTable } from './tables.js';
+import { byProof, havePins, isKey, personOf, TAKEN, user } from './staff.js';
 
 const TRIES = 5;
 const MOST_WAIT = 3600000;
@@ -14,12 +15,12 @@ const pinOf = (db) => read(db, 'pin');
 const waitUntil = (db) => read(db, 'pin-wait')?.until ?? 0;
 
 export const isSetUp = (db) => read(db, 'set-up') !== null;
-export const isLocked = (db, session) => Boolean(pinOf(db)) && !session.get();
+export const isLocked = (db, session) => Boolean(pinOf(db)) && !personOf(db, session);
 
 // FINGER1: the finger opens the app instead of the PIN, unless the owner switched it off.
 const fingerOn = (db) => read(db, 'finger')?.on !== false;
 export function setFinger(db, body, session) {
-  if (isLocked(db, session)) throw new Refusal(403, { message: 'Open the app first.' });
+  if (isLocked(db, session) || user(db).role !== 'admin') throw new Refusal(403, { message: 'Open the app first.' });
   save(db, 'finger', { on: body.on === true });
 }
 
@@ -31,9 +32,12 @@ export function phoneState(db, session, now) {
   };
 }
 
-const isKey = (value) => typeof value === 'string' && /^[0-9a-f]{32,128}$/.test(value);
 function savePin(db, body) {
   if (!isKey(body.salt) || !isKey(body.proof)) bad('Choose a PIN of 4 to 6 digits.');
+  // The PINs of the staff are worked out with the same salt.
+  if (havePins(db) && body.salt !== pinOf(db).salt) bad('Open this page again.');
+  const other = byProof(db, body.proof);
+  if (other && other.id !== 0) bad(TAKEN);
   save(db, 'pin', { salt: body.salt, proof: body.proof });
   save(db, 'pin-wait', { wrong: 0, until: 0 });
 }
@@ -75,14 +79,15 @@ export function setUp(db, body, session, now) {
 export function unlock(db, body, session, now) {
   const wait = read(db, 'pin-wait') ?? { wrong: 0, until: 0 };
   if (wait.until > now.getTime()) return { status: 429, body: { code: 'wait', waitSeconds: Math.ceil((wait.until - now.getTime()) / 1000) } };
-  if (pinOf(db) && body.proof !== pinOf(db).proof) {
+  const person = pinOf(db) ? byProof(db, body.proof) : { id: 0 };
+  if (!person) {
     const wrong = wait.wrong + 1;
     const rest = wrong < TRIES ? 0 : Math.min(60000 * 2 ** (wrong - TRIES), MOST_WAIT);
     save(db, 'pin-wait', { wrong, until: rest ? now.getTime() + rest : 0 });
     return { status: 403, body: { code: 'wrong-pin', waitSeconds: rest / 1000 } };
   }
   save(db, 'pin-wait', { wrong: 0, until: 0 });
-  session.set(true);
+  session.set(person.id || true);
   return { status: 200, body: { ok: true } };
 }
 
@@ -97,7 +102,7 @@ export function fingerOpen(db, session) {
 
 // A new PIN: from inside the app, or after Android itself asked for the phone's own lock (OfflineActivity.confirmOwner).
 export function newPin(db, body, session) {
-  if (isLocked(db, session) && !session.confirmed) throw new Refusal(403, { message: 'Confirm with the lock of this phone first.' });
+  if ((isLocked(db, session) || user(db).role !== 'admin') && !session.confirmed) throw new Refusal(403, { message: 'Confirm with the lock of this phone first.' });
   savePin(db, body);
   session.confirmed = false;
   session.set(true);
