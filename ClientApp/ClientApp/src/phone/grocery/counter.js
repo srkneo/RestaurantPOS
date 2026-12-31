@@ -187,6 +187,7 @@ export function changePayment(db, id, body, now) {
   const amount = toUpi ? cash : s.upi;
   if (amount <= 0) bad(toUpi ? 'No cash was taken for this bill.' : 'No UPI was taken for this bill.');
   if (s.day !== businessDate(db, now)) bad('Only a bill of today can be changed.');
+  if (one(db, 'SELECT id FROM g_return WHERE sale_id = ?', [id])) bad("Something of this bill came back already, so it can't be changed.");
   if (s.shift_id !== null && one(db, 'SELECT id FROM g_shift WHERE id = ? AND closed_at IS NOT NULL', [s.shift_id])) bad('The shift of this bill is closed and its drawer was counted.');
   const by = approver(db, body, now);
   change(db, 'g_sale', id, { cash: toUpi ? 0 : cash + s.upi, upi: toUpi ? s.upi + cash : 0, change: 0 });

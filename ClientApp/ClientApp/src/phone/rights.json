@@ -213,6 +213,27 @@
     "GET /api/retail/stock/:n/moves",
     "POST /api/retail/stock/:n/count",
     "POST /api/retail/stock/:n/damage",
-    "PUT /api/retail/stock/:n/reorder"
+    "PUT /api/retail/stock/:n/reorder",
+    "GET /api/retail/purchases",
+    "POST /api/retail/purchases",
+    "GET /api/retail/purchases/:n",
+    "POST /api/retail/purchases/:n/cancel",
+    "GET /api/retail/batches",
+    "POST /api/retail/batches",
+    "GET /api/retail/batches/product/:n",
+    "POST /api/retail/batches/:n/write-off",
+    "DELETE /api/retail/batches/:n",
+    "GET /api/retail/returns",
+    "GET /api/retail/returns/bill/:n",
+    "POST /api/retail/returns/bill/:n",
+    "GET /api/retail/returns/:n/credit-note",
+    "GET /api/retail/returns/credit-notes/csv",
+    "GET /api/retail/reports/sales",
+    "GET /api/retail/reports/gst.csv",
+    "GET /api/retail/reports/stock-value",
+    "GET /api/retail/reports/cashiers",
+    "GET /api/retail/voids",
+    "GET /api/retail/wastage",
+    "GET /api/retail/wastage/csv"
   ]
 }

@@ -2,11 +2,12 @@
 // rules and messages of Modules/Retail/RetailStock.cs. Quantities in thousandths.
 import { bad, text } from '../refuse.js';
 import { change, insert, one } from '../store.js';
-import { divide, rupees } from '../money.js';
+import { rupees } from '../money.js';
 import { user } from '../staff.js';
 import { decimals, FIND, findWith, isLoose, productOf, thousandths } from './shelf.js';
 
 const MOST = 100000;
+export const PICK = 'Pick a reason: expired, damaged, lost, own use or other.';
 export const REASONS = ['expired', 'damaged', 'lost', 'own', 'other'];
 
 export function checkQuantity(value, unit, allowZero) {
@@ -16,7 +17,11 @@ export function checkQuantity(value, unit, allowZero) {
   return thousandths(quantity);
 }
 export const onHand = (db, id) => one(db, 'SELECT COALESCE(SUM(quantity), 0) AS q FROM g_stock WHERE product_id = ?', [id]).q;
-export const worth = (cost, quantity) => divide(cost * quantity, 1000);
+// .NET rounds these values half to even: 0.5 kg at 48.55 is 24.28, at 48.57 it is 24.28 too.
+export function worth(cost, quantity) {
+  const [whole, rest] = [Math.floor((cost * quantity) / 1000), (cost * quantity) % 1000];
+  return whole + (rest > 500 || (rest === 500 && whole % 2 === 1) ? 1 : 0);
+}
 const row = (p, hand) => ({
   productId: p.id, name: p.name, localName: p.local_name, unit: p.unit, onHand: hand / 1000, reorderLevel: p.reorder === null ? null : p.reorder / 1000, low: p.reorder !== null && hand <= p.reorder,
   costPrice: p.cost === null ? null : rupees(p.cost), stockValue: p.cost === null ? 0 : rupees(worth(p.cost, Math.max(hand, 0))),
@@ -48,7 +53,7 @@ export function damage(db, id, body, now) {
   if (body.quantity == null) bad('Type the quantity that is damaged.');
   const quantity = checkQuantity(body.quantity, p.unit, false);
   const [why, reason] = [text(body.note), text(body.reason)?.toLowerCase() ?? null];
-  if (reason && !REASONS.includes(reason)) bad('Pick a reason: expired, damaged, lost, own use or other.');
+  if (reason && !REASONS.includes(reason)) bad(PICK);
   if (!reason && !why) bad('Say why, for example expired or broken pack.');
   if (reason === 'other' && !why) bad('Say what happened when the reason is Other.');
   addMove(db, now, { product_id: id, kind: 'damage', quantity: -quantity, note: why?.slice(0, 80) ?? null, reason: reason ?? 'other', cost_value: p.cost === null ? null : worth(p.cost, quantity) });

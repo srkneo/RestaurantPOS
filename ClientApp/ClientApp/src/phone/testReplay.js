@@ -4,13 +4,13 @@ import { save } from './store.js';
 import { openShop } from './testShop.js';
 
 const LEFT_OUT = new Set(['generatedAt', 'at', 'openedAt', 'closedAt', 'id', 'traceId', 'requestId', 'type', 'billId', 'orderId', 'menuItemId', 'customerId', 'dueAt',
-  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId', 'approvedBy', 'customerSince', 'by', 'stockItemId', 'batchId', 'since', 'scheduledFor', 'releasedAt', 'productId', 'createdBy']);
+  'oldestAt', 'consentAt', 'issuedAt', 'paidAt', 'receivedAt', 'createdAt', 'shareToken', 'voidedAt', 'voidApprovedBy', 'outletId', 'photoVersion', 'partItemId', 'approvedBy', 'customerSince', 'by', 'stockItemId', 'batchId', 'since', 'scheduledFor', 'releasedAt', 'productId', 'createdBy', 'saleId', 'userId', 'retailPurchaseId']);
 const YES_OR_NO = ['correctsId', 'dueCustomerId', 'variantId', 'categoryId', 'creditedAt', 'lastVisitAt', 'tableId', 'readyAt', 'kitchenOrderId', 'stationId', 'calledAt', 'defaultMenuId', 'discountId', 'retailSaleId'];
 const COUNTED = ['addOnIds', 'choiceIds', 'groupIds', 'menuItemIds', 'categoryIds'];
 const clean = (v) => {
   if (Array.isArray(v)) return v.map(clean);
   if (v === null || typeof v !== 'object') return v;
-  return Object.fromEntries(Object.entries(v).filter(([k]) => !LEFT_OUT.has(k)).map(([k, x]) => [k, YES_OR_NO.includes(k) ? Boolean(x) : COUNTED.includes(k) && x ? x.length : clean(x)]));
+  return Object.fromEntries(Object.entries(v).filter(([k]) => !LEFT_OUT.has(k)).map(([k, x]) => [k, k === 'billDate' ? x.slice(0, 10) : YES_OR_NO.includes(k) ? Boolean(x) : COUNTED.includes(k) && x ? x.length : clean(x)]));
 };
 
 export async function emptyShop(at) {
