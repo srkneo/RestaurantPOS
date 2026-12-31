@@ -716,6 +716,14 @@ Expected: 1 "It works". 2 our own steps for the kitchen ticket, or a short quest
 1. Install the Shop PC on a PC with 8 GB: look at the tick on the page before **Install**. 2. **Admin ▾ → Licence → Help with AI** while it downloads: pull the network cable, put it in again. 3. When it is ready, pull the cable and ask a whole sentence. 4. Make bills on another till while someone asks. 5. **Remove from this PC**.
 Expected: 1 the size is in the text. 2 billing goes on, the download goes on where it stopped. 3 an answer without internet. 4 bills are as fast as before; the question may show the usual list instead. 5 the disk space is back.
 
+**HLP-06 Look up an order and a bill (HELP3)**
+1. Place an order, cancel it with the reason "Guest left". Press **Alt+H**, type `why was order <token> not taken`, press **Enter**. 2. Make a bill with 5% discount on another order. Ask `is bill <number> paid`, record the payment, ask again. 3. Ask `who gave this discount`, tap the bill. 4. Ask `order 999`. 5. Ask the first question again as a waiter.
+Expected: 1 the time, the reason and who cancelled it. 2 "Not paid yet" with the amount, then "Paid" with the way of payment and the name. 3 a list of the bills with a discount, then the name, rupees and percent. 4 no such order today, and the last number. 5 the reason, but not who cancelled it.
+
+**HLP-07 Look up at the grocery counter (HELP3)**
+1. Hold two bills. Ask `which bills are on hold`, tap one. 2. Ask `price of <one word that is in two products>`. 3. Ask `how much <product> is left` as the owner, then as a cashier. 4. Take an item off a bill, then ask `who removed the item` as the owner.
+Expected: 1 both bills with their names and amounts, then the products of the one. 2 a list of both; nothing is chosen for you. 3 the quantity; the cashier is told to ask the owner or the manager. 4 the product, the name and the time.
+
 ---
 
 ## 9. Bill and bill maths (BILL)
