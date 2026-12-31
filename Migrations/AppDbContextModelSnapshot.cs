@@ -3472,6 +3472,10 @@ namespace RestaurantPOS.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("Product")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<bool>("Revoked")
                         .HasColumnType("boolean");
 

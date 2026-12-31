@@ -26,6 +26,8 @@ test('OFF-01/02/03 orders placed offline wait on the till and are sent once when
   await page.goto('/pos');
   await expect(page.getByLabel('Search menu')).toBeVisible();
 
+  // The dishes come a moment after the page: without them a till that is offline has nothing to sell.
+  await expect(page.getByRole('button', { name: 'Add Sweet Lassi', exact: true })).toBeVisible();
   await page.context().setOffline(true);
   await expect(page.getByText('No connection to the server.')).toBeVisible();
   await takeawayOnPos(page, 'Off Asha');
@@ -52,6 +54,7 @@ test('OFF-04 an offline order the server refuses is shown with Try again and Rem
   await page.goto('/pos');
   await expect(page.getByLabel('Search menu')).toBeVisible();
 
+  await expect(page.getByRole('button', { name: 'Add Sweet Lassi', exact: true })).toBeVisible();
   await page.context().setOffline(true);
   await takeawayOnPos(page, 'Off Meena', 2);
   // While the till is offline, the owner lowers the most of one item to 1 from another device.
