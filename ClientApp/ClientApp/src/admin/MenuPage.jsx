@@ -454,7 +454,7 @@ export default function MenuPage() {
             )}
           </section>
 
-          {!alone && <MenusSection categories={categories} />}
+          <MenusSection categories={categories} />
 
           <section className="pos-card pos-menu-cats" aria-labelledby="menu-stations-title">
             <div className="d-flex justify-content-between align-items-center gap-2">

@@ -12,6 +12,7 @@ export const TABLES = {
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
     outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT 'piece', bogo INTEGER NOT NULL DEFAULT 0, station_id INTEGER`,
   station: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL',
+  menu_card: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL, category_ids TEXT',
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
     date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT, table_id INTEGER, freed_at TEXT, done_at TEXT, called_at TEXT,
     address TEXT, guests INTEGER`,

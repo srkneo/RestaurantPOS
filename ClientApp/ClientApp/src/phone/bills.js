@@ -2,7 +2,7 @@
 import { bad, conflict, missing, Refusal, text } from './refuse.js';
 import { change, insert, next, one } from './store.js';
 import { divide, paise, rupees, taxSummary, workOutBill } from './money.js';
-import { billing, businessDate, counterSettings, isDate, isGstin, owner, store } from './shop.js';
+import { billing, businessDate, counterSettings, isDate, isGstin, owner, reviewLink, store } from './shop.js';
 import { addItems, linesOf, orderDto, orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
 import { billName } from './options.js';
@@ -382,7 +382,7 @@ export function upiQr(db, id, draw) {
 export function qrTexts(db, id) {
   const bill = billOf(db, id);
   const open = bill.status === 'Unpaid' && billing(db).upiId && dueOf(db, bill) > 0;
-  return { upi: open ? upiLink(db, id).link : null, feedback: null, review: null, billLink: null };
+  return { upi: open ? upiLink(db, id).link : null, feedback: null, review: bill.status === 'Void' ? null : reviewLink(db).reviewUrl, billLink: null };
 }
 
 export function upiLink(db, id) {

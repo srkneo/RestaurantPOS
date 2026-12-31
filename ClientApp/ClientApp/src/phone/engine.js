@@ -4,6 +4,7 @@ import { Refusal } from './refuse.js';
 import { prepare } from './store.js';
 import * as shop from './shop.js';
 import * as menu from './menu.js';
+import * as menuCards from './menuCards.js';
 import * as options from './options.js';
 import * as combos from './combos.js';
 import * as pictures from './pictures.js';
@@ -23,6 +24,7 @@ import * as kitchen from './kitchen.js';
 import * as till from './till.js';
 import { dayReport } from './dayReport.js';
 import * as reports from './reports.js';
+import { analysis } from './analysis.js';
 import * as people from './owner.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
@@ -55,7 +57,9 @@ const ROUTES = [
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
   ['GET', '/api/about', () => ok({ companyName: 'Vyom Solutions', productName: 'AllInOne POS', phone: null, whatsApp: null, email: null, hours: null, website: null, version: null, shopPc: false, phoneAlone: true, licenceCustomer: null, licencePlan: null, deviceCode: null })],
   ['GET', '/api/admin/shop-printer', () => ({ status: 404, body: null })],
-  ['GET', '/api/admin/review-link', () => ok({ reviewUrl: null })],
+  ['GET', '/api/admin/review-link', ({ db }) => ok(shop.reviewLink(db))],
+  ['PUT', '/api/admin/review-link', ({ db, body }) => ok(shop.saveReviewLink(db, body))],
+  ['GET', '/api/review-qr.svg', ({ db, qr }) => { const { reviewUrl } = shop.reviewLink(db); return reviewUrl ? ok({ svg: qr(reviewUrl) }) : { status: 404, body: null }; }],
   ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
   ['GET', '/api/admin/discount-limit', () => ok({ cashierMaxDiscountPercent: null })],
   ['GET', '/api/admin/approval-rules', () => ok({ reprintNeedsPin: false })],
@@ -89,9 +93,16 @@ const ROUTES = [
   ['PUT', '/api/reservations/:n', (id, { db, body, now }) => ok(bookings.changeReservation(db, id, body, now))],
   ['POST', '/api/reservations/:n/status', (id, { db, body }) => ok(bookings.setReservation(db, id, body))],
 
-  ['GET', '/api/menus', () => ok({ menus: [], defaultMenuId: null })],
-  ['GET', '/api/admin/menus', () => ok({ menus: [], defaultMenuId: null })],
-  ['GET', '/api/menuitems', ({ db, now }) => ok(menu.sellable(db, now))],
+  ['GET', '/api/menus', ({ db }) => ok(menuCards.posMenus(db))],
+  ['GET', '/api/admin/menus', ({ db }) => ok(menuCards.cards(db))],
+  ['POST', '/api/admin/menus', ({ db, body }) => ok(menuCards.saveCard(db, body), 201)],
+  ['PUT', '/api/admin/menus/default', ({ db, body }) => ok(menuCards.setDefault(db, body))],
+  ['PUT', '/api/admin/menus/:n', (id, { db, body }) => ok(menuCards.saveCard(db, body, id))],
+  ['DELETE', '/api/admin/menus/:n', (id, { db }) => { menuCards.removeCard(db, id); return none; }],
+  ['GET', '/api/menuitems', ({ db, query, now }) => {
+    const only = query.menuId ? menuCards.categoriesOf(db, query.menuId) : null;
+    return ok(menu.sellable(db, now).filter((i) => !only || only.includes(i.categoryId)));
+  }],
   ['GET', '/api/admin/menu/sync', () => ok({ managedByCloud: false, version: null, syncedAt: null, error: null })],
   ['GET', '/api/admin/menu/stations', ({ db }) => ok(menu.stations(db, true))],
   ['POST', '/api/admin/menu/stations', ({ db, body }) => ok(menu.saveStation(db, body), 201)],
@@ -219,6 +230,7 @@ const ROUTES = [
   ['GET', '/api/reports/sales', ({ db, query, now }) => ok(reports.salesReport(db, query, now))],
   ['GET', '/api/reports/gst', ({ db, query, now }) => ok(reports.gstReport(db, query, now))],
   ['GET', '/api/reports/guests', ({ db, query, now }) => ok(reports.guestReport(db, query, now))],
+  ['GET', '/api/reports/analysis', ({ db, query, now }) => ok(analysis(db, query, now))],
   // Files: { file, type, text }.
   ['GET', '/api/reports/sales.csv', ({ db, query, now }) => ok(reports.salesCsv(db, query, now))],
   ['GET', '/api/reports/gst.csv', ({ db, query, now }) => ok(reports.gstCsv(db, query, now))],
