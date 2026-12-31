@@ -72,6 +72,35 @@ namespace RestaurantPOS.Tests
             return client;
         }
 
+        // OFFA20b: the offline Android app asks without a sign-in. Every phone has its own questions of the day.
+        [Fact]
+        public async Task The_offline_app_gets_the_helper_too_with_its_own_limit_and_tells_what_found_no_answer()
+        {
+            Assert.Equal(HttpStatusCode.OK, (await As("platform").PutAsJsonAsync("/api/platform/help/ai", new { on = true, model = "google.gemma-3-4b-it", dollarsIn = 0.05, dollarsOut = 0.09, questionsPerDay = 2, dollarsPerMonth = 5 })).StatusCode);
+            var app = _factory.CreateClient();
+            app.DefaultRequestHeaders.Add("Origin", POSSystem.Menu.OfflineMenuScan.AppOrigin);
+            var (one, two) = (Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString("N"));
+            async Task<string> State(string? phone, string text = "bill nathi chhapatu") => (await (await app.PostAsJsonAsync(OfflineHelp.Ai, new { phone, text, choices = Two })).Content.ReadFromJsonAsync<HelpAiAnswerDto>())!.ToString();
+            async Task<bool> On(string phone) => JsonDocument.Parse(await app.GetStringAsync($"{OfflineHelp.Ai}?phone={phone}")).RootElement.GetProperty("on").GetBoolean();
+
+            Assert.True(await On(one));
+            Assert.Equal(new HelpAiAnswerDto("found", "bill-not-printing").ToString(), await State(one));
+            Assert.Equal(new HelpAiAnswerDto("found", "bill-not-printing").ToString(), await State(one));
+            Assert.Equal((new HelpAiAnswerDto("off").ToString(), false), (await State(one), await On(one)));
+            Assert.Contains("found", await State(two));
+            Assert.Equal(new HelpAiAnswerDto("off").ToString(), await State("me"));
+            Assert.Equal(new HelpAiAnswerDto("off").ToString(), await State(null));
+            Assert.Equal("found", (await Ask()).State); // a shop of the website has its own
+
+            var told = await app.PostAsJsonAsync(OfflineHelp.Questions, new { phone = one, text = "printer 98765 43210 kharab", language = "gu", page = "/pos", version = "3.3.0" });
+            Assert.Equal((HttpStatusCode.NoContent, POSSystem.Menu.OfflineMenuScan.AppOrigin), (told.StatusCode, told.Headers.GetValues("Access-Control-Allow-Origin").Single()));
+            await app.PostAsJsonAsync(OfflineHelp.Questions, new { phone = "me", text = "not from the app" });
+            var line = Assert.Single((await As("platform").GetFromJsonAsync<List<QuestionLine>>("/api/platform/help/questions"))!);
+            Assert.Equal(("printer kharab", 1, "v3.3.0", "gu"), (line.Text, line.Shops, line.Versions.Single(), line.Languages.Single()));
+            Assert.Empty((await As("admin").GetFromJsonAsync<List<QuestionLine>>("/api/help/questions"))!);
+            Assert.Equal(HttpStatusCode.OK, (await app.GetAsync(OfflineHelp.Answers)).StatusCode);
+        }
+
         private static readonly HelpAiChoice[] Two = { new("bill-not-printing", "The bill does not print. What do I do?"), new("add-staff", "How do I add a cashier or waiter?") };
 
         private async Task<HelpAiAnswerDto> Ask(string text = "bill nathi chhapatu", int tenant = 1, string role = "cashier", HelpAiChoice[]? choices = null)
