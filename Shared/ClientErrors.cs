@@ -90,6 +90,7 @@ namespace POSSystem.Logging
         public const int MaxUrl = 300;
         public const int MaxSource = 40;
         public const int MaxVersion = 30;
+        public const string OfflineAppAddress = "/api/offline-app/errors";
 
         private static readonly string[] ChunkLoadPatterns =
         {
@@ -183,7 +184,7 @@ namespace POSSystem.Logging
             var clock = app.Services.GetService<ClientErrorClock>() ?? ClientErrorClock.System;
             var dedup = new ClientErrorDeduplicator(clock);
 
-            app.MapPost("/api/client-errors", (ClientErrorReport report, HttpContext ctx, ILoggerFactory loggers) =>
+            IResult Log(ClientErrorReport report, ILoggerFactory loggers)
             {
                 if (string.IsNullOrWhiteSpace(report.Message)) return Results.BadRequest();
 
@@ -209,12 +210,18 @@ namespace POSSystem.Logging
                     log.LogError("{BrowserError}", baseHeadline + framesSuffix);
 
                 return Results.NoContent();
-            })
-            .AllowAnonymous()
-            .RequireRateLimiting(RateLimits.Qr)
-            .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(16 * 1024))
-            .WithName("ReportClientError")
-            .WithSummary("Browser error report (noise filtered, logged at Error for alerts)");
+            }
+
+            RouteHandlerBuilder Open(RouteHandlerBuilder call, string name, string summary) => call
+                .AllowAnonymous()
+                .RequireRateLimiting(RateLimits.Qr)
+                .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(16 * 1024))
+                .WithName(name)
+                .WithSummary(summary);
+
+            Open(app.MapPost("/api/client-errors", Log), "ReportClientError", "Browser error report (noise filtered, logged at Error for alerts)");
+            // OFFA20a: the offline Android app tells the same: the error, the page and the version, never anything of the shop.
+            Open(app.MapPost(OfflineAppAddress, Log), "ReportOfflineAppError", "Error report of the offline Android app").RequireCors(OfflineApp.Cors);
             return app;
         }
     }

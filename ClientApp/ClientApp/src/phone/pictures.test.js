@@ -76,4 +76,17 @@ describe.skipIf(!hasSqlite)('OFFA7c and OFFA7d combos, photos and the logo', () 
     shop.order([{ menuItemId: shop.vada.id, quantity: 1 }]);
     expect(shop.good('GET', '/api/phone/kitchen').orders[0].items[0].includes).toBe('1 x Masala Chai');
   });
+
+  it('OFFA20a a photo of Pixabay is kept with the name of its maker, until an own photo comes', async () => {
+    const shop = await openShop();
+    const url = `/api/admin/menu/items/${shop.chai.id}/photo`;
+    const credit = () => { const { photoCredit, photoCreditUrl } = shop.good('GET', '/api/admin/menu/items').find((i) => i.id === shop.chai.id); return [photoCredit, photoCreditUrl]; };
+    const picked = { file: jpg(), credit: 'Image by Priya on Pixabay', creditUrl: 'https://pixabay.com/photos/chai-55/' };
+    expect(shop.good('POST', `${url}/pixabay`, picked)).toMatchObject({ menuItemId: shop.chai.id, credit: picked.credit, creditUrl: picked.creditUrl, photoVersion: expect.any(Number) });
+    expect(credit()).toEqual([picked.credit, picked.creditUrl]);
+    shop.good('PUT', url, { file: jpg(60) });
+    expect(credit()).toEqual([null, null]);
+    [[`${url}/pixabay`, {}, 400], [`${url}/pixabay`, { file: btoa('<svg onload=alert(1)>') }, 400], ['/api/admin/menu/items/999/photo/pixabay', picked, 404]].forEach(([to, body, status]) => expect(shop.call('POST', to, body).status).toBe(status));
+    ['', '?q=a', `?q=${'x'.repeat(61)}`].forEach((q) => expect(shop.call('GET', `/api/admin/menu/photo-search${q}`).status).toBe(400));
+  });
 });

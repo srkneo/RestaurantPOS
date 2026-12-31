@@ -138,3 +138,62 @@ describe('the bridge to SQLite', () => {
     expect((await openTestDb()).all('SELECT 1 AS n')[0].n).toBe(1);
   });
 });
+
+describe('OFFA20a what goes to our server', () => {
+  const OURS = 'https://vyompos.in/api/offline-app/';
+  const json = (status, body) => new Response(JSON.stringify(body), { status });
+  beforeEach(() => { page.crypto = crypto; page.localStorage = memoryStorage(); page.navigator = { onLine: true }; });
+  const dish = async () => {
+    const tea = await (await send('POST', '/api/admin/menu/categories', { name: 'Tea' })).json();
+    return (await (await send('POST', '/api/admin/menu/items', { name: 'Chai', price: 20, categoryId: tea.id, taxRate: 5 })).json()).id;
+  };
+  const search = async (q = 'chai') => { const res = await page.fetch(`/api/admin/menu/photo-search?q=${q}`); return [res.status, await res.json()]; };
+
+  it('a photo search and the photo that was chosen: only the words and a number of the phone', async () => {
+    const id = await dish();
+    const photo = Buffer.from([0xff, 0xd8, 0xff, ...Array(40).fill(1)]).toString('base64');
+    outside.mockImplementation(async (url) => (url.includes('/photos/55') ? json(200, { file: photo, credit: 'Image by Priya on Pixabay', creditUrl: 'https://pixabay.com/55/' }) : json(200, [{ id: 55 }])));
+    expect(await search()).toEqual([200, [{ id: 55 }]]);
+    const picked = await (await send('POST', `/api/admin/menu/items/${id}/photo/pixabay`, { photoId: 55 })).json();
+    expect(picked).toMatchObject({ menuItemId: id, credit: 'Image by Priya on Pixabay' });
+    expect((await page.fetch(`/api/menu/items/${id}/photo`)).headers.get('content-type')).toBe('image/jpeg');
+    const asked = outside.mock.calls;
+    expect(asked.map(([url]) => url.replace(/[0-9a-f]{32}$/, 'N'))).toEqual([`${OURS}photos?q=chai&phone=N`, `${OURS}photos/55?phone=N`]);
+    expect(asked.map((call) => call[1])).toEqual([undefined, undefined]);
+  });
+
+  it('a photo search without internet, too short, or refused by the server says so and leaves the dish alone (negative)', async () => {
+    const id = await dish();
+    expect((await search('c'))[0]).toBe(400);
+    expect(outside).not.toHaveBeenCalled();
+    outside.mockImplementation(async () => json(429, { message: 'No more photo searches today.' }));
+    expect(await search()).toEqual([429, { message: 'No more photo searches today.' }]);
+    expect((await send('POST', `/api/admin/menu/items/${id}/photo/pixabay`, { photoId: 55 })).status).toBe(429);
+    page.navigator.onLine = false;
+    expect(await search()).toEqual([503, { message: expect.stringContaining('This needs internet.') }]);
+    expect((await page.fetch(`/api/menu/items/${id}/photo`)).status).toBe(404);
+  });
+
+  it('an error waits in the phone until there is internet, then it goes once', async () => {
+    outside.mockImplementation(async () => new Response(null, { status: 204 }));
+    page.navigator.onLine = false;
+    expect((await send('POST', '/api/client-errors', { message: 'x is not defined', stack: null, url: '/pos', source: 'react', version: '3.3.0' })).status).toBe(204);
+    expect(outside).not.toHaveBeenCalled();
+    page.navigator.onLine = true;
+    await send('POST', '/api/client-errors', { message: 'second', url: '/orders' });
+    await vi.waitFor(() => expect(outside).toHaveBeenCalledTimes(2));
+    const [first, second] = outside.mock.calls.map(([url, init]) => [url, JSON.parse(init.body)]);
+    expect(first).toEqual([`${OURS}errors`, { message: 'x is not defined', stack: null, url: '/pos', source: 'offline react', version: '3.3.0' }]);
+    expect(second[1]).toEqual({ message: 'second', url: '/orders', source: 'offline error' });
+    await vi.waitFor(() => expect(page.localStorage.getItem('phone-errors')).toBe('[]'));
+  });
+
+  it('an error that cannot be sent is kept, at most 20, and never stops the page (negative)', async () => {
+    outside.mockImplementation(async () => { throw new TypeError('Failed to fetch'); });
+    for (let i = 0; i < 25; i += 1) await send('POST', '/api/client-errors', { message: `e${i}` });
+    const kept = JSON.parse(page.localStorage.getItem('phone-errors'));
+    expect([kept.length, kept[0].message, kept[19].message]).toEqual([20, 'e5', 'e24']);
+    page.localStorage.setItem('phone-errors', 'broken');
+    expect((await send('POST', '/api/client-errors', { message: 'again' })).status).toBe(204);
+  });
+});

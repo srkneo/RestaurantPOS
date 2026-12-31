@@ -18,11 +18,11 @@ function typeOf(data) {
 }
 
 const remove = (db, id) => db.run('DELETE FROM picture WHERE id = ?', [id]);
-function put(db, id, data, type, now) {
+function put(db, id, data, type, now, credit = null, creditUrl = null) {
   const old = one(db, 'SELECT version FROM picture WHERE id = ?', [id])?.version ?? 0;
   const version = Math.max(now.getTime(), old + 1);
   remove(db, id);
-  insert(db, 'picture', { id, type, version, data });
+  insert(db, 'picture', { id, type, version, data, credit, credit_url: creditUrl });
   return version;
 }
 const show = (db, id) => {
@@ -37,6 +37,12 @@ export function savePhoto(db, id, body, now) {
   const type = size > 0 && size <= PHOTO_MOST ? typeOf(body.file) : null;
   if (!type) bad(BAD_PHOTO);
   return { menuItemId: id, photoVersion: put(db, id, body.file, type, now) };
+}
+// OFFA20a: a photo of Pixabay that install.js brought from our server, with the name of its maker.
+export function savePixabay(db, id, { file, credit, creditUrl }, now) {
+  dish(db, id);
+  const type = (typeof file === 'string' && file ? typeOf(file) : null) ?? bad('Choose a photo first.');
+  return { menuItemId: id, photoVersion: put(db, id, file, type, now, credit, creditUrl), credit, creditUrl };
 }
 export function removePhoto(db, id) {
   dish(db, id);

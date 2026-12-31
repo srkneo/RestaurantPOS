@@ -1,6 +1,6 @@
 // OFFA1b (owner, 28 Dec 2026): the POS on one Android phone, without a PC and without internet. The screens stay the same: this engine answers
 // their /api calls on the phone with the same addresses, answers and messages as the server. handle() never throws; each call is one transaction.
-import { Refusal } from './refuse.js';
+import { bad, Refusal } from './refuse.js';
 import { prepare } from './store.js';
 import * as shop from './shop.js';
 import * as menu from './menu.js';
@@ -133,6 +133,9 @@ const ROUTES = [
   ['GET', '/api/menu/items/:n/photo', (id, { db }) => ok(pictures.photo(db, id))],
   ['PUT', '/api/admin/menu/items/:n/photo', (id, { db, body, now }) => ok(pictures.savePhoto(db, id, body, now))],
   ['DELETE', '/api/admin/menu/items/:n/photo', (id, { db }) => { pictures.removePhoto(db, id); return none; }],
+  // OFFA20a: online.js asks our server; the engine says who may and keeps the photo.
+  ['GET', '/api/admin/menu/photo-search', ({ query }) => { const { length } = (query.q ?? '').trim(); if (length < 2 || length > 60) bad('Enter 2 to 60 characters to search photos.'); return ok([]); }],
+  ['POST', '/api/admin/menu/items/:n/photo/pixabay', (id, { db, body, now }) => ok(pictures.savePixabay(db, id, body, now))],
   ['GET', '/api/store/logo', ({ db }) => ok(pictures.logo(db))],
   ['POST', '/api/admin/store/logo', ({ db, body, now }) => { pictures.saveLogo(db, body, now); return none; }],
   ['DELETE', '/api/admin/store/logo', ({ db }) => { pictures.removeLogo(db); return none; }],

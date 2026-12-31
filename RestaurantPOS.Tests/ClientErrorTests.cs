@@ -108,6 +108,28 @@ namespace RestaurantPOS.Tests
             Assert.DoesNotContain("f6", line);
         }
 
+        // OFFA20a: the page of the offline Android app comes from another address than the server, so the browser asks first.
+        [Fact]
+        public async Task The_offline_Android_app_reports_too_and_only_that_app()
+        {
+            var (client, logs, _) = Build();
+            async Task<string?> Allowed(string origin)
+            {
+                var ask = new HttpRequestMessage(HttpMethod.Options, ClientErrors.OfflineAppAddress);
+                ask.Headers.Add("Origin", origin);
+                ask.Headers.Add("Access-Control-Request-Method", "POST");
+                ask.Headers.Add("Access-Control-Request-Headers", "content-type");
+                var answer = await client.SendAsync(ask);
+                return answer.Headers.TryGetValues("Access-Control-Allow-Origin", out var all) ? all.Single() : null;
+            }
+            Assert.Equal("https://appassets.androidplatform.net", await Allowed("https://appassets.androidplatform.net"));
+            Assert.Null(await Allowed("https://somebody.example"));
+
+            var res = await client.PostAsJsonAsync(ClientErrors.OfflineAppAddress, new { message = "Error: no such table", stack = "    at one (/assets/index-1.js:1:5)", url = "/pos", source = "offline engine", version = "3.3.0" });
+            Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+            Assert.Contains("on /pos (offline engine) v3.3.0", Assert.Single(logs.Lines));
+        }
+
         [Theory]
         [InlineData("ResizeObserver loop limit exceeded", "at window (https://pos/assets/index-1.js:1:1)")]
         [InlineData("ResizeObserver loop completed with undelivered notifications.", null)]

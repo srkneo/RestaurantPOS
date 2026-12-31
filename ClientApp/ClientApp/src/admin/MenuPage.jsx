@@ -84,7 +84,7 @@ export default function MenuPage() {
   const [pendingPhotoFile, setPendingPhotoFile] = useState(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState(null);
   const [photoSearchOpen, setPhotoSearchOpen] = useState(false);
-  const [photoSearchAvailable, setPhotoSearchAvailable] = useState(onPhoneAlone() ? false : null);
+  const [photoSearchAvailable, setPhotoSearchAvailable] = useState(null);
   const [photoDragOver, setPhotoDragOver] = useState(false);
   // ST5c: Sell from stock only for a business with the stock feature (C8 list; without the list everything shows).
   const { has } = useCapabilities();
@@ -603,7 +603,7 @@ export default function MenuPage() {
             {!alone && <span id="item-photo-paste-hint" className="pos-hint mb-0 d-block w-100">{t('menu.photo.pasteHint')}</span>}
             {current?.photoCredit && current?.photoCreditUrl && (
               <a href={current.photoCreditUrl} target="_blank" rel="noopener noreferrer" className="small text-muted d-block w-100">
-                {t('menu.photo.creditBy', { name: current.photoCredit })}
+                {t('menu.photo.creditBy', { name: current.photoCredit.replace(/^Image by (.*) on Pixabay$/, '$1') })}
               </a>
             )}
           </div>

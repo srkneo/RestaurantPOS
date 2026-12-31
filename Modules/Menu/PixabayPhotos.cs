@@ -162,6 +162,8 @@ namespace POSSystem.Menu
             return services;
         }
 
+        public static string CacheKey(string words) => $"pixabay:search:{words.ToLowerInvariant()}";
+
         public static WebApplication MapPixabayPhotoEndpoints(this WebApplication app)
         {
             app.MapGet("/api/admin/menu/photo-search", async (string? q, IPixabayClient pixabay, IMemoryCache cache, CancellationToken ct) =>
@@ -173,7 +175,7 @@ namespace POSSystem.Menu
                 if (trimmed.Length < 2 || trimmed.Length > 60)
                     return Results.BadRequest(new { message = "Enter 2 to 60 characters to search photos." });
 
-                var cacheKey = $"pixabay:search:{trimmed.ToLowerInvariant()}";
+                var cacheKey = CacheKey(trimmed);
                 if (cache.TryGetValue(cacheKey, out IReadOnlyList<PixabayHitDto>? cached) && cached is not null)
                     return Results.Ok(cached);
 
