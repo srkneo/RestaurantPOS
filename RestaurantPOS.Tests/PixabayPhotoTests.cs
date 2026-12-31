@@ -280,5 +280,56 @@ namespace RestaurantPOS.Tests
             var itemJson = adminItems.EnumerateArray().Single(x => x.GetProperty("id").GetInt32() == itemId);
             Assert.Equal("Image by Priya on Pixabay", itemJson.GetProperty("photoCredit").GetString());
         }
+
+        // OFFA20a: the offline Android app keeps its shop in the phone, so nobody signs in here. It gets the photos and keeps them itself.
+        [Fact]
+        public async Task The_offline_app_searches_and_picks_without_a_sign_in_within_its_limit()
+        {
+            var handler = new RecordingHandler(req =>
+            {
+                var url = req.RequestUri!.ToString();
+                if (url.Contains("cdn.pixabay.com")) return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(PngBytes) };
+                if (url.Contains("broken")) return new HttpResponseMessage(HttpStatusCode.InternalServerError);
+                const string hits = "{\"hits\":[{\"id\":55,\"previewURL\":\"https://cdn.pixabay.com/55.png\",\"webformatURL\":\"https://cdn.pixabay.com/55_640.png\",\"user\":\"Priya\",\"pageURL\":\"https://pixabay.com/photos/dosa-55/\"}]}";
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(hits, Encoding.UTF8, "application/json") };
+            });
+            var app = Build("key-1", handler, photoLimitPerMin: "1000").CreateClient();
+            app.DefaultRequestHeaders.Add("Origin", OfflineMenuScan.AppOrigin);
+            var phone = Guid.NewGuid().ToString("N");
+            async Task<(HttpStatusCode Code, JsonElement Body)> Get(string address)
+            {
+                var res = await app.GetAsync(OfflineMenuPhotos.Address + address);
+                Assert.Equal(OfflineMenuScan.AppOrigin, res.Headers.GetValues("Access-Control-Allow-Origin").Single());
+                return (res.StatusCode, JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement);
+            }
+            string Says((HttpStatusCode Code, JsonElement Body) answer) => $"{(int)answer.Code} {answer.Body.GetProperty("message").GetString()}";
+
+            var (code, hits) = await Get($"?q=Masala%20Dosa&phone={phone}");
+            Assert.Equal((HttpStatusCode.OK, 55), (code, hits.EnumerateArray().Single().GetProperty("id").GetInt32()));
+            await Get($"?q=masala%20dosa&phone={phone}");
+            Assert.Single(handler.Urls); // the same words again come from the cache
+
+            var (_, photo) = await Get($"/55?phone={phone}");
+            Assert.Equal((Convert.ToBase64String(PngBytes), "Image by Priya on Pixabay", "https://pixabay.com/photos/dosa-55/"),
+                (photo.GetProperty("file").GetString(), photo.GetProperty("credit").GetString(), photo.GetProperty("creditUrl").GetString()));
+
+            Assert.Equal("400 Enter 2 to 60 characters to search photos.", Says(await Get($"?q=a&phone={phone}")));
+            Assert.Equal("400 Choose a photo first.", Says(await Get($"/0?phone={phone}")));
+            Assert.Equal("400 Update the app and try again.", Says(await Get("?q=dosa&phone=me")));
+            Assert.StartsWith("502 Photo search is not available", Says(await Get($"?q=broken&phone={phone}")));
+
+            for (var i = 3; i < OfflineMenuPhotos.PerPhone; i++) Assert.Equal(HttpStatusCode.OK, (await Get($"?q=dish%20{i}&phone={phone}")).Code);
+            Assert.StartsWith("429 No more photo searches today.", Says(await Get($"?q=one%20more&phone={phone}")));
+            Assert.Equal(HttpStatusCode.OK, (await Get($"?q=masala%20dosa&phone={phone}")).Code);
+            Assert.Equal(HttpStatusCode.OK, (await Get($"?q=one%20more&phone={Guid.NewGuid():N}")).Code);
+        }
+
+        [Fact]
+        public async Task The_offline_app_hears_that_the_photo_search_is_not_set_up()
+        {
+            var res = await Build(null).CreateClient().GetAsync($"{OfflineMenuPhotos.Address}?q=dosa&phone={Guid.NewGuid():N}");
+            Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
+            Assert.Contains("photos-not-set-up", await res.Content.ReadAsStringAsync());
+        }
     }
 }

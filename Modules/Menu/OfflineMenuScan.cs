@@ -23,6 +23,7 @@ namespace POSSystem.Menu
 
         public static WebApplication MapOfflineMenuScan(this WebApplication app)
         {
+            app.MapOfflineMenuPhotos();
             app.MapPost(Address, async (HttpContext http, IMenuReader reader, IMemoryCache cache, IConfiguration config, CancellationToken ct) =>
             {
                 var phone = http.Request.Query[PhoneQuery].ToString();
