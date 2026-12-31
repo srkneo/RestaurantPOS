@@ -279,4 +279,69 @@ describe.skipIf(!hasSqlite)('OFFA12 page on the kitchen phone', () => {
     expect(p.text()).toContain('तैयार');
     expect(p.w.localStorage.getItem('kitchen-lang')).toBe('hi');
   });
+
+  const show = (p, view) => { p.$('view').value = view; p.$('view').onchange(); };
+  const views = (p) => [...p.$('view').options].map((o) => o.textContent);
+
+  it('OFFA16c: a screen for one station shows only its dishes and rings only for them', () => {
+    const station = shop.good('POST', '/api/admin/menu/stations', { name: 'Tandoor', sortOrder: 1 });
+    const naan = shop.good('POST', '/api/admin/menu/items', { ...shop.good('GET', '/api/admin/menu/items')[0], name: 'Naan', shortCode: null, stationId: station.id });
+    const p = openPhone();
+    p.open();
+    expect(views(p)).toEqual(['All dishes', 'Main kitchen', 'Tandoor', 'Tokens for guests']);
+    show(p, String(station.id));
+    shop.order();
+    p.look();
+    expect([p.tokens(), p.w.rings]).toEqual([[], 0]);
+    shop.order([{ menuItemId: naan.id, quantity: 2 }, { menuItemId: shop.chai.id, quantity: 1 }]);
+    p.look();
+    expect([p.tokens().length, p.w.rings]).toEqual([1, 3]);
+    expect(p.text()).toContain('2 × Naan');
+    expect(p.text()).not.toContain('Masala Chai');
+    show(p, 'main');
+    expect(p.tokens()).toHaveLength(2);
+    expect(p.text()).not.toContain('Naan');
+    // The station is switched off: this screen shows everything again, and nothing is lost.
+    show(p, String(station.id));
+    shop.good('PUT', `/api/admin/menu/stations/${station.id}`, { name: 'Tandoor', sortOrder: 1, isActive: false });
+    p.look();
+    expect([views(p), p.tokens().length]).toEqual([['All dishes', 'Tokens for guests'], 2]);
+  });
+
+  it('OFFA16c: the screen for guests shows the tokens, calls a ready one by voice and has no buttons', async () => {
+    vi.useFakeTimers();
+    const said = [];
+    const p = openPhone({ store: { 'kitchen-view': 'tokens' } });
+    Object.assign(p.w, { setTimeout: globalThis.setTimeout, SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } }, speechSynthesis: { getVoices: () => [{ lang: 'en-IN' }], speak: (u) => { said.push(u.text); u.onend(); } } });
+    p.open();
+    expect(p.$('shop').textContent).toBe('Phone Chai · Tokens for guests');
+    const { orderId } = shop.order([{ menuItemId: shop.chai.id, quantity: 1, note: 'for table of Meena' }]);
+    p.look();
+    const [cooking, ready] = p.w.document.querySelectorAll('#board section');
+    expect([cooking.querySelector('b').textContent, ready.querySelector('b'), p.w.rings]).toEqual(['1', null, 0]);
+    const step = (status) => { const o = shop.good('GET', '/api/phone/kitchen').orders[0]; shop.good('PUT', `/api/phone/kitchen/${orderId}`, { status, version: o.version }); p.look(); };
+    step('Ready');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(p.w.document.querySelector('#board .done b').textContent).toBe('1');
+    expect(p.$('board').textContent).not.toContain('Meena');
+    expect([said, p.w.rings]).toEqual([['Token 1 ready', 'Token 1 ready'], 3]);
+    p.look();
+    step('Call');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(said).toHaveLength(4);
+    expect(p.w.document.querySelectorAll('.card, #board button')).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it('OFFA16c: the cook calls a ready token again; too soon is said (negative)', () => {
+    const p = openPhone();
+    p.open();
+    shop.order();
+    p.look();
+    p.press('Ready');
+    p.press('Call');
+    expect(p.$('say').hidden).toBe(true);
+    p.press('Call');
+    expect(p.$('say').textContent).toMatch(/wait a few seconds/);
+  });
 });

@@ -456,7 +456,7 @@ export default function MenuPage() {
 
           {!alone && <MenusSection categories={categories} />}
 
-          {!alone && <section className="pos-card pos-menu-cats" aria-labelledby="menu-stations-title">
+          <section className="pos-card pos-menu-cats" aria-labelledby="menu-stations-title">
             <div className="d-flex justify-content-between align-items-center gap-2">
               <h2 id="menu-stations-title" className="h5 mb-0">{t('menu.stations')}</h2>
               <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openStation(null)}>{t('menu.addStation')}</button>
@@ -471,7 +471,7 @@ export default function MenuPage() {
                 ))}
               </div>
             )}
-          </section>}
+          </section>
 
           <section className="pos-card pos-menu-cats" aria-labelledby="menu-addon-title">
             <div className="d-flex justify-content-between align-items-center gap-2">

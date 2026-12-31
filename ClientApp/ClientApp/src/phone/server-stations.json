@@ -1,0 +1,33 @@
+{
+"note": "What the server answered (29 Dec 2026) to kitchen stations and calling a ready token, wrong entries too. stations.test.js does the same on the phone.",
+"steps": [
+{"name":"tea","method":"POST","url":"/api/admin/menu/categories","body":{"name":"Tea","sortOrder":50,"isActive":true},"status":201},
+{"method":"GET","url":"/api/admin/menu/stations","status":200,"answer":[]},
+{"method":"GET","url":"/api/stations","status":200,"answer":[]},
+{"method":"POST","url":"/api/admin/menu/stations","body":{"name":" ","sortOrder":1},"status":400},
+{"method":"POST","url":"/api/admin/menu/stations","body":{"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","sortOrder":1},"status":400},
+{"name":"tan","method":"POST","url":"/api/admin/menu/stations","body":{"name":" Tandoor ","sortOrder":2},"status":201},
+{"name":"bar","method":"POST","url":"/api/admin/menu/stations","body":{"name":"Drinks","sortOrder":1},"status":201},
+{"method":"POST","url":"/api/admin/menu/stations","body":{"name":"Drinks","sortOrder":3},"status":400},
+{"method":"PUT","url":"/api/admin/menu/stations/{tan.id}","body":{"name":"Drinks","sortOrder":3,"isActive":true},"status":400,"answer":{"title":"One or more validation errors occurred.","status":400,"errors":{"name":["A station with this name already exists."]}}},
+{"method":"PUT","url":"/api/admin/menu/stations/999999999","body":{"name":"A","sortOrder":3,"isActive":true},"status":404,"answer":null},
+{"method":"PUT","url":"/api/admin/menu/stations/{tan.id}","body":{"name":"Tandoor 1","sortOrder":0,"isActive":true},"status":200,"answer":{"name":"Tandoor 1","sortOrder":0,"isActive":true}},
+{"name":"chai","method":"POST","url":"/api/admin/menu/items","body":{"name":"Masala Chai","price":20,"categoryId":"$tea.id","description":null,"isVeg":true,"isAvailable":true,"taxRate":5,"sortOrder":50,"stationId":"$bar.id"},"status":201},
+{"name":"naan","method":"POST","url":"/api/admin/menu/items","body":{"name":"Naan","price":40,"categoryId":"$tea.id","description":null,"isVeg":true,"isAvailable":true,"taxRate":5,"sortOrder":50,"stationId":"$tan.id"},"status":201},
+{"name":"rice","method":"POST","url":"/api/admin/menu/items","body":{"name":"Rice","price":90,"categoryId":"$tea.id","description":null,"isVeg":true,"isAvailable":true,"taxRate":5,"sortOrder":50},"status":201},
+{"method":"POST","url":"/api/admin/menu/items","body":{"name":"Bad","price":9,"categoryId":"$tea.id","description":null,"isVeg":true,"isAvailable":true,"taxRate":5,"sortOrder":50,"stationId":999999999},"status":400},
+{"name":"o1","method":"POST","url":"/api/orders","body":{"orderType":"Takeaway","items":[{"menuItemId":"$chai.id","quantity":2},{"menuItemId":"$naan.id","quantity":1},{"menuItemId":"$rice.id","quantity":1}]},"status":200},
+{"name":"_o","method":"GET","url":"/api/orders/{o1.orderId}","status":200},
+{"method":"PUT","url":"/api/admin/menu/stations/{bar.id}","body":{"name":"Bar","sortOrder":1,"isActive":false},"status":200,"answer":{"name":"Bar","sortOrder":1,"isActive":false}},
+{"method":"GET","url":"/api/admin/menu/stations","status":200,"answer":[{"name":"Tandoor 1","sortOrder":0,"isActive":true},{"name":"Bar","sortOrder":1,"isActive":false}]},
+{"method":"GET","url":"/api/stations","status":200,"answer":[{"name":"Tandoor 1","sortOrder":0,"isActive":true}]},
+{"method":"POST","url":"/api/tokens/{o1.orderId}/call","status":409,"answer":{"code":"not-ready","message":"Only a ready token can be called."}},
+{"method":"POST","url":"/api/tokens/999999999/call","status":404,"answer":null},
+{"method":"PUT","url":"/api/orders/{o1.orderId}/status","body":{"status":"Ready","version":null},"status":200,"answer":null},
+{"method":"POST","url":"/api/tokens/{o1.orderId}/call","status":200,"answer":{"tokenNumber":1,"calledAt":"2026-12-29T06:00:35.2379558Z"}},
+{"method":"POST","url":"/api/tokens/{o1.orderId}/call","status":429,"answer":{"code":"call-too-soon","message":"Please wait a few seconds before calling this token again."}},
+{"method":"PUT","url":"/api/admin/menu/items/{chai.id}","body":{"name":"Masala Chai","price":20,"categoryId":"$tea.id","description":null,"isVeg":true,"isAvailable":true,"taxRate":5,"sortOrder":50},"status":200,"answer":{"name":"Masala Chai","price":20,"categoryId":267,"category":"Tea","description":null,"isVeg":true,"isAvailable":true,"taxRate":5,"sortOrder":50,"stationId":null,"sellUnit":"piece","isFavorite":false,"photoCredit":null,"photoCreditUrl":null,"shortCode":null,"outsideGst":false,"buyOneGetOne":false}},
+{"name":"o2","method":"POST","url":"/api/orders","body":{"orderType":"Takeaway","items":[{"menuItemId":"$chai.id","quantity":1}]},"status":200},
+{"method":"GET","url":"/api/orders/{o2.orderId}","status":200,"answer":{"tokenNumber":2,"tableId":null,"table":null,"status":"Received","items":[{"itemName":"Masala Chai","unitPrice":20,"quantity":1,"note":null,"variantId":null,"addOnIds":[],"options":null,"stationId":null,"stationName":null,"round":1,"includes":null,"measure":null,"choiceIds":[],"isOpenItem":false,"complimentary":false}],"orderType":"Takeaway","customerName":null,"customerPhone":null,"businessDate":"2026-12-29","version":1,"cancelReason":null,"takenBy":"Rec Owner","readyAt":null,"calledAt":null,"deliveryAddress":null,"guests":null}}
+]
+}
