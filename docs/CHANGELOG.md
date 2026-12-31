@@ -2,6 +2,12 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.6 (31 Dec 2026): Help looks it up for you
+
+- **Ask Help about your own shop**: *why was order 45 not taken*, *is bill 120 paid*, *bill of 98250 12345*, *who gave this discount*, *is table 5 free*, *price of tea*, *how much sugar is left*, *which bills are on hold*. In English, Gujarati and Hindi, for food orders and for the grocery counter.
+- No number, or more than one fits? Help shows a list and asks which one. It never guesses, and looking up changes nothing.
+- Everybody sees only what they see on the pages.
+
 ## v3.2.5 (28 Dec 2026): Help understands more
 
 - **The shop PC version starts its free trial by itself**: type your mobile number, 30 days free, no licence key. One free trial for a PC and for a mobile number.
