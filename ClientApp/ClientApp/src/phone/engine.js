@@ -1,7 +1,7 @@
 // OFFA1b (owner, 28 Dec 2026): the POS on one Android phone, without a PC and without internet. The screens stay the same: this engine answers
 // their /api calls on the phone with the same addresses, answers and messages as the server. handle() never throws; each call is one transaction.
 import { bad, Refusal } from './refuse.js';
-import { prepare } from './store.js';
+import { prepare, read } from './store.js';
 import * as shop from './shop.js';
 import * as menu from './menu.js';
 import * as menuCards from './menuCards.js';
@@ -28,6 +28,7 @@ import { analysis } from './analysis.js';
 import * as people from './owner.js';
 import * as staff from './staff.js';
 import * as paid from './licence.js';
+import * as support from './support.js';
 import { log, startLog } from './audit.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
@@ -58,7 +59,10 @@ const ROUTES = [
   ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: [...capabilities, ...(shop.counterSettings(db).dineInEnabled ? ['tables', 'reservations'] : ['simple-counter']), ...(kitchen.kitchenOn(db) ? ['kitchen-screen', 'tokens'] : [])] })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
-  ['GET', '/api/about', () => ok({ companyName: 'Vyom Solutions', productName: 'AllInOne POS', phone: null, whatsApp: null, email: null, hours: null, website: null, version: null, shopPc: false, phoneAlone: true, licenceCustomer: null, licencePlan: null, deviceCode: null })],
+  ['GET', '/api/about', ({ db }) => ok(support.about(db))],
+  // OFFA20f: the lines go to our server when there is internet (install.js).
+  ['GET', '/api/feedback', ({ db }) => ok(support.feedback(db, staff.user(db)))],
+  ['POST', '/api/feedback', ({ db, body, now }) => ok({ id: support.writeFeedback(db, body, staff.user(db), now), sent: false })],
   ['GET', '/api/admin/shop-printer', () => ({ status: 404, body: null })],
   ['GET', '/api/admin/review-link', ({ db }) => ok(shop.reviewLink(db))],
   ['PUT', '/api/admin/review-link', ({ db, body }) => ok(shop.saveReviewLink(db, body))],
@@ -277,6 +281,14 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
       due: () => paid.licenceDue(db, clock()),
       ask: () => paid.licenceAsk(db),
       heard: (answer) => { startLog(db, clock()); db.tx(() => paid.licenceHeard(db, answer, clock())); return paid.licence(db, clock()); },
+    },
+    // OFFA20f, for install.js: the support details from our server, the feedback that has to go there, and the answers.
+    support: {
+      needed: () => read(db, 'support') === null,
+      heard: (said) => db.tx(() => support.supportHeard(db, said)),
+      ask: (version) => support.feedbackAsk(db, version),
+      answered: (lines) => db.tx(() => support.feedbackHeard(db, lines, clock())),
+      isSent: (id) => support.isSent(db, id),
     },
     // What comes due by itself: advance orders become orders. Gives [{ token, name, due }]. Called once a minute (install.js).
     tick() {

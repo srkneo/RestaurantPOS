@@ -1,7 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { aboutPhone, askLicence, askHelp, askPhotos, guideOutside, helpAddress, scanMenu, tellErrors } from './online.js';
+import { aboutPhone, askLicence, askHelp, askPhotos, askSupport, guideOutside, helpAddress, scanMenu, sendFeedback, tellErrors } from './online.js';
 import { proofOf } from './pin.js';
 import { phoneWord } from './words.js';
 
@@ -65,6 +65,12 @@ export function installPhone(page = window, bridge = page.AioDb) {
     page.dispatchEvent(new Event('phone-licence'));
     return { status: 200, body: now };
   };
+  // OFFA20f: what people wrote to us goes out, and our answers come back.
+  const passFeedback = async () => {
+    const ask = engine.support.ask(aboutPhone(page).version);
+    const lines = ask && await sendFeedback(page, outside, ask);
+    if (lines) engine.support.answered(lines);
+  };
   page.fetch = async (input, init) => {
     const request = typeof input === 'object' && 'method' in input ? input : null;
     const url = new URL(request?.url ?? String(input), page.location.href);
@@ -105,6 +111,12 @@ export function installPhone(page = window, bridge = page.AioDb) {
     }
     const sent = request ? { body: await request.clone().text() } : init;
     const { status, body } = engine.handle({ method, url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent)) });
+    if (status === 200 && url.pathname === '/api/about') body.version = aboutPhone(page).version ?? null;
+    if (status === 200 && url.pathname === '/api/feedback') {
+      await passFeedback();
+      if (method === 'POST') body.sent = engine.support.isSent(body.id);
+      else return new Response(JSON.stringify(engine.handle({ url: '/api/feedback' }).body), { status, headers: { 'Content-Type': 'application/json' } });
+    }
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
     // An app from the Play Store may not sell in another way than Google's: there the page shows no price.
     if (url.pathname === '/api/phone/licence' && status === 200 && aboutPhone(page).play) body.offers = [];
@@ -117,7 +129,13 @@ export function installPhone(page = window, bridge = page.AioDb) {
   const tick = () => engine.tick().forEach((order) => page.dispatchEvent(new CustomEvent('phone-advance', { detail: order })));
   page.setInterval?.(tick, 60000);
   page.setTimeout?.(tick, 5000);
-  const daily = () => { tell(null); if (engine.licence.due()) checkLicence().catch(() => {}); };
+  const daily = async () => {
+    tell(null);
+    const due = engine.licence.due();
+    if (due) await checkLicence().catch(() => {});
+    if (due || engine.support.needed()) engine.support.heard(await askSupport(page, outside));
+    await passFeedback();
+  };
   page.setInterval?.(daily, 3600000);
   page.setTimeout?.(daily, 10000);
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.

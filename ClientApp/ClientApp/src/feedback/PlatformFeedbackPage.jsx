@@ -59,7 +59,7 @@ export default function PlatformFeedbackPage() {
   };
 
   const type = (line) => (line.businessType ? outletTypeName(t, line.businessType, line.businessType) : '');
-  const edition = (line) => t(line.edition === 'shop-pc' ? 'feed.shopPc' : 'feed.web');
+  const edition = (line) => t({ 'shop-pc': 'feed.shopPc', phone: 'feed.phoneApp' }[line.edition] ?? 'feed.web');
   const role = (line) => (line.role ? t(`role.${line.role}`) : '');
   const phoneLink = open?.phone ? whatsAppLink(open.phone) : null;
   const all = data ? data.new + data.work + data.done : 0;

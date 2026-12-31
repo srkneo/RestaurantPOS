@@ -35,7 +35,7 @@ namespace POSSystem.Models
         [MaxLength(20)] public string Role { get; set; } = "";
         [MaxLength(20)] public string? Phone { get; set; }
         [MaxLength(30)] public string Version { get; set; } = "";
-        // web or shop-pc
+        // web, shop-pc or phone (the offline Android app)
         [MaxLength(10)] public string Edition { get; set; } = "web";
         [MaxLength(200)] public string Device { get; set; } = "";
         [MaxLength(2)] public string Language { get; set; } = "en";
@@ -124,7 +124,7 @@ namespace POSSystem.Platform
             var icon = f.Kind == "problem" ? "🔴 Problem" : f.Kind == "idea" ? "💡 Idea" : "💬 Feedback";
             var who = string.Join(", ", new[] { f.UserName, f.Role, f.Phone }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var text = f.Text.Length <= 600 ? f.Text : f.Text[..600] + "…";
-            return $"{icon} from {f.Business}{(f.Edition == "web" ? "" : " (shop PC)")}\n{text}\n\n{who}\nPage {f.Page}, version {f.Version}\nAnswer it: /platform/feedback";
+            return $"{icon} from {f.Business}{(f.Edition == "web" ? "" : f.Edition == PhoneLicence.Product ? " (phone app)" : " (shop PC)")}\n{text}\n\n{who}\nPage {f.Page}, version {f.Version}\nAnswer it: /platform/feedback";
         }
 
         public static FeedbackLineDto Line(SoftwareFeedback f) => new(f.Id, f.Kind, f.Text, f.Page, f.Business, f.TenantId, f.LicenceId, f.BusinessType, f.UserName, f.Role, f.Phone, f.Version,

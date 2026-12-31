@@ -93,7 +93,7 @@ namespace POSSystem.Platform
                     var row = FeedbackRules.Row(item.ClientId, item.Kind!, item.Text, item.Page, item.Business, item.BusinessType, item.UserName, item.Role, item.Phone, item.Version, item.Device,
                         item.Language, item.CreatedAt > now || item.CreatedAt < now.AddYears(-1) ? now : item.CreatedAt.ToUniversalTime());
                     if (row.ClientId != item.ClientId) continue; // not made by our software
-                    (row.LicenceId, row.Edition, row.SentAt) = (licence.Id, "shop-pc", now);
+                    (row.LicenceId, row.Edition, row.SentAt) = (licence.Id, licence.Product ?? "shop-pc", now);
                     if (row.Business.Length == 0) row.Business = licence.Customer;
                     added.Add(row);
                 }
@@ -106,7 +106,7 @@ namespace POSSystem.Platform
                     .Select(f => new ShopFeedbackState(f.ClientId, f.Status, f.Answer, f.AnsweredAt)).ToListAsync(ct);
                 return Results.Ok(new ShopFeedbackResponse(lines));
             })
-                .AllowAnonymous().RequireRateLimiting(RateLimits.Qr).WithTags("Licence")
+                .AllowAnonymous().RequireCors(OfflineApp.Cors).RequireRateLimiting(RateLimits.Qr).WithTags("Licence")
                 .WithName("TakeShopFeedback").WithSummary("A shop PC sends the feedback written there and asks for the answers");
 
             var platform = app.MapGroup("/api/platform/feedback").RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole)).WithTags("Platform");

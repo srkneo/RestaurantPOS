@@ -18,6 +18,7 @@ namespace POSSystem.Platform
     {
         public const string Ai = "/api/offline-app/help-ai";
         public const string Questions = "/api/offline-app/questions";
+        public const string Support = "/api/offline-app/support";
         public const string Answers = "/api/offline-app/help-answers";
         public const int AiPerAddress = 300;
         public const int AiPerDay = 3000;
@@ -50,6 +51,9 @@ namespace POSSystem.Platform
                 return Results.NoContent();
             })
                 .ForTheApp("KeepHelpQuestionOfflineApp", "For the offline Android app: keeps a question that found no answer (no names, no long numbers)");
+
+            app.MapGet(Support, async (SupportService support, CancellationToken ct) => Results.Ok(await support.Get(ct)))
+                .ForTheApp("GetSupportOfflineApp", "For the offline Android app: whom the owner can call or message");
 
             app.MapGet(Answers, HelpAnswerRules.Public).ForTheApp("GetHelpAnswersOfflineApp", "For the offline Android app: the answers that were added without a new version");
         }
