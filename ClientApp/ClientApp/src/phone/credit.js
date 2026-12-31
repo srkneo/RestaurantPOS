@@ -3,7 +3,8 @@
 import { bad, checkFields, conflict, missing, text } from './refuse.js';
 import { insert, next, one } from './store.js';
 import { paise, rupees } from './money.js';
-import { billing, businessDate, isDate, owner } from './shop.js';
+import { billing, businessDate, isDate } from './shop.js';
+import { approver } from './staff.js';
 import { billDto, billNumber, billOf, yearOf } from './bills.js';
 import { currentOf, move, sum } from './till.js';
 import { takeBack } from './guests.js';
@@ -36,6 +37,7 @@ export function creditNotesOf(db, date, now) {
 }
 
 export function addCreditNote(db, id, body, now) {
+  const approvedBy = approver(db, body, now);
   const bill = billOf(db, id);
   if (bill.version !== body.version) conflict('This bill was changed on another screen.');
   if (bill.status === 'Void') bad('This bill is void.');
@@ -51,7 +53,7 @@ export function addCreditNote(db, id, body, now) {
   // The same letter as the bills after a lost phone (backup.js), so that no number is given twice.
   const series = billing(db).series ?? '';
   const number = billNumber(`CN${series}`, year, next(db, `credit-${year}-${series}`));
-  const note = insert(db, 'credit_note', { bill_id: id, number, date: today, at: now.toISOString(), reason, refund_method: method, refund: paid, approved_by: owner(db).name });
+  const note = insert(db, 'credit_note', { bill_id: id, number, date: today, at: now.toISOString(), reason, refund_method: method, refund: paid, approved_by: approvedBy });
   db.run('UPDATE bill SET version = version + 1 WHERE id = ?', [id]);
   takeBack(db, bill, now);
   returnForOrder(db, bill.order_id, `Credit note, bill ${bill.number}`, now);

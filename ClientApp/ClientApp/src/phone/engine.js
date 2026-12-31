@@ -26,6 +26,7 @@ import { dayReport } from './dayReport.js';
 import * as reports from './reports.js';
 import { analysis } from './analysis.js';
 import * as people from './owner.js';
+import * as staff from './staff.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
@@ -51,7 +52,7 @@ const ROUTES = [
   ['PUT', '/api/phone/kitchen', ({ db, body, now }) => ok(kitchen.setKitchen(db, body, now))],
   ['PUT', '/api/phone/kitchen/:n', (id, { db, body, now }) => ok(kitchen.kitchenStep(db, id, body, now))],
   ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
-  ['GET', '/api/auth/me', ({ db }) => ok({ email: null, displayName: shop.owner(db).name, isDevice: false, roles: ['admin'], tenantId: '1', outletId: '1' })],
+  ['GET', '/api/auth/me', ({ db }) => { const me = staff.user(db); return ok({ email: null, displayName: me.name, isDevice: false, roles: [me.role], tenantId: '1', outletId: '1' }); }],
   ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: [...capabilities, ...(shop.counterSettings(db).dineInEnabled ? ['tables', 'reservations'] : ['simple-counter']), ...(kitchen.kitchenOn(db) ? ['kitchen-screen', 'tokens'] : [])] })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
@@ -61,8 +62,14 @@ const ROUTES = [
   ['PUT', '/api/admin/review-link', ({ db, body }) => ok(shop.saveReviewLink(db, body))],
   ['GET', '/api/review-qr.svg', ({ db, qr }) => { const { reviewUrl } = shop.reviewLink(db); return reviewUrl ? ok({ svg: qr(reviewUrl) }) : { status: 404, body: null }; }],
   ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
-  ['GET', '/api/admin/discount-limit', () => ok({ cashierMaxDiscountPercent: null })],
-  ['GET', '/api/admin/approval-rules', () => ok({ reprintNeedsPin: false })],
+  ['GET', '/api/phone/staff', ({ db }) => ok(staff.people(db))],
+  ['POST', '/api/phone/staff', ({ db, body }) => ok(staff.savePerson(db, body), 201)],
+  ['PUT', '/api/phone/staff/:n', (id, { db, body }) => ok(staff.savePerson(db, body, id))],
+  ['POST', '/api/approvals', ({ db, body, now }) => ok(staff.approveReprint(db, body, now))],
+  ['GET', '/api/admin/discount-limit', ({ db }) => ok(staff.discountLimit(db))],
+  ['PUT', '/api/admin/discount-limit', ({ db, body }) => ok(staff.saveDiscountLimit(db, body))],
+  ['GET', '/api/admin/approval-rules', ({ db }) => ok(staff.approvalRules(db))],
+  ['PUT', '/api/admin/approval-rules', ({ db, body }) => ok(staff.saveApprovalRules(db, body))],
   ['GET', '/api/store', ({ db }) => { const s = shop.store(db); return ok({ restaurantName: s.restaurantName, outletName: s.outletName, hasLogo: pictures.hasLogo(db) }); }],
   ['GET', '/api/store/settings', ({ db }) => ok(settings.settings(db))],
   ['GET', '/api/admin/settings', ({ db }) => ok(settings.settings(db))],
@@ -137,13 +144,18 @@ const ROUTES = [
   ['DELETE', '/api/admin/menu/items/:n', (id, { db }) => { menu.removeItem(db, id); return none; }],
 
   ['GET', '/api/orders', ({ db, query, now }) => ok(orders.ordersOf(db, query.date, now))],
-  ['POST', '/api/orders', ({ db, body, now }) => { stopIfMoved(db); return placed(orders.createOrder(db, body, now)); }],
+  ['POST', '/api/orders', ({ db, body, now }) => { stopIfMoved(db); staff.allowOpenItems(db, body, now); return placed(orders.createOrder(db, body, now)); }],
   ['GET', '/api/orders/last-address', ({ db, query }) => { const last = orders.lastAddress(db, query.phone); return last ? ok(last) : none; }],
   ['GET', '/api/orders/:n', (id, { db }) => ok(orders.orderDto(db, orders.orderOf(db, id)))],
-  ['POST', '/api/orders/:n/items', (id, { db, body, now }) => ok(orders.changeLines(db, id, body, now))],
-  ['POST', '/api/orders/:n/add-items', (id, { db, body, now }) => ok(bills.addToOrder(db, id, body, now))],
+  ['POST', '/api/orders/:n/items', (id, { db, body, now }) => { staff.allowOpenItems(db, body, now); return ok(orders.changeLines(db, id, body, now)); }],
+  ['POST', '/api/orders/:n/add-items', (id, { db, body, now }) => { staff.allowOpenItems(db, body, now); return ok(bills.addToOrder(db, id, body, now)); }],
   ['POST', '/api/orders/:n/complimentary', (id, { db, body, now }) => ok(bills.complimentary(db, id, body, now))],
-  ['PUT', '/api/orders/:n/status', (id, { db, body, now }) => { orders.setStatus(db, id, body.status, body.version, now); return ok(null); }],
+  ['PUT', '/api/orders/:n/status', (id, { db, body, now }) => {
+    // Cooking steps belong to the kitchen; a cashier only says that the food is at the table or with the customer.
+    if (staff.user(db).role === 'cashier' && !['Served', 'Completed'].includes(body.status)) return { status: 403, body: null };
+    orders.setStatus(db, id, body.status, body.version, now);
+    return ok(null);
+  }],
   ['POST', '/api/orders/:n/move', (id, { db, body, now }) => ok(tables.moveOrder(db, id, body, now))],
   ['POST', '/api/orders/:n/move-items', (id, { db, body, now }) => ok(tables.moveItems(db, id, body, now))],
   ['POST', '/api/orders/:n/merge', (id, { db, body }) => ok(tables.mergeOrders(db, id, body))],
@@ -237,7 +249,7 @@ const ROUTES = [
   ['GET', '/api/reports/tally.xml', ({ db, query, now }) => ok(reports.tallyXml(db, query, now))],
   ['GET', '/api/reports/gstr1.csv', ({ db, query }) => ok(reports.gstr1Csv(db, query))],
   ['GET', '/api/reports/gstr1.json', ({ db, query }) => ok(reports.gstr1Json(db, query))],
-].map(([method, address, answer]) => ({ method, pattern: new RegExp(`^${address.replace('.', '\\.').replaceAll(':n', '(\\d{1,15})')}$`), answer }));
+].map(([method, address, answer]) => ({ method, address, pattern: new RegExp(`^${address.replace('.', '\\.').replaceAll(':n', '(\\d{1,15})')}$`), answer }));
 
 // While the app is locked only these answer.
 const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/(setup|unlock|pin|finger))?|auth\/logout)$/;
@@ -256,6 +268,7 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
     // What comes due by itself: advance orders become orders. Gives [{ token, name, due }]. Called once a minute (install.js).
     tick() {
       try {
+        staff.setUser(db, undefined);
         return people.isSetUp(db) && !isMoved(db) ? db.tx(() => advance.releaseDue(db, clock())) : [];
       } catch (error) {
         report(error);
@@ -270,9 +283,15 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
       const ids = route.pattern.exec(path).slice(1).map(Number);
       try {
         if (!OPEN_WHEN_LOCKED.test(path) && people.isLocked(db, session)) return { status: 401, body: null };
+        // setup, unlock and the PIN decide for themselves; all else as on the server (rights.json).
+        staff.setUser(db, people.isLocked(db, session) ? undefined : staff.personOf(db, session) ?? undefined);
+        if (!OPEN_WHEN_LOCKED.test(path) && !staff.may(staff.user(db).role, `${route.method} ${route.address}`)) return { status: 403, body: null };
         return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock(), session, qr }));
       } catch (error) {
-        if (error instanceof Refusal) return { status: error.status, body: error.body };
+        if (error instanceof Refusal) {
+          error.keep?.();
+          return { status: error.status, body: error.body };
+        }
         report(error);
         return { status: 500, body: { message: 'Something went wrong on this phone. Nothing was saved, please try again.' } };
       }

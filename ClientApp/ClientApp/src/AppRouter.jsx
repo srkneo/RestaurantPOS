@@ -82,6 +82,7 @@ import { POS_ROLES, CAPTAIN_ROLES, ADMIN_ROLES, MENU_ROLES, PLATFORM_ROLES, PASS
 const ROLE_ORDER = ['platform', 'admin', 'manager', 'cashier', 'waiter', 'kitchen'];
 // OFFA4: pages of the offline Android app only; the online version and the Shop PC never load them.
 const PhoneBackupBanner = lazy(() => import('./phone/PhoneBackupBanner'));
+const PhoneStaffPage = lazy(() => import('./phone/PhoneStaffPage'));
 const PhoneDataPage = lazy(() => import('./phone/PhoneDataPage'));
 const PhoneKitchenPage = lazy(() => import('./phone/PhoneKitchenPage'));
 
@@ -194,7 +195,7 @@ function AppHeader() {
       </nav>
       <div className="pos-user">
         {mainRole && <span className="pos-role" title={user.email}>{t(`role.${mainRole}`)}</span>}
-        {can(PASSWORD_ROLES) && !can(MENU_ROLES) && <NavLink to="/account/password" className="btn btn-outline-secondary btn-sm px-2" title={t('sec.changePassword')} aria-label={t('sec.changePassword')}><Icon name="key" /></NavLink>}
+        {can(PASSWORD_ROLES) && !can(MENU_ROLES) && !onPhoneAlone() && <NavLink to="/account/password" className="btn btn-outline-secondary btn-sm px-2" title={t('sec.changePassword')} aria-label={t('sec.changePassword')}><Icon name="key" /></NavLink>}
         <NavLink to="/about" className="btn btn-outline-secondary btn-sm px-2" title={t('about.title')} aria-label={t('about.title')}><Icon name="circle-question" /></NavLink>
         <HelpButton />
         <button type="button" className="btn btn-outline-secondary btn-sm px-2" title={t('pageKeys.gotoButton')} aria-label={t('pageKeys.gotoButton')} onClick={() => window.dispatchEvent(new Event('pos-goto'))}><Icon name="magnifying-glass" /></button>
@@ -206,7 +207,8 @@ function AppHeader() {
     </header>
     {can(POS_ROLES) && <OfflineBanner />}
     {!can(PLATFORM_ROLES) && <LicenceBanner />}
-    {can(ADMIN_ROLES) && (onPhoneAlone() ? <Suspense fallback={null}><PhoneBackupBanner /></Suspense> : <BackupBanner />)}
+    {onPhoneAlone() && <Suspense fallback={null}><PhoneBackupBanner owner={can(ADMIN_ROLES)} /></Suspense>}
+    {can(ADMIN_ROLES) && !onPhoneAlone() && <BackupBanner />}
     {can(ADMIN_ROLES) && <SubscriptionBanner />}
     <SupportBanner />
     {!can(PLATFORM_ROLES) && <WindowsEditionNote />}
@@ -261,7 +263,7 @@ function Layout() {
         <Route path="/admin/menu/scan" element={<RequireRole roles={MENU_ROLES}><MenuScanPage /></RequireRole>} />
         {onPhoneAlone() && <Route path="/phone/kitchen" element={<RequireRole roles={ADMIN_ROLES}><Suspense fallback={<StateMessage kind="loading" />}><PhoneKitchenPage /></Suspense></RequireRole>} />}
         {onPhoneAlone() && <Route path="/phone/data" element={<RequireRole roles={ADMIN_ROLES}><Suspense fallback={<StateMessage kind="loading" />}><PhoneDataPage /></Suspense></RequireRole>} />}
-        <Route path="/admin/staff" element={<RequireRole roles={ADMIN_ROLES}><StaffPage /></RequireRole>} />
+        <Route path="/admin/staff" element={<RequireRole roles={ADMIN_ROLES}>{onPhoneAlone() ? <Suspense fallback={<StateMessage kind="loading" />}><PhoneStaffPage /></Suspense> : <StaffPage />}</RequireRole>} />
         <Route path="/t/:token" element={<GuestOrderPage />} />
         <Route path="/feedback/:token" element={<FeedbackPage />} />
         <Route path="/bill/:token" element={<PublicBillPage />} />

@@ -91,7 +91,7 @@ function needsPictures(db, settings) {
 export function printSettings(db) {
   const b = billing(db);
   return {
-    paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: Boolean(reviewLink(db).reviewUrl), feedbackReady: false, reprintNeedsPin: false,
+    paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: Boolean(reviewLink(db).reviewUrl), feedbackReady: false, reprintNeedsPin: read(db, 'reprint-pin') !== false,
     smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: b.logoOnBill && hasLogo(db), billQrOnBill: false, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
   };
 }

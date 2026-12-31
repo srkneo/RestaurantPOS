@@ -8,7 +8,7 @@ import { useToast } from '../ui/ToastContext';
 const KEY = 'phone-backup-later';
 const until = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; } };
 
-export default function PhoneBackupBanner() {
+export default function PhoneBackupBanner({ owner = true }) {
   const w = usePhoneWords();
   const { showToast } = useToast();
   const { pathname } = useLocation();
@@ -43,7 +43,8 @@ export default function PhoneBackupBanner() {
     return () => window.removeEventListener('phone-kitchen', say);
   }, [showToast, w]);
 
-  if (!needs || !hasFiles() || pathname === '/phone/data') return null;
+  // The staff see only what stops them: the shop was moved. The backup is the owner's (OFFA17).
+  if (!needs || !hasFiles() || pathname === '/phone/data' || (!owner && !needs.moved)) return null;
   if (!needs.moved && (!needs.warning || (needs.warning.canWait && quiet > needs.at))) return null;
   const later = () => {
     const next = Date.now() + 86400000;
@@ -53,7 +54,7 @@ export default function PhoneBackupBanner() {
   return (
     <div className="alert alert-warning rounded-0 mb-0 py-2 d-flex flex-wrap align-items-center gap-2" role="status">
       <span>{needs.moved ? w('moved') : w(needs.warning.word, { days: needs.warning.days })}</span>
-      <Link to="/phone/data" className="btn btn-sm btn-outline-dark">{w('warnGo')}</Link>
+      {owner && <Link to="/phone/data" className="btn btn-sm btn-outline-dark">{w('warnGo')}</Link>}
       {!needs.moved && needs.warning.canWait && <button type="button" className="btn btn-sm btn-outline-dark" onClick={later}>{w('later')}</button>}
     </div>
   );

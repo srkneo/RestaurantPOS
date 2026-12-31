@@ -2,6 +2,7 @@
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
 import { scanMenu } from './online.js';
+import { proofOf } from './pin.js';
 
 const LOCAL = /^\/(api|orderHub)(\/|$|\?)/;
 
@@ -26,9 +27,19 @@ function sessionOf(page) {
   return {
     confirmed: false,
     finger: false,
-    get: () => page.sessionStorage.getItem(KEY) === 'yes',
-    set: (open) => { if (open) page.sessionStorage.setItem(KEY, 'yes'); else page.sessionStorage.removeItem(KEY); },
+    // true: the owner; a number: one of the staff (staff.js).
+    get: () => { const open = page.sessionStorage.getItem(KEY); return open === 'yes' || Number(open) || false; },
+    set: (open) => { if (open) page.sessionStorage.setItem(KEY, open === true ? 'yes' : String(open)); else page.sessionStorage.removeItem(KEY); },
   };
+}
+
+// The PIN of a manager, typed on a cashier's screen, goes to the engine as the same proof as when somebody opens the app.
+async function withProof(engine, pathname, body) {
+  const pin = pathname === '/api/approvals' ? body?.pin : body?.approverPin;
+  if (typeof pin !== 'string' || !pin.trim()) return body;
+  const { salt } = engine.handle({ url: '/api/phone' }).body;
+  const { pin: _, approverPin: __, ...rest } = body; // eslint-disable-line no-unused-vars
+  return salt ? { ...rest, approverProof: await proofOf(pin.trim(), salt) } : rest;
 }
 
 export function installPhone(page = window, bridge = page.AioDb) {
@@ -49,7 +60,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
       init = { method: 'POST', body: JSON.stringify(read.body) };
     }
     const sent = request ? { body: await request.clone().text() } : init;
-    const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: await sentWith(sent) });
+    const { status, body } = engine.handle({ method: init?.method ?? request?.method ?? 'GET', url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent)) });
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
     if (typeof body?.file === 'string') return new Response(body.text, { status, headers: { 'Content-Type': body.type } });
     if (typeof body?.image === 'string') return new Response(toBytes(body.image), { status, headers: { 'Content-Type': body.type } });

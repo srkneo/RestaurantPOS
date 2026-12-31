@@ -4,7 +4,8 @@
 import { bad, checkFields, missing, text } from './refuse.js';
 import { change, insert, one } from './store.js';
 import { divide, paise, rupees } from './money.js';
-import { isDate, owner } from './shop.js';
+import { isDate } from './shop.js';
+import { user } from './staff.js';
 
 const UNITS = ['kg', 'g', 'l', 'ml', 'pcs', 'pack', 'box', 'dozen'];
 const KINDS = ['Purchase', 'Used', 'Waste', 'Count'];
@@ -45,7 +46,7 @@ function checkItem(db, body, id) {
 function write(db, item, row, now) {
   const after = item.quantity + row.change;
   change(db, 'stock_item', item.id, { quantity: after });
-  insert(db, 'stock_move', { stock_id: item.id, after, who: owner(db).name, at: now.toISOString(), ...row });
+  insert(db, 'stock_move', { stock_id: item.id, after, who: user(db).name, at: now.toISOString(), ...row });
 }
 
 export function addStock(db, body, now) {

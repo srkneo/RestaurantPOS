@@ -2,7 +2,8 @@
 import { bad, conflict, missing, Refusal, text } from './refuse.js';
 import { change, insert, next, one } from './store.js';
 import { divide, paise, rupees, taxSummary, workOutBill } from './money.js';
-import { billing, businessDate, counterSettings, isDate, isGstin, owner, reviewLink, store } from './shop.js';
+import { billing, businessDate, counterSettings, isDate, isGstin, reviewLink, store } from './shop.js';
+import { approver, checkDiscount, user } from './staff.js';
 import { addItems, linesOf, orderDto, orderOf } from './orders.js';
 import { finishPaid } from './kitchen.js';
 import { billName } from './options.js';
@@ -43,7 +44,7 @@ export function billDto(db, b) {
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
-    creditedAt: creditedAt(db, b.id), voidApprovedBy: null, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
+    creditedAt: creditedAt(db, b.id), voidApprovedBy: b.void_by, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
     needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: b.waiter, pointsEarned: b.points_earned, pointsBalance: b.points_balance, deliveryAddress: b.address,
     packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: rupees(b.bogo_value),
     discountCategoryName: b.off_category_name, discountCategoryPercent: b.off_category_percent, discountReason: b.off_reason, couponCode: b.coupon_code,
@@ -102,6 +103,7 @@ export function createBill(db, orderId, body, now) {
   if (category && paise(body.discountAmount ?? 0) > base) bad(`The discount is more than the ${category.name} dishes on this bill (${fixed(base)}).`);
   const given = ownerDiscount(db, body, order, base, now);
   const discount = given ? given.amount : discountOf(body, base);
+  if (!given && discount > 0 && base > 0) checkDiscount(db, body, discount, base, now);
   if (category && discount <= 0) bad('Give the category discount in percent or rupees.');
   const charges = chargesOf(db, order.type, body);
   const { packing, delivery } = ordered.every((l) => l.free) ? NO_CHARGES : charges;
@@ -114,7 +116,7 @@ export function createBill(db, orderId, body, now) {
     tax_mode: taxMode, included: settings.pricesIncludeTax ? 1 : 0, outside_gst: outside ? 1 : 0, items_total: money.itemsTotal, discount, taxable: money.taxable,
     cgst: money.cgst, sgst: money.sgst, round_off: money.roundOff, total: money.total, packing, delivery, label: labelOf(db, order), token: order.token,
     address: order.address, guests: order.type === 'DineIn' ? order.guests : null, waiter: order.type === 'DineIn' ? order.taken_by : null,
-    customer_name: order.customer_name, customer_phone: order.customer_phone, cashier: owner(db).name, shop: JSON.stringify(shop),
+    customer_name: order.customer_name, customer_phone: order.customer_phone, cashier: user(db).name, shop: JSON.stringify(shop),
     bogo: bogo ? 1 : 0, bogo_value: offers.reduce((sum, o) => sum + o, 0), coupon_id: given?.coupon_id ?? null, coupon_code: given?.coupon_code ?? null,
     group_name: given?.group_name ?? null, group_percent: given?.group_percent ?? null, off_category: category?.id ?? null, off_category_name: category?.name ?? null,
     off_category_percent: category ? body.discountPercent ?? null : null, off_reason: category?.reason ?? null,
@@ -188,6 +190,7 @@ export function complimentary(db, orderId, body, now) {
   if (!chosen.length || (!body.wholeOrder && chosen.length !== wanted.length)) bad('Choose the items of this order to make complimentary.');
   const bill = one(db, "SELECT * FROM bill WHERE order_id = ? AND status <> 'Void'", [orderId]);
   if (bill && (bill.status !== 'Unpaid' || paymentsOf(db, bill.id).length)) conflict('This bill is already paid. Void it first if it must change.', { code: 'paid' });
+  approver(db, body, now);
   chosen.forEach((l) => change(db, 'order_item', l.id, { free: free ? 1 : 0 }));
   const after = linesOf(db, orderId);
   const keeps = after.some((l) => l.free) ? order.free_reason : null;
@@ -246,6 +249,7 @@ export function changeMethod(db, id, paymentId, body, now) {
   if (!METHOD[payment.method]) bad('Only a Cash or UPI payment can be changed.');
   if (payment.method === method) bad(`This payment is ${METHOD[method]} already.`);
   if (businessDate(db, new Date(payment.at)) !== businessDate(db, now)) bad('Only a payment of today can be changed. The day of this payment is closed.');
+  approver(db, body, now);
   change(db, 'payment', paymentId, { method, tendered: null, change: null, reference: null });
   change(db, 'bill', id, { version: bill.version + 1 });
   return billDto(db, billOf(db, id));
@@ -312,13 +316,14 @@ export function pay(db, id, body, now) {
 }
 
 export function voidBill(db, id, body, now) {
+  const approvedBy = approver(db, body, now);
   const bill = forChange(db, id, body.version);
   if (bill.status === 'Void') bad('This bill is already void.');
   notCredited(db, id, bad, 'This bill has a credit note and cannot be voided.');
   const reason = text(body.reason);
   if (!reason) bad('Give a reason for voiding the bill.');
   if (reason.length > 200) bad('The reason can be at most 200 characters.');
-  change(db, 'bill', id, { status: 'Void', void_reason: reason, voided_at: now.toISOString(), version: bill.version + 1 });
+  change(db, 'bill', id, { status: 'Void', void_reason: reason, voided_at: now.toISOString(), void_by: approvedBy, version: bill.version + 1 });
   takeBack(db, bill, now);
   giveBackUse(db, bill);
   return billDto(db, billOf(db, id));
