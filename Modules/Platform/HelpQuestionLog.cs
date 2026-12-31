@@ -38,13 +38,15 @@ namespace POSSystem.Platform
         // Two questions are the same when only capitals, marks or spaces differ.
         public static string SameAs(string text) => Regex.Replace(text.ToLowerInvariant(), @"[^\p{L}\p{M}\p{Nd}]+", " ").Trim();
 
-        public static async Task<bool> Keep(AppDbContext db, AskedQuestion asked, string? version, DateTime now, CancellationToken ct)
+        public static async Task<bool> Keep(AppDbContext db, AskedQuestion asked, string? version, DateTime now, CancellationToken ct, int? phone = null)
         {
+            // phone: the offline Android app, a number below zero (OfflineHelp).
+            var shop = phone ?? db.CurrentTenantId;
             var text = Clean(asked.Text);
-            if (SameAs(text).Length < 2 || db.CurrentTenantId <= 0) return false;
+            if (SameAs(text).Length < 2 || shop == 0 || (shop < 0 && phone is null)) return false;
             db.HelpQuestions.Add(new HelpQuestion
             {
-                TenantId = db.CurrentTenantId,
+                TenantId = shop,
                 Text = text,
                 Language = Languages.Contains(asked.Language) ? asked.Language! : "en",
                 Page = asked.Page is not null && PagePattern.IsMatch(asked.Page) ? asked.Page : "/",
@@ -53,14 +55,13 @@ namespace POSSystem.Platform
                 AskedAt = now
             });
             await db.SaveChangesAsync(ct);
-            await Tidy(db, now, ct);
+            await Tidy(db, shop, now, ct);
             return true;
         }
 
         // Older than 90 days goes away for every shop; of this shop only the newest 500 stay.
-        private static async Task Tidy(AppDbContext db, DateTime now, CancellationToken ct)
+        private static async Task Tidy(AppDbContext db, int tenant, DateTime now, CancellationToken ct)
         {
-            var tenant = db.CurrentTenantId;
             var old = await db.HelpQuestions.Where(q => q.AskedAt < now.AddDays(-KeepDays)).ToListAsync(ct);
             var more = await db.HelpQuestions.Where(q => q.TenantId == tenant).OrderByDescending(q => q.AskedAt).ThenByDescending(q => q.Id).Skip(KeepPerShop).ToListAsync(ct);
             if (old.Count + more.Count == 0) return;
