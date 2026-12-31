@@ -10,6 +10,7 @@ import RetailScaleSettings from './RetailScaleSettings';
 import CameraScan from './CameraScan';
 import RetailStarterPanel from './RetailStarterPanel';
 import RetailImportPanel from './RetailImportPanel';
+import { onPhoneAlone } from '../phone/where';
 import { pluOf } from './retailScale';
 
 // RTL02 (Mahesh, 15 Dec 2026): the grocery product master. The owner adds products with their barcodes (scan each one),
@@ -235,7 +236,7 @@ export default function RetailProductsPage() {
           <div className="retail-panels">
           <RetailScaleSettings />
           <RetailStarterPanel onChanged={() => load(searched)} />
-          <RetailImportPanel onChanged={() => load(searched)} />
+          {!onPhoneAlone() && <RetailImportPanel onChanged={() => load(searched)} />}
           </div>
           <form className="d-flex gap-2 mb-3" role="search" onSubmit={search}>
             <input

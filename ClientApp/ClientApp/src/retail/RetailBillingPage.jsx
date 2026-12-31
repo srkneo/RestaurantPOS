@@ -6,6 +6,7 @@ import StateMessage from '../ui/StateMessage';
 import FormDialog from '../ui/FormDialog';
 import { send, Field } from '../ui/forms';
 import { formatMoney, parseServerDate } from '../ui/format';
+import { onPhoneAlone } from '../phone/where';
 import RetailReceipt from './RetailReceipt';
 import RetailPaymentFix from './RetailPaymentFix';
 import { autoPrintRetailBill, printRetailReceipt } from './printReceipt';
@@ -744,7 +745,7 @@ export default function RetailBillingPage() {
         <h1 className="mb-0">{t('retail.billing.title')}</h1>
         <RetailTillInfo />
         {heldSaleId && <span className="badge text-bg-warning">{t('retail.billing.resumed')}</span>}
-        <button type="button" className="btn btn-outline-secondary btn-sm px-3 ms-auto" onClick={openDisplay}>{t('retail.display.open')}</button>
+        {!onPhoneAlone() && <button type="button" className="btn btn-outline-secondary btn-sm px-3 ms-auto" onClick={openDisplay}>{t('retail.display.open')}</button>}
       </div>
 
       {receipt && (

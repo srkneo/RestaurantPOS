@@ -29,12 +29,17 @@ import * as people from './owner.js';
 import * as staff from './staff.js';
 import * as paid from './licence.js';
 import * as support from './support.js';
+import { GROCERY } from './grocery/routes.js';
 import { log, startLog } from './audit.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
 const capabilities = ['advance-orders', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
+// A grocery shop has its own counter, products and stock (Modules/Platform/OutletTypes.cs).
+const grocery = ['simple-counter', 'shifts', 'expenses', 'retail'];
+const isGrocery = (db) => read(db, 'set-up')?.type === 'grocery';
+const capabilitiesOf = (db) => (isGrocery(db) ? grocery : [...capabilities, ...(shop.counterSettings(db).dineInEnabled ? ['tables', 'reservations'] : ['simple-counter']), ...(kitchen.kitchenOn(db) ? ['kitchen-screen', 'tokens'] : [])]);
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const noTables = notHere('Tables', 'tables');
@@ -56,7 +61,7 @@ const ROUTES = [
   ['PUT', '/api/phone/kitchen/:n', (id, { db, body, now }) => ok(kitchen.kitchenStep(db, id, body, now))],
   ['POST', '/api/auth/logout', ({ session }) => { session.set(false); return none; }],
   ['GET', '/api/auth/me', ({ db }) => { const me = staff.user(db); return ok({ email: null, displayName: me.name, isDevice: false, roles: [me.role], tenantId: '1', outletId: '1' }); }],
-  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: [...capabilities, ...(shop.counterSettings(db).dineInEnabled ? ['tables', 'reservations'] : ['simple-counter']), ...(kitchen.kitchenOn(db) ? ['kitchen-screen', 'tokens'] : [])] })],
+  ['GET', '/api/me/capabilities', ({ db }) => ok({ capabilities: capabilitiesOf(db) })],
   ['GET', '/api/licence/status', () => ok({ state: 'Active', locked: false, customer: null, plan: null, leaseUntil: null, paidUntil: null, message: null, required: false })],
   ['GET', '/api/licence/backups', () => ok({ available: false, checkedAt: null, backupAt: null, lastCopiedAt: null, target: null, result: null, message: null, warning: false, requested: false, everyDays: null, cloud: null, cloudState: null, cloudCopiedAt: null })],
   ['GET', '/api/about', ({ db }) => ok(support.about(db))],
@@ -260,7 +265,8 @@ const ROUTES = [
   ['GET', '/api/reports/tally.xml', ({ db, query, now }) => ok(reports.tallyXml(db, query, now))],
   ['GET', '/api/reports/gstr1.csv', ({ db, query }) => ok(reports.gstr1Csv(db, query))],
   ['GET', '/api/reports/gstr1.json', ({ db, query }) => ok(reports.gstr1Json(db, query))],
-].map(([method, address, answer]) => ({ method, address, pattern: new RegExp(`^${address.replace('.', '\\.').replaceAll(':n', '(\\d{1,15})')}$`), answer }));
+  ...GROCERY,
+].map(([method, address, answer]) => ({ method, address, pattern: new RegExp(`^${address.replace('.', '\\.').replaceAll(':n', '(\\d{1,15})').replace(':code', '([^/]+)')}$`), answer }));
 
 // While the app is locked only these answer.
 const OPEN_WHEN_LOCKED = /^\/api\/(phone(\/(setup|unlock|pin|finger))?|auth\/logout)$/;
@@ -307,7 +313,7 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
       const query = Object.fromEntries(new URLSearchParams(search));
       const route = ROUTES.find((r) => r.method === method.toUpperCase() && r.pattern.test(path));
       if (!route) return { status: 404, body: null };
-      const ids = route.pattern.exec(path).slice(1).map(Number);
+      const ids = route.pattern.exec(path).slice(1).map((v) => (route.address.endsWith(':code') ? decodeURIComponent(v) : Number(v)));
       try {
         if (!OPEN_WHEN_LOCKED.test(path) && people.isLocked(db, session)) return { status: 401, body: null };
         // setup, unlock and the PIN decide for themselves; all else as on the server (rights.json).

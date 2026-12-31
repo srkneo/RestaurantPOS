@@ -3,6 +3,7 @@ import { bad, checkFields, conflict, Refusal, text } from './refuse.js';
 import { change, insert, one } from './store.js';
 import { paise, rupees } from './money.js';
 import { businessDate, isDate } from './shop.js';
+import { noteExpense } from './grocery/drawer.js';
 
 const MOST = 100000000; // Rs 10,00,000
 const ABOVE_0 = 'Enter an amount above 0, up to 10,00,000.';
@@ -105,8 +106,10 @@ export function addExpense(db, body, now, drawer = true) {
   const note = text(body.note);
   if (note?.length > 100) bad('The note can be at most 100 characters.');
   if (paidFrom === 'Till' && drawer) {
-    const shift = currentOf(db) ?? bad('Open a till shift first, or choose paid from elsewhere.');
-    move(db, shift, 'Out', amount, `Expense: ${category}${note ? ` - ${note}` : ''}`, now);
+    const shift = currentOf(db);
+    const what = `Expense: ${category}${note ? ` - ${note}` : ''}`;
+    if (shift) move(db, shift, 'Out', amount, what, now);
+    else if (!noteExpense(db, 'out', amount, what, now)) bad('Open a till shift first, or choose paid from elsewhere.');
   }
   return expenseDto(expenseOf(db, insert(db, 'expense', { date: businessDate(db, now), category, amount, paid_from: paidFrom, note, at: now.toISOString() })));
 }
@@ -120,8 +123,10 @@ export function correctExpense(db, id, body, now) {
   if (old.corrects_id !== null) bad('This line is a correction already.');
   if (one(db, 'SELECT id FROM expense WHERE corrects_id = ?', [id])) conflict('This expense was already corrected.');
   const shift = currentOf(db);
-  const drawer = old.paid_from === 'Till' && shift !== null && shift.opened_at <= old.at;
-  if (drawer) move(db, shift, 'In', old.amount, `Correction of expense: ${old.category} - ${reason}`, now);
+  const what = `Correction of expense: ${old.category} - ${reason}`;
+  let drawer = old.paid_from === 'Till' && shift !== null && shift.opened_at <= old.at;
+  if (drawer) move(db, shift, 'In', old.amount, what, now);
+  else if (old.paid_from === 'Till') drawer = noteExpense(db, 'in', old.amount, what, now, old.at);
   insert(db, 'expense', { date: old.date, category: old.category, amount: -old.amount, paid_from: old.paid_from, note: `Correction: ${reason}`, at: now.toISOString(), corrects_id: id });
   return body.expense ? addExpense(db, body.expense, now, drawer || old.paid_from === 'Other') : null;
 }

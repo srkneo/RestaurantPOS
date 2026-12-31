@@ -60,7 +60,7 @@ function SetUp({ onDone, onHave }) {
       <div role="group" aria-labelledby="phone-type">
         <div id="phone-type" className="form-label">{w('type')}</div>
         <div className="row g-2">
-          {Object.keys(STARTER_MENUS).map((type) => (
+          {[...Object.keys(STARTER_MENUS), 'grocery'].map((type) => (
             <div className="col-6" key={type}>
               <button type="button" aria-pressed={form.type === type} onClick={() => set('type')(type)} className={`btn w-100 h-100 px-2 text-wrap lh-sm ${form.type === type ? 'btn-primary' : 'btn-outline-secondary'}`}>{outletTypeName(t, type, type)}</button>
             </div>
@@ -72,7 +72,7 @@ function SetUp({ onDone, onHave }) {
       </Field>
       <PinField id="phone-pin" label={w('pin')} hint={w('pinHint')} value={form.pin} onChange={set('pin')} />
       <PinField id="phone-pin-again" label={w('pinAgain')} value={form.again} onChange={set('again')} />
-      <label className="form-check mb-0"><input type="checkbox" className="form-check-input" checked={form.sample} onChange={(e) => set('sample')(e.target.checked)} /> <span className="form-check-label">{w('sample')}</span></label>
+      {form.type !== 'grocery' && <label className="form-check mb-0"><input type="checkbox" className="form-check-input" checked={form.sample} onChange={(e) => set('sample')(e.target.checked)} /> <span className="form-check-label">{w('sample')}</span></label>}
       <Problem>{problem}</Problem>
       <button type="submit" className="btn btn-primary btn-lg" disabled={busy || !form.name.trim() || !form.type || !isPin(form.pin)}>{w('start')}</button>
     </form>

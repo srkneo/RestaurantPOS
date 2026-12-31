@@ -13,7 +13,7 @@ const PIN = { owner: '12'.repeat(32), manager: '34'.repeat(32), cashier: '56'.re
 const WRONG = 'ff'.repeat(32);
 
 describe('OFFA17 rights.json', () => {
-  const routes = [...readFileSync(path.resolve(process.cwd(), 'src/phone/engine.js'), 'utf8').matchAll(/^ {2}\['(GET|POST|PUT|DELETE)', '([^']+)'/gm)].map((m) => `${m[1]} ${m[2]}`);
+  const routes = [...['engine.js', 'grocery/routes.js'].map((f) => readFileSync(path.resolve(process.cwd(), 'src/phone', f), 'utf8')).join('\n').matchAll(/^ {2}\['(GET|POST|PUT|DELETE)', '([^']+)'/gm)].map((m) => `${m[1]} ${m[2]}`);
   const listed = [...rights.everybody, ...rights.till, ...rights.manager];
   it('names only addresses of the engine, each once', () => {
     expect(new Set(listed).size).toBe(listed.length);
