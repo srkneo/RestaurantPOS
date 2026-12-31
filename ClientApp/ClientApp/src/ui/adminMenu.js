@@ -15,6 +15,7 @@ export function adminMenuItems(roles, t, licenceRequired) {
     isOwner && licenceRequired === true && { to: '/admin/licence', label: t('nav.licence') },
     isOwner && onPhoneAlone() && { to: '/phone/kitchen', label: t('nav.phoneKitchen') },
     isOwner && onPhoneAlone() && { to: '/phone/data', label: t('nav.phoneData') },
+    isOwner && onPhoneAlone() && { to: '/phone/licence', label: t('nav.licence') },
     isOwner && { to: '/admin/activity', label: t('nav.activity') },
     isMenuRole && { to: '/account/security', label: t('nav.security') },
     isMenuRole && { to: '/account/feedback', label: t('feed.title') },

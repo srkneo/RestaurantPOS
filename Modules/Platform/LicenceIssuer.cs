@@ -11,7 +11,7 @@ using POSSystem.Models;
 
 namespace POSSystem.Platform
 {
-    public record ShopLicenceDto(int Id, string Key, string Customer, string Plan, string State, DateTime PaidUntil, bool Revoked,
+    public partial record ShopLicenceDto(int Id, string Key, string Customer, string Plan, string State, DateTime PaidUntil, bool Revoked,
         bool DeviceBound, DateTime? LastSeenAt, string? LastVersion, DateTime CreatedAt, string UpdateMode, string? PinnedVersion, int? TenantId = null,
         string? Phone = null, string? OwnerName = null, string? Email = null, string? Type = null, bool SelfStarted = false, ShopPaymentDto? Payment = null);
 
@@ -38,6 +38,7 @@ namespace POSSystem.Platform
         public const int LeaseDays = 7;
         public const int MaxDays = 1100;
         public static readonly string[] Plans = { "trial", "yearly" };
+        public const string PhoneKey = "This key belongs to the phone app. Contact support for a shop PC licence.";
 
         // No 0, O, 1, I, L: keys are read out over the phone.
         private const string Alphabet = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
@@ -65,7 +66,9 @@ namespace POSSystem.Platform
             return errors;
         }
 
-        public ShopLicenceDto Describe(ShopLicence l, ShopLicencePayment? payment = null)
+        public ShopLicenceDto Describe(ShopLicence l, ShopLicencePayment? payment = null) => ForEveryLicence(l, payment) with { Product = l.Product };
+
+        private ShopLicenceDto ForEveryLicence(ShopLicence l, ShopLicencePayment? payment)
         {
             var now = Now;
             var state = l.Revoked ? "Revoked" : now > l.PaidUntil ? "Expired" : l.Plan == "trial" ? "Trial" : "Active";
@@ -100,11 +103,14 @@ namespace POSSystem.Platform
         public async Task<ShopLicenceDto> Extend(int id, ExtendShopLicenceRequest request, CancellationToken ct)
         {
             if (request.Days is < 1 or > MaxDays) throw new ArgumentException($"Days must be between 1 and {MaxDays}.");
+            var phoneMonth = request.Plan == PhoneLicence.Monthly && await _db.ShopLicences.AnyAsync(l => l.Id == id && l.Product == PhoneLicence.Product, ct);
+            if (phoneMonth) request = request with { Plan = null };
             if (request.Plan is not null && !Plans.Contains(request.Plan.Trim().ToLowerInvariant())) throw new ArgumentException("Plan must be trial or yearly.");
             var licence = await Find(id, ct);
             var now = Now;
             licence.PaidUntil = (licence.PaidUntil > now ? licence.PaidUntil : now).AddDays(request.Days);
             if (request.Plan is not null) licence.Plan = request.Plan.Trim().ToLowerInvariant();
+            if (phoneMonth) licence.Plan = PhoneLicence.Monthly;
             await _db.SaveChangesAsync(ct);
             return Describe(licence);
         }
@@ -167,6 +173,7 @@ namespace POSSystem.Platform
 
             var licence = await _db.ShopLicences.FirstOrDefaultAsync(x => x.Key == key, ct)
                 ?? throw new KeyNotFoundException("This licence key is not known. Check the key and try again.");
+            if (licence.Product != null) throw new LicenceRefusedException(PhoneKey);
             if (licence.Revoked) throw new LicenceRefusedException("This licence has been stopped. Contact support.");
 
             var now = Now;

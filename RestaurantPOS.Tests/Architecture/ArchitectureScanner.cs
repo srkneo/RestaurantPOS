@@ -17,6 +17,8 @@ namespace RestaurantPOS.Tests.Architecture
             "ICounterCash",
             // PAYFIX1: Cash made UPI or back on a restaurant or grocery bill (Shared/PaymentChange.cs).
             "PaymentChange",
+            // OFFA9: the gate for the offline Android app, with its limits (Shared/OfflineApp.cs).
+            "OfflineApp",
             "Capabilities", "CapabilityFilter", "PlanCapabilities", "LicenceService", "BusinessClock",
             // HELP3: a module answers for its own things in the Help box through this interface (Shared/HelpLook.cs).
             "IHelpLook", "LookAsk", "LookThing", "LookFact", "LookFound", "LookTold", "LookKinds", "LookNames", "PaymentLook", "HelpPeople",

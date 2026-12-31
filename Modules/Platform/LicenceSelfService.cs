@@ -60,7 +60,7 @@ namespace POSSystem.Platform
             // The answer to an earlier try was lost on the way: the same key again.
             var mine = await db.ShopLicences.Where(l => l.DeviceId == device).OrderByDescending(l => l.Id).FirstOrDefaultAsync(ct);
             if (mine is not null) return (mine, false);
-            var before = (await db.ShopLicences.Where(l => l.SelfStarted).ToListAsync(ct))
+            var before = (await db.ShopLicences.Where(l => l.SelfStarted && l.Product == null).ToListAsync(ct))
                 .Where(l => SubscriptionEndpoints.MobileDigits(l.Phone) == digits || (machine is not null && l.Machine == machine)).OrderByDescending(l => l.Id).ToList();
             if (before.FirstOrDefault(l => machine is not null && l.Machine == machine && SubscriptionEndpoints.MobileDigits(l.Phone) == digits) is { } same)
             {
@@ -72,7 +72,7 @@ namespace POSSystem.Platform
                 throw new LicenceRefusedException(SubscriptionEndpoints.MobileDigits(before[0].Phone) == digits
                     ? "This mobile number already had a free trial on another PC. Enter its licence key, or call support."
                     : "This PC already had a free trial. Enter its licence key, or call support.");
-            if (await db.ShopLicences.CountAsync(l => l.SelfStarted && l.CreatedAt > now.AddDays(-1), ct) >= TrialsPerDay)
+            if (await db.ShopLicences.CountAsync(l => l.SelfStarted && l.Product == null && l.CreatedAt > now.AddDays(-1), ct) >= TrialsPerDay)
                 throw new LicenceRefusedException("No more free trials today. Try again tomorrow, or call support.");
 
             var licence = new ShopLicence
@@ -101,6 +101,7 @@ namespace POSSystem.Platform
             var key = (request.Key ?? "").Trim().ToUpperInvariant();
             var licence = await db.ShopLicences.FirstOrDefaultAsync(x => x.Key == key, ct) ?? throw new KeyNotFoundException("This licence key is not known.");
             if (licence.DeviceId is null || licence.DeviceId != (request.DeviceId ?? "").Trim()) throw new LicenceRefusedException("This licence key belongs to another PC.");
+            if (licence.Product != null) throw new LicenceRefusedException(LicenceIssuer.PhoneKey);
             if (licence.Revoked) throw new LicenceRefusedException("This licence has been stopped. Contact support.");
             // The kind of business decides the price, and the owner may have changed it on the shop PC.
             if (OutletTypes.Find(request.Type) is { } type) licence.Type = type.Key;
@@ -151,7 +152,9 @@ namespace POSSystem.Platform
             {
                 if ((await Newest(db, licenceId, ct))!.Id != paymentId) throw new ArgumentException("Reject the newer payment first.");
                 // Days that were added by hand since then stay.
+                var (until, untouched) = (licence.PaidUntil, licence.PaidUntil == payment.PaidTo);
                 licence.PaidUntil = licence.PaidUntil == payment.PaidTo ? payment.PreviousPaidUntil : licence.PaidUntil.AddDays(-LicenceIssuer.YearDays);
+                if (licence.Product != null && !untouched) licence.PaidUntil = until - PhoneLicence.Bought(payment);
                 licence.Plan = payment.PreviousPlan;
             }
             (payment.Status, payment.DecidedAt) = (came ? SubscriptionPayments.Confirmed : SubscriptionPayments.Rejected, now);
@@ -200,10 +203,10 @@ namespace POSSystem.Platform
                 return Results.Ok((await issuer.List(ct)).First(l => l.Id == id));
             });
 
-        private static Task<IResult> Run(IConfiguration config, Func<Task<IResult>> action) =>
+        internal static Task<IResult> Run(IConfiguration config, Func<Task<IResult>> action) =>
             string.IsNullOrWhiteSpace(config["Licence:PrivateKey"]) ? Task.FromResult(Results.NotFound(new { message = "The licence server is not switched on here." })) : LicenceServerEndpoints.Run(action);
 
-        private static async Task Tell(IOtpSender telegram, string text, CancellationToken ct)
+        internal static async Task Tell(IOtpSender telegram, string text, CancellationToken ct)
         {
             try { await telegram.SendAsync(text, ct); }
             catch (Exception e) when (e is not OperationCanceledException) { /* saved, only the message is missing */ }

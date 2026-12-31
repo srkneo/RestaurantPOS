@@ -35,6 +35,8 @@ namespace POSSystem.Models
         public bool SelfStarted { get; set; }
         // A fingerprint of the Windows installation: one free trial for a PC.
         [MaxLength(64)] public string? Machine { get; set; }
+        // OFFA9: phone = the offline Android app (PhoneLicence.cs), which also has the plan "monthly"; empty = a shop PC.
+        [MaxLength(20)] public string? Product { get; set; }
     }
 
     // SELF1: a year that a shop PC paid by UPI. "claimed" counts at once; the platform owner confirms or rejects it.

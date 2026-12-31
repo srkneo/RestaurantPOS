@@ -206,11 +206,14 @@ export default function ShopLicencesPage() {
   const openExtend = (licence) => {
     setErrors({});
     setExtendForm({ days: '365', plan: licence.plan === 'trial' ? 'yearly' : licence.plan });
+    if (licence.plan === 'monthly') setExtendForm({ days: '30', plan: 'monthly' });
     setExtending(licence);
   };
 
   const setField = (name) => (e) => setForm({ ...form, [name]: e.target.value });
   const setExtendField = (name) => (e) => setExtendForm({ ...extendForm, [name]: e.target.value });
+  // OFFA9: the offline Android app. It has no updates, codes or menu from us.
+  const isPhone = (licence) => licence?.product === 'phone';
   const active = (licence) => licence.state === 'Trial' || licence.state === 'Active';
 
   // Search by customer name, licence key, mobile number or owner.
@@ -261,6 +264,7 @@ export default function ShopLicencesPage() {
                     <span>
                       <span className="fw-semibold">{licence.customer}</span>
                       {licence.selfStarted && <span className="badge bg-info-subtle text-info-emphasis ms-1">{t('licences.self')}</span>}
+                      {isPhone(licence) && <span className="badge bg-success-subtle text-success-emphasis ms-1">{t('licences.phoneApp')}</span>}
                       <small className="d-block text-body-secondary fw-normal">{[licence.type && outletTypeName(t, licence.type, licence.type), licence.ownerName, licence.email].filter(Boolean).join(' · ')}</small>
                       {licence.phone && <a className="small fw-normal" href={whatsAppLink(licence.phone)} target="_blank" rel="noopener noreferrer">{licence.phone}</a>}
                     </span>
@@ -291,14 +295,18 @@ export default function ShopLicencesPage() {
                   </td>
                   <td className="text-nowrap" data-label={t('licences.lastSeen')}>{dateText(licence.lastSeenAt, 'licences.never')}</td>
                   <td className="text-nowrap" data-label={t('licences.version')}>{licence.lastVersion || '–'}</td>
-                  <td className="pos-wrap-cell" data-label={t('licences.updates')}>{updatesText(licence)}</td>
+                  <td className="pos-wrap-cell" data-label={t('licences.updates')}>{isPhone(licence) ? '–' : updatesText(licence)}</td>
                   <td className="pos-cards-actions-cell">
                     <div className="d-flex flex-wrap gap-2 justify-content-end">
                       <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openExtend(licence)}>{t('licences.extend')}</button>
+                      {!isPhone(licence) && (
+                        <>
                       <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => openUpdates(licence)}>{t('licences.updates')}</button>
                       <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => makeOwnerReset(licence)}>{t('licences.ownerReset')}</button>
                       <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => makeDayCode(licence)} disabled={!licence.deviceBound || licence.revoked}>{t('licences.dayCode')}</button>
                       <LicenceMenuLink licence={licence} onSaved={load} />
+                        </>
+                      )}
                       {licence.revoked
                         ? <button type="button" className="btn btn-outline-secondary btn-sm px-3" onClick={() => act(licence, 'restore', 'licences.restored')}>{t('licences.restore')}</button>
                         : <button type="button" className="btn btn-outline-danger btn-sm px-3" onClick={() => setConfirmStop(licence)}>{t('licences.stop')}</button>}
@@ -340,6 +348,7 @@ export default function ShopLicencesPage() {
           <select className="form-select" id="licences-extend-plan" value={extendForm.plan} onChange={setExtendField('plan')}>
             <option value="trial">{t('licence.plan.trial')}</option>
             <option value="yearly">{t('licence.plan.yearly')}</option>
+            {isPhone(extending) && <option value="monthly">{t('licence.plan.monthly')}</option>}
           </select>
         </Field>
       </FormDialog>

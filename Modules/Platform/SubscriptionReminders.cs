@@ -69,7 +69,7 @@ namespace POSSystem.Platform
 
         // SELF1: shop PCs stop on their last day, without days of grace.
         public static IEnumerable<ReminderTenant> ShopPcs(IEnumerable<ShopLicence> licences) =>
-            licences.Select(l => new ReminderTenant(l.Customer + " (shop PC)", l.Plan, DateOnly.FromDateTime(l.PaidUntil.AddMinutes(330)), l.Phone, 0));
+            licences.Select(l => new ReminderTenant(l.Customer + (l.Product == PhoneLicence.Product ? " (phone app)" : " (shop PC)"), l.Plan, DateOnly.FromDateTime(l.PaidUntil.AddMinutes(330)), l.Phone, 0));
 
         private static string Left(int days) => days == 0 ? "today" : days == 1 ? "1 day" : $"{days} days";
 

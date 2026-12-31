@@ -2500,6 +2500,8 @@
   "licence.customer": "Customer",
   "licence.plan": "Plan",
   "licence.plan.trial": "Trial",
+  "licence.plan.monthly": "Monthly",
+  "licences.phoneApp": "Phone app",
   "licence.plan.yearly": "Yearly",
   "licence.paidUntil": "Paid until",
   "licence.leaseUntil": "Works offline until",
