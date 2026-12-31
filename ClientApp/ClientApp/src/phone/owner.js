@@ -64,7 +64,7 @@ export function setUp(db, body, session, now) {
   if (read(db, 'set-up')) throw new Refusal(409, { message: 'This phone is already set up.' });
   const name = text(body.name);
   if (!name || name.length > 100) bad('Enter the name of your business.');
-  if (!Object.hasOwn(STARTER_MENUS, body.type)) bad('Choose what kind of business it is.');
+  if (body.type !== 'grocery' && !Object.hasOwn(STARTER_MENUS, body.type)) bad('Choose what kind of business it is.');
   const mobile = String(body.mobile ?? '').replace(/[\s-]+/g, '').replace(/^(\+91|0(?=\d{10}$))/, '');
   if (!/^[6-9]\d{9}$/.test(mobile)) bad('Enter a 10-digit mobile number.');
   savePin(db, body);

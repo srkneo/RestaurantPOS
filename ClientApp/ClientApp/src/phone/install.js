@@ -35,11 +35,11 @@ function sessionOf(page) {
 }
 
 // The PIN of a manager, typed on a cashier's screen, goes to the engine as the same proof as when somebody opens the app.
-async function withProof(engine, pathname, body) {
-  const pin = pathname === '/api/approvals' ? body?.pin : body?.approverPin;
+async function withProof(engine, pathname, body, typed) {
+  const pin = ['/api/approvals', '/api/retail/voids'].includes(pathname) ? body?.pin : body?.approverPin ?? typed;
   if (typeof pin !== 'string' || !pin.trim()) return body;
   const { salt } = engine.handle({ url: '/api/phone' }).body;
-  const { pin: _, approverPin: __, ...rest } = body; // eslint-disable-line no-unused-vars
+  const { pin: _, approverPin: __, ...rest } = body ?? {}; // eslint-disable-line no-unused-vars
   return salt ? { ...rest, approverProof: await proofOf(pin.trim(), salt) } : rest;
 }
 
@@ -110,7 +110,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
       return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
     }
     const sent = request ? { body: await request.clone().text() } : init;
-    const { status, body } = engine.handle({ method, url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent)) });
+    const { status, body } = engine.handle({ method, url: url.pathname + url.search, body: await withProof(engine, url.pathname, await sentWith(sent), new Headers(init?.headers ?? request?.headers).get('X-Manager-Pin')) });
     if (status === 200 && url.pathname === '/api/about') body.version = aboutPhone(page).version ?? null;
     if (status === 200 && url.pathname === '/api/feedback') {
       await passFeedback();

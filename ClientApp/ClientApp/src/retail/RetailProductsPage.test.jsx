@@ -43,6 +43,16 @@ const show = () => render(<I18nProvider initialLang="en"><ToastProvider><RetailP
 const FORM = { name: ' Sugar 1 kg ', localName: '', shortCode: ' sug1 ', hsn: '1701', gstRate: '5', mrp: '55', sellingPrice: '52', costPrice: '', unit: 'pack', barcodes: '8906174001015\nown-9, own-9\n', isActive: true };
 
 describe('grocery product form helpers', () => {
+  it('OFFA19a the offline app has no import from a file yet (negative)', async () => {
+    mockApi({ 'GET /api/retail/products': () => [200, [ATTA]] });
+    window.AioDb = {};
+    try {
+      render(<I18nProvider><ToastProvider><RetailProductsPage /></ToastProvider></I18nProvider>);
+      expect(await screen.findByText(ATTA.name)).toBeInTheDocument();
+      expect(screen.queryByText('Import products from Excel or CSV')).toBeNull();
+    } finally { delete window.AioDb; }
+  });
+
   it('reads barcodes one per line or with commas, upper case, without repeats', () => {
     expect(barcodeList(' 8906174001015 \n\nown-9,OWN-9 , x1 ')).toEqual(['8906174001015', 'OWN-9', 'X1']);
     expect(barcodeList('')).toEqual([]);

@@ -25,7 +25,7 @@ function screens(dir) {
 
 export function look(root) {
   const src = path.join(root, 'ClientApp/ClientApp/src');
-  const engine = fs.readFileSync(path.join(src, 'phone/engine.js'), 'utf8');
+  const engine = ['engine.js', 'grocery/routes.js'].map((f) => fs.readFileSync(path.join(src, 'phone', f), 'utf8')).join('\n').replaceAll(':code', ':n');
   const parity = JSON.parse(fs.readFileSync(path.join(src, 'phone/parity.json'), 'utf8'));
   const onPhone = [...(/const capabilities = \[([^\]]*)\]/.exec(engine)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const server = fs.readFileSync(path.join(root, 'Modules/Platform/Capabilities.cs'), 'utf8');

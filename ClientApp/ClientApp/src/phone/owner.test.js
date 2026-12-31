@@ -43,7 +43,7 @@ describe('the first set-up', () => {
     expect(call('GET', '/api/menuitems').body).toEqual([]);
   });
 
-  it.each([[{ name: ' ' }, 'Enter the name of your business.'], [{ name: 'x'.repeat(101) }, 'Enter the name of your business.'], [{ type: 'grocery' }, 'Choose what kind of business it is.'], [{ type: 'toString' }, 'Choose what kind of business it is.'],
+  it.each([[{ name: ' ' }, 'Enter the name of your business.'], [{ name: 'x'.repeat(101) }, 'Enter the name of your business.'], [{ type: 'pharmacy' }, 'Choose what kind of business it is.'], [{ type: 'toString' }, 'Choose what kind of business it is.'],
     [{ mobile: '12345' }, 'Enter a 10-digit mobile number.'], [{ mobile: '5825012345' }, 'Enter a 10-digit mobile number.'], [{ salt: 'x' }, 'Choose a PIN of 4 to 6 digits.'], [{ proof: '1234' }, 'Choose a PIN of 4 to 6 digits.']])('refuses %j and saves nothing', (more, message) => {
     expect(call('POST', '/api/phone/setup', { ...SHOP, ...more })).toEqual({ status: 400, body: { message } });
     expect(call('GET', '/api/phone').body).toMatchObject({ setUp: false, shop: 'My shop' });

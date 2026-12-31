@@ -32,9 +32,9 @@ object LocalPages {
 
     fun typeOf(asset: String): String = types[asset.substringAfterLast('.').lowercase()] ?: "application/octet-stream"
 
-    // Links that may leave the app: websites, WhatsApp, a call, a mail, a UPI app. Never a file or a script.
+    // Links that may leave the app: websites, WhatsApp, a call, an SMS, a mail, a UPI app. Never a file or a script.
     fun mayOpenOutside(url: String): Boolean =
-        listOf("https://", "http://", "whatsapp://", "tel:", "mailto:", "upi://").any { url.startsWith(it, ignoreCase = true) }
+        listOf("https://", "http://", "whatsapp://", "tel:", "sms:", "mailto:", "upi://").any { url.startsWith(it, ignoreCase = true) }
 
     // The built pages need Chrome 111 (March 2023) or newer. An unknown version is tried.
     fun tooOld(version: String?): Boolean = (version?.substringBefore('.')?.toIntOrNull() ?: 111) < 111
