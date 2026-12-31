@@ -88,7 +88,7 @@ const WORDS = {
   'file-placeGone': ['The place of the backup cannot be reached any more. Choose it again.', 'બેકઅપની જગ્યા હવે મળતી નથી. ફરી પસંદ કરો.', 'बैकअप की जगह अब नहीं मिलती। फिर से चुनें।'],
   'file-failed': ['That did not work. Please try again.', 'તે ન થયું. ફરી પ્રયાસ કરો.', 'यह नहीं हुआ। फिर कोशिश करें।'],
   kitchen: ['Kitchen screen', 'કિચન સ્ક્રીન', 'किचन स्क्रीन'],
-  kitchenHint: ['Show the orders on a second phone or tablet in the kitchen. No internet and no app needed there.', 'રસોડામાં બીજા ફોન કે ટેબ્લેટ પર ઓર્ડર બતાવો. ત્યાં ઇન્ટરનેટ કે એપની જરૂર નથી.', 'रसोई में दूसरे फ़ोन या टैबलेट पर ऑर्डर दिखाएँ। वहाँ इंटरनेट या ऐप की ज़रूरत नहीं।'],
+  kitchenHint: ['Show the orders on a second phone or tablet in the kitchen, or the ready tokens on a screen for the guests. No internet and no app needed there.', 'રસોડામાં બીજા ફોન કે ટેબ્લેટ પર ઓર્ડર બતાવો, અથવા ગ્રાહકો માટેની સ્ક્રીન પર તૈયાર ટોકન બતાવો. ત્યાં ઇન્ટરનેટ કે એપની જરૂર નથી.', 'रसोई में दूसरे फ़ोन या टैबलेट पर ऑर्डर दिखाएँ, या ग्राहकों की स्क्रीन पर तैयार टोकन दिखाएँ। वहाँ इंटरनेट या ऐप की ज़रूरत नहीं।'],
   kitchenPaid: ['A paid order stays open until the kitchen marks it ready.', 'પૈસા ચૂકવાયેલો ઓર્ડર રસોડું તૈયાર કહે ત્યાં સુધી ખુલ્લો રહે છે.', 'पैसे मिलने के बाद भी ऑर्डर तब तक खुला रहता है जब तक रसोई उसे तैयार न कहे।'],
   kitchenTurnOn: ['Turn on the kitchen screen', 'કિચન સ્ક્રીન ચાલુ કરો', 'किचन स्क्रीन चालू करें'],
   kitchenTurnOff: ['Turn off the kitchen screen', 'કિચન સ્ક્રીન બંધ કરો', 'किचन स्क्रीन बंद करें'],

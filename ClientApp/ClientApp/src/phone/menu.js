@@ -23,7 +23,7 @@ const common = (i) => ({
 export const sellable = (db, now) => db.all(IN_ORDER).filter((i) => isOpen(i.opens, i.closes, indiaTime(now)))
   .map((i) => ({ ...common(i), isDeleted: false, outletId: 1, ...forSale(db, i.id), includes: includesOf(db, i.id) }));
 
-const forOwner = (i) => ({ ...common(i), stationId: null, photoCredit: null, photoCreditUrl: null, outsideGst: Boolean(i.outside_gst) });
+const forOwner = (i) => ({ ...common(i), stationId: i.station_id, photoCredit: null, photoCreditUrl: null, outsideGst: Boolean(i.outside_gst) });
 export const items = (db) => db.all(IN_ORDER).map(forOwner);
 const itemOf = (db, id) => one(db, 'SELECT i.*, c.name AS category, p.version AS photo FROM item i LEFT JOIN category c ON c.id = i.category_id LEFT JOIN picture p ON p.id = i.id WHERE i.id = ? AND i.deleted = 0', [id]) ?? missing();
 
@@ -47,6 +47,21 @@ export function saveCategory(db, body, id = null) {
   return categoryDto(one(db, 'SELECT * FROM category WHERE id = ?', [saved]));
 }
 
+// OFFA16c: kitchen stations (Modules/Menu/StationEndpoints.cs), such as Tandoor or Drinks. A dish belongs to one or to none.
+const stationDto = (s) => ({ id: s.id, name: s.name, sortOrder: s.sort, isActive: Boolean(s.active) });
+export const stations = (db, all) => db.all(`SELECT * FROM station ${all ? '' : 'WHERE active = 1'} ORDER BY sort, name COLLATE NOCASE`).map(stationDto);
+
+export function saveStation(db, body, id = null) {
+  if (id !== null && !one(db, 'SELECT id FROM station WHERE id = ?', [id])) missing();
+  const name = text(body.name);
+  if (!name || name.length > 40) checkFields({ name: ['Enter a name of up to 40 characters.'] });
+  if (one(db, 'SELECT id FROM station WHERE name = ? AND id <> ?', [name, id ?? 0])) checkFields({ name: ['A station with this name already exists.'] });
+  const row = { name, sort: Number(body.sortOrder) || 0, active: body.isActive === false ? 0 : 1 };
+  const saved = id ?? insert(db, 'station', row);
+  if (id !== null) change(db, 'station', id, row);
+  return stationDto(one(db, 'SELECT * FROM station WHERE id = ?', [saved]));
+}
+
 export function saveItem(db, body, id = null) {
   const now = id === null ? null : itemOf(db, id);
   const errors = {};
@@ -64,9 +79,10 @@ export function saveItem(db, body, id = null) {
     if (taken) errors.shortcode = [`Short code ${code} is already used by ${taken.name}.`];
   }
   if (!one(db, 'SELECT id FROM category WHERE id = ?', [body.categoryId ?? 0])) errors.categoryid = ['Choose a category.'];
+  if (body.stationId > 0 && !one(db, 'SELECT id FROM station WHERE id = ?', [body.stationId])) errors.stationid = ['Choose a kitchen station from the list.'];
   checkFields(errors);
   const row = {
-    name, price, category_id: body.categoryId, description: text(body.description), veg: body.isVeg ? 1 : 0, available: body.isAvailable === false ? 0 : 1,
+    name, price, station_id: body.stationId > 0 ? body.stationId : null, category_id: body.categoryId, description: text(body.description), veg: body.isVeg ? 1 : 0, available: body.isAvailable === false ? 0 : 1,
     ...(body.sellUnit != null && { unit: ['kg', 'litre'].includes(body.sellUnit) ? body.sellUnit : 'piece' }),
     ...(body.buyOneGetOne != null && { bogo: body.buyOneGetOne ? 1 : 0 }),
     rate: body.taxRate * 100, sort: Number(body.sortOrder) || 0, code, outside_gst: (body.outsideGst ?? Boolean(now?.outside_gst)) ? 1 : 0,

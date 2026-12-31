@@ -10,7 +10,8 @@ export const TABLES = {
   category: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL, opens TEXT, closes TEXT',
   item: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL, category_id INTEGER, description TEXT, veg INTEGER NOT NULL,
     available INTEGER NOT NULL, rate INTEGER NOT NULL, sort INTEGER NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, code TEXT,
-    outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT 'piece', bogo INTEGER NOT NULL DEFAULT 0`,
+    outside_gst INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT 'piece', bogo INTEGER NOT NULL DEFAULT 0, station_id INTEGER`,
+  station: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL, active INTEGER NOT NULL',
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, token INTEGER NOT NULL, status TEXT NOT NULL, type TEXT NOT NULL, customer_name TEXT, customer_phone TEXT,
     date TEXT NOT NULL, created_at TEXT NOT NULL, version INTEGER NOT NULL, cancel_reason TEXT, client_id TEXT UNIQUE, taken_by TEXT, free_reason TEXT, ready_at TEXT, table_id INTEGER, freed_at TEXT, done_at TEXT, called_at TEXT,
     address TEXT, guests INTEGER`,
@@ -24,7 +25,7 @@ export const TABLES = {
   dining_table: 'id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT NOT NULL, active INTEGER NOT NULL, sort INTEGER NOT NULL, section TEXT',
   order_item: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, item_id INTEGER NOT NULL, name TEXT NOT NULL, price INTEGER NOT NULL,
     rate INTEGER NOT NULL, outside_gst INTEGER NOT NULL, quantity INTEGER NOT NULL, note TEXT, round INTEGER NOT NULL, open INTEGER NOT NULL,
-    free INTEGER NOT NULL DEFAULT 0, size_id INTEGER, extra_ids TEXT, choice_ids TEXT, options TEXT, grams INTEGER, includes TEXT`,
+    free INTEGER NOT NULL DEFAULT 0, size_id INTEGER, extra_ids TEXT, choice_ids TEXT, options TEXT, grams INTEGER, includes TEXT, station_id INTEGER, station TEXT`,
   bill: `id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, number TEXT NOT NULL UNIQUE, seq INTEGER NOT NULL, date TEXT NOT NULL,
     issued_at TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, tax_mode TEXT NOT NULL, included INTEGER NOT NULL, outside_gst INTEGER NOT NULL,
     items_total INTEGER NOT NULL, discount INTEGER NOT NULL, taxable INTEGER NOT NULL, cgst INTEGER NOT NULL, sgst INTEGER NOT NULL,
@@ -114,6 +115,7 @@ const ADDED = [
   ...['off_category_name', 'off_reason', 'coupon_code', 'group_name'].map((c) => ['bill', c, 'TEXT']), ...['off_category_percent', 'group_percent'].map((c) => ['bill', c, 'REAL']),
   ...['freed_at', 'done_at', 'called_at', 'address'].map((c) => ['orders', c, 'TEXT']), ['orders', 'table_id', 'INTEGER'], ['orders', 'guests', 'INTEGER'],
   ['bill', 'address', 'TEXT'], ['bill', 'guests', 'INTEGER'], ['bill', 'waiter', 'TEXT'],
+  ['item', 'station_id', 'INTEGER'], ['order_item', 'station_id', 'INTEGER'], ['order_item', 'station', 'TEXT'],
   ['customer', 'last_visit', 'TEXT'], ['customer', 'email', 'TEXT'],
 ];
 

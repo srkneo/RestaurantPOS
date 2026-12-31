@@ -51,8 +51,8 @@ describe.skipIf(!hasSqlite)('OFFA12 kitchen screen', () => {
     const k = await openKitchen();
     k.good('POST', '/api/orders', { orderType: 'Takeaway', customerName: 'Meena Patel', customerPhone: '9876543210', items: [{ menuItemId: k.chai.id, quantity: 2, note: 'less sugar' }] });
     const answer = k.good('GET', KITCHEN);
-    expect(Object.keys(answer.orders[0]).sort()).toEqual(['id', 'items', 'seconds', 'settled', 'status', 'table', 'token', 'version']);
-    expect(answer.orders[0].items).toEqual([{ name: 'Masala Chai', options: null, includes: null, quantity: 2, note: 'less sugar', round: 1 }]);
+    expect(Object.keys(answer.orders[0]).sort()).toEqual(['called', 'id', 'items', 'seconds', 'settled', 'status', 'table', 'token', 'version']);
+    expect(answer.orders[0].items).toEqual([{ name: 'Masala Chai', options: null, includes: null, quantity: 2, note: 'less sugar', round: 1, station: null }]);
     expect(JSON.stringify(answer)).not.toMatch(/Meena|98765|price|total/i);
   });
 
@@ -124,5 +124,28 @@ describe.skipIf(!hasSqlite)('OFFA12 kitchen screen', () => {
     const k = await openKitchen();
     const ids = Array.from({ length: 60 }, () => { k.later(1); return k.order().orderId; });
     expect(k.list().map((o) => o.id)).toEqual(ids);
+  });
+
+  it('OFFA16c: a ready token is called again, not before it is ready and not twice at once (negative)', async () => {
+    const k = await openKitchen();
+    k.bill();
+    expect(k.step(k.list()[0], 'Call')).toMatchObject({ status: 409, body: { message: 'Only a ready token can be called.' } });
+    k.step(k.list()[0], 'Ready');
+    expect(k.list()[0].called).toBeNull();
+    expect(k.step(k.list()[0], 'Call')).toMatchObject({ status: 200, body: { status: 'Ready' } });
+    expect(k.list()[0].called).toBe(k.clock.now.toISOString());
+    expect(k.step(k.list()[0], 'Call').status).toBe(429);
+  });
+
+  it('OFFA16c: the minutes and the voice of the settings page count', async () => {
+    const k = await openKitchen();
+    k.good('PUT', '/api/admin/settings', { ...k.good('GET', '/api/admin/settings'), readyTokenMinutes: 5, lateAfterMinutes: 20, tokenSound: 'chime', tokenVoiceLanguage: 'gu' });
+    expect(k.good('GET', KITCHEN)).toMatchObject({ lateAfter: 20, sound: 'chime', voice: 'gu', stations: [] });
+    k.bill();
+    k.step(k.list()[0], 'Ready');
+    k.later(4);
+    expect(k.list()).toHaveLength(1);
+    k.later(1);
+    expect(k.list()).toHaveLength(0);
   });
 });

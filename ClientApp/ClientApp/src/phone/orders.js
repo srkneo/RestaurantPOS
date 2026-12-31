@@ -16,7 +16,7 @@ const BILLED = 'This order has a bill. Void the bill first to change the order.'
 
 const lineDto = (l) => ({
   id: l.id, menuItemId: l.item_id, itemName: l.name, unitPrice: rupees(l.price), quantity: l.quantity, note: l.note, variantId: l.size_id, addOnIds: idList(l.extra_ids), options: l.options,
-  stationId: null, stationName: null, round: l.round, includes: l.includes, measure: l.grams === null ? null : l.grams / 1000, choiceIds: idList(l.choice_ids), isOpenItem: Boolean(l.open), complimentary: Boolean(l.free),
+  stationId: l.station_id, stationName: l.station, round: l.round, includes: l.includes, measure: l.grams === null ? null : l.grams / 1000, choiceIds: idList(l.choice_ids), isOpenItem: Boolean(l.open), complimentary: Boolean(l.free),
 });
 export const linesOf = (db, id) => db.all('SELECT * FROM order_item WHERE order_id = ? ORDER BY id', [id]);
 const tableOf = (db, id) => (id === null ? null : one(db, 'SELECT id, number AS tableNumber FROM dining_table WHERE id = ?', [id]));
@@ -51,11 +51,11 @@ export function pickLines(db, wanted, now, later = false) {
       if (!(price > 0 && price <= openItemMost(db))) bad(`The open item price must be more than 0 and at most ${rupees(openItemMost(db))}.`);
       return { item_id: 0, name, price, rate: 500, outside_gst: 0, open: 1, ...rest };
     }
-    const item = one(db, 'SELECT i.*, c.opens, c.closes FROM item i LEFT JOIN category c ON c.id = i.category_id WHERE i.id = ? AND i.deleted = 0', [l.menuItemId ?? 0]);
+    const item = one(db, 'SELECT i.*, c.opens, c.closes, s.name AS station FROM item i LEFT JOIN category c ON c.id = i.category_id LEFT JOIN station s ON s.id = i.station_id WHERE i.id = ? AND i.deleted = 0', [l.menuItemId ?? 0]);
     if (!item) bad('An item in the order is not on the menu.');
     if (!item.available && !later) bad(`${item.name} is sold out.`);
     if (!later && !isOpen(item.opens, item.closes, indiaTime(now))) bad(`${item.name} is served only ${item.opens}-${item.closes}.`);
-    return { item_id: item.id, ...priceLine(db, item, l), includes: includesOf(db, item.id), rate: item.rate, outside_gst: item.outside_gst, open: 0, ...rest };
+    return { item_id: item.id, ...priceLine(db, item, l), includes: includesOf(db, item.id), rate: item.rate, outside_gst: item.outside_gst, station_id: item.station_id, station: item.station, open: 0, ...rest };
   });
 }
 
@@ -170,4 +170,13 @@ export function setStatus(db, id, status, version, now) {
   const ready = status === 'Ready' ? { ready_at: now.toISOString() } : status === 'Preparing' ? { ready_at: null } : status === 'Completed' ? { done_at: now.toISOString() } : {};
   change(db, 'orders', id, { status, version: order.version + 1, ...ready });
   if (status === 'Completed') takeForOrder(db, order, now);
+}
+
+// OFFA16c: a ready token is called out again on the token screen (POST /api/tokens/:n/call).
+export function callToken(db, id, now) {
+  const order = orderOf(db, id);
+  if (order.status !== 'Ready') conflict('Only a ready token can be called.', { code: 'not-ready' });
+  if (order.called_at && now.getTime() - Date.parse(order.called_at) < 10000) throw new Refusal(429, { code: 'call-too-soon', message: 'Please wait a few seconds before calling this token again.' });
+  change(db, 'orders', id, { called_at: now.toISOString() });
+  return { orderId: order.id, tokenNumber: order.token, calledAt: now.toISOString() };
 }
