@@ -1,7 +1,7 @@
 // OFFA17: the people who work with this phone. Each opens the app with the own PIN; what a person may do is in rights.json, the same as on the
 // server. A cashier needs the PIN of a manager or the owner for a void, a credit note, a free dish ... (Modules/Billing/ApprovalService.cs).
 import { bad, checkFields, missing, Refusal, text } from './refuse.js';
-import { change, insert, one, read, save } from './store.js';
+import { change, insert, note, one, read, save } from './store.js';
 import { owner } from './shop.js';
 import rights from './rights.json';
 
@@ -88,14 +88,17 @@ export function approver(db, body, now, needs = 'A manager PIN is needed for thi
 }
 export function approveReprint(db, body, now) {
   if (body.action !== 'reprint') bad('Unknown action.');
-  return { approvedBy: byPin(db, body.approverProof, now) };
+  const approvedBy = byPin(db, body.approverProof, now);
+  note(db, 'Approve', 'Bill', body.billId ?? '', { approval: `reprint approved by ${approvedBy}` });
+  return { approvedBy };
 }
 
 // An open item (not on the menu) needs a manager PIN from a cashier; a waiter cannot add one.
 export function allowOpenItems(db, body, now) {
   if (!Array.isArray(body.items) || !body.items.some((l) => l.openName != null || l.openPrice != null)) return;
   if (user(db).role === 'waiter') throw new Refusal(403, { message: 'Only a cashier, manager or the owner can add an open item.', code: 'not-allowed' });
-  approver(db, body, now);
+  const by = approver(db, body, now);
+  if (!isManager(db)) note(db, 'Approve', 'Order', 'open-item', { approval: `Open item allowed by ${by}` });
 }
 
 export const approvalRules = (db) => ({ reprintNeedsPin: read(db, 'reprint-pin') !== false });
@@ -106,7 +109,9 @@ export function saveDiscountLimit(db, { cashierMaxDiscountPercent: most = null }
   save(db, 'discount-limit', most);
   return discountLimit(db);
 }
-export function checkDiscount(db, body, discount, base, now) {
+export function checkDiscount(db, orderId, body, discount, base, now) {
   const most = read(db, 'discount-limit');
-  if (most !== null && discount * 100 > most * base && !isManager(db)) approver(db, body, now);
+  if (most === null || discount * 100 <= most * base || isManager(db)) return;
+  const by = approver(db, body, now);
+  note(db, 'Approve', 'KitchenOrder', orderId, { approval: `Discount of ${Math.round((discount * 10000) / base) / 100}% (cashier limit ${most}%) allowed by ${by}` });
 }

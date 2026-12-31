@@ -20,7 +20,7 @@ describe('OFFA17 rights.json', () => {
     expect(listed.filter((a) => !routes.includes(a))).toEqual([]);
   });
   it('every address without a line is for the owner only: a new one must be decided', () => {
-    const owner = /^(GET|PUT|POST|DELETE) \/api\/(admin\/(settings|store|billing-settings|review-link|feedback-setting|discount-limit|approval-rules|shop-printer)|phone|licence|advance-orders\/settings|dues\/settings)/;
+    const owner = /^(GET|PUT|POST|DELETE) \/api\/(admin\/(settings|store|billing-settings|review-link|feedback-setting|discount-limit|approval-rules|audit|shop-printer)|phone|licence|advance-orders\/settings|dues\/settings)/;
     expect(routes.filter((a) => !listed.includes(a) && !owner.test(a))).toEqual([]);
   });
 });

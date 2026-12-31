@@ -27,6 +27,7 @@ import * as reports from './reports.js';
 import { analysis } from './analysis.js';
 import * as people from './owner.js';
 import * as staff from './staff.js';
+import { log, startLog } from './audit.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
@@ -62,6 +63,7 @@ const ROUTES = [
   ['PUT', '/api/admin/review-link', ({ db, body }) => ok(shop.saveReviewLink(db, body))],
   ['GET', '/api/review-qr.svg', ({ db, qr }) => { const { reviewUrl } = shop.reviewLink(db); return reviewUrl ? ok({ svg: qr(reviewUrl) }) : { status: 404, body: null }; }],
   ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
+  ['GET', '/api/admin/audit', ({ db, query }) => ok(log(db, query))],
   ['GET', '/api/phone/staff', ({ db }) => ok(staff.people(db))],
   ['POST', '/api/phone/staff', ({ db, body }) => ok(staff.savePerson(db, body), 201)],
   ['PUT', '/api/phone/staff/:n', (id, { db, body }) => ok(staff.savePerson(db, body, id))],
@@ -269,6 +271,7 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
     tick() {
       try {
         staff.setUser(db, undefined);
+        startLog(db, clock());
         return people.isSetUp(db) && !isMoved(db) ? db.tx(() => advance.releaseDue(db, clock())) : [];
       } catch (error) {
         report(error);
@@ -286,7 +289,9 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
         // setup, unlock and the PIN decide for themselves; all else as on the server (rights.json).
         staff.setUser(db, people.isLocked(db, session) ? undefined : staff.personOf(db, session) ?? undefined);
         if (!OPEN_WHEN_LOCKED.test(path) && !staff.may(staff.user(db).role, `${route.method} ${route.address}`)) return { status: 403, body: null };
-        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now: clock(), session, qr }));
+        const now = clock();
+        startLog(db, now);
+        return db.tx(() => route.answer(...ids, { db, query, body: body ?? {}, now, session, qr }));
       } catch (error) {
         if (error instanceof Refusal) {
           error.keep?.();
