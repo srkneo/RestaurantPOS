@@ -105,11 +105,13 @@ jobs:
           fi
       - name: Unit tests
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
-        timeout-minutes: 15
-        working-directory: mobile/android
+        timeout-minutes: 25
         env:
           OFFLINE: ${{ steps.offline.outputs.app }}
-        run: if [ "$OFFLINE" = "true" ]; then gradle --no-daemon testOnlineDebugUnitTest testOfflineDebugUnitTest; else gradle --no-daemon testDebugUnitTest; fi
+        run: |
+          # A release from before this script is tested as before.
+          if [ ! -f scripts/android-tests.sh ]; then cd mobile/android; if [ "$OFFLINE" = "true" ]; then gradle --no-daemon testOnlineDebugUnitTest testOfflineDebugUnitTest; else gradle --no-daemon testDebugUnitTest; fi; exit; fi
+          bash scripts/android-tests.sh testOnlineDebugUnitTest testOfflineDebugUnitTest
       - name: Build the apps
         if: steps.v.outputs.skip == 'false' && steps.has.outputs.app == 'true'
         timeout-minutes: 20
