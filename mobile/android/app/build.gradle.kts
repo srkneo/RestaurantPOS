@@ -93,6 +93,8 @@ tasks.configureEach {
 }
 
 dependencies {
+    // OFFA9b: payment with Google Play, only in the offline app. Google stops an old version after two years: take a new one once a year.
+    "offlineImplementation"("com.android.billingclient:billing:9.2.1")
     testImplementation("junit:junit:4.13.2")
     // The real SQLite and WebView classes of Android in a unit test (ShopDbTest).
     testImplementation("org.robolectric:robolectric:4.14.1")

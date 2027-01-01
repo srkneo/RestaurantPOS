@@ -58,7 +58,7 @@ namespace RestaurantPOS.Tests
             Assert.InRange(Days(body), 19.9, 20.1);
             Assert.Equal(("trial", JsonValueKind.Null, false), (body.GetProperty("plan").GetString(), body.GetProperty("checkBefore").ValueKind, body.GetProperty("rejected").GetBoolean()));
             var offers = body.GetProperty("offers").EnumerateArray().ToList();
-            Assert.Equal(new[] { ("monthly", 100m), ("yearly", 1000m) }, offers.Select(o => (o.GetProperty("plan").GetString()!, o.GetProperty("amount").GetDecimal())));
+            Assert.Equal(new[] { ("monthly", 120m), ("yearly", 1000m) }, offers.Select(o => (o.GetProperty("plan").GetString()!, o.GetProperty("amount").GetDecimal())));
             Assert.Contains("am=1000.00", offers[1].GetProperty("link").GetString());
 
             var (_, again) = await Ask(key: Key(body), since: Now);
@@ -69,7 +69,7 @@ namespace RestaurantPOS.Tests
         }
 
         [Theory]
-        [InlineData("monthly", 100, 30)]
+        [InlineData("monthly", 120, 30)]
         [InlineData("yearly", 1000, 365)]
         public async Task A_payment_counts_at_once_after_the_days_that_are_left_and_a_rejected_one_is_taken_back(string plan, int amount, int days)
         {

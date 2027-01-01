@@ -32,6 +32,7 @@ class OfflineActivity : Activity() {
     private var shop: ShopDb? = null
     private var files: ShopFiles? = null
     private var kitchen: KitchenBridge? = null
+    private var play: PlayBridge? = null
     private val picker = FilePicker(this)
     private val finger = FingerOpen(this) { result -> web.evaluateJavascript("window.aioFinger && window.aioFinger('$result')", null) }
     private val clock = android.os.Handler(android.os.Looper.getMainLooper())
@@ -79,6 +80,9 @@ class OfflineActivity : Activity() {
         kitchen = kitchenScreen
         web.addJavascriptInterface(kitchenScreen, "AioKitchen")
         kitchenScreen.startWhenOn()
+        val playStore = PlayBridge(this, onOurPage) { event -> runOnUiThread { web.evaluateJavascript("window.aioPlay && window.aioPlay($event)", null) } }
+        play = playStore
+        web.addJavascriptInterface(playStore, "AioPlay")
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(LocalPages.ROOT)
     }
 
@@ -232,6 +236,7 @@ class OfflineActivity : Activity() {
         clock.removeCallbacksAndMessages(null)
         finger.close()
         kitchen?.close()
+        play?.close()
         web.destroy()
         shop?.close()
         super.onDestroy()

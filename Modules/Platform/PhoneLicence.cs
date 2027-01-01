@@ -19,15 +19,21 @@ namespace POSSystem.Platform
     public record PhoneLicenceRequest(string? Phone, string? Machine, string? Key, string? Mobile, string? Business, string? Type, string? Version, DateTime? Since, bool TakeOver = false);
     public record PhoneClaimRequest(string? Key, string? Phone, string? Plan);
     public record PhoneOfferDto(string Plan, decimal Amount, string? Link);
-    public record PhoneLicenceDto(string Key, string Plan, DateTime PaidUntil, DateTime? CheckBefore, PendingClaimDto? Waiting, bool Rejected, List<PhoneOfferDto> Offers, DateTime Now);
+    public record PhoneLicenceDto(string Key, string Plan, DateTime PaidUntil, DateTime? CheckBefore, PendingClaimDto? Waiting, bool Rejected, List<PhoneOfferDto> Offers, DateTime Now)
+    {
+        // OFFA9b: only for an app from the Play Store.
+        public PhonePlayDto? Play { get; init; }
+    }
 
     public partial record ShopLicenceDto
     {
         // OFFA9: phone = the offline Android app, empty = a shop PC.
         public string? Product { get; init; }
+        // OFFA9b: paid with Google Play: "renews", or "ends" when the shop stopped it there. Empty: not paid that way, or it is over.
+        public string? Play { get; init; }
     }
 
-    // OFFA9 (owner, 28 Dec 2026): the offline Android app. 30 days free, then Rs 100 a month or Rs 1,000 a year. The trial starts on the phone itself,
+    // OFFA9 (owner, 28 Dec 2026): the offline Android app. 30 days free, then Rs 120 a month (Rs 100 until 31 Dec 2026) or Rs 1,000 a year. The trial starts on the phone itself,
     // also without internet; whenever it has internet, at most once a day, it asks here. Only the name, kind and mobile number of the shop come along,
     // never a bill or a guest. A payment counts at once and the platform owner confirms or rejects it, as for a shop PC (LicenceSelfService).
     public static class PhoneLicence
@@ -52,9 +58,13 @@ namespace POSSystem.Platform
         public const string Stopped = "This licence has been stopped. Contact support.";
         private static readonly Regex Number = new("^[0-9a-f]{32}$", RegexOptions.Compiled);
 
+        // OFFA9b: the price that the platform owner typed, else the one of the server's settings, else this one.
+        public static async Task<decimal> Price(AppDbContext db, IConfiguration config, string plan, CancellationToken ct) =>
+            await db.PlaySetups.AsNoTracking().Where(x => x.Id == 1).Select(x => plan == Yearly ? x.YearPrice : x.MonthPrice).FirstOrDefaultAsync(ct) ?? Price(config, plan);
+
         public static decimal Price(IConfiguration config, string plan) =>
             decimal.TryParse(config[plan == Yearly ? "OfflineApp:YearlyPrice" : "OfflineApp:MonthlyPrice"], NumberStyles.Number, CultureInfo.InvariantCulture, out var v) && v >= 0
-                ? v : plan == Yearly ? 1000m : 100m;
+                ? v : plan == Yearly ? 1000m : 120m;
 
         // A month or a year: the days that a payment added.
         public static TimeSpan Bought(ShopLicencePayment p) => p.PaidTo - (p.PreviousPaidUntil > p.ClaimedAt ? p.PreviousPaidUntil : p.ClaimedAt);
@@ -111,25 +121,35 @@ namespace POSSystem.Platform
             var waits = LicenceSelfService.Waits(newest, now);
             var settings = await db.SupportSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, ct);
             var payee = Text(settings?.UpiName, 200) ?? Text(settings?.CompanyName, 200) ?? SupportService.Default.CompanyName;
-            var offers = new[] { Monthly, Yearly }.Select(plan => new PhoneOfferDto(plan, Price(config, plan),
-                string.IsNullOrWhiteSpace(settings?.UpiId) ? null : BillService.BuildUpiLink(settings.UpiId!, payee, Price(config, plan), $"PH{licence.Id} {plan}"))).ToList();
+            var offers = new List<PhoneOfferDto>();
+            foreach (var plan in new[] { Monthly, Yearly })
+            {
+                var price = await Price(db, config, plan, ct);
+                offers.Add(new PhoneOfferDto(plan, price, string.IsNullOrWhiteSpace(settings?.UpiId) ? null : BillService.BuildUpiLink(settings.UpiId!, payee, price, $"PH{licence.Id} {plan}")));
+            }
             return new PhoneLicenceDto(licence.Key, licence.Plan, licence.PaidUntil, waits ? newest!.ClaimedAt.AddDays(LicenceSelfService.PendingLeaseDays) : null,
                 waits ? new PendingClaimDto(licence.Plan, newest!.Amount, newest.ClaimedAt) : null, newest?.Status == SubscriptionPayments.Rejected, offers, now);
+        }
+
+        // The licence of a payment: the key and the phone it is bound to.
+        public static async Task<ShopLicence> Mine(AppDbContext db, string? key, string? phone, CancellationToken ct)
+        {
+            var number = PhoneOf(phone);
+            var code = Text(key, 40)?.ToUpperInvariant();
+            var licence = await db.ShopLicences.FirstOrDefaultAsync(l => l.Key == code && l.Product == Product, ct) ?? throw new KeyNotFoundException("This licence is not known. Contact support.");
+            if (licence.Revoked) throw new LicenceRefusedException(Stopped);
+            return licence.DeviceId == number ? licence : throw new LicenceRefusedException(UsedElsewhere);
         }
 
         // "I have paid": the time starts after what is already there, so paying early loses no day.
         public static async Task<(ShopLicence Licence, decimal Amount)> Claim(AppDbContext db, IConfiguration config, PhoneClaimRequest request, DateTime now, CancellationToken ct)
         {
-            var phone = PhoneOf(request.Phone);
             var plan = request.Plan is Monthly or Yearly ? request.Plan : throw new ArgumentException("Choose a month or a year.");
-            var key = Text(request.Key, 40)?.ToUpperInvariant();
-            var licence = await db.ShopLicences.FirstOrDefaultAsync(l => l.Key == key && l.Product == Product, ct) ?? throw new KeyNotFoundException("This licence is not known. Contact support.");
-            if (licence.Revoked) throw new LicenceRefusedException(Stopped);
-            if (licence.DeviceId != phone) throw new LicenceRefusedException(UsedElsewhere);
+            var licence = await Mine(db, request.Key, request.Phone, ct);
             var settings = await db.SupportSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, ct);
             if (string.IsNullOrWhiteSpace(settings?.UpiId)) throw new ArgumentException("Online payment is not set up yet.");
             if (LicenceSelfService.Waits(await LicenceSelfService.Newest(db, licence.Id, ct), now)) throw new ArgumentException("Your last payment is still being checked.");
-            var amount = Price(config, plan);
+            var amount = await Price(db, config, plan, ct);
             var paidTo = (licence.PaidUntil > now ? licence.PaidUntil : now).AddDays(plan == Yearly ? LicenceIssuer.YearDays : MonthDays);
             db.ShopLicencePayments.Add(new ShopLicencePayment
             { LicenceId = licence.Id, Amount = amount, Status = SubscriptionPayments.Claimed, ClaimedAt = now, PaidTo = paidTo, PreviousPaidUntil = licence.PaidUntil, PreviousPlan = licence.Plan });
@@ -151,25 +171,42 @@ namespace POSSystem.Platform
             // Open to the app (nobody signs in there); a payment needs the key and the phone it is bound to.
             var open = app.MapGroup(Address).AllowAnonymous().RequireCors(OfflineApp.Cors).RequireRateLimiting(RateLimits.Login).WithTags("Offline app");
 
-            open.MapPost("/", (PhoneLicenceRequest request, AppDbContext db, IConfiguration config, LicenceIssuer issuer, IOtpSender telegram, TimeProvider time, CancellationToken ct) =>
+            open.MapPost("/", (PhoneLicenceRequest request, AppDbContext db, IConfiguration config, LicenceIssuer issuer, IOtpSender telegram, PlayBilling play, TimeProvider time, CancellationToken ct) =>
                 LicenceSelfService.Run(config, async () =>
                 {
                     var now = time.GetUtcNow().UtcDateTime;
                     var (licence, isNew) = await Check(db, request, now, issuer.MakeKey, ct);
                     if (isNew) await LicenceSelfService.Tell(telegram, TrialText(licence), ct);
-                    return Results.Ok(await Describe(db, config, licence, now, ct));
+                    else await play.Refresh(licence, ct);
+                    return Results.Ok(await play.Describe(licence, ct));
                 }))
                 .WithName("CheckPhoneLicence").WithSummary("The offline Android app asks how long it is paid; the first time it registers its free trial");
 
-            open.MapPost("/claim", (PhoneClaimRequest request, AppDbContext db, IConfiguration config, IOtpSender telegram, TimeProvider time, CancellationToken ct) =>
+            open.MapPost("/claim", (PhoneClaimRequest request, AppDbContext db, IConfiguration config, IOtpSender telegram, PlayBilling play, TimeProvider time, CancellationToken ct) =>
                 LicenceSelfService.Run(config, async () =>
                 {
                     var now = time.GetUtcNow().UtcDateTime;
                     var (licence, amount) = await Claim(db, config, request, now, ct);
                     await LicenceSelfService.Tell(telegram, ClaimText(licence, amount), ct);
-                    return Results.Ok(await Describe(db, config, licence, now, ct));
+                    return Results.Ok(await play.Describe(licence, ct));
                 }))
                 .WithName("ClaimPhoneLicencePayment").WithSummary("The offline Android app says it paid a month or a year by UPI: it counts at once");
+
+            open.MapPost("/play", (PhonePlayRequest request, IConfiguration config, IOtpSender telegram, PlayBilling play, CancellationToken ct) =>
+                LicenceSelfService.Run(config, async () =>
+                {
+                    try
+                    {
+                        var (licence, payment, isNew) = await play.Take(request, ct);
+                        if (isNew) await LicenceSelfService.Tell(telegram, PlayBilling.PaidText(licence, payment!), ct);
+                        return Results.Ok(await play.Describe(licence, ct, payment is null));
+                    }
+                    catch (PlayException)
+                    {
+                        return Results.Json(new { message = "Google does not answer right now. Your payment is safe; the app tries again." }, statusCode: 503);
+                    }
+                }))
+                .WithName("TakePlayPayment").WithSummary("The offline Android app was paid in the Play Store: Google is asked how long it runs");
             return app;
         }
     }

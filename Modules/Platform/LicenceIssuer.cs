@@ -80,8 +80,10 @@ namespace POSSystem.Platform
         public async Task<List<ShopLicenceDto>> List(CancellationToken ct)
         {
             var newest = (await _db.ShopLicencePayments.AsNoTracking().ToListAsync(ct)).GroupBy(p => p.LicenceId).ToDictionary(g => g.Key, g => g.MaxBy(p => p.Id));
+            var now = Now;
+            var play = (await _db.PlayPayments.AsNoTracking().Where(p => !p.Closed && p.Expires > now).ToListAsync(ct)).GroupBy(p => p.LicenceId).ToDictionary(g => g.Key, g => g.Any(p => p.Renews) ? "renews" : "ends");
             return (await _db.ShopLicences.AsNoTracking().OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).ToListAsync(ct))
-                .Select(l => Describe(l, newest.GetValueOrDefault(l.Id))).ToList();
+                .Select(l => Describe(l, newest.GetValueOrDefault(l.Id)) with { Play = play.GetValueOrDefault(l.Id) }).ToList();
         }
 
         public async Task<ShopLicenceDto> Create(CreateShopLicenceRequest request, CancellationToken ct)

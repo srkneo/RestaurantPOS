@@ -215,6 +215,8 @@ uses Core -> Platform AppDbContext.ManualTests.cs ManualTestResult
 uses Core -> Platform AppDbContext.Help.cs HelpAnswer
 uses Core -> Platform AppDbContext.SoftwareFeedback.cs SoftwareFeedback
 uses Core -> Platform AppDbContext.Help.cs HelpQuestion
+uses Core -> Platform AppDbContext.ShopLicences.cs PlayPayment
+uses Core -> Platform AppDbContext.ShopLicences.cs PlaySetup
 uses Core -> Platform AppDbContext.cs OutletLogo
 uses Core -> Platform AuthSetup.cs SubscriptionGate
 uses Core -> Reservations AppDbContext.Reservations.cs Reservation
