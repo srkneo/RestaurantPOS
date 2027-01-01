@@ -62,6 +62,7 @@ namespace RestaurantPOS.Tests
             var client = _factory.WithWebHostBuilder(builder =>
             {
                 builder.ConfigureLogging(l => l.AddProvider(logs));
+                builder.UseSetting("TestServers:RateLimits", "true");
                 builder.ConfigureServices(services =>
                 {
                     services.RemoveAll(typeof(DbContextOptions<AppDbContext>));

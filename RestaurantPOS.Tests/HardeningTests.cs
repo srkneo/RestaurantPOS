@@ -30,6 +30,7 @@ namespace RestaurantPOS.Tests
             var dbName = Guid.NewGuid().ToString();
             return _factory.WithWebHostBuilder(builder =>
             {
+                builder.UseSetting("TestServers:RateLimits", "true");
                 builder.ConfigureServices(services =>
                 {
                     services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
