@@ -21,8 +21,9 @@ namespace POSSystem.Retail
 
         private static IResult Problem(string message, int status = 400) => Results.Json(new { message }, statusCode: status);
 
-        public static void Map(IEndpointRouteBuilder app) =>
-            app.MapPost("/api/retail/purchases/{id:int}/cancel", async (int id, RetailPurchaseCancelRequest req, AppDbContext db, ClaimsPrincipal user) =>
+        // Also called by the Help box (HELP4), which shows a card first.
+        public static Func<int, RetailPurchaseCancelRequest, AppDbContext, ClaimsPrincipal, Task<IResult>> CancelAsync { get; } =
+            async (int id, RetailPurchaseCancelRequest req, AppDbContext db, ClaimsPrincipal user) =>
             {
                 var reason = req.Reason?.Trim();
                 if (string.IsNullOrEmpty(reason)) return Problem("Write why the bill is cancelled.");
@@ -56,7 +57,11 @@ namespace POSSystem.Retail
                         product.CostPrice = cost;
                 await db.SaveChangesAsync();
                 return Results.Ok(await RetailPurchases.Detail(db, bill.Id));
-            }).RequireAuthorization(p => p.RequireRole(Keepers)).RequireCapability(Capabilities.Retail).WithTags("Retail")
+            };
+
+        public static void Map(IEndpointRouteBuilder app) =>
+            app.MapPost("/api/retail/purchases/{id:int}/cancel", CancelAsync)
+                .RequireAuthorization(p => p.RequireRole(Keepers)).RequireCapability(Capabilities.Retail).WithTags("Retail")
                 .WithName("CancelRetailPurchase").WithSummary("Cancel a supplier bill that was typed wrong: its stock goes out again, the bill stays in the list");
     }
 }

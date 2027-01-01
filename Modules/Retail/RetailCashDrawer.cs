@@ -64,21 +64,25 @@ namespace POSSystem.Retail
 
         public static IEndpointRouteBuilder MapRetailCashEndpoints(IEndpointRouteBuilder app)
         {
-            app.MapPost("/api/retail/shifts/current/cash", async (RetailCashMoveRequest req, AppDbContext db, ClaimsPrincipal user) =>
-            {
-                var problem = Check(req);
-                if (problem != null) return Results.BadRequest(new { message = problem });
-                var shift = await RetailShifts.OpenShiftAsync(db, user);
-                if (shift == null) return Results.NotFound(new { message = "You have no open shift." });
-                var expected = (await RetailShifts.ReportAsync(db, shift)).ExpectedCash;
-                if (req.Kind == RetailCashMove.Out && req.Amount > expected)
-                    return Results.BadRequest(new { message = $"The drawer should hold only ₹{expected:0.00}." });
-                Add(db, shift, req.Kind!, req.Amount!.Value, req.Reason!.Trim(), RetailShifts.NameOf(user));
-                await db.SaveChangesAsync();
-                return Results.Ok(await RetailShifts.ReportAsync(db, shift));
-            }).RequireAuthorization(p => p.RequireRole(Sellers)).RequireCapability(Capabilities.Retail).WithTags("Retail")
+            app.MapPost("/api/retail/shifts/current/cash", MoveAsync)
+                .RequireAuthorization(p => p.RequireRole(Sellers)).RequireCapability(Capabilities.Retail).WithTags("Retail")
                 .WithName("AddRetailCashMove").WithSummary("Put cash into the drawer of the caller's shift or take it out, with a reason");
             return app;
+        }
+
+        // Also called by the Help box (HELP4), which shows a card first.
+        public static async Task<IResult> MoveAsync(RetailCashMoveRequest req, AppDbContext db, ClaimsPrincipal user)
+        {
+            var problem = Check(req);
+            if (problem != null) return Results.BadRequest(new { message = problem });
+            var shift = await RetailShifts.OpenShiftAsync(db, user);
+            if (shift == null) return Results.NotFound(new { message = "You have no open shift." });
+            var expected = (await RetailShifts.ReportAsync(db, shift)).ExpectedCash;
+            if (req.Kind == RetailCashMove.Out && req.Amount > expected)
+                return Results.BadRequest(new { message = $"The drawer should hold only ₹{expected:0.00}." });
+            Add(db, shift, req.Kind!, req.Amount!.Value, req.Reason!.Trim(), RetailShifts.NameOf(user));
+            await db.SaveChangesAsync();
+            return Results.Ok(await RetailShifts.ReportAsync(db, shift));
         }
     }
 }

@@ -187,34 +187,38 @@ namespace POSSystem.Retail
 
             // KHFIX1 (owner, 24 Dec 2026): a payment typed wrong (amount, person, cash instead of UPI) is taken back; then the right one is typed.
             // The drawer changes only while the shift it was taken in is open; a closed shift was counted already.
-            group.MapPost("/payments/{id:int}/take-back", async (int id, RetailKhataTakeBackRequest req, AppDbContext db) =>
-            {
-                var reason = Clean(req.Reason);
-                if (reason == null) return Problem("Write why the payment is taken back.");
-                if (reason.Length > 80) return Problem("Keep the reason to 80 letters.");
-                var payment = await db.RetailKhataEntries.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id && e.Kind == RetailKhataEntry.Payment);
-                if (payment == null) return Results.NotFound(new { message = "This payment was not found." });
-                if (payment.CorrectsId != null) return Problem("This line is a correction already.");
-                if (await db.RetailKhataEntries.AnyAsync(e => e.CorrectsId == id)) return Results.Conflict(new { message = "This payment was already taken back." });
-                var open = payment.RetailShiftId is { } shift && await db.RetailShifts.AnyAsync(s => s.Id == shift && s.ClosedAt == null);
-                db.RetailKhataEntries.Add(new RetailKhataEntry
-                {
-                    RetailCustomerId = payment.RetailCustomerId, Kind = RetailKhataEntry.Payment, Amount = -payment.Amount, Mode = payment.Mode,
-                    Note = $"Correction: {reason}", RetailShiftId = open ? payment.RetailShiftId : null, CorrectsId = payment.Id, OutletId = payment.OutletId,
-                });
-                try
-                {
-                    await db.SaveChangesAsync();
-                }
-                catch (DbUpdateException)
-                {
-                    return Results.Conflict(new { message = "This payment was already taken back." });
-                }
-                var customer = await db.RetailCustomers.AsNoTracking().FirstAsync(c => c.Id == payment.RetailCustomerId);
-                return Results.Ok(ToDto(customer, (await BalancesAsync(db, new[] { customer.Id })).GetValueOrDefault(customer.Id)));
-            }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("TakeBackRetailKhataPayment").WithSummary("Take back a khata payment that was typed wrong; both lines stay");
+            group.MapPost("/payments/{id:int}/take-back", TakeBackAsync)
+                .RequireAuthorization(p => p.RequireRole(Keepers)).WithName("TakeBackRetailKhataPayment").WithSummary("Take back a khata payment that was typed wrong; both lines stay");
 
             return app;
+        }
+
+        // Also called by the Help box (HELP4), which shows a card first.
+        public static async Task<IResult> TakeBackAsync(int id, RetailKhataTakeBackRequest req, AppDbContext db)
+        {
+            var reason = Clean(req.Reason);
+            if (reason == null) return Problem("Write why the payment is taken back.");
+            if (reason.Length > 80) return Problem("Keep the reason to 80 letters.");
+            var payment = await db.RetailKhataEntries.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id && e.Kind == RetailKhataEntry.Payment);
+            if (payment == null) return Results.NotFound(new { message = "This payment was not found." });
+            if (payment.CorrectsId != null) return Problem("This line is a correction already.");
+            if (await db.RetailKhataEntries.AnyAsync(e => e.CorrectsId == id)) return Results.Conflict(new { message = "This payment was already taken back." });
+            var open = payment.RetailShiftId is { } shift && await db.RetailShifts.AnyAsync(s => s.Id == shift && s.ClosedAt == null);
+            db.RetailKhataEntries.Add(new RetailKhataEntry
+            {
+                RetailCustomerId = payment.RetailCustomerId, Kind = RetailKhataEntry.Payment, Amount = -payment.Amount, Mode = payment.Mode,
+                Note = $"Correction: {reason}", RetailShiftId = open ? payment.RetailShiftId : null, CorrectsId = payment.Id, OutletId = payment.OutletId,
+            });
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return Results.Conflict(new { message = "This payment was already taken back." });
+            }
+            var customer = await db.RetailCustomers.AsNoTracking().FirstAsync(c => c.Id == payment.RetailCustomerId);
+            return Results.Ok(ToDto(customer, (await BalancesAsync(db, new[] { customer.Id })).GetValueOrDefault(customer.Id)));
         }
     }
 }
