@@ -10,6 +10,7 @@ import AdvanceSettingsCard from './AdvanceSettingsCard';
 import PrinterSettingsCard from '../print/PrinterSettingsCard';
 import { readErrors, send, Field } from '../ui/forms';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import GuestLinksHint from '../phone/GuestLinksHint';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -266,7 +267,7 @@ export default function BillingSettingsPage() {
                                     {t('billing.billQrOnBill')}
                                 </label>
                             </div>
-                            <div id="billing-bill-qr-hint" className="pos-hint mb-0">{t('billing.billQrOnBillHint')}</div>
+                            <div id="billing-bill-qr-hint" className="pos-hint mb-0">{t('billing.billQrOnBillHint')} <GuestLinksHint /></div>
                         </div>
                     )}
                     {/* PRN7b: off by default: direct prints are plain English text with QR codes drawn by the printer. */}

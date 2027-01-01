@@ -8,7 +8,6 @@ import FeedbackSettingCard from './FeedbackSettingCard';
 import { readErrors, send, Field } from '../ui/forms';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import { fitLogo } from './menuPhoto';
-import { onPhoneAlone } from '../phone/where';
 import '../components/OrderHistory.css';
 import './StaffPage.css';
 
@@ -205,7 +204,7 @@ export default function StorePage() {
                     </section>
                     {/* GROCUI6: the review QR prints on food bills only. */}
                     {!groceryOnly && <ReviewLinkCard />}
-                    {!groceryOnly && !onPhoneAlone() && <FeedbackSettingCard />}
+                    {!groceryOnly && <FeedbackSettingCard />}
                 </>
             )}
             <ConfirmDialog open={askLogo} danger title={t('confirm.logoTitle')} message={t('confirm.logoText')} confirmLabel={t('confirm.logoYes')}

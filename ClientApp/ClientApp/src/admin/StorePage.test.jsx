@@ -46,14 +46,14 @@ describe('Store profile page', () => {
     });
   });
 
-  it('the offline app shows the logo and the review link but no feedback card yet (negative)', async () => {
+  it('the offline app shows the logo, the review link and the feedback card (OFFA20c)', async () => {
     mockApi();
     window.AioDb = {};
     try {
       renderPage();
       expect(await screen.findByRole('heading', { name: 'Logo' })).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: 'Google review QR on bills' })).toBeInTheDocument();
-      expect(screen.queryByText(/Feedback QR/)).toBeNull();
+      expect(screen.getByRole('switch', { name: 'Print a feedback QR on every bill' })).toBeInTheDocument();
     } finally { delete window.AioDb; }
   });
 

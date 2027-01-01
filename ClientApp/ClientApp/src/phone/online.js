@@ -139,3 +139,19 @@ export async function sendFeedback(page, send, ask) {
     return null;
   }
 }
+
+// OFFA20c: one bill that its guest may open, and the stars of the guests. null: no answer, so it is tried again later.
+async function guestCall(page, send, address, body) {
+  if (page.navigator?.onLine === false) return null;
+  try {
+    return await send(`${page.phoneServer ?? SERVER}/api/offline-app/bills${address}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, phone: phoneNumber(page) }) });
+  } catch {
+    return null;
+  }
+}
+// true: done with this bill, also when our server never takes it (400).
+export const sendBill = async (page, send, body) => [204, 400].includes((await guestCall(page, send, '', body))?.status);
+export async function askRatings(page, send, body) {
+  const res = await guestCall(page, send, '/ratings', body);
+  return res?.ok ? res.json().catch(() => null) : null;
+}

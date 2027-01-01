@@ -10,6 +10,7 @@ import { billName } from './options.js';
 import { creditedAt, notCredited } from './credit.js';
 import { earn, redeem, takeBack } from './guests.js';
 import { advanceFor } from './advance.js';
+import { linkOf, shareToken } from './billLinks.js';
 import { bogoOffers, categoryChoice, giveBackUse, inCategory, ownerDiscount, takeUse } from './offers.js';
 
 const CHANGED = 'This bill was changed on another screen.';
@@ -44,7 +45,7 @@ export function billDto(db, b) {
     taxSummary: b.tax_mode === 'Regular' ? taxSummary(lines).map((r) => ({ taxRate: r.rate / 100, ...tax(r) })) : [],
     amountPaid: rupees(paid(payments)), amountDue: rupees(openOf(b, payments)), paidAt: b.paid_at,
     payments: payments.map((p) => ({ id: p.id, method: p.method, amount: rupees(p.amount), tendered: p.tendered === null ? null : rupees(p.tendered), change: p.change === null ? null : rupees(p.change), reference: p.reference, receivedAt: p.at })),
-    creditedAt: creditedAt(db, b.id), voidApprovedBy: b.void_by, shareToken: null, buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
+    creditedAt: creditedAt(db, b.id), voidApprovedBy: b.void_by, shareToken: shareToken(db, b.id), buyerGstin: b.buyer_gstin, buyerAddress: b.buyer_address, sac: b.buyer_gstin ? '996331' : null,
     needsBuyerDetails: needsBuyer(b), cashierName: b.cashier, waiterName: b.waiter, pointsEarned: b.points_earned, pointsBalance: b.points_balance, deliveryAddress: b.address,
     packingCharge: rupees(b.packing), deliveryCharge: rupees(b.delivery), complimentaryValue: rupees(b.free_value), complimentaryReason: b.free_reason, buyOneGetOneValue: rupees(b.bogo_value),
     discountCategoryName: b.off_category_name, discountCategoryPercent: b.off_category_percent, discountReason: b.off_reason, couponCode: b.coupon_code,
@@ -122,6 +123,7 @@ export function createBill(db, orderId, body, now) {
     off_category_percent: category ? body.discountPercent ?? null : null, off_reason: category?.reason ?? null,
   });
   keepLines(db, id, money);
+  linkOf(db, { id });
   onTheHouse(db, id, order, ordered, now);
   // Money taken with an advance order pays this bill first.
   for (const p of advanceFor(db, orderId)) {
@@ -386,11 +388,11 @@ export function upiQr(db, id, draw) {
   return { svg: draw(upiLink(db, id).link) };
 }
 
-// For a printer that draws the QR code itself.
-export function qrTexts(db, id) {
+// For a printer that draws the QR code itself. guest: { feedback, billLink } of guestLinks.js.
+export function qrTexts(db, id, guest) {
   const bill = billOf(db, id);
   const open = bill.status === 'Unpaid' && billing(db).upiId && dueOf(db, bill) > 0;
-  return { upi: open ? upiLink(db, id).link : null, feedback: null, review: bill.status === 'Void' ? null : reviewLink(db).reviewUrl, billLink: null };
+  return { upi: open ? upiLink(db, id).link : null, review: bill.status === 'Void' ? null : reviewLink(db).reviewUrl, ...guest };
 }
 
 export function upiLink(db, id) {

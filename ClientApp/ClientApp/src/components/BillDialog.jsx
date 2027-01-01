@@ -27,6 +27,7 @@ import SplitSharesPanel from './SplitSharesPanel';
 import DueSection from './DueSection';
 import OrderDoneButton from './OrderDoneButton';
 import { focusFirst } from '../ui/windowFocus';
+import { publicSite } from '../phone/where';
 
 export const METHODS = ['Cash', 'Upi'];
 // GST1a3b: the server's mixed-bill refusal (BillService.MixedGstMessage), shown in the cashier's language.
@@ -299,7 +300,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
     fetch(`/api/bills/${billId}/feedback-link`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (alive && data?.token) setFeedbackLink(`${window.location.origin}/feedback/${data.token}`);
+        if (alive && data?.token) setFeedbackLink(`${publicSite()}/feedback/${data.token}`);
       })
       .catch(() => {});
     return () => {
@@ -588,7 +589,7 @@ export default function BillDialog({ orderId, onClose, onChanged }) {
   };
 
   const openWhatsApp = (targetBill) => {
-    const billLink = targetBill?.shareToken ? `${window.location.origin}/bill/${targetBill.shareToken}` : null;
+    const billLink = targetBill?.shareToken ? `${publicSite()}/bill/${targetBill.shareToken}` : null;
     window.open(billWhatsAppUrl(targetBill, t, feedbackLink, billLink), '_blank', 'noopener');
   };
 
