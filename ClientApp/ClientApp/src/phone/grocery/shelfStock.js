@@ -6,7 +6,7 @@ import { rupees } from '../money.js';
 import { user } from '../staff.js';
 import { decimals, FIND, findWith, isLoose, productOf, thousandths } from './shelf.js';
 
-const MOST = 100000;
+export const MOST = 100000;
 export const PICK = 'Pick a reason: expired, damaged, lost, own use or other.';
 export const REASONS = ['expired', 'damaged', 'lost', 'own', 'other'];
 

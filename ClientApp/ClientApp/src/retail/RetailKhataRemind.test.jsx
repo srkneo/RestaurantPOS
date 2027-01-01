@@ -35,6 +35,7 @@ describe('KHR1: khata reminder', () => {
     const inside = reminderText('Ramesh', REMINDER, words, null);
     expect(inside).not.toContain('/bill/khata');
     expect(inside).toContain('shree@okaxis');
+    expect(reminderText('Ramesh', { ...REMINDER, token: null }, words, 'https://phone.test')).toBe(inside);
     expect(reminderText('Ramesh', { ...REMINDER, upiId: null }, words, null)).not.toContain('remind.upi');
   });
 

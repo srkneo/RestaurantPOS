@@ -2,6 +2,7 @@
 import { bad, conflict, missing, Refusal, text } from '../refuse.js';
 import { change, insert, one } from '../store.js';
 import { paise, rupees } from '../money.js';
+import { billing, store } from '../shop.js';
 import { isManager, user } from '../staff.js';
 import { decimals, money } from './shelf.js';
 import { openShift } from './drawer.js';
@@ -93,4 +94,19 @@ export function takeBack(db, id, body, now) {
   const open = payment.shift_id !== null && one(db, 'SELECT id FROM g_shift WHERE id = ? AND closed_at IS NULL', [payment.shift_id]);
   add(db, now, { customer_id: payment.customer_id, kind: 'payment', amount: -payment.amount, mode: payment.mode, note: `Correction: ${reason}`, shift_id: open ? payment.shift_id : null, corrects: id });
   return dto(db, customerOf(db, payment.customer_id));
+}
+
+// A polite reminder to a customer who owes money. No link here: the khata is only in this phone, so the message has the UPI ID instead.
+const known = (db, id) => { const c = one(db, 'SELECT * FROM g_customer WHERE id = ?', [id]); if (!c) throw new Refusal(404, { message: 'This customer is not in your khata.' }); return c; };
+export const reminders = (db) => db.all('SELECT id, reminded_at FROM g_customer WHERE reminded_at IS NOT NULL ORDER BY id').map((c) => ({ customerId: c.id, at: c.reminded_at }));
+export function reminder(db, id) {
+  const c = known(db, id);
+  const owed = owedBy(db, id);
+  if (owed <= 0) bad(`${c.name} owes nothing.`);
+  return { token: null, shop: store(db).restaurantName, balance: rupees(owed), upiId: text(billing(db).upiId) };
+}
+export function markReminded(db, id, now) {
+  known(db, id);
+  change(db, 'g_customer', id, { reminded_at: now.toISOString() });
+  return { customerId: id, at: now.toISOString() };
 }

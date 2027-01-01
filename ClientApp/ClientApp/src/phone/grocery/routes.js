@@ -7,6 +7,8 @@ import * as book from './creditBook.js';
 import * as shelfStock from './shelfStock.js';
 import * as supply from './supplierBills.js';
 import { matchBill, rememberNames } from './billNames.js';
+import * as take from './stockTakes.js';
+import * as po from './purchaseOrders.js';
 import * as back from './returns.js';
 import * as reports from './groceryReports.js';
 
@@ -76,6 +78,30 @@ export const GROCERY = [
   ['GET', '/api/retail/batches/product/:n', (id, { db, now }) => ok(supply.batchesOf(db, id, now))],
   ['POST', '/api/retail/batches/:n/write-off', sells((id, { db, body, now }) => ok(supply.writeOff(db, id, body, now)))],
   ['DELETE', '/api/retail/batches/:n', (id, { db }) => { supply.removeBatch(db, id); return none; }],
+
+  ['GET', '/api/retail/stock-takes', ({ db }) => ok(take.takes(db))],
+  ['POST', '/api/retail/stock-takes', sells(({ db, body, now }) => ok(take.startTake(db, body, now), 201))],
+  ['GET', '/api/retail/stock-takes/current', ({ db }) => { const open = take.currentTake(db); return open ? ok(open) : none; }],
+  ['GET', '/api/retail/stock-takes/:n', (id, { db }) => ok(take.oneTake(db, id))],
+  ['GET', '/api/retail/stock-takes/:n/missing', (id, { db }) => ok(take.missingIn(db, id))],
+  ['POST', '/api/retail/stock-takes/:n/scan', (id, { db, body }) => ok(take.scan(db, id, body))],
+  ['PUT', '/api/retail/stock-takes/:n/products/:n', (id, product, { db, body }) => ok(take.setCount(db, id, product, body))],
+  ['DELETE', '/api/retail/stock-takes/:n/counts/:n', (id, count, { db }) => ok(take.undoCount(db, id, count))],
+  ['POST', '/api/retail/stock-takes/:n/post', sells((id, { db, body, now }) => ok(take.postTake(db, id, body, now)))],
+  ['POST', '/api/retail/stock-takes/:n/cancel', (id, { db }) => ok(take.cancelTake(db, id))],
+
+  ['GET', '/api/retail/purchase-orders', ({ db, query }) => ok(po.orderList(db, query))],
+  ['POST', '/api/retail/purchase-orders', ({ db, body, now }) => ok(po.saveOrder(db, body, now), 201)],
+  ['GET', '/api/retail/purchase-orders/suggest', ({ db, query }) => ok(po.suggest(db, query))],
+  ['GET', '/api/retail/purchase-orders/:n', (id, { db }) => ok(po.order(db, id))],
+  ['PUT', '/api/retail/purchase-orders/:n', (id, { db, body, now }) => ok(po.saveOrder(db, body, now, id))],
+  ['POST', '/api/retail/purchase-orders/:n/send', (id, { db, now }) => ok(po.sendOrder(db, id, now))],
+  ['POST', '/api/retail/purchase-orders/:n/receive', sells((id, { db, body, now }) => ok(po.receive(db, id, body, now), 201))],
+  ['POST', '/api/retail/purchase-orders/:n/close', (id, { db, now }) => ok(po.closeOrder(db, id, now))],
+
+  ['GET', '/api/retail/khata/reminders', ({ db }) => ok(book.reminders(db))],
+  ['GET', '/api/retail/khata/customers/:n/reminder', (id, { db }) => ok(book.reminder(db, id))],
+  ['POST', '/api/retail/khata/customers/:n/reminded', (id, { db, now }) => ok(book.markReminded(db, id, now))],
 
   ['GET', '/api/retail/returns', ({ db }) => ok(back.returns(db))],
   ['GET', '/api/retail/returns/bill/:n', (number, { db, query, now }) => ok(back.billToReturn(db, number, query, now))],

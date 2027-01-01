@@ -5,6 +5,7 @@ import { save } from '../store.js';
 import { createEngine, memorySession } from '../engine.js';
 import server from '../server-grocery.json';
 import server2 from '../server-grocery-2.json';
+import server3 from '../server-grocery-3.json';
 
 const grocery = async (at = '2026-12-29T07:30:00Z') => {
   const shop = await emptyShop(at);
@@ -22,6 +23,10 @@ describe.skipIf(!hasSqlite)('OFFA19a the grocery counter', () => {
     sameAsServer(await grocery(), server2.steps);
   });
 
+  it('OFFA19c the same for purchase orders, stock takes and khata reminders', async () => {
+    sameAsServer(await grocery('2026-12-31T01:30:00Z'), server3.steps);
+  });
+
   const product = (shop, name = 'Salt', more = {}) => shop.good('POST', '/api/retail/products', { name, mrp: 28, sellingPrice: 25, gstRate: 5, costPrice: 20, barcodes: [], unit: 'pack', ...more });
   // The same shop with a PIN: signIn changes the person.
   async function withPin() {
@@ -35,6 +40,22 @@ describe.skipIf(!hasSqlite)('OFFA19a the grocery counter', () => {
     return { ...shop, session, call, good };
   }
   const signIn = (shop, role, name) => { const id = shop.db.all('SELECT id FROM person WHERE name = ?', [name])[0]?.id ?? (shop.db.run('INSERT INTO person (name, role, active, proof) VALUES (?, ?, 1, ?)', [name, role, `${name}-proof`]), shop.db.all('SELECT MAX(id) AS id FROM person')[0].id); shop.session.set(id); return id; };
+
+  it('OFFA19c lets a cashier count without seeing the stock, and not start, post or order (negative)', async () => {
+    const shop = await withPin();
+    const salt = product(shop);
+    shop.good('POST', `/api/retail/stock/${salt.id}/count`, { counted: 9 });
+    const take = shop.good('POST', '/api/retail/stock-takes', {});
+    signIn(shop, 'cashier', 'Meena');
+    expect(shop.good('GET', `/api/retail/stock-takes/${take.id}/missing`)).toEqual([{ productId: salt.id, name: 'Salt', localName: null, unit: 'pack', onHand: null }]);
+    shop.good('POST', `/api/retail/stock-takes/${take.id}/scan`, { productId: salt.id, quantity: 7 });
+    expect(shop.good('GET', '/api/retail/stock-takes/current')).toMatchObject({ counted: 1, more: 0, less: 0, shortValue: 0, lines: [{ counted: 7, before: null, difference: null, value: null }] });
+    [['POST', '/api/retail/stock-takes'], ['POST', `/api/retail/stock-takes/${take.id}/post`], ['GET', '/api/retail/stock-takes'], ['POST', '/api/retail/purchase-orders'], ['GET', '/api/retail/khata/reminders']]
+      .forEach(([method, url]) => expect(shop.call(method, url, {}).status, url).toBe(403));
+    shop.session.set(true);
+    expect(shop.good('POST', `/api/retail/stock-takes/${take.id}/post`, {})).toMatchObject({ status: 'posted', less: 1, shortValue: 40 });
+    expect(shop.good('GET', '/api/retail/stock')[0].onHand).toBe(7);
+  });
 
   it('numbers the bills without a gap, and from 1 again on 1 April', async () => {
     const shop = await grocery('2027-03-31T15:00:00Z');

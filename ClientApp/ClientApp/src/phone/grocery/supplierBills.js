@@ -10,7 +10,7 @@ import { addMove, checkQuantity, onHand, PICK, REASONS, worth } from './shelfSto
 
 const DAY = 86400000;
 const DUPLICATE = "This supplier's bill is already entered. Open it from the purchase list.";
-const dayText = (day) => new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('Sept', 'Sep');
+export const dayText = (day) => new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('Sept', 'Sep');
 const addYears = (day, years) => { const d = new Date(day); const month = d.getUTCMonth(); d.setUTCFullYear(d.getUTCFullYear() + years); if (d.getUTCMonth() !== month) d.setUTCDate(0); return d.toISOString().slice(0, 10); };
 const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 const count = (thousandths) => String(thousandths / 1000);
