@@ -257,6 +257,13 @@
     "POST /api/retail/purchase-orders/:n/close",
     "GET /api/retail/khata/reminders",
     "GET /api/retail/khata/customers/:n/reminder",
-    "POST /api/retail/khata/customers/:n/reminded"
+    "POST /api/retail/khata/customers/:n/reminded",
+    "GET /api/retail/starter",
+    "GET /api/retail/starter/:code",
+    "POST /api/retail/starter/import",
+    "GET /api/retail/products/import/sample.csv",
+    "POST /api/retail/products/import",
+    "GET /api/retail/products/price-sheet.csv",
+    "POST /api/retail/products/price-sheet"
   ]
 }

@@ -13,7 +13,7 @@ describe('PARITY1 what the offline app does not have yet', () => {
   });
 
   it('finds a new address without a decision, and only that (negative)', () => {
-    const used = addressesIn("fetch(`/api/orders/${id}/gift-wrap`); fetch('/api/orders'); fetch('/api/wallet?x=1'); fetch(`/api/retail/new/${id}`); const API = '/api/shifts';");
+    const used = addressesIn("fetch(`/api/orders/${id}/gift-wrap`); fetch('/api/orders'); fetch('/api/wallet?x=1'); fetch('/api/public/new'); const API = '/api/shifts';");
     expect(undecided({ ...now, used })).toEqual(['/api/orders/:n/gift-wrap', '/api/wallet']);
     expect(gapText({ ...now, used, features: ['dentist'] })).toBe('\nNew online and not decided for the offline Android app: dentist, /api/orders/:n/gift-wrap, /api/wallet.');
     expect(gapText({ ...now, used: ['/api/orders'], features: [] })).toBe('');
@@ -22,7 +22,7 @@ describe('PARITY1 what the offline app does not have yet', () => {
 
   it('the longest beginning decides, and every plan names its part', () => {
     expect(planOf(now.parity, '/api/admin/tables/:n/qr.svg')).toBe('OFFA20d');
-    expect(planOf(now.parity, '/api/retail/new')).toBe('OFFA19');
+    expect(planOf(now.parity, '/api/retail/new')).toBeNull();
     Object.values(now.parity.later).forEach((part) => expect(part).toMatch(/^OFFA\d+[a-z]?$/));
     Object.values(now.parity.never).forEach((why) => expect(why.length).toBeGreaterThan(5));
   });

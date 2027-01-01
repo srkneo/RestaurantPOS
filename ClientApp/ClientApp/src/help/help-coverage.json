@@ -960,6 +960,7 @@
     {"text": "No products were found on these photos. Take the photo straight from above, in good light, with the whole bill in it.", "answer": "gb-photo"},
     {"text": "The shared catalog has only makers' 13-digit EAN barcodes.", "answer": "gp-fill-barcode"},
     {"text": "This barcode is not in the shared catalog yet.", "answer": "gp-fill-barcode"},
+    {"text": "No more barcodes can be looked up today. Type the name.", "answer": "gp-fill-barcode"},
     {"text": "Only the owner or manager can take returns.", "answer": "gr-take"},
     {"text": "Type a 10-digit mobile number, or leave it empty.", "answer": "gk-start"},
     {"text": "The credit limit must be more than ₹0, up to ₹1,00,000.", "answer": "gk-start"},

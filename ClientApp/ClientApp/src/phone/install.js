@@ -1,7 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { aboutPhone, askLicence, askHelp, askPhotos, askSupport, guideOutside, helpAddress, scanBill, scanMenu, sendFeedback, tellErrors } from './online.js';
+import { aboutPhone, askBarcode, askLicence, askHelp, askPhotos, askSupport, guideOutside, helpAddress, scanBill, scanMenu, sendFeedback, tellErrors } from './online.js';
 import { proofOf } from './pin.js';
 import { phoneWord } from './words.js';
 
@@ -87,6 +87,11 @@ export function installPhone(page = window, bridge = page.AioDb) {
       const read = may.status === 200 ? await scanBill(page, outside, init?.body) : may;
       if (read.status !== 200) return new Response(JSON.stringify(read.body), { status: read.status, headers: { 'Content-Type': 'application/json' } });
       init = { method: 'POST', body: JSON.stringify(read.body) };
+    }
+    if (url.pathname.startsWith('/api/catalog/barcode/')) {
+      const may = engine.handle({ url: '/api/retail/purchases' });
+      const { status, body } = may.status === 200 ? await askBarcode(page, outside, decodeURIComponent(url.pathname.split('/').at(-1))) : may;
+      return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
     }
     if (url.pathname === '/api/client-errors') {
       const seen = bodyOf(init);
