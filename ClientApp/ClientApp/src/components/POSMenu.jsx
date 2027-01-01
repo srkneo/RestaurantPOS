@@ -1072,7 +1072,7 @@ const POSMenu = () => {
           </div>
         )}
         <div className="pos-total">
-          <span className="fw-semibold">{t('pos.total', { count: itemCount })}</span>
+          <span className="fw-semibold">{t(itemCount === 1 ? 'pos.totalOne' : 'pos.total', { count: itemCount })}</span>
           <span className="pos-total-amount">{formatMoney(total)}</span>
         </div>
         {lastPlaced && (

@@ -29,7 +29,7 @@ export const TILE_ACTIONS = [
   { key: 'pay', icon: 'cash-register', label: 'tableView.takePayment', roles: POS_ROLES, when: ['Billed'] },
   // SETTLE1: settle the printed bill in one small window (cash with change, UPI, tip, pay later).
   { key: 'settle', icon: 'circle-check', label: 'tableView.settle', roles: POS_ROLES, when: ['Billed'] },
-  { key: 'left', icon: 'right-from-bracket', label: 'pos.customerLeftAt', roles: CAPTAIN_ROLES, when: ['Paid'] },
+  { key: 'left', icon: 'circle-check', label: 'pos.customerLeftAt', roles: CAPTAIN_ROLES, when: ['Paid'] },
 ];
 
 // TABLE2 (Mahesh, 18 Dec 2026): waits before Table view loads again when the server could not be reached at all.

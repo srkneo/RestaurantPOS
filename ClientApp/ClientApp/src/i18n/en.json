@@ -1629,6 +1629,7 @@
   "pos.typeQty": "Quantity of {name}",
   "pos.qtyLimit": "The most you can add of one item is {max}.",
   "pos.total": "Total, {count} items",
+  "pos.totalOne": "Total, 1 item",
   "pos.placeOrder": "Place order",
   "pos.placing": "Placing order...",
   "pos.clearOrder": "Clear order",

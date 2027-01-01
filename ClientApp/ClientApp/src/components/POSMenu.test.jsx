@@ -155,7 +155,7 @@ describe('POS screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'One more Fries' }));
     expect(screen.getByText('Total, 2 items')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'One less Fries' }));
-    expect(screen.getByText('Total, 1 items')).toBeInTheDocument();
+    expect(screen.getByText('Total, 1 item')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear order' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, clear' }));

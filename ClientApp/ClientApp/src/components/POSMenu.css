@@ -232,8 +232,8 @@
   /* LAY1: search and short code in one row, so the dishes start higher on the phone. */
   .pos-field-guests { flex: 1 1 100%; }
   .pos-guests-row .btn { flex: 1 1 0; min-width: 0; padding: 0; }
-  .pos-field-search { flex: 1 1 52%; min-width: 0; }
-  .pos-field-code { flex: 1 1 34%; min-width: 0; }
+  .pos-field-search { flex: 1 1 100%; min-width: 0; }
+  .pos-field-code { flex: 1 1 100%; min-width: 0; }
 }
 
 /* Long menus: rows above the items keep their full height (a scrolling row in a column can otherwise shrink to nothing).

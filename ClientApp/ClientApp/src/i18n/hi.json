@@ -1629,6 +1629,7 @@
   "pos.typeQty": "{name} की मात्रा",
   "pos.qtyLimit": "एक आइटम ज़्यादा से ज़्यादा {max} जोड़ सकते हैं।",
   "pos.total": "कुल, {count} आइटम",
+  "pos.totalOne": "कुल, 1 आइटम",
   "pos.placeOrder": "ऑर्डर भेजें",
   "pos.placing": "ऑर्डर भेजा जा रहा है...",
   "pos.clearOrder": "ऑर्डर खाली करें",
