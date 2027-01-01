@@ -45,6 +45,22 @@
 .help-thing small { color: var(--pos-muted); }
 .help-number { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .help-number .form-control { width: 110px; min-height: 44px; }
+/* HELP4: the card of a change (now -> after) and the list of the changes. */
+.help-change { width: 100%; padding: 14px; border: 1px solid var(--pos-border); border-radius: 12px; overflow-wrap: anywhere; }
+.help-change h4 { margin: 14px 0 6px; font-size: 15px; }
+.help-change ul { margin: 0 0 10px; padding-left: 18px; }
+.help-change-lines { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.help-change-lines div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 16px; }
+.help-change-lines dt { font-weight: 400; color: var(--pos-muted); }
+.help-change-lines dd { margin: 0; }
+.help-choices { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.help-choice { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border: 1px solid var(--pos-border); border-radius: 10px; cursor: pointer; }
+.help-choice:has(input:checked) { background: var(--pos-accent-soft); border-color: var(--pos-accent); color: var(--pos-new-text); }
+.help-changes { width: 100%; margin: 0; padding: 0; list-style: none; }
+.help-changes li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--pos-border); }
+.help-changes li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.help-changes small { color: var(--pos-muted); }
+.help-changes .btn { min-height: 44px; flex-shrink: 0; }
 .help-support { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 640px) {
   .help-panel { width: 100%; padding: 0 16px 24px; }

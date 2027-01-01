@@ -464,4 +464,28 @@ export default [
       { en: 'You see: what happened, when, and the name if you may see it.', gu: 'તમને દેખાશે: શું થયું, ક્યારે, અને જોવાની છૂટ હોય તો નામ.', hi: 'आपको दिखेगा: क्या हुआ, कब, और देखने की अनुमति हो तो नाम।' },
     ],
   },
+  {
+    id: 'help-change', roles: 'admin manager cashier waiter',
+    q: { en: 'Can Help change something for me?', gu: 'મદદ મારા માટે કંઈ બદલી શકે?', hi: 'क्या मदद मेरे लिए कुछ बदल सकती है?' },
+    words: { en: 'do it for me from help; help cancel an order for me; change from the help box; help se order cancel; help thi badlvu; what can help change', gu: 'મદદમાંથી બદલવું', hi: 'मदद से बदलना' },
+    steps: [
+      { en: 'Alt+H → type it: "cancel order 45", "move table 5 to 7", "paneer price to 220".', gu: 'Alt+H → જે જોઈએ તે લખો: "ઓર્ડર 45 રદ કરો", "ટેબલ 5 ને ટેબલ 7 પર ખસેડો", "પનીરનો ભાવ 220 કરો".', hi: 'Alt+H → जो चाहिए वह लिखें: "ऑर्डर 45 रद्द करो", "टेबल 5 को टेबल 7 पर शिफ्ट करो", "पनीर का दाम 220 करो"।' },
+      { en: 'Press Enter. Help shows a card: now → after. Nothing is changed yet.', gu: 'Enter દબાવો. મદદ કાર્ડ બતાવે છે: હમણાં → પછી. હજી કંઈ બદલાયું નથી.', hi: 'Enter दबाएँ। मदद कार्ड दिखाती है: अभी → बाद में। अभी कुछ नहीं बदला है।' },
+      { en: 'Right? → **Yes, do it**. Not right? → **No**.', gu: 'બરાબર છે? → **હા, કરો**. બરાબર નથી? → **ના**.', hi: 'सही है? → **हाँ, करें**। सही नहीं? → **नहीं**।' },
+      { en: 'The dishes of a bill, refunds, tax, staff and passwords are never changed here.', gu: 'બિલની વાનગીઓ, રિફંડ, ટેક્સ, સ્ટાફ અને પાસવર્ડ અહીં ક્યારેય બદલાતા નથી.', hi: 'बिल की चीज़ें, रिफंड, टैक्स, स्टाफ और पासवर्ड यहाँ कभी नहीं बदलते।' },
+      { en: 'You see: Done, and the button **Undo**.', gu: 'તમને દેખાશે: થઈ ગયું, અને **પાછું લાવો** બટન.', hi: 'आपको दिखेगा: हो गया, और **वापस लाएँ** बटन।' },
+    ],
+  },
+  {
+    id: 'help-undo', roles: 'admin manager cashier waiter',
+    q: { en: 'How do I undo a change that I made from Help?', gu: 'મદદમાંથી કરેલો ફેરફાર પાછો કેવી રીતે લાવું?', hi: 'मदद से किया बदलाव वापस कैसे लाऊँ?' },
+    words: { en: 'undo my change; take back the cancel; wrong order cancelled by mistake; bhulthi order cancel thai gayo; galti se order cancel ho gaya; order wapas lana; changes made here', gu: 'ભૂલથી ઓર્ડર રદ થઈ ગયો; ઓર્ડર પાછો લાવવો', hi: 'गलती से ऑर्डर रद्द हो गया; ऑर्डर वापस लाना' },
+    steps: [
+      { en: 'Alt+H → type "undo" → **Changes made here**.', gu: 'Alt+H → "undo" લખો → **અહીં કરેલા ફેરફાર**.', hi: 'Alt+H → "undo" लिखें → **यहाँ किए बदलाव**।' },
+      { en: 'Find the line → **Undo** → look at the card → **Yes, do it**.', gu: 'લીટી શોધો → **પાછું લાવો** → કાર્ડ જુઓ → **હા, કરો**.', hi: 'लाइन ढूँढें → **वापस लाएँ** → कार्ड देखें → **हाँ, करें**।' },
+      { en: 'It works until the bill is made, the day ends or somebody changes it again.', gu: 'બિલ બને, દિવસ પૂરો થાય કે કોઈ ફરી બદલે ત્યાં સુધી ચાલે છે.', hi: 'बिल बनने, दिन ख़त्म होने या किसी के फिर बदलने तक चलता है।' },
+      { en: 'Only changes made from Help are in this list. Others are in the activity log.', gu: 'આ યાદીમાં ફક્ત મદદમાંથી કરેલા ફેરફાર છે. બીજા એક્ટિવિટી લોગમાં છે.', hi: 'इस सूची में सिर्फ़ मदद से किए बदलाव हैं। बाकी गतिविधि लॉग में हैं।' },
+      { en: 'You see: Undone. It is as before.', gu: 'તમને દેખાશે: પાછું લાવ્યા. પહેલાં જેવું છે.', hi: 'आपको दिखेगा: वापस ला दिया। पहले जैसा है।' },
+    ],
+  },
 ];
