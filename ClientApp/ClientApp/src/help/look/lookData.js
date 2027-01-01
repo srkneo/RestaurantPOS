@@ -52,7 +52,9 @@ export function factText(fact, t, kitchen = true) {
 }
 
 const TYPES = ['Takeaway', 'Delivery', 'Dine-in', 'DineIn'];
-export const thingTitle = (thing, t) => t(`helpLook.thing.${thing.kind}`, { name: thing.name }).trim();
+// An expense is named by its category, in the language on the screen: "Milk: Amul".
+export const expenseName = (name, t) => name.replace(/^(?:Vegetables|Groceries|Milk|Gas|Salary|Rent|Electricity|Repairs|Other)\b/, (category) => t(`expenses.cat.${category}`));
+export const thingTitle = (thing, t) => t(`helpLook.thing.${thing.kind}`, { name: thing.kind === 'expense' ? expenseName(thing.name ?? '', t) : thing.name }).trim();
 // The table or the name, the total and the time, so that the right one is easy to pick.
 export function thingDetails(thing, t) {
   const who = TYPES.includes(thing.who) ? t(`helpLook.type.${thing.who.replace('-in', 'In')}`) : thing.who;

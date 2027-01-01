@@ -19,7 +19,7 @@ function Facts({ facts, strong }) {
 const WITH_NUMBER = ['order', 'bill'];
 
 // More than one fits, or no number was typed: the person picks, we never guess.
-function Which({ ask, said, onPick, onNumber }) {
+export function Which({ ask, said, onPick, onNumber }) {
   const { t } = useI18n();
   const [number, setNumber] = useState('');
   const go = (e) => {
