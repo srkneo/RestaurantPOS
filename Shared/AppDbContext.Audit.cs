@@ -33,10 +33,12 @@ namespace POSSystem.Data
             {
                 if (entry.Entity is AuditLog) continue;
                 if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+                // HELP4: a line of the change log stays as it was written, for everybody. An undo is a new line.
+                if (entry.Entity is HelpChange && entry.State != EntityState.Added) throw new System.InvalidOperationException("A line of the change log is never changed or removed.");
 
                 var type = entry.Entity.GetType().Name;
                 var isCancel = entry.Entity is KitchenOrder && entry.State == EntityState.Modified
-                    && entry.Property(nameof(KitchenOrder.CancelReason)).IsModified;
+                    && ((KitchenOrder)entry.Entity).CancelledAt != null && entry.Property(nameof(KitchenOrder.CancelReason)).IsModified;
                 if (!AuditedTypes.Contains(type) && !isCancel) continue;
 
                 var changes = new Dictionary<string, object?[]>();

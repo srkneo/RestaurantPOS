@@ -31,7 +31,7 @@ namespace POSSystem.Platform
         {
             foreach (var look in typeof(HelpLookEndpoints).Assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IHelpLook).IsAssignableFrom(t)))
                 services.AddScoped(typeof(IHelpLook), look);
-            return services;
+            return services.AddHelpChange();
         }
 
         public static WebApplication MapHelpLookEndpoints(this WebApplication app)
@@ -64,9 +64,9 @@ namespace POSSystem.Platform
             return app;
         }
 
-        private static string? Short(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim() is var t && t.Length > LongestText ? t[..LongestText] : t;
+        internal static string? Short(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim() is var t && t.Length > LongestText ? t[..LongestText] : t;
 
-        private static async Task<LookAsk?> AskAsync(HttpContext http, string kind, string? topic, CancellationToken ct)
+        internal static async Task<LookAsk?> AskAsync(HttpContext http, string kind, string? topic, CancellationToken ct)
         {
             var services = http.RequestServices;
             var db = services.GetRequiredService<AppDbContext>();

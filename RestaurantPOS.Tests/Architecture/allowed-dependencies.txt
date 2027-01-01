@@ -203,6 +203,7 @@ uses Core -> Orders AppDbContext.cs OrderCounter
 uses Core -> Orders AppDbContext.cs OrderItem
 uses Core -> Orders AppDbContext.cs OrderType
 uses Core -> Orders AppDbContext.cs RestaurantTable
+uses Core -> Platform AppDbContext.Audit.cs HelpChange
 uses Core -> Platform AppDbContext.Audit.cs OutletLogo
 uses Core -> Platform AppDbContext.Licence.cs LicenceRecord
 uses Core -> Platform AppDbContext.ShopLicences.cs ShopLicence
@@ -213,8 +214,10 @@ uses Core -> Platform AppDbContext.Help.cs HelpAiSetup
 uses Core -> Platform AppDbContext.Help.cs HelpAiUse
 uses Core -> Platform AppDbContext.ManualTests.cs ManualTestResult
 uses Core -> Platform AppDbContext.Help.cs HelpAnswer
+uses Core -> Platform AppDbContext.Help.cs HelpChange
 uses Core -> Platform AppDbContext.SoftwareFeedback.cs SoftwareFeedback
 uses Core -> Platform AppDbContext.Help.cs HelpQuestion
+uses Core -> Platform AppDbContext.Security.cs HelpChange
 uses Core -> Platform AppDbContext.ShopLicences.cs PlayPayment
 uses Core -> Platform AppDbContext.ShopLicences.cs PlaySetup
 uses Core -> Platform AppDbContext.cs OutletLogo
@@ -228,6 +231,7 @@ uses Menu -> Billing MenuOptionsEndpoints.cs BuyOneGetOne
 uses Menu -> Orders MenuOptionsEndpoints.cs OrderItem
 uses Menu -> Orders MenuOptionsEndpoints.cs OrderItemRequest
 uses Menu -> Platform MenuImportEndpoints.cs LogoAndAuditEndpoints
+uses Orders -> Billing OrderChanges.cs Complimentary
 uses Orders -> Billing OrderDtos.cs Complimentary
 uses Orders -> Billing OrderItem.cs Complimentary
 uses Orders -> Billing OrderService.cs BillStatus

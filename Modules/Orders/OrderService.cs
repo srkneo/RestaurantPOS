@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace POSSystem.Services
@@ -34,6 +35,14 @@ namespace POSSystem.Services
 
         // Digits with spaces or dashes as people type them (98250 12345, 98250-12345, +91 98250 12345); at least 6 digits.
         private static readonly Regex PhonePattern = new(@"^\+?(?=(?:\D*\d){6})[0-9 -]{6,20}$");
+
+        // An order with a bill that is not void: nothing on it changes any more (also asked by the Help box, OrderChanges).
+        public static Task<bool> BilledAsync(AppDbContext db, int orderId, CancellationToken ct) =>
+            db.Bills.AnyAsync(b => b.KitchenOrderId == orderId && b.Status != BillStatus.Void, ct);
+
+        // Can more of this dish be sold now? An open item has no stock and no switch.
+        public static Task<bool> OnSaleAsync(AppDbContext db, int menuItemId, CancellationToken ct) =>
+            db.MenuItems.AnyAsync(m => m.Id == menuItemId && (m.IsOpenItem || (!m.IsDeleted && m.IsAvailable)), ct);
 
         public OrderService(IOrderRepository orderRepository, AppDbContext context, IHubContext<OrderHub> hubContext)
         {
