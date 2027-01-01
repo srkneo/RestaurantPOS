@@ -5,6 +5,7 @@ import { useToast } from '../ui/ToastContext';
 import { dayText, licenceWords } from './licenceWords';
 import { qrSvg } from './qr.js';
 import { aboutPhone } from './online';
+import PlayPay from './PlayPay.jsx';
 import { usePhoneWords } from './words';
 
 // OFFA9: Admin, Licence in the offline app. Paid with the UPI app on the same phone, then one button; the money goes straight to Vyom Solutions.
@@ -69,7 +70,7 @@ export default function PhoneLicencePage() {
       <p className={`alert ${colour} fs-5 mb-0`} role="status">{licenceWords(w, lang, now)}</p>
       {now.waiting && <p className="mb-0">{w('payWaiting', { amount: rupees(now.waiting.amount) })}</p>}
       {now.rejected && !now.waiting && <p className="alert alert-warning mb-0">{w('payRejected')}</p>}
-      {fromPlay && <p className="mb-0">{w('payHelp')}</p>}
+      {fromPlay && (now.play?.on && window.AioPlay ? <PlayPay play={now.play} w={w} lang={lang} /> : <p className="mb-0">{w('payHelp')}</p>)}
       {month && year && !now.waiting && (
         <>
           {[year, month].map((offer) => (

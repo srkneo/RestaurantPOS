@@ -21,7 +21,7 @@ function phoneNumber(page) {
 // The Android side (PhoneAbout.kt): the version, a fingerprint of the phone, and whether it came from the Play Store.
 export const aboutPhone = (page) => { try { return JSON.parse(page.AioPhone.about()); } catch { return {}; } };
 
-// OFFA9: what = '' (how long is it paid?) or '/claim' (I have paid). status 0: no answer, with the words for the page.
+// OFFA9: what = '' (how long is it paid?) or '/claim' (I have paid) or '/play' (paid in the Play Store). status 0: no answer, with the words for the page.
 export async function askLicence(page, send, what, facts) {
   const { version, number } = aboutPhone(page);
   const nothing = said(0, phoneWord(lang(page), 'needsInternet'));
