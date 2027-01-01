@@ -234,6 +234,7 @@
   .pos-guests-row .btn { flex: 1 1 0; min-width: 0; padding: 0; }
   .pos-field-search { flex: 1 1 100%; min-width: 0; }
   .pos-field-code { flex: 1 1 100%; min-width: 0; }
+  .pos-key-hint { display: none; }
 }
 
 /* Long menus: rows above the items keep their full height (a scrolling row in a column can otherwise shrink to nothing).
