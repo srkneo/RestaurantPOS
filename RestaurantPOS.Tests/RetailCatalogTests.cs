@@ -97,6 +97,23 @@ namespace RestaurantPOS.Tests
         private static async Task AddProduct(HttpClient client, object body) =>
             await Read(await client.PostAsync("/api/retail/products", Json(body)), HttpStatusCode.Created);
 
+        [Fact]
+        public async Task OFFA19d_the_offline_app_finds_a_maker_barcode_without_signing_in()
+        {
+            using var f = Build();
+            Seed(f, Parle());
+            var phone = f.CreateClient();
+            static string Url(string code, string number = "") => $"{OfflineBarcode.Address}/{code}?phone={(number.Length == 0 ? new string('a', 32) : number)}";
+            using var request = new HttpRequestMessage(HttpMethod.Get, Url(Biscuit));
+            request.Headers.Add("Origin", OfflineApp.Origin);
+            var answer = await phone.SendAsync(request);
+            Assert.Equal(OfflineApp.Origin, answer.Headers.GetValues("Access-Control-Allow-Origin").Single());
+            Assert.Equal("Parle-G Biscuits 100 g", (await Read(answer, HttpStatusCode.OK)).GetProperty("name").GetString());
+            Assert.Equal(HttpStatusCode.NotFound, (await phone.GetAsync(Url(Tea))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await phone.GetAsync(Url("12345"))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await phone.GetAsync(Url(Biscuit, "x"))).StatusCode);
+        }
+
         private static async Task<JsonElement> Waiting(WebApplicationFactory<Program> f) =>
             await Read(await Platform(f).GetAsync("/api/catalog/suggestions"), HttpStatusCode.OK);
 

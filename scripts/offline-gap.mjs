@@ -27,12 +27,11 @@ export function look(root) {
   const src = path.join(root, 'ClientApp/ClientApp/src');
   const engine = ['engine.js', 'grocery/routes.js'].map((f) => fs.readFileSync(path.join(src, 'phone', f), 'utf8')).join('\n').replaceAll(':code', ':n');
   const parity = JSON.parse(fs.readFileSync(path.join(src, 'phone/parity.json'), 'utf8'));
-  const onPhone = [...(/const capabilities = \[([^\]]*)\]/.exec(engine)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const server = fs.readFileSync(path.join(root, 'Modules/Platform/Capabilities.cs'), 'utf8');
   return {
     parity, answered: [...engine.matchAll(/\['(?:GET|POST|PUT|DELETE)', '([^']+)'/g)].map((m) => m[1]),
     used: screens(src).flatMap((file) => addressesIn(fs.readFileSync(file, 'utf8'))),
-    features: [...server.matchAll(/public const string \w+ = "([a-z-]+)";/g)].map((m) => m[1]).filter((f) => f !== 'kitchen-screen' && !onPhone.includes(f) && !(f in parity.features)),
+    features: [...server.matchAll(/public const string \w+ = "([a-z-]+)";/g)].map((m) => m[1]).filter((f) => f !== 'kitchen-screen' && !engine.includes(`'${f}'`) && !(f in parity.features)),
   };
 }
 

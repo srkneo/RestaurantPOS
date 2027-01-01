@@ -27,6 +27,8 @@ namespace POSSystem.Retail
     public static class RetailCatalogEndpoints
     {
         private static readonly string[] Keepers = { "admin", "manager" };
+        internal const string OnlyMakers = "The shared catalog has only makers' 13-digit EAN barcodes.";
+        internal const string NotThere = "This barcode is not in the shared catalog yet.";
 
         private static IResult Problem(string message) => Results.BadRequest(new { message });
 
@@ -61,9 +63,9 @@ namespace POSSystem.Retail
             shops.MapGet("/barcode/{code}", async (string code, AppDbContext db) =>
             {
                 var clean = RetailRules.NormalizeCode(code);
-                if (!RetailRules.ValidEan13(clean)) return Problem("The shared catalog has only makers' 13-digit EAN barcodes.");
+                if (!RetailRules.ValidEan13(clean)) return Problem(OnlyMakers);
                 var item = await db.RetailCatalogItems.AsNoTracking().FirstOrDefaultAsync(c => c.Barcode == clean);
-                return item == null ? Results.NotFound(new { message = "This barcode is not in the shared catalog yet." }) : Results.Ok(ToDto(item));
+                return item == null ? Results.NotFound(new { message = NotThere }) : Results.Ok(ToDto(item));
             }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("GetCatalogItemByBarcode").WithSummary("The shared catalog's product for a maker's barcode");
 
             shops.MapGet("", async (string? q, AppDbContext db) =>
@@ -77,6 +79,8 @@ namespace POSSystem.Retail
                     .OrderBy(c => c.Name).ThenBy(c => c.Id).Take(RetailCatalogRules.SearchLimit).ToListAsync();
                 return Results.Ok(rows.Select(ToDto).ToList());
             }).RequireAuthorization(p => p.RequireRole(Keepers)).WithName("SearchCatalog").WithSummary("Search the shared catalog by name, brand, local name or barcode");
+
+            app.MapOfflineBarcode();
 
             var review = app.MapGroup("/api/catalog/suggestions").WithTags("Retail").RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole));
 
