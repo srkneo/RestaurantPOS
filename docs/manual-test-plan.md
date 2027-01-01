@@ -724,6 +724,18 @@ Expected: 1 the time, the reason and who cancelled it. 2 "Not paid yet" with the
 1. Hold two bills. Ask `which bills are on hold`, tap one. 2. Ask `price of <one word that is in two products>`. 3. Ask `how much <product> is left` as the owner, then as a cashier. 4. Take an item off a bill, then ask `who removed the item` as the owner.
 Expected: 1 both bills with their names and amounts, then the products of the one. 2 a list of both; nothing is chosen for you. 3 the quantity; the cashier is told to ask the owner or the manager. 4 the product, the name and the time.
 
+**HLP-08 Change an order from Help and undo it (HELP4)**
+1. Place an order on a table. Press **Alt+H**, type `cancel order <token>`, press **Enter**, then **Enter** once more. 2. Open the card again, choose a reason, press **Yes, do it**; look at the kitchen screen and the Tables page. 3. Press **Undo**, then **Yes, do it**. 4. Cancel it again, place another order on the same table, then undo. 5. Open the card for `change quantity of <dish> in order <token> to 3` and change the same order on another screen before you press Yes. 6. Make the bill, then type `cancel order <token>`.
+Expected: 1 the card shows now and after; the second Enter only goes back. 2 cancelled, the kitchen sees it, the table is free. 3 the order, its table and its total are as before, and the dishes are on the kitchen screen again. 4 Help asks for another table. 5 nothing is done and the card is shown new. 6 Help says that the bill is made and what to do instead.
+
+**HLP-09 Prices, stock and bills on hold from Help (HELP4)**
+1. Type `change the price of <dish> to 220`, Yes, look at the Menu page, then Undo. 2. Type a price ten times as high. 3. Grocery: type `set stock of <product> to 45`, Yes, sell one, then Undo. 4. As a cashier with the manager PIN switched on: `remove held bill of <name>`. 5. As a cashier type `change the price of <product> to 5`. 6. Type `cancel all orders`, `delete bill 12`, `change gst of <dish> to 5`.
+Expected: 1 the new price, then the old one. 2 the card warns that it is a big step. 3 45, then the old stock minus the one that was sold. 4 the PIN is asked, also for Undo; the bill is back on hold with its products. 5 no change is offered. 6 no change is offered; the steps to do it by hand may show.
+
+**HLP-11 The list of changes (HELP4)**
+1. After the tests above open Help and press **Changes made here** as the owner, then as a cashier. 2. Open **Activity log** and choose the type **Help change**.
+Expected: 1 the owner sees every change and every undo with name and time; a cashier only their own. Undone lines have no **Undo** button. 2 the same changes, now and after.
+
 ---
 
 ## 9. Bill and bill maths (BILL)
