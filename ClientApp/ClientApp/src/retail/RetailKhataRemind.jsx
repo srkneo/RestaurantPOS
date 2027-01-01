@@ -23,7 +23,8 @@ export function useReminders(keeper) {
 // The message in the language of the screen. A phone outside the shop can open the link only when the POS has an address on the internet.
 export function reminderText(name, { token, shop, balance, upiId }, t, origin = publicOrigin()) {
   const rows = [t('retail.khata.remind.text', { name, shop, amount: formatMoney(balance) })];
-  if (origin) rows.push('', t('retail.khata.remind.link', { link: `${origin}/bill/khata/${token}` }));
+  // No token: the khata is only in this phone (offline app), nobody can open it from outside.
+  if (origin && token) rows.push('', t('retail.khata.remind.link', { link: `${origin}/bill/khata/${token}` }));
   else if (upiId) rows.push('', t('retail.khata.remind.upi', { upi: upiId }));
   rows.push('', t('retail.khata.remind.thanks'));
   return rows.join('\n');

@@ -120,7 +120,13 @@
     "POST /api/retail/shifts/current/cash",
     "GET /api/retail/shifts/:n/report",
     "GET /api/retail/khata/customers",
-    "POST /api/retail/khata/customers/:n/payments"
+    "POST /api/retail/khata/customers/:n/payments",
+    "GET /api/retail/stock-takes/current",
+    "GET /api/retail/stock-takes/:n",
+    "GET /api/retail/stock-takes/:n/missing",
+    "POST /api/retail/stock-takes/:n/scan",
+    "PUT /api/retail/stock-takes/:n/products/:n",
+    "DELETE /api/retail/stock-takes/:n/counts/:n"
   ],
   "manager": [
     "GET /api/admin/menu/addon-groups",
@@ -236,6 +242,21 @@
     "GET /api/retail/reports/cashiers",
     "GET /api/retail/voids",
     "GET /api/retail/wastage",
-    "GET /api/retail/wastage/csv"
+    "GET /api/retail/wastage/csv",
+    "GET /api/retail/stock-takes",
+    "POST /api/retail/stock-takes",
+    "POST /api/retail/stock-takes/:n/post",
+    "POST /api/retail/stock-takes/:n/cancel",
+    "GET /api/retail/purchase-orders",
+    "POST /api/retail/purchase-orders",
+    "GET /api/retail/purchase-orders/suggest",
+    "GET /api/retail/purchase-orders/:n",
+    "PUT /api/retail/purchase-orders/:n",
+    "POST /api/retail/purchase-orders/:n/send",
+    "POST /api/retail/purchase-orders/:n/receive",
+    "POST /api/retail/purchase-orders/:n/close",
+    "GET /api/retail/khata/reminders",
+    "GET /api/retail/khata/customers/:n/reminder",
+    "POST /api/retail/khata/customers/:n/reminded"
   ]
 }

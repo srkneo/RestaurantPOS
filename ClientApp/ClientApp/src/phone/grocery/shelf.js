@@ -19,7 +19,7 @@ export const decimals = (value, most) => { const n = Number(value) * 10 ** most;
 export const money = (p) => rupees(p).toFixed(2);
 const notFound = (message) => { throw new Refusal(404, message ? { message } : null); };
 
-const codeOf = (value) => String(value ?? '').trim().toUpperCase();
+export const codeOf = (value) => String(value ?? '').trim().toUpperCase();
 const EAN = /^\d{13}$/;
 const checkDigit = (code) => (10 - ([...code.slice(0, 12)].reduce((sum, d, i) => sum + Number(d) * (i % 2 ? 3 : 1), 0) % 10)) % 10;
 export const isEan = (code) => EAN.test(code) && checkDigit(code) === Number(code[12]);
