@@ -18,7 +18,7 @@ namespace POSSystem.Data
             ("stock", new[] { "StockItems", "StockMoves", "StockLinks", "RecipeLines" }),
             ("platform", new[] { "ShopLicences", "LicenceRecords", "SupportSettings", "TenantPayments" }),
             // FEED1, SELF1: feedback about the software, and what shop PCs paid.
-            ("service", new[] { "SoftwareFeedbacks", "ShopLicencePayments" }),
+            ("service", new[] { "SoftwareFeedbacks", "ShopLicencePayments", "PhoneBills" }),
             ("core", new[] { "Tenants", "Outlets", "OutletLogos", "AuditLogs", "SecurityEvents", "IntegrationMessages" }),
             ("menu", new[] { "MenuCategories", "MenuItems", "ItemVariants", "ItemAddOns", "AddOnGroups", "AddOnChoices", "AddOnChoiceSizePrices", "MenuItemAddOnGroups", "MenuItemPhotos", "ComboParts", "KitchenStations", "MenuCards", "MenuCardCategories" }),
             ("restaurant", new[] { "KitchenOrders", "OrderItems", "OrderCounters", "RestaurantTables", "Reservations" }),

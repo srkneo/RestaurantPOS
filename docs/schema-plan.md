@@ -20,7 +20,7 @@ Today every table is in the `public` schema of the one PostgreSQL database. M4 m
 | public | framework | AspNetUsers, AspNetRoles, AspNetUserRoles, AspNetUserClaims, AspNetUserLogins, AspNetUserTokens, AspNetRoleClaims, __EFMigrationsHistory |
 | core | Shared and Platform core | Tenants, Outlets, OutletLogos, AuditLogs, SecurityEvents, IntegrationMessages |
 | platform | Platform (Mahesh's side) | ShopLicences, LicenceRecords, SupportSettings, TenantPayments |
-| service | Platform (feedback about the software, payments of shop PCs) | SoftwareFeedbacks, ShopLicencePayments |
+| service | Platform (feedback about the software, payments of shop PCs, bills of offline phone apps for their guests) | SoftwareFeedbacks, ShopLicencePayments, PhoneBills |
 | menu | Menu | MenuCategories, MenuItems, ItemVariants, ItemAddOns, AddOnGroups, AddOnChoices, AddOnChoiceSizePrices, MenuItemAddOnGroups, MenuItemPhotos, ComboParts, KitchenStations, MenuCards, MenuCardCategories |
 | restaurant | Orders and Reservations | KitchenOrders, OrderItems, OrderCounters, RestaurantTables, Reservations |
 | billing | Billing | Bills, BillLines, BillPayments, BillCounters, CreditNotes, CreditNoteCounters, Expenses, PaymentChanges, CashShifts, CashMovements, Tips, GuestFeedbacks, Coupons, CustomerGroups, AdvanceOrders, AdvancePayments |

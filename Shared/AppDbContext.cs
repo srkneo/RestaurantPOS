@@ -149,6 +149,7 @@ namespace POSSystem.Data
             ConfigureCreditNotes(modelBuilder);
             ConfigureLicence(modelBuilder);
             ConfigureShopLicences(modelBuilder);
+            ConfigurePhoneBills(modelBuilder);
             ConfigureSupport(modelBuilder);
             ConfigureSubscriptions(modelBuilder);
             ConfigureMenuOptions(modelBuilder);
