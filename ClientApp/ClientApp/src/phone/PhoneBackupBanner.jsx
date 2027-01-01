@@ -12,7 +12,7 @@ const until = () => { try { return Number(localStorage.getItem(KEY)) || 0; } cat
 
 export default function PhoneBackupBanner({ owner = true }) {
   const w = usePhoneWords();
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const { showToast } = useToast();
   const { pathname } = useLocation();
   const [needs, setNeeds] = useState(null);
@@ -45,6 +45,13 @@ export default function PhoneBackupBanner({ owner = true }) {
     window.addEventListener('phone-kitchen', say);
     return () => window.removeEventListener('phone-kitchen', say);
   }, [showToast, w]);
+
+  // OFFA20c: a guest gave 1 or 2 stars, as on the POS page of an online shop.
+  useEffect(() => {
+    const say = ({ detail }) => showToast(t('feedback.lowRating', detail));
+    window.addEventListener('phone-rating', say);
+    return () => window.removeEventListener('phone-rating', say);
+  }, [showToast, t]);
 
   // OFFA9: the licence ends soon or has ended. When new orders stop, everybody sees it.
   const [paid, setPaid] = useState(null);

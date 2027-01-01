@@ -5,6 +5,7 @@ import { rupees, taxSummary } from './money.js';
 import { businessDate, isDate, store } from './shop.js';
 import { shiftsOf, sum } from './till.js';
 import { dueOfDay } from './khata.js';
+import { ratingsBetween } from './guestLinks.js';
 import { noteRow, notesBetween, tipTotal } from './credit.js';
 
 const byText = (a, b) => a.localeCompare(b, 'en');
@@ -65,7 +66,7 @@ export function dayReport(db, day, now) {
     voidCount: voided.length, voidTotal: rupees(sum(voided, 'total')), voidedBills: voided.map((b) => ({ id: b.id, invoiceNumber: b.number, total: rupees(b.total), reason: b.void_reason })),
     shifts: shiftsOf(db, date, now), creditNotes: notes.map(noteRow), creditTaxable: rupees(sum(notes, 'taxable')), creditCgst: rupees(sum(notes, 'cgst')),
     creditSgst: rupees(sum(notes, 'sgst')), creditTotal: rupees(sum(notes, 'total')), netSales: rupees(sum(bills, 'total') - sum(notes, 'total')), tipTotal: tipTotal(db, date),
-    expenseTotal: rupees(sum(spent)), expenseFromTill: rupees(sum(spent.filter((e) => e.paid_from === 'Till'))), feedbackCount: 0, feedbackAverage: null,
+    expenseTotal: rupees(sum(spent)), expenseFromTill: rupees(sum(spent.filter((e) => e.paid_from === 'Till'))), ...ratingsBetween(db, date, date),
     packingCharges: charge('Packing'), deliveryCharges: charge('Delivery'), complimentaryValue: rupees(sum(bills, 'free_value')), buyOneGetOneValue: rupees(sum(bills, 'bogo_value')), ...dueOfDay(db, date), advanceReceived: advanceTaken(db, date),
   };
 }

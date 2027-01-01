@@ -21,7 +21,7 @@ const SEEN = {
   bill: ['Bill', { total: ['Total', money], discount: ['DiscountAmount', money], void_reason: ['VoidReason'], void_by: ['VoidApprovedBy'] }, 'number'],
   orders: ['KitchenOrder', { cancel_reason: ['CancelReason'] }],
 };
-const SETTINGS = { store: 'Store', billing: 'Settings', outlet: 'Settings', dues: 'Settings', advance: 'Settings', loyalty: 'Settings', finger: 'Fingerprint', kitchen: 'KitchenScreen', review: 'GoogleReviewUrl', 'reprint-pin': 'ReprintNeedsPin', 'discount-limit': 'CashierMaxDiscountPercent' };
+const SETTINGS = { store: 'Store', billing: 'Settings', outlet: 'Settings', dues: 'Settings', advance: 'Settings', loyalty: 'Settings', finger: 'Fingerprint', kitchen: 'KitchenScreen', review: 'GoogleReviewUrl', 'guest-feedback': 'FeedbackOnBill', 'reprint-pin': 'ReprintNeedsPin', 'discount-limit': 'CashierMaxDiscountPercent' };
 const ONLY_CHANGES = ['bill', 'orders'];
 
 function write(db, at, action, type, entity, details) {

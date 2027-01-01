@@ -48,10 +48,13 @@
     "POST /api/approvals",
     "GET /api/bills",
     "GET /api/bills/:n",
+    "GET /api/bills/:n/bill-qr.svg",
     "PUT /api/bills/:n/buyer",
     "POST /api/bills/:n/credit-note",
     "PUT /api/bills/:n/customer-phone",
     "POST /api/bills/:n/due",
+    "GET /api/bills/:n/feedback-link",
+    "GET /api/bills/:n/feedback-qr.svg",
     "POST /api/bills/:n/payments",
     "POST /api/bills/:n/payments/:n/method",
     "POST /api/bills/:n/printed",
@@ -129,6 +132,8 @@
     "DELETE /api/retail/stock-takes/:n/counts/:n"
   ],
   "manager": [
+    "GET /api/admin/feedback",
+    "GET /api/admin/feedback.csv",
     "GET /api/admin/menu/addon-groups",
     "POST /api/admin/menu/addon-groups",
     "GET /api/admin/menu/addon-groups/:n",

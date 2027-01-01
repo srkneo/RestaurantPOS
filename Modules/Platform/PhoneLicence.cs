@@ -32,6 +32,16 @@ namespace POSSystem.Platform
     // never a bill or a guest. A payment counts at once and the platform owner confirms or rejects it, as for a shop PC (LicenceSelfService).
     public static class PhoneLicence
     {
+        // OFFA20c: the licence of an offline app that asks for something more than its own licence. Null: not known, for another phone, or stopped.
+        public static async Task<int?> IdOf(AppDbContext db, string? key, string? phone, CancellationToken ct)
+        {
+            var code = (key ?? "").Trim().ToUpperInvariant();
+            return !OfflineApp.IsPhone(phone) || code.Length == 0 ? null
+                : await db.ShopLicences.AsNoTracking().Where(l => l.Key == code && l.Product == "phone" && l.DeviceId == phone && !l.Revoked).Select(l => (int?)l.Id).FirstOrDefaultAsync(ct);
+        }
+
+        public static Task<bool> Runs(AppDbContext db, int id) => db.ShopLicences.AnyAsync(l => l.Id == id && !l.Revoked);
+
         public const string Product = "phone";
         public const string Address = "/api/offline-app/licence";
         public const string Monthly = "monthly";

@@ -111,8 +111,11 @@ uses Billing -> Orders Dues.cs OrderStatus
 uses Billing -> Orders GuestFeedback.cs OrderHub
 uses Billing -> Orders GuestReport.cs OrderType
 uses Billing -> Orders OfferDiscounts.cs KitchenOrder
+uses Billing -> Platform PhoneBills.cs PhoneLicence
 uses Core -> Billing AppDbContext.Advance.cs AdvanceOrder
 uses Core -> Billing AppDbContext.Advance.cs AdvancePayment
+uses Core -> Billing AppDbContext.PhoneBills.cs PhoneBill
+uses Core -> Billing AppDbContext.PhoneBills.cs PhoneBills
 uses Core -> Retail AppDbContext.Retail.cs RetailBarcode
 uses Core -> Retail AppDbContext.Retail.cs RetailProduct
 uses Core -> Retail AppDbContext.Retail.cs RetailDiscount

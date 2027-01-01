@@ -1,11 +1,10 @@
 {
   "about": "Owner, 29 Dec 2026: the offline Android app gets every feature of the online version. Offline means that the data of the shop is in the phone; what needs the internet works while the phone has it and says 'This needs internet' while it has not (OFFA20). scripts/offline-gap.mjs reads all /api addresses of the screens and every feature of Capabilities.cs: each one is answered by engine.js, or stands here with the part that brings it (later) or the reason why this app never needs it (never). What has no decision is named in the message after a release. The longest beginning wins.",
   "features": {
-    "qr-ordering": "OFFA20d",
-    "feedback": "OFFA20c"
+    "qr-ordering": "OFFA20d"
   },
   "later": {
-    "/api/public": "OFFA20c", "/api/admin/feedback": "OFFA20c", "/api/feedback/:n": "OFFA20c", "/api/bills/:n/feedback": "OFFA20c", "/api/bills/:n/bill-qr.svg": "OFFA20c", "/api/retail/sales/:n/link": "OFFA20c",
+    "/api/retail/sales/:n/link": "OFFA20g",
     "/api/help/look": "OFFA11", "/api/help/change": "OFFA11",
     "/api/qr": "OFFA20d", "/api/admin/tables/:n/qr": "OFFA20d", "/api/admin/tables/qr": "OFFA20d"
   },
@@ -23,6 +22,7 @@
     "/api/help/ai/pc": "only the Shop PC",
     "/api/help/ai": "install.js asks /api/offline-app/help-ai",
     "/api/help/questions": "install.js sends them to /api/offline-app/questions",
+    "/api/public": "pages of our website; the guest opens the bill there (guestLinks.js)", "/api/feedback/:n": "the page of our website where the guest gives the stars",
     "/api/public/guide": "the browser of the phone opens it from our website; added answers come from /api/offline-app/help-answers",
     "/api/catalog/barcode": "install.js asks /api/offline-app/barcode",
     "/api/client-errors": "install.js sends them to /api/offline-app/errors"

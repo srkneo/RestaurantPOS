@@ -74,7 +74,7 @@ export function saveBilling(db, body) {
   checkFields(errors);
   save(db, 'billing', {
     ...now, taxMode: mode, pricesIncludeTax: body.pricesIncludeTax !== false, billPrefix: prefix, upiId: text(body.upiId), upiName: text(body.upiName),
-    paperWidth: body.paperWidth, printLanguage: body.printLanguage, picturesOnBill: body.picturesOnBill ?? now.picturesOnBill, logoOnBill: body.logoOnBill ?? now.logoOnBill,
+    paperWidth: body.paperWidth, printLanguage: body.printLanguage, picturesOnBill: body.picturesOnBill ?? now.picturesOnBill, billQrOnBill: body.billQrOnBill ?? now.billQrOnBill, logoOnBill: body.logoOnBill ?? now.logoOnBill,
     smallChangeLimit: Math.round(body.smallChangeLimit ?? now.smallChangeLimit),
   });
   return billing(db);
@@ -91,8 +91,8 @@ function needsPictures(db, settings) {
 export function printSettings(db) {
   const b = billing(db);
   return {
-    paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: Boolean(reviewLink(db).reviewUrl), feedbackReady: false, reprintNeedsPin: read(db, 'reprint-pin') !== false,
-    smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: b.logoOnBill && hasLogo(db), billQrOnBill: false, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
+    paperWidth: b.paperWidth, printLanguage: b.printLanguage, upiReady: Boolean(b.upiId), reviewReady: Boolean(reviewLink(db).reviewUrl), feedbackReady: read(db, 'guest-feedback') === true, reprintNeedsPin: read(db, 'reprint-pin') !== false,
+    smallChangeLimit: b.smallChangeLimit, tokensReady: false, logoOnBill: b.logoOnBill && hasLogo(db), billQrOnBill: b.billQrOnBill, picturesOnBill: b.picturesOnBill || needsPictures(db, b),
   };
 }
 export const openItemMost = (db) => paise(counterSettings(db).openItemMaxPrice || 2000);

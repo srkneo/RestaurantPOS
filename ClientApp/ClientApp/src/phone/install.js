@@ -1,7 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { aboutPhone, askBarcode, askLicence, askHelp, askPhotos, askSupport, guideOutside, helpAddress, scanBill, scanMenu, sendFeedback, tellErrors } from './online.js';
+import { aboutPhone, askBarcode, askLicence, askHelp, askPhotos, askRatings, askSupport, guideOutside, helpAddress, scanBill, scanMenu, sendBill, sendFeedback, tellErrors } from './online.js';
 import { proofOf } from './pin.js';
 import { phoneWord } from './words.js';
 
@@ -71,6 +71,27 @@ export function installPhone(page = window, bridge = page.AioDb) {
     const lines = ask && await sendFeedback(page, outside, ask);
     if (lines) engine.support.answered(lines);
   };
+  // OFFA20c: bills with a link go to our server, right after they are made or changed; the stars of the guests come back.
+  let guestsBusy = false;
+  const passGuests = async () => {
+    if (guestsBusy) return;
+    guestsBusy = true;
+    try {
+      for (let list = engine.guests.bills(), rounds = 0; list && rounds < 25; list = engine.guests.bills(), rounds += 1) {
+        for (const bill of list) {
+          if (!await sendBill(page, outside, bill.body)) return;
+          engine.guests.sent(bill);
+        }
+      }
+      const ask = engine.guests.ask();
+      const list = ask && await askRatings(page, outside, ask);
+      if (list) engine.guests.heard(list).forEach((low) => page.dispatchEvent(new CustomEvent('phone-rating', { detail: low })));
+    } catch (error) {
+      report(error);
+    } finally {
+      guestsBusy = false;
+    }
+  };
   page.fetch = async (input, init) => {
     const request = typeof input === 'object' && 'method' in input ? input : null;
     const url = new URL(request?.url ?? String(input), page.location.href);
@@ -129,6 +150,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
       if (method === 'POST') body.sent = engine.support.isSent(body.id);
       else return new Response(JSON.stringify(engine.handle({ url: '/api/feedback' }).body), { status, headers: { 'Content-Type': 'application/json' } });
     }
+    if (method !== 'GET' && status < 300 && /\/bills?(\/|$)/.test(url.pathname)) page.setTimeout?.(passGuests, 1000);
     if (url.pathname === '/api/auth/logout') page.dispatchEvent(new Event('phone-locked'));
     // An app from the Play Store may not sell in another way than Google's: there the page shows no price.
     if (url.pathname === '/api/phone/licence' && status === 200 && aboutPhone(page).play) body.offers = [];
@@ -150,6 +172,8 @@ export function installPhone(page = window, bridge = page.AioDb) {
   };
   page.setInterval?.(daily, 3600000);
   page.setTimeout?.(daily, 10000);
+  page.setInterval?.(passGuests, 300000);
+  page.setTimeout?.(passGuests, 15000);
   // OFFA6: a link to a report file. Android asks where it goes: WhatsApp, mail, Google Drive.
   page.document?.addEventListener('click', (e) => {
     const guide = e.target.closest?.('a[href^="/api/public/guide"]');

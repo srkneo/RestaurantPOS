@@ -29,13 +29,15 @@ import * as people from './owner.js';
 import * as staff from './staff.js';
 import * as paid from './licence.js';
 import * as support from './support.js';
+import * as links from './billLinks.js';
+import * as guestLinks from './guestLinks.js';
 import { GROCERY } from './grocery/routes.js';
 import { log, startLog } from './audit.js';
 import { backupNeeds, finishImport, isMoved, markMoved, sellHereAgain, stopIfMoved } from './backup.js';
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
-const capabilities = ['advance-orders', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes'];
+const capabilities = ['advance-orders', 'sell-by-weight', 'combos', 'shifts', 'expenses', 'due', 'credit-notes', 'tips', 'loyalty', 'offers', 'stock', 'recipes', 'feedback'];
 // A grocery shop has its own counter, products and stock (Modules/Platform/OutletTypes.cs).
 const grocery = ['simple-counter', 'shifts', 'expenses', 'retail'];
 const isGrocery = (db) => read(db, 'set-up')?.type === 'grocery';
@@ -43,6 +45,7 @@ const capabilitiesOf = (db) => (isGrocery(db) ? grocery : [...capabilities, ...(
 const notHere = (name, capability) => () => ok({ message: `${name} is not in the phone version.`, capability }, 403);
 
 const noTables = notHere('Tables', 'tables');
+const noFeedback = notHere('Feedback', 'feedback');
 const placed = (order) => ok({ message: 'Order placed', orderId: order.id, tokenNumber: order.token, version: order.version });
 
 // [method, address, answer]. :n is a number and comes first in the arguments, then { db, body, query, now }.
@@ -72,7 +75,14 @@ const ROUTES = [
   ['GET', '/api/admin/review-link', ({ db }) => ok(shop.reviewLink(db))],
   ['PUT', '/api/admin/review-link', ({ db, body }) => ok(shop.saveReviewLink(db, body))],
   ['GET', '/api/review-qr.svg', ({ db, qr }) => { const { reviewUrl } = shop.reviewLink(db); return reviewUrl ? ok({ svg: qr(reviewUrl) }) : { status: 404, body: null }; }],
-  ['GET', '/api/admin/feedback-setting', notHere('Feedback', 'feedback')],
+  // OFFA20c: the guest reads the bill and gives stars on our website; the stars come back (install.js).
+  ['GET', '/api/admin/feedback-setting', ({ db }) => (isGrocery(db) ? noFeedback() : ok(links.feedbackSetting(db)))],
+  ['PUT', '/api/admin/feedback-setting', ({ db, body }) => (isGrocery(db) ? noFeedback() : ok(links.saveFeedbackSetting(db, body)))],
+  ['GET', '/api/admin/feedback', ({ db }) => ok(guestLinks.ratings(db))],
+  ['GET', '/api/admin/feedback.csv', ({ db }) => ok(guestLinks.ratingsCsv(db))],
+  ['GET', '/api/bills/:n/feedback-link', (id, { db }) => ok(guestLinks.feedbackLink(db, id))],
+  ['GET', '/api/bills/:n/feedback-qr.svg', (id, { db, qr }) => ok(guestLinks.guestQr(db, id, 'feedback', qr))],
+  ['GET', '/api/bills/:n/bill-qr.svg', (id, { db, qr }) => ok(guestLinks.guestQr(db, id, 'billLink', qr))],
   ['GET', '/api/phone/licence', ({ db, now }) => ok(paid.licence(db, now))],
   ['GET', '/api/admin/audit', ({ db, query }) => ok(log(db, query))],
   ['GET', '/api/phone/staff', ({ db }) => ok(staff.people(db))],
@@ -193,7 +203,7 @@ const ROUTES = [
   ['PUT', '/api/bills/:n/buyer', (id, { db, body }) => ok(bills.setBuyer(db, id, body))],
   ['POST', '/api/bills/:n/printed', (id, { db }) => ok(bills.printed(db, id))],
   ['GET', '/api/bills/:n/upi-qr.svg', (id, { db, qr }) => ok(bills.upiQr(db, id, qr))],
-  ['GET', '/api/bills/:n/qr-texts', (id, { db }) => ok(bills.qrTexts(db, id))],
+  ['GET', '/api/bills/:n/qr-texts', (id, { db }) => ok(bills.qrTexts(db, id, guestLinks.guestAddresses(db, id)))],
   ['GET', '/api/bills/:n/upi', (id, { db }) => ok(bills.upiLink(db, id))],
 
   ['POST', '/api/bills/:n/credit-note', (id, { db, body, now }) => { stopIfMoved(db); return ok(credit.addCreditNote(db, id, body, now), 201); }],
@@ -295,6 +305,13 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
       ask: (version) => support.feedbackAsk(db, version),
       answered: (lines) => db.tx(() => support.feedbackHeard(db, lines, clock())),
       isSent: (id) => support.isSent(db, id),
+    },
+    // OFFA20c, for install.js: the bills that guests may open, and their stars.
+    guests: {
+      bills: () => (isMoved(db) ? null : guestLinks.billsToSend(db, clock())),
+      sent: (bill) => db.tx(() => guestLinks.billSent(db, bill)),
+      ask: () => guestLinks.ratingsAsk(db, clock()),
+      heard: (list) => db.tx(() => guestLinks.ratingsHeard(db, list, clock())),
     },
     // What comes due by itself: advance orders become orders. Gives [{ token, name, due }]. Called once a minute (install.js).
     tick() {

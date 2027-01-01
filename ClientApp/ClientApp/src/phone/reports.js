@@ -6,6 +6,7 @@ import { businessDate, indiaHour, isDate, store } from './shop.js';
 import { sum } from './till.js';
 import { billsBetween, groupBy, itemsSold, moneyOf, paidBy, taxRows } from './dayReport.js';
 import { notesBetween } from './credit.js';
+import { ratingsBetween } from './guestLinks.js';
 
 const MOST_DAYS = 92;
 const DAY = 86400000;
@@ -46,7 +47,7 @@ export function salesReport(db, query, now) {
     hours: perGroup((b) => indiaHour(b.issued_at)).map(([hour, x]) => ({ hour, ...x })).sort((a, b) => a.hour - b.hour),
     staff: perGroup((b) => takenBy.get(b.order_id) ?? null).map(([name, x]) => ({ name, ...x })).sort((a, b) => b.total - a.total),
     taxSummary: taxRows(bills.filter((b) => b.tax_mode === 'Regular')), expenses: spent,
-    expenseTotal: rupees(spent.reduce((all, e) => all + Math.round(e.amount * 100), 0)), feedbackCount: 0, feedbackAverage: null,
+    expenseTotal: rupees(spent.reduce((all, e) => all + Math.round(e.amount * 100), 0)), ...ratingsBetween(db, from, to),
   };
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import { send } from '../ui/forms';
+import GuestLinksHint from '../phone/GuestLinksHint';
 
 // Owner: print a "Tell us how we did" QR on every bill. Guests rate 1-5 stars; see them under Feedback.
 export default function FeedbackSettingCard() {
@@ -46,6 +47,7 @@ export default function FeedbackSettingCard() {
         <label htmlFor="feedback-on-bill" className="form-check-label">{t('feedback.settingLabel')}</label>
       </div>
       <p className="pos-hint mb-0">{t('feedback.settingHint')}</p>
+      <GuestLinksHint />
       {error && <div className="text-danger" role="alert">{error}</div>}
     </section>
   );

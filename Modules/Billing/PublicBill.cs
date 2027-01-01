@@ -65,11 +65,13 @@ namespace POSSystem.Billing
 
         public static WebApplication MapPublicBillEndpoints(this WebApplication app)
         {
+            app.MapPhoneBills();
             var pub = app.MapGroup("/api/public/bill/{token}").AllowAnonymous().RequireRateLimiting(RateLimits.Qr).WithTags("Bills");
 
             pub.MapGet("/", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection,
                 IConfiguration config, LicenceService licence) =>
             {
+                if (PhoneBills.IsToken(token)) return await PhoneBills.Show(db, token);
                 var opened = await Open(db, tenants, protection, token);
                 if (opened == null) return Results.NotFound();
 
@@ -137,6 +139,7 @@ namespace POSSystem.Billing
             {
                 if (!Uri.TryCreate(origin, UriKind.Absolute, out var site) || (site.Scheme != Uri.UriSchemeHttp && site.Scheme != Uri.UriSchemeHttps))
                     return Results.BadRequest(new { message = "Give the address of this POS, like https://pos.example.com." });
+                if (PhoneBills.IsToken(token)) return await PhoneBills.FeedbackQr(db, token, site);
                 var opened = await Open(db, tenants, protection, token);
                 if (opened?.Outlet == null || opened.Bill.Status == BillStatus.Void || !opened.Outlet.GetSettings().FeedbackOnBill
                     || !await GuestFeedbackEndpoints.FeedbackAllowed(db, config, licence, opened.Bill.TenantId))
