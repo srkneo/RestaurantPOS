@@ -69,6 +69,19 @@ A signed app can be updated in place; a debug-signed one must be uninstalled fir
 - Tests: `KitchenTest`, `LocalPagesTest`, `ShopFileTest`, `ShopDbTest` (Android's own SQLite of Android 8, with Robolectric). `scripts/try-offline-app.sh` starts a simulated phone on GitHub without internet, sells a tea, closes the app and looks whether the bill is still there; its pictures are in `offline-app-pictures`. It only warns for now.
 - The pages need Android System WebView 111 or newer; an older one gets a page that says to update it in the Play Store.
 
+### Payment with Google Play (OFFA9b)
+
+It is built in and off. No code has to be changed: do these steps once, after the app is in the Play Console (a closed test is enough).
+
+1. **Play Console → Setup → Payments profile**: make the payments profile with the bank account of the business. Google sends the money there every month and keeps 15%.
+2. **Play Console → AllInOne POS Offline → Monetise → Subscriptions → Create**: product ID `offline_pos`. Add two base plans that renew by themselves: `monthly` (1 month) and `yearly` (1 year). Set the price for India (Rs 120 a month) and press **Activate** at both. No free trial there: the app gives 30 days itself.
+3. **Google Cloud (console.cloud.google.com)**: make a project, switch on **Google Play Android Developer API**, make a **service account** and add a key of the kind JSON. The browser downloads one file. Keep it like a password: never send it to anybody.
+4. **Play Console → Users and permissions → Invite new users**: the e-mail address of the service account. Allow **View financial data** and **Manage orders and subscriptions**. It can take a day until Google lets it in.
+5. **vyompos.in/platform/licences → Payment for the offline phone app**: open the JSON file, copy all of it into the key field, press **Save**, then **Test**. The test names every mistake (a wrong name, a plan that is not active). Then press **Save and switch on**.
+6. **Play Console → Setup → License testing**: add your own Google account; a payment of it costs nothing and a month lasts 5 minutes. Install the app from the test link, open **Admin → Licence** and pay once.
+
+Good to know: the price of the app from the Play Store is changed in the Play Console, the price for a phone that pays by UPI at /platform/licences. A shop stops its payment in Google Play and can use the app until the end of the paid time. The names of the product and the plans can never be used again in the Play Console after they are deleted.
+
 ## Same version everywhere (SAMEVER1)
 
 After every release the workflow **Same version everywhere** (`versions.yml`, `scripts/check-versions.mjs`) looks whether the online version, the Windows app, the Shop PC and both Android apps have the same number: the live website, its download list (every installer must open) and the apps on the GitHub release. It starts when the last of the three release workflows is done and sends one Telegram message: all the same, or which one is behind. Without a signing key the Android apps "wait for the signing key" and are no alarm. By hand: Actions, Same version everywhere, Run workflow.

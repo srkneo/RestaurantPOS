@@ -8,6 +8,9 @@ namespace POSSystem.Data
     {
         public DbSet<ShopLicence> ShopLicences { get; set; }
         public DbSet<ShopLicencePayment> ShopLicencePayments { get; set; }
+        // OFFA9b: the offline Android app, paid with Google Play.
+        public DbSet<PlaySetup> PlaySetups { get; set; }
+        public DbSet<PlayPayment> PlayPayments { get; set; }
 
         private void ConfigureShopLicences(ModelBuilder modelBuilder)
         {

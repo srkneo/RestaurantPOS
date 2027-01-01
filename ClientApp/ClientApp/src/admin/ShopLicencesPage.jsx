@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import LicenceMenuLink from './LicenceMenuLink';
+import PlayPaymentCard from './PlayPaymentCard';
 import { useT } from '../i18n/I18nContext';
 import { useToast } from '../ui/ToastContext';
 import StateMessage from '../ui/StateMessage';
@@ -231,6 +232,7 @@ export default function ShopLicencesPage() {
           {t('licences.add')}
         </button>
       </div>
+      <PlayPaymentCard />
       {loadState === 'loading' && <StateMessage kind="loading" />}
       {loadState === 'error' && <StateMessage kind="error" onRetry={load} />}
       {loadState === 'ready' && licences.length === 0 && <StateMessage kind="empty" message={t('licences.empty')} />}
@@ -285,6 +287,7 @@ export default function ShopLicencesPage() {
                     <span>
                       <span className="text-nowrap">{dateText(licence.paidUntil, 'licences.never')}</span>
                       {licence.payment && <small className={`d-block ${licence.payment.status === 'claimed' ? 'text-danger fw-semibold' : 'text-body-secondary'}`}>{payment(licence.payment)}</small>}
+                      {licence.play && <small className="d-block text-body-secondary">{t(`licences.play.${licence.play}`)}</small>}
                       {licence.payment?.status === 'claimed' && (
                         <span className="d-flex flex-wrap gap-1 mt-1">
                           <button type="button" className="btn btn-success btn-sm" onClick={() => decide(licence, true)}>{t('licences.pay.came')}</button>

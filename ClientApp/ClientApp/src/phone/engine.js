@@ -296,6 +296,7 @@ export function createEngine(db, { clock = () => new Date(), report = () => {}, 
     licence: {
       due: () => paid.licenceDue(db, clock()),
       ask: () => paid.licenceAsk(db),
+      play: () => paid.licence(db, clock()).play,
       heard: (answer) => { startLog(db, clock()); db.tx(() => paid.licenceHeard(db, answer, clock())); return paid.licence(db, clock()); },
     },
     // OFFA20f, for install.js: the support details from our server, the feedback that has to go there, and the answers.

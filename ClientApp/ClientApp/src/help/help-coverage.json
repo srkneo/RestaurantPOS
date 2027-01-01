@@ -109,6 +109,7 @@
     {"page": "/platform/feedback", "reason": "Only the platform owner sees this page."}
   ],
   "settings": [
+    {"key": "playpay.key", "reason": "A page of the platform owner. Shops never see it."},
     {"key": "backup.every", "answer": "backup-how"},
     {"key": "backup.cloud", "answer": "backup-own-cloud"},
     {"key": "connect.title", "reason": "The window itself says each step."},
@@ -1149,6 +1150,19 @@
     {"text": "Goods of this bill went back to the supplier already, so it can't be cancelled. Put the stock right with a stock count.", "answer": "gb-wrong"}
   ],
   "messagesWithoutAnswer": [
+    {"text": "Google does not let this service account in yet. In the Play Console invite it under Users and permissions; it can take a day until it works.", "reason": "A page of the platform owner. Shops never see it."},
+    {"text": "Google does not know this payment.", "reason": "A page of the platform owner. Shops never see it."},
+    {"text": "Google does not know this app or this subscription. Check both names in the Play Console.", "reason": "A page of the platform owner. Shops never see it."},
+    {"text": "Google did not answer ({(int)status}). Try again later.", "reason": "A page of the platform owner. Shops never see it."},
+    {"text": "Google does not take this key. Make a new key for the service account and paste it here.", "reason": "A page of the platform owner. Shops never see it."},
+    {"text": "Google did not answer. Try again later.", "reason": "A page of the platform owner. Shops never see it."},
+    {"text": "Google does not answer right now. Your payment is safe; the app tries again.", "reason": "The offline Android app says what happens next."},
+    {"text": "Payment with Google Play is not set up yet. Your payment is safe; the app tries again.", "reason": "The offline Android app says what happens next."},
+    {"text": "This is not a payment of Google Play.", "reason": "The offline Android app says what happens next."},
+    {"text": "This payment is for something else.", "reason": "The offline Android app says what happens next."},
+    {"text": "This payment belongs to another shop. Contact support.", "reason": "The offline Android app says what happens next."},
+    {"text": "This payment has ended.", "reason": "The offline Android app says what happens next."},
+    {"text": "This payment is being saved.", "reason": "The offline Android app says what happens next."},
     {"text":"Use phone=4 to 10 digits.","reason":"The Help box sends this number itself; a person never sees it."},
     {"text":"Use day=YYYY-MM-DD.","reason":"The Help box sends this date itself; a person never sees it."},
     {"text": "It took longer than 4 seconds.", "reason": "The message says itself what to do."},

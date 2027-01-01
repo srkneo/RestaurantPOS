@@ -1,4 +1,4 @@
-// OFFA9 (owner, 28 Dec 2026): 30 days free, then ₹100 a month or ₹1,000 a year. The trial starts with the set-up and needs no internet. With internet
+// OFFA9 (owner, 28 Dec 2026): 30 days free, then ₹120 a month or ₹1,000 a year (the prices come from our server). The trial starts with the set-up and needs no internet. With internet
 // the app asks our server once a day (install.js, online.js) and keeps the answer here. After the end there is a week more; then only new orders stop:
 // open orders can still be paid, and the reports, the backup and the move to another phone always work.
 import { Refusal } from './refuse.js';
@@ -25,7 +25,7 @@ export function rememberTime(db, now) {
 export function licence(db, now) {
   const start = read(db, 'set-up')?.at;
   const l = kept(db);
-  const facts = { plan: l.plan ?? 'trial', paidUntil: l.paidUntil ?? (start ? trialEnd(start) : null), checkedAt: l.checkedAt ?? null, offers: l.offers ?? [], waiting: l.waiting ?? null, rejected: l.rejected === true, refusal: l.refusal ?? null };
+  const facts = { plan: l.plan ?? 'trial', paidUntil: l.paidUntil ?? (start ? trialEnd(start) : null), checkedAt: l.checkedAt ?? null, offers: l.offers ?? [], waiting: l.waiting ?? null, rejected: l.rejected === true, refusal: l.refusal ?? null, play: l.play ?? null };
   if (!facts.paidUntil) return { ...facts, state: 'trial', locked: false, daysLeft: TRIAL_DAYS, lockDays: null };
   const at = timeOf(db, now);
   const end = Date.parse(facts.paidUntil);
@@ -59,8 +59,8 @@ export const licenceDue = (db, now) => read(db, 'set-up') !== null && !(now.getT
 // status 200: the new facts. 403: no, with the reason. Anything else (no internet, a busy server): the old answer stays.
 export function licenceHeard(db, { status, body }, now) {
   if (status === 200 && body?.key) {
-    const { key, plan, paidUntil, checkBefore, waiting, rejected, offers } = body;
-    save(db, 'licence', { key, plan, paidUntil, checkBefore, waiting, rejected, offers, checkedAt: now.toISOString() });
+    const { key, plan, paidUntil, checkBefore, waiting, rejected, offers, play } = body;
+    save(db, 'licence', { key, plan, paidUntil, checkBefore, waiting, rejected, offers, play, checkedAt: now.toISOString() });
     save(db, 'licence-seen', body.now ?? now.toISOString());
   } else if (status === 403) {
     const before = kept(db);

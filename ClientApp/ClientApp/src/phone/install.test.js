@@ -219,6 +219,35 @@ describe('OFFA20a what goes to our server', () => {
     expect((await page.fetch('/api/help/ai')).status).toBe(503);
   });
 
+  it('OFFA9b a payment of the Play Store goes to our server, comes again until it was taken, and then only once', async () => {
+    page.localStorage = memoryStorage();
+    page.crypto = globalThis.crypto;
+    page.AioPhone = { about: () => '{"version":"3.3.0","number":null,"play":true}' };
+    page.AioDb.query("INSERT INTO setting (key, value) VALUES ('licence', '{\"key\":\"POS-1\"}'), ('set-up', '{\"mobile\":\"9825012345\",\"type\":\"tea-stall\"}')", '[]');
+    const said = () => page.dispatchEvent.mock.calls.map(([e]) => e).filter((e) => e.type === 'phone-play').map((e) => e.detail);
+    const google = async (paid) => { outside.mockClear(); page.dispatchEvent.mockClear(); page.aioPlay({ what: 'bought', paid }); await vi.waitFor(() => expect(said().length).toBe(2)); };
+    const token = 'token-of-the-first-month';
+    outside.mockImplementation(async () => new Response('{"message":"Google does not answer right now."}', { status: 503 }));
+    await google([{ token, acknowledged: false }]);
+    const [url, init] = outside.mock.calls[0];
+    expect([url, JSON.parse(init.body)]).toEqual(['https://vyompos.in/api/offline-app/licence/play', expect.objectContaining({ key: 'POS-1', phone: page.localStorage.getItem('phone-id'), token })]);
+    expect(said()[1]).toEqual({ what: 'later', message: null });
+    outside.mockImplementation(async () => new Response('{"message":"This payment belongs to another shop. Contact support."}', { status: 403 }));
+    await google([{ token, acknowledged: false }]);
+    expect(said()[1]).toEqual({ what: 'later', message: 'This payment belongs to another shop. Contact support.' });
+
+    const paidUntil = new Date(Date.now() + 40 * 86400000).toISOString();
+    const play = { on: true, product: 'offline_pos', monthly: 'monthly', yearly: 'yearly', state: 'ACTIVE', plan: 'monthly', until: paidUntil, renews: true };
+    outside.mockImplementation(async () => new Response(JSON.stringify({ key: 'POS-1', plan: 'monthly', paidUntil, checkBefore: null, waiting: null, rejected: false, offers: [], play, now: new Date().toISOString() })));
+    await google([{ token, acknowledged: false }]);
+    expect(said()[1]).toEqual({ what: 'paid', until: paidUntil });
+    expect(await (await page.fetch('/api/phone/licence')).json()).toMatchObject({ state: 'active', plan: 'monthly', offers: [], play });
+    outside.mockClear();
+    page.aioPlay({ what: 'known', offers: [], paid: [{ token, acknowledged: true }] });
+    await new Promise((done) => { setTimeout(done, 20); });
+    expect(outside).not.toHaveBeenCalled();
+  });
+
   it('OFFA20f feedback goes out with the licence, also later, and About shows the version of the app', async () => {
     page.AioPhone = { about: () => '{"version":"3.3.0","number":null,"play":false}' };
     const text = { kind: 'problem', text: 'The bill is too small', page: '/account/feedback', language: 'en', clientId: 'ab'.repeat(16) };

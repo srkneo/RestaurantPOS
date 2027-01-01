@@ -63,6 +63,7 @@ namespace POSSystem.Platform
 
             app.MapLicenceSelfServiceEndpoints();
             app.MapPhoneLicenceEndpoints();
+            app.MapPlayBillingEndpoints();
             return app;
         }
 

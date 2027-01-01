@@ -22,6 +22,16 @@ function bodyOf(init) {
   try { return JSON.parse(init.body); } catch { return undefined; }
 }
 
+// OFFA9b: the payment of the Play Store that our server has.
+function taken(page, token) {
+  try {
+    if (token) page.localStorage.setItem('phone-play', token);
+    return page.localStorage.getItem('phone-play');
+  } catch {
+    return null;
+  }
+}
+
 // Open until the app is closed, or until somebody signs out: a page that loads again does not ask for the PIN again.
 function sessionOf(page) {
   const KEY = 'phone-open';
@@ -64,6 +74,26 @@ export function installPhone(page = window, bridge = page.AioDb) {
     const now = engine.licence.heard(answer);
     page.dispatchEvent(new Event('phone-licence'));
     return { status: 200, body: now };
+  };
+  // OFFA9b: an app from the Play Store. Google tells what this shop paid there; our server asks Google how long it runs. A payment that our server
+  // did not take yet (no internet, Google busy) comes again with the next question, every day and when the page Licence is opened.
+  let taking = Promise.resolve();
+  const says = (detail) => page.dispatchEvent(new CustomEvent('phone-play', { detail }));
+  const takePayments = async (paid) => {
+    for (const { token, acknowledged } of paid ?? []) {
+      if (acknowledged && token === taken(page)) continue;
+      const { status, body } = await checkLicence('/play', { token });
+      if (status === 200) taken(page, token);
+      says(status === 200 ? { what: 'paid', until: body.paidUntil } : { what: 'later', message: status === 400 || status === 403 ? body?.message : null });
+    }
+  };
+  page.aioPlay = (event) => {
+    says(event);
+    if (event.paid?.length) taking = taking.then(() => takePayments(event.paid)).catch(report);
+  };
+  const askPlay = () => {
+    const play = engine.licence.play();
+    if (play?.on && page.AioPlay && aboutPhone(page).play) page.AioPlay.ask(play.product);
   };
   // OFFA20f: what people wrote to us goes out, and our answers come back.
   const passFeedback = async () => {
@@ -167,6 +197,7 @@ export function installPhone(page = window, bridge = page.AioDb) {
     tell(null);
     const due = engine.licence.due();
     if (due) await checkLicence().catch(() => {});
+    if (due) askPlay();
     if (due || engine.support.needed()) engine.support.heard(await askSupport(page, outside));
     await passFeedback();
   };

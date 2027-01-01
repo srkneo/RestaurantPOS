@@ -25,6 +25,8 @@ namespace POSSystem.Platform
             services.AddHelpAi();
             services.AddHttpClient<FeedbackSync>(c => c.Timeout = TimeSpan.FromSeconds(6));
             services.AddHostedService<FeedbackWorker>();
+            services.AddHttpClient<IPlayStore, GooglePlay>(c => c.Timeout = TimeSpan.FromSeconds(20));
+            services.AddScoped<PlayBilling>();
             services.AddSingleton<PcNumber>();
             services.AddHttpClient<LicenceDesk>(c => c.Timeout = TimeSpan.FromSeconds(12));
             return services;
