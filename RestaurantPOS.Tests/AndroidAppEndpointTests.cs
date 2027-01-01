@@ -148,7 +148,7 @@ namespace RestaurantPOS.Tests
             var dir = NewFolder("2.5.15", true);
             try
             {
-                var client = Build(dir).CreateClient();
+                var client = Build(dir).WithWebHostBuilder(b => b.UseSetting("TestServers:RateLimits", "true")).CreateClient();
                 var codes = new List<HttpStatusCode>();
                 for (var i = 0; i < RateLimits.DefaultQrPerMinute + 5; i++)
                     codes.Add((await client.GetAsync("/api/app/android")).StatusCode);

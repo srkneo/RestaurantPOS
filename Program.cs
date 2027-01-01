@@ -63,6 +63,7 @@ try
     builder.Services.AddPixabayPhotos();
     builder.Services.AddRetailBillPhoto();
     builder.Services.AddPosRateLimits(builder.Configuration);
+    TestServers.KeepSmall(builder.Services, builder.Configuration, builder.Environment);
     builder.Services.AddPosLicence(builder.Configuration);
     builder.Services.AddTelegramErrorAlerts(builder.Configuration);
     builder.Services.AddSubscriptionReminders();
@@ -187,7 +188,7 @@ try
     app.UseSupportGuard();
     // OB8: sign-ins, password, staff and platform changes go to the security event log.
     app.UseSecurityEvents();
-    app.UseRateLimiter();
+    if (!TestServers.Without("RateLimits", app.Configuration, app.Environment)) app.UseRateLimiter();
     app.UseMiddleware<LicenceGate>();
 
     var logDirectory = Path.Combine(Directory.GetCurrentDirectory(), "logs");
