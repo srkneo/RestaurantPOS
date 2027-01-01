@@ -94,6 +94,7 @@ namespace POSSystem.Billing
             guest.MapGet("/", async (string token, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection,
                 IConfiguration config, LicenceService licence) =>
             {
+                if (PhoneBills.IsToken(token)) return await PhoneBills.Form(db, token);
                 var bill = await Open(db, tenants, protection, token, config, licence);
                 if (bill == null) return Results.NotFound();
                 var given = await db.Set<GuestFeedback>().AnyAsync(f => f.BillId == bill.Id);
@@ -103,13 +104,15 @@ namespace POSSystem.Billing
             guest.MapPost("/", async (string token, FeedbackRequest request, AppDbContext db, TenantStatus tenants, IDataProtectionProvider protection,
                 IHubContext<OrderHub> hub, IConfiguration config, LicenceService licence) =>
             {
-                var bill = await Open(db, tenants, protection, token, config, licence);
-                if (bill == null) return Results.NotFound();
+                var ofPhone = PhoneBills.IsToken(token);
+                var bill = ofPhone ? null : await Open(db, tenants, protection, token, config, licence);
+                if (bill == null && !ofPhone) return Results.NotFound();
                 var comment = string.IsNullOrWhiteSpace(request.Comment) ? null : request.Comment.Trim();
                 var errors = new Dictionary<string, string[]>();
                 if (request.Rating is < 1 or > 5) errors["rating"] = new[] { "Choose 1 to 5 stars." };
                 if (comment is { Length: > MaxComment }) errors["comment"] = new[] { $"At most {MaxComment} characters." };
                 if (errors.Count > 0) return Results.ValidationProblem(errors);
+                if (bill == null) return await PhoneBills.Give(db, token, request.Rating, comment);
                 if (await db.Set<GuestFeedback>().AnyAsync(f => f.BillId == bill.Id))
                     return Results.Conflict(new { message = "Thank you, we already have your feedback for this bill.", code = "already-given" });
                 db.Set<GuestFeedback>().Add(new GuestFeedback

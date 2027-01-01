@@ -16,7 +16,7 @@ object ShopFile {
     private const val MOST = 4L * 1024 * 1024 * 1024
     private val tables = setOf("setting", "counter", "category", "item", "orders", "order_item", "bill", "bill_line", "payment",
         "shift", "cash_move", "expense", "customer", "due", "item_option", "choice_group", "item_group", "combo_part", "picture",
-        "credit_note", "tip", "point_move", "coupon", "guest_group", "stock_item", "stock_move", "recipe_line", "stock_link", "dining_table", "person", "audit", "station", "menu_card", "advance_order", "advance_payment", "reservation", "feedback",
+        "credit_note", "tip", "point_move", "coupon", "guest_group", "stock_item", "stock_move", "recipe_line", "stock_link", "dining_table", "person", "audit", "station", "menu_card", "advance_order", "advance_payment", "reservation", "feedback", "bill_link", "rating",
         "g_product", "g_code", "g_discount", "g_offer", "g_rule", "g_sale", "g_sale_line", "g_stock", "g_customer", "g_khata", "g_shift", "g_cash", "g_void", "g_purchase", "g_purchase_line", "g_batch", "g_return", "g_return_line", "g_take", "g_take_count", "g_order", "g_order_line")
 
     // code: a word the page has a text for (src/phone/words.js, file-...).
