@@ -956,6 +956,7 @@
     {"text": "Each photo must be at most 5 MB.", "answer": "gb-photo"},
     {"text": "Use JPG, PNG or WebP photos.", "answer": "gb-photo"},
     {"text": "You can read {PerDay} bills a day from photos. Try again tomorrow, or type the bill.", "answer": "gb-photo"},
+    {"text": "No more bills can be read today. Try again tomorrow, or type the bill.", "answer": "gb-photo"},
     {"text": "No products were found on these photos. Take the photo straight from above, in good light, with the whole bill in it.", "answer": "gb-photo"},
     {"text": "The shared catalog has only makers' 13-digit EAN barcodes.", "answer": "gp-fill-barcode"},
     {"text": "This barcode is not in the shared catalog yet.", "answer": "gp-fill-barcode"},

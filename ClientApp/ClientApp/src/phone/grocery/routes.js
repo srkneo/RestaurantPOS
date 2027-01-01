@@ -6,6 +6,7 @@ import * as drawer from './drawer.js';
 import * as book from './creditBook.js';
 import * as shelfStock from './shelfStock.js';
 import * as supply from './supplierBills.js';
+import { matchBill, rememberNames } from './billNames.js';
 import * as back from './returns.js';
 import * as reports from './groceryReports.js';
 
@@ -68,6 +69,8 @@ export const GROCERY = [
   ['POST', '/api/retail/purchases', sells(({ db, body, now }) => ok(supply.addPurchase(db, body, now), 201))],
   ['GET', '/api/retail/purchases/:n', (id, { db }) => ok(supply.purchase(db, id))],
   ['POST', '/api/retail/purchases/:n/cancel', sells((id, { db, body, now }) => ok(supply.cancelPurchase(db, id, body, now)))],
+  ['POST', '/api/retail/purchases/photo', ({ db, body, now }) => ok(matchBill(db, body, now))],
+  ['POST', '/api/retail/purchases/photo/names', ({ db, body }) => { rememberNames(db, body); return none; }],
   ['GET', '/api/retail/batches', ({ db, query, now }) => ok(supply.expiry(db, query, now))],
   ['POST', '/api/retail/batches', sells(({ db, body, now }) => ok(supply.addBatch(db, body, now), 201))],
   ['GET', '/api/retail/batches/product/:n', (id, { db, now }) => ok(supply.batchesOf(db, id, now))],

@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -179,6 +180,56 @@ namespace RestaurantPOS.Tests
             Assert.Equal(HttpStatusCode.ServiceUnavailable, await Status(() => throw new PhotoReadException("no key", notSetUp: true)));
             Assert.Equal(HttpStatusCode.BadGateway, await Status(() => throw new PhotoReadException("busy")));
             Assert.Equal(HttpStatusCode.UnprocessableEntity, await Status(() => new BillPhoto(null, null, null, null, null, Array.Empty<BillPhotoLine>())));
+        }
+
+        // ---------- OFFA20e: the offline Android app, nobody signed in ----------
+
+        private static string Offline(char phone) => $"{OfflineBillPhoto.Address}?phone={new string(phone, 32)}";
+
+        [Fact]
+        public async Task OfflineBill_NeedsNoSignIn_AndSaysNothingAboutShopsHere()
+        {
+            using var f = Build(new FakeReader());
+            await Shop(f);
+            using var request = new HttpRequestMessage(HttpMethod.Post, Offline('a')) { Content = Photos(Jpeg, Jpeg) };
+            request.Headers.Add("Origin", OfflineApp.Origin);
+            var response = await f.CreateClient().SendAsync(request);
+            Assert.Equal(OfflineApp.Origin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+            var bill = await Read(response);
+            Assert.Equal(("ST-101", "2026-12-14", OfflineBillPhoto.PerPhone - 1), (bill.GetProperty("billNo").GetString(), bill.GetProperty("billDate").GetString(), bill.GetProperty("leftToday").GetInt32()));
+            var second = bill.GetProperty("lines")[1];
+            Assert.Equal(("8901234567890", 245m), (second.GetProperty("barcode").GetString(), second.GetProperty("rate").GetDecimal()));
+            Assert.False(second.TryGetProperty("product", out _));
+        }
+
+        [Fact]
+        public async Task OfflineBill_WrongPhonesFilesAndTooMany_AreRefused()
+        {
+            var reader = new FakeReader();
+            using var plain = Build(reader);
+            using var f = plain.WithWebHostBuilder(b => b.UseSetting("OfflineApp:BillScansPerDay", "12").UseSetting("RateLimits:LoginPerMinute", "1000"));
+            var client = f.CreateClient();
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"{OfflineBillPhoto.Address}?phone=x", Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync(Offline('a'), Photos(Encoding.UTF8.GetBytes("%PDF-1.7 not a photo")))).StatusCode);
+            Assert.Equal(0, reader.Calls);
+            for (var i = 0; i < OfflineBillPhoto.PerPhone; i++) Assert.Equal(HttpStatusCode.OK, (await client.PostAsync(Offline('a'), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostAsync(Offline('a'), Photos(Jpeg))).StatusCode);
+            for (var i = 0; i < 2; i++) Assert.Equal(HttpStatusCode.OK, (await client.PostAsync(Offline('b'), Photos(Jpeg))).StatusCode);
+            Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostAsync(Offline('c'), Photos(Jpeg))).StatusCode);
+        }
+
+        [Fact]
+        public async Task OfflineBill_ProblemsOfTheReader_AreTold_AndNotSetUpTakesNoBill()
+        {
+            var reader = new FakeReader { Answer = () => throw new PhotoReadException("no key", notSetUp: true) };
+            using var plain = Build(reader);
+            using var f = plain.WithWebHostBuilder(b => b.UseSetting("RateLimits:LoginPerMinute", "1000"));
+            var client = f.CreateClient();
+            for (var i = 0; i <= OfflineBillPhoto.PerPhone; i++) Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.PostAsync(Offline('a'), Photos(Jpeg))).StatusCode);
+            reader.Answer = () => throw new PhotoReadException("busy");
+            Assert.Equal(HttpStatusCode.BadGateway, (await client.PostAsync(Offline('a'), Photos(Jpeg))).StatusCode);
+            reader.Answer = () => new BillPhoto(null, null, null, null, null, Array.Empty<BillPhotoLine>());
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.PostAsync(Offline('a'), Photos(Jpeg))).StatusCode);
         }
 
         [Fact]

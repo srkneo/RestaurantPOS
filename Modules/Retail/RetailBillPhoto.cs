@@ -171,7 +171,27 @@ namespace POSSystem.Retail
             return services;
         }
 
-        private static IResult Problem(string message, int status = 400) => Results.Json(new { message }, statusCode: status);
+        internal const string NothingFound = "No products were found on these photos. Take the photo straight from above, in good light, with the whole bill in it.";
+
+        // 1 to 4 photos from a form, or what is wrong with them. Also for the offline app (OfflineBillPhoto.cs).
+        internal static async Task<(List<PhotoFile>? Photos, string? Wrong)> ReadPhotosAsync(HttpRequest request, CancellationToken ct)
+        {
+            if (!request.HasFormContentType) return (null, "Send the photos of the bill as a form upload.");
+            var files = (await request.ReadFormAsync(ct)).Files;
+            if (files.Count is 0 or > MaxPhotos) return (null, $"Choose 1 to {MaxPhotos} photos of one bill.");
+            var photos = new List<PhotoFile>();
+            foreach (var file in files)
+            {
+                if (file.Length is 0 or > MaxPhotoBytes) return (null, "Each photo must be at most 5 MB.");
+                using var buffer = new MemoryStream();
+                await file.CopyToAsync(buffer, ct);
+                if (PhotoFile.TypeOf(buffer.ToArray()) is not { } type) return (null, "Use JPG, PNG or WebP photos.");
+                photos.Add(new PhotoFile(buffer.ToArray(), type));
+            }
+            return (photos, null);
+        }
+
+        internal static IResult Problem(string message, int status = 400) => Results.Json(new { message }, statusCode: status);
 
         private sealed record Known(int Id, string Name, HashSet<string>[] Words);
 
@@ -207,18 +227,8 @@ namespace POSSystem.Retail
 
             group.MapPost("", async (HttpRequest request, AppDbContext db, IBillPhotoReader reader, IMemoryCache cache, CancellationToken ct) =>
             {
-                if (!request.HasFormContentType) return Problem("Send the photos of the bill as a form upload.");
-                var files = (await request.ReadFormAsync(ct)).Files;
-                if (files.Count is 0 or > MaxPhotos) return Problem($"Choose 1 to {MaxPhotos} photos of one bill.");
-                var photos = new List<PhotoFile>();
-                foreach (var file in files)
-                {
-                    if (file.Length is 0 or > MaxPhotoBytes) return Problem("Each photo must be at most 5 MB.");
-                    using var buffer = new MemoryStream();
-                    await file.CopyToAsync(buffer, ct);
-                    if (PhotoFile.TypeOf(buffer.ToArray()) is not { } type) return Problem("Use JPG, PNG or WebP photos.");
-                    photos.Add(new PhotoFile(buffer.ToArray(), type));
-                }
+                var (photos, wrong) = await ReadPhotosAsync(request, ct);
+                if (photos == null) return Problem(wrong!);
 
                 var key = $"bill-photos:{db.CurrentTenantId}:{DateTime.UtcNow:yyyyMMdd}";
                 var used = cache.TryGetValue(key, out int count) ? count : 0;
@@ -231,7 +241,7 @@ namespace POSSystem.Retail
                     if (e.NotSetUp) cache.Set(key, used, TimeSpan.FromDays(1));
                     return Problem(e.Message, e.NotSetUp ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status502BadGateway);
                 }
-                if (bill.Lines.Count == 0) return Problem("No products were found on these photos. Take the photo straight from above, in good light, with the whole bill in it.", StatusCodes.Status422UnprocessableEntity);
+                if (bill.Lines.Count == 0) return Problem(NothingFound, StatusCodes.Status422UnprocessableEntity);
                 return Results.Ok(new BillPhotoDto(bill.Supplier, bill.Gstin, bill.BillNo, bill.BillDate, bill.Total, await MatchAsync(db, bill.Lines), PerDay - used - 1));
             }).DisableAntiforgery().WithName("ReadSupplierBillPhoto").WithSummary("Read a supplier's bill from 1 to 4 photos and find the shop's products (nothing is saved)");
 
@@ -252,6 +262,8 @@ namespace POSSystem.Retail
                 await db.SaveChangesAsync();
                 return Results.NoContent();
             }).WithName("RememberBillNames").WithSummary("Remember which product a name on a supplier's bill is");
+
+            app.MapOfflineBillPhoto();
 
             return app;
         }

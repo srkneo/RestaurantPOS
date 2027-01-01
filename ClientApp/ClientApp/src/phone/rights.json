@@ -217,6 +217,8 @@
     "GET /api/retail/purchases",
     "POST /api/retail/purchases",
     "GET /api/retail/purchases/:n",
+    "POST /api/retail/purchases/photo",
+    "POST /api/retail/purchases/photo/names",
     "POST /api/retail/purchases/:n/cancel",
     "GET /api/retail/batches",
     "POST /api/retail/batches",
