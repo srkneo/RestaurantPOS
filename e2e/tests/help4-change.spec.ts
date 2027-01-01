@@ -42,11 +42,24 @@ test('HELP4 cancel an order from Help and undo it, change a price, and what is n
   await page.getByRole('button', { name: 'Yes, do it' }).click();
   await expect(page.getByText('Done', { exact: true })).toBeVisible();
 
-  // The list has both changes and the undo.
+  // A bill paid in cash was UPI (PAYFIX1): the owner needs no PIN, and Undo makes it cash again.
+  const bill = await (await biz.api.post(`/api/orders/${placed.orderId}/bill`, { data: {} })).json();
+  expect((await biz.api.post(`/api/bills/${bill.id}/payments`, { data: { method: 'cash', amount: bill.total, tendered: bill.total, version: bill.version } })).ok()).toBeTruthy();
+  const paidBy = async () => (await (await biz.api.get(`/api/bills/${bill.id}`)).json()).payments[0].method;
+  await card(`bill ${bill.invoiceNumber.match(/\d+$/)[0]} was UPI not cash`);
+  await page.getByRole('button', { name: 'Yes, do it' }).click();
+  await expect(page.getByText('Done', { exact: true })).toBeVisible();
+  expect((await paidBy()).toLowerCase()).toBe('upi');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, do it' }).click();
+  await expect(page.getByText('Undone. It is as before.')).toBeVisible();
+  expect((await paidBy()).toLowerCase()).toBe('cash');
+
+  // The list has the three changes and the two undos.
   await box.fill('undo');
   await box.press('Enter');
   await expect(page.getByRole('heading', { name: 'Changes made here' })).toBeVisible();
-  await expect(page.locator('.help-changes li')).toHaveCount(3);
+  await expect(page.locator('.help-changes li')).toHaveCount(5);
 
   // Neg: never many at once, never a bill.
   for (const wish of ['cancel all orders', 'delete bill 12']) {
