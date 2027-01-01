@@ -105,6 +105,8 @@ namespace RestaurantPOS.Tests
         {
             var (status, body, _) = await Get("/api/public/guide/" + slug);
             Assert.Equal(HttpStatusCode.NotFound, status);
+            Assert.Contains("Page not found", body);
+            Assert.Contains("href=\"/api/public/guide\"", body);
             Assert.DoesNotContain("platform owner", body, StringComparison.OrdinalIgnoreCase);
         }
 

@@ -207,7 +207,7 @@ namespace POSSystem.Platform
             return sb.Append("</ol>").ToString();
         }
 
-        private static IResult Html(string html) => Results.Content(html, "text/html; charset=utf-8");
+        private static IResult Html(string html, int statusCode = StatusCodes.Status200OK) => Results.Content(html, "text/html; charset=utf-8", statusCode: statusCode);
 
         public static WebApplication MapUserGuideEndpoints(this WebApplication app)
         {
@@ -267,7 +267,13 @@ namespace POSSystem.Platform
             {
                 if (slug == HelpAnswerRules.Slug) return await HelpAnswerRules.Public(http, db, ct);
                 var folder = FolderOf(env.ContentRootPath);
-                if (Read(folder, slug) is not { } page) return Results.NotFound();
+                if (Read(folder, slug) is not { } page)
+                {
+                    return Html(
+                        Layout("Page not found", type, null, Nav(folder, type, null),
+                            "<h1>Page not found</h1><p>This guide page was not found. Pick a page from the list or go back to the <a href=\"/api/public/guide\">user guide</a>.</p>"),
+                        StatusCodes.Status404NotFound);
+                }
                 return Html(Layout(page.Title, type, null, Nav(folder, type, slug), page.Html));
             }).WithName("UserGuidePage").WithSummary("One page of the public user guide (HTML, no sign-in); help-answers = the added answers of the Help box (JSON)");
 
