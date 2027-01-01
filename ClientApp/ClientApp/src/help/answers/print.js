@@ -477,6 +477,19 @@ export default [
     ],
   },
   {
+    id: 'help-correct', roles: 'admin manager cashier',
+    q: { en: 'Can Help put a wrong payment or expense right?', gu: 'ખોટું પેમેન્ટ કે ખર્ચ મદદમાંથી સુધરે?', hi: 'क्या मदद ग़लत भुगतान या ख़र्च ठीक कर सकती है?' },
+    words: { en: 'correct a payment from help; correct an expense from help; help box cash upi correction; help thi payment sudharvu; help se payment theek karna; help se kharcha theek karna', gu: 'મદદમાંથી પેમેન્ટ સુધારવું; મદદમાંથી ખર્ચ સુધારવો', hi: 'मदद से भुगतान ठीक करना; मदद से ख़र्च ठीक करना' },
+    steps: [
+      { en: 'Alt+H → type "bill 120 was UPI not cash" or "milk expense was 50 not 500".', gu: 'Alt+H → લખો "બિલ 120 રોકડા નહીં UPI હતું" અથવા "દૂધનો ખર્ચ 500 નહીં 50 હતો".', hi: 'Alt+H → लिखें "बिल 120 नकद नहीं UPI था" या "दूध का खर्च 500 नहीं 50 था"।' },
+      { en: 'Grocery: "put 500 in the drawer", "take back khata payment of Ramesh".', gu: 'કરિયાણું: "ગલ્લામાં 500 મૂકો", "રમેશનું ખાતા પેમેન્ટ પાછું લો".', hi: 'किराना: "गल्ले में 500 डालो", "रमेश का खाता भुगतान वापस लो"।' },
+      { en: 'Look at the card → write the reason → **Yes, do it**.', gu: 'કાર્ડ જુઓ → કારણ લખો → **હા, કરો**.', hi: 'कार्ड देखें → कारण लिखें → **हाँ, करें**।' },
+      { en: 'Only payments and expenses of today. The manager PIN may be needed.', gu: 'ફક્ત આજનાં પેમેન્ટ અને ખર્ચ. મેનેજરનો PIN જોઈ શકે.', hi: 'सिर्फ़ आज के भुगतान और ख़र्च। मैनेजर का PIN लग सकता है।' },
+      { en: 'The card says before Yes if there is no Undo. The old line always stays.', gu: 'પાછું ન લાવી શકાય તો કાર્ડ હા પહેલાં કહે છે. જૂની લીટી રહે છે.', hi: 'वापस न लाया जा सके तो कार्ड हाँ से पहले बताता है। पुरानी लाइन रहती है।' },
+      { en: 'You see: Done, and the right amount on its page.', gu: 'તમને દેખાશે: થઈ ગયું, અને પેજ પર સાચી રકમ.', hi: 'आपको दिखेगा: हो गया, और पेज पर सही रकम।' },
+    ],
+  },
+  {
     id: 'help-undo', roles: 'admin manager cashier waiter',
     q: { en: 'How do I undo a change that I made from Help?', gu: 'મદદમાંથી કરેલો ફેરફાર પાછો કેવી રીતે લાવું?', hi: 'मदद से किया बदलाव वापस कैसे लाऊँ?' },
     words: { en: 'undo my change; take back the cancel; wrong order cancelled by mistake; bhulthi order cancel thai gayo; galti se order cancel ho gaya; order wapas lana; changes made here', gu: 'ભૂલથી ઓર્ડર રદ થઈ ગયો; ઓર્ડર પાછો લાવવો', hi: 'गलती से ऑर्डर रद्द हो गया; ऑर्डर वापस लाना' },

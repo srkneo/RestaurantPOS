@@ -1,10 +1,11 @@
 import { tokensOf } from '../helpSearch';
+import { readMoney } from './changeMoney';
 import { AND, AROUND, ASKS, AVAILABLE, BECAUSE, DO, DONE, ENDING, HOLD, MANY, MOVE, NEVER, NEVER_RAW, NOT_A_THING, OFF, ON, POLITE, RELATIVE, SET, SOLD_OUT, TO, TURN } from './changeWords';
 
 // HELP4: reads a typed wish ("cancel order 45", "paneer no bhav 220 karo") and says which change is meant, or null. Our own code:
 // the number, the name and the new value come from here and never from an AI. When it is not sure it gives null, or leaves out what
 // it does not know (missing), and the box asks. The server makes the card; nothing is done before Yes.
-// { kind, number, table, name, value, to, reason, missing, first }
+// { kind, number, table, name, value, was, to, reason, missing, first }
 const plainDigits = (text) => text.replace(/[૦-૯]/g, (d) => String(d.charCodeAt(0) - 0x0AE6)).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
 const NUMBER = /(?<![\p{L}\p{M}\p{N}])\d+(?:,\d{2,3})*(?:\.\d+)?(?![\p{L}\p{M}\p{N}])/gu;
 const TABLE_NAME = /^[a-z]{1,2}\d{1,3}$/;
@@ -119,7 +120,13 @@ export function readChange(text) {
   if (/\?|%|(?:^|\s)-\s?\d|\bdo (?:i|you|we)\b/i.test(typed)) return null;
   const why = typed.match(BECAUSE);
   if (why) typed = typed.slice(0, why.index);
-  const tokens = read(typed.replace(POLITE, ' '));
+  const plain = typed.replace(POLITE, ' ');
+  const money = readMoney(plain, read, nameOf);
+  if (money) {
+    const { open, ...what } = money;
+    return { ...what, ...(why && what.kind !== 'pay-method' && { reason: why[1].trim().slice(0, 200) }), first: !open && !what.missing };
+  }
+  const tokens = read(plain);
   if (tokens.length < 2 || tokens.length > 16 || has(tokens, ASKS) || has(tokens, DONE) || has(tokens, MANY)) return null;
   const found = refs(tokens);
   let hit;
@@ -155,6 +162,7 @@ export function mayChange(ask, { roles, has: on, keys }) {
   const may = {
     'order-cancel': food && till, 'order-move': food && on('tables') && (till || role('waiter')), 'order-quantity': food && (till || role('waiter')),
     price: keeper, soldout: keeper && food, available: keeper, remove: keeper, stock: keeper && retail, 'held-remove': till && retail,
+    'pay-method': till, expense: till && on('expenses'), 'expense-remove': till && on('expenses'), 'khata-takeback': keeper && retail, 'purchase-cancel': keeper && retail, 'cash-in': till && retail, 'cash-out': till && retail,
   }[kind];
   return may ? { ...ask, kind } : null;
 }
