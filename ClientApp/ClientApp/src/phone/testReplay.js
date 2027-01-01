@@ -46,7 +46,9 @@ export function sameAsServer({ call, clock, errors }, steps) {
     if (!('answer' in s)) return;
     if (s.file) {
       expect([what, body.file]).toEqual([what, s.file]);
-      expect(typeof s.answer === 'string' ? body.text : JSON.parse(body.text)).toEqual(s.answer);
+      // A price sheet begins its rows with the number of the product, which is another one here.
+      const same = (v) => (what.includes('price-sheet') ? v.replace(/^\d+,/gm, 'n,') : v);
+      expect(typeof s.answer === 'string' ? same(body.text) : JSON.parse(body.text)).toEqual(typeof s.answer === 'string' ? same(s.answer) : s.answer);
     } else expect([what, clean(body)]).toEqual([what, clean(s.answer)]);
   });
   expect(errors).toEqual([]);

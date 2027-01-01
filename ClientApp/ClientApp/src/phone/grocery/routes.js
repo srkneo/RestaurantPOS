@@ -1,6 +1,7 @@
 // OFFA19: the addresses of the grocery counter (Modules/Retail). engine.js puts them behind its own; :n is a number, :code a text.
 import { stopIfMoved } from '../backup.js';
 import * as shelf from './shelf.js';
+import * as lists from './productLists.js';
 import * as counter from './counter.js';
 import * as drawer from './drawer.js';
 import * as book from './creditBook.js';
@@ -23,6 +24,13 @@ export const GROCERY = [
   ['PUT', '/api/retail/products/:n', (id, { db, body }) => ok(shelf.saveProduct(db, body, id))],
   ['GET', '/api/retail/products/code/:code', (code, { db, now }) => ok(shelf.scanned(db, code, now))],
   ['GET', '/api/retail/products/scale/:code', (code, { db, now }) => ok(shelf.scaleLabel(db, code, now))],
+  ['GET', '/api/retail/starter', ({ db }) => ok(lists.starterGroups(db))],
+  ['GET', '/api/retail/starter/:code', (key) => ok(lists.starterItems(key))],
+  ['POST', '/api/retail/starter/import', ({ db, body }) => ok(lists.addStarter(db, body))],
+  ['GET', '/api/retail/products/import/sample.csv', () => ok(lists.importSample())],
+  ['POST', '/api/retail/products/import', ({ db, query, body, now }) => ok(lists.importProducts(db, query, body, now))],
+  ['GET', '/api/retail/products/price-sheet.csv', ({ db, query }) => ok(lists.priceSheet(db, query))],
+  ['POST', '/api/retail/products/price-sheet', ({ db, body }) => ok(lists.savePrices(db, body))],
   ['GET', '/api/retail/settings', ({ db }) => ok(shelf.settings(db))],
   ['PUT', '/api/retail/settings', ({ db, body }) => ok(shelf.saveSettings(db, body))],
   ['GET', '/api/retail/store', ({ db }) => ok(shelf.shopDetails(db))],

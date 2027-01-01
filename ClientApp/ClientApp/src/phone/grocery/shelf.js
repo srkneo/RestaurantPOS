@@ -30,7 +30,7 @@ function checkCode(code) {
   if (EAN.test(code) && !isEan(code)) bad(`Barcode ${code} is not a valid EAN-13 code. Check the last digit.`);
 }
 
-function checkProduct({ name, localName, shortCode, hsn, gstRate, mrp, sellingPrice, costPrice, unit, codes }) {
+export function checkProduct({ name, localName, shortCode, hsn, gstRate, mrp, sellingPrice, costPrice, unit, codes }) {
   if (!name) bad('Enter the product name.');
   if (name.length > 200) bad('The product name can be at most 200 characters.');
   if (localName?.length > 200) bad('The local name can be at most 200 characters.');

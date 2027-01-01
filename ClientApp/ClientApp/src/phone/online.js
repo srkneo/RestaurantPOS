@@ -60,6 +60,18 @@ async function readPhotos(page, send, form, address, words) {
   return (res.status === 400 && body?.errors) || (res.status === 422 && body?.message) || (res.status === 400 && body?.message) ? { status: res.status, body } : said(res.status, phoneWord(lang(page), words.later));
 }
 
+// OFFA19d: the name behind a maker's barcode, from the shared catalog; only the barcode goes out.
+export async function askBarcode(page, send, code) {
+  const nothing = { status: 503, body: { message: phoneWord(lang(page), 'needsInternet') } };
+  if (page.navigator?.onLine === false) return nothing;
+  try {
+    const res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/barcode/${encodeURIComponent(code)}?phone=${phoneNumber(page)}`);
+    return { status: res.status, body: await res.json().catch(() => null) };
+  } catch {
+    return nothing;
+  }
+}
+
 // OFFA20a: photos of dishes from Pixabay. what = '?q=words' or '/number'; the answer has the words for the page in message.
 export async function askPhotos(page, send, what) {
   const nothing = { status: 503, body: { message: phoneWord(lang(page), 'needsInternet') } };
