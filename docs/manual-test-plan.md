@@ -732,6 +732,10 @@ Expected: 1 the card shows now and after; the second Enter only goes back. 2 can
 1. Type `change the price of <dish> to 220`, Yes, look at the Menu page, then Undo. 2. Type a price ten times as high. 3. Grocery: type `set stock of <product> to 45`, Yes, sell one, then Undo. 4. As a cashier with the manager PIN switched on: `remove held bill of <name>`. 5. As a cashier type `change the price of <product> to 5`. 6. Type `cancel all orders`, `delete bill 12`, `change gst of <dish> to 5`.
 Expected: 1 the new price, then the old one. 2 the card warns that it is a big step. 3 45, then the old stock minus the one that was sold. 4 the PIN is asked, also for Undo; the bill is back on hold with its products. 5 no change is offered. 6 no change is offered; the steps to do it by hand may show.
 
+**HLP-10 Money that was typed wrong, from Help (HELP4)**
+1. Pay a bill in cash. As a cashier type `bill <number> was UPI not cash`, Yes with the manager PIN; look at the bill and at the cash of the shift, then Undo. 2. Enter an expense of 500 for milk, type `milk expense was 50 not 500`, a reason, Yes, then Undo. 3. Type `delete the milk expense`. 4. Grocery: a bill with 120 cash and 80 UPI, type `bill <number> was UPI not cash`. 5. Grocery: `take 200 out of the drawer for milk`, Yes, look at the shift report, Undo. 6. Grocery as the owner: `take back khata payment of <name>` and `cancel supplier bill <number>`; then try both as a cashier. 7. Type `how do I change cash to UPI`.
+Expected: 1 UPI and less cash in the drawer, then as before; the PIN is asked both times. 2 50, then 500 again; every line is in the list of expenses. 3, 4 and 6 the card says that there is no Undo. 5 both lines are in the shift report. 6 a cashier is not offered them. 7 the steps show, no change is offered.
+
 **HLP-11 The list of changes (HELP4)**
 1. After the tests above open Help and press **Changes made here** as the owner, then as a cashier. 2. Open **Activity log** and choose the type **Help change**.
 Expected: 1 the owner sees every change and every undo with name and time; a cashier only their own. Undone lines have no **Undo** button. 2 the same changes, now and after.
