@@ -4,6 +4,7 @@ import { emptyShop, sameAsServer } from '../testReplay.js';
 import { save } from '../store.js';
 import { createEngine, memorySession } from '../engine.js';
 import server from '../server-grocery.json';
+import server2 from '../server-grocery-2.json';
 
 const grocery = async (at = '2026-12-29T07:30:00Z') => {
   const shop = await emptyShop(at);
@@ -15,6 +16,10 @@ const grocery = async (at = '2026-12-29T07:30:00Z') => {
 describe.skipIf(!hasSqlite)('OFFA19a the grocery counter', () => {
   it("gives the server's answer to every step, wrong entries too", async () => {
     sameAsServer(await grocery(), server.steps);
+  });
+
+  it('OFFA19b the same for supplier bills, expiry, wastage, returns and reports', async () => {
+    sameAsServer(await grocery(), server2.steps);
   });
 
   const product = (shop, name = 'Salt', more = {}) => shop.good('POST', '/api/retail/products', { name, mrp: 28, sellingPrice: 25, gstRate: 5, costPrice: 20, barcodes: [], unit: 'pack', ...more });

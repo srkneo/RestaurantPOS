@@ -5,6 +5,9 @@ import * as counter from './counter.js';
 import * as drawer from './drawer.js';
 import * as book from './creditBook.js';
 import * as shelfStock from './shelfStock.js';
+import * as supply from './supplierBills.js';
+import * as back from './returns.js';
+import * as reports from './groceryReports.js';
 
 const ok = (body, status = 200) => ({ status, body });
 const none = { status: 204, body: null };
@@ -60,4 +63,28 @@ export const GROCERY = [
   ['POST', '/api/retail/stock/:n/count', sells((id, { db, body, now }) => ok(shelfStock.count(db, id, body, now)))],
   ['POST', '/api/retail/stock/:n/damage', sells((id, { db, body, now }) => ok(shelfStock.damage(db, id, body, now)))],
   ['PUT', '/api/retail/stock/:n/reorder', (id, { db, body }) => ok(shelfStock.reorder(db, id, body))],
+
+  ['GET', '/api/retail/purchases', ({ db, query }) => ok(supply.purchases(db, query))],
+  ['POST', '/api/retail/purchases', sells(({ db, body, now }) => ok(supply.addPurchase(db, body, now), 201))],
+  ['GET', '/api/retail/purchases/:n', (id, { db }) => ok(supply.purchase(db, id))],
+  ['POST', '/api/retail/purchases/:n/cancel', sells((id, { db, body, now }) => ok(supply.cancelPurchase(db, id, body, now)))],
+  ['GET', '/api/retail/batches', ({ db, query, now }) => ok(supply.expiry(db, query, now))],
+  ['POST', '/api/retail/batches', sells(({ db, body, now }) => ok(supply.addBatch(db, body, now), 201))],
+  ['GET', '/api/retail/batches/product/:n', (id, { db, now }) => ok(supply.batchesOf(db, id, now))],
+  ['POST', '/api/retail/batches/:n/write-off', sells((id, { db, body, now }) => ok(supply.writeOff(db, id, body, now)))],
+  ['DELETE', '/api/retail/batches/:n', (id, { db }) => { supply.removeBatch(db, id); return none; }],
+
+  ['GET', '/api/retail/returns', ({ db }) => ok(back.returns(db))],
+  ['GET', '/api/retail/returns/bill/:n', (number, { db, query, now }) => ok(back.billToReturn(db, number, query, now))],
+  ['POST', '/api/retail/returns/bill/:n', sells((number, { db, query, body, now }) => ok(back.takeBack(db, number, query, body, now), 201))],
+  ['GET', '/api/retail/returns/:n/credit-note', (id, { db }) => ok(back.creditNote(db, id))],
+  ['GET', '/api/retail/returns/credit-notes/csv', ({ db, query, now }) => ok(back.creditNotesCsv(db, query, now))],
+
+  ['GET', '/api/retail/reports/sales', ({ db, query, now }) => ok(reports.salesReport(db, query, now))],
+  ['GET', '/api/retail/reports/gst.csv', ({ db, query, now }) => ok(reports.gstCsv(db, query, now))],
+  ['GET', '/api/retail/reports/stock-value', ({ db }) => ok(reports.stockValue(db))],
+  ['GET', '/api/retail/reports/cashiers', ({ db, query, now }) => ok(reports.cashiers(db, query, now))],
+  ['GET', '/api/retail/voids', ({ db, query, now }) => ok(reports.voids(db, query, now))],
+  ['GET', '/api/retail/wastage', ({ db, query, now }) => ok(reports.wastage(db, query, now))],
+  ['GET', '/api/retail/wastage/csv', ({ db, query, now }) => ok(reports.wastageCsv(db, query, now))],
 ];

@@ -15,15 +15,16 @@ const notFound = (message) => { throw new Refusal(404, { message }); };
 export const openShift = (db) => one(db, 'SELECT * FROM g_shift WHERE person = ? AND closed_at IS NULL ORDER BY id DESC', [user(db).id]);
 const countsOf = (text) => (text ?? '').split(' ').filter(Boolean).map((part) => part.split('x').map(Number)).map(([value, count]) => ({ value, count, amount: value * count }));
 
-// returns: 19c.
 function figures(db, shift) {
   const sales = db.all("SELECT total, cash, change, upi, khata, discount, saving FROM g_sale WHERE shift_id = ? AND status = 'paid'", [shift.id]);
   const book = db.all("SELECT amount, mode FROM g_khata WHERE shift_id = ? AND kind = 'payment'", [shift.id]);
   const moves = db.all('SELECT * FROM g_cash WHERE shift_id = ? ORDER BY id', [shift.id]);
+  const returns = db.all('SELECT amount, refund FROM g_return WHERE shift_id = ?', [shift.id]);
   const by = (list, key, value) => sum(list.filter((x) => x[key] === value));
   const cashSales = sum(sales, 'cash') - sum(sales, 'change');
   const [cashIn, cashOut, khataCash] = [by(moves, 'kind', 'in'), by(moves, 'kind', 'out'), by(book, 'mode', 'cash')];
-  return { sales, moves, cashSales, cashIn, cashOut, khataCash, khataUpi: by(book, 'mode', 'upi'), expected: shift.expected ?? shift.opening + cashSales + khataCash + cashIn - cashOut };
+  const cashBack = by(returns, 'refund', 'cash');
+  return { sales, moves, returns, cashBack, upiBack: by(returns, 'refund', 'upi'), cashSales, cashIn, cashOut, khataCash, khataUpi: by(book, 'mode', 'upi'), expected: shift.expected ?? shift.opening + cashSales + khataCash + cashIn - cashOut - cashBack };
 }
 
 function report(db, shift) {
@@ -33,7 +34,7 @@ function report(db, shift) {
   return {
     id: shift.id, kind: shift.closed_at ? 'Z' : 'X', userName: shift.name, openedAt: shift.opened_at, closedAt: shift.closed_at, closedBy: shift.closed_by, openingCash: rupees(shift.opening),
     bills: f.sales.length, sales: all('total'), cashSales: rupees(f.cashSales), upiSales: all('upi'), khataSales: all('khata'), discounts: all('discount'), saving: all('saving'),
-    returns: 0, cashRefunds: 0, upiRefunds: 0, khataCashIn: rupees(f.khataCash), khataUpiIn: rupees(f.khataUpi), expectedCash: rupees(f.expected), countedCash: or(shift.counted),
+    returns: f.returns.length, cashRefunds: rupees(f.cashBack), upiRefunds: rupees(f.upiBack), khataCashIn: rupees(f.khataCash), khataUpiIn: rupees(f.khataUpi), expectedCash: rupees(f.expected), countedCash: or(shift.counted),
     difference: or(shift.difference), counts: countsOf(shift.counts), note: shift.note, cashIn: rupees(f.cashIn), cashOut: rupees(f.cashOut),
     moves: f.moves.map((m) => ({ id: m.id, kind: m.kind, amount: rupees(m.amount), reason: m.reason, at: m.at, byName: m.who })),
   };
