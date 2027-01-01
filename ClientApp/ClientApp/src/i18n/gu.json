@@ -1629,6 +1629,7 @@
   "pos.typeQty": "{name} નો જથ્થો",
   "pos.qtyLimit": "એક આઇટમ વધુમાં વધુ {max} ઉમેરી શકાય.",
   "pos.total": "કુલ, {count} વસ્તુઓ",
+  "pos.totalOne": "કુલ, 1 વસ્તુ",
   "pos.placeOrder": "ઓર્ડર આપો",
   "pos.placing": "ઓર્ડર મોકલાઈ રહ્યો છે...",
   "pos.clearOrder": "ઓર્ડર સાફ કરો",

@@ -17,10 +17,10 @@ export default function RequireCapability({ capability, children }) {
   if (loading) return <StateMessage kind="loading" />;
   if (!has(capability)) {
     return (
-      <div className="container py-4">
+      <main className="pos-page">
         <StateMessage kind="error" message={t(OFF_MESSAGES[capability] ?? 'capability.off')} />
         <SupportLine />
-      </div>
+      </main>
     );
   }
   return children;

@@ -57,8 +57,9 @@ export const openToday = (list, now = new Date()) =>
 
 // True only when the business has advance orders and the owner turned them on.
 export function useAdvanceOn() {
-  const { has } = useCapabilities();
-  const allowed = has('advance-orders');
+  const { has, loading } = useCapabilities();
+  // Wait for /api/me/capabilities before querying settings so outlets without advance-orders never fire a 403.
+  const allowed = !loading && has('advance-orders');
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!allowed) { setOn(false); return undefined; }
