@@ -352,7 +352,7 @@ const KitchenDisplay = () => {
       </header>
 
       <div className="kds-legend" aria-label={t('kitchen.legend')}>
-        <span className="kds-type kds-type-dine-in">{t('kitchen.dineIn')}</span>
+        {has('tables') && <span className="kds-type kds-type-dine-in">{t('kitchen.dineIn')}</span>}
         <span className="kds-type kds-type-takeaway">{t('kitchen.takeaway')}</span>
         <span className="kds-legend-late">{t('kitchen.legendLate', { minutes: lateAfter })}</span>
         <span className="kds-legend-very-late">{t('kitchen.legendVeryLate', { minutes: lateAfter * 2 })}</span>

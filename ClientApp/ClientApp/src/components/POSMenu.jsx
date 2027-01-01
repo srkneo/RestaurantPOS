@@ -22,6 +22,7 @@ import { canAddOpenItem, needsOpenPin, openMax, openCartLine, openOrderLine, has
 import { MAX_HELD, heldKey, readHeld, holdOrder, removeHeld, resumeLines } from './heldOrders';
 import { posKeyAction, nextTileIndex, nextLineIndex, posShortcutList, hintsOn, setHintsOn, isTyping } from './posKeys';
 import { useAuth } from '../AuthContext';
+import { useCapabilities } from '../CapabilityContext';
 import { saveOffline, isUnreachable } from '../offline/orderQueue';
 import { readMenuCache, writeMenuCache } from '../offline/menuCache';
 import { printDocument } from '../print/directPrint';
@@ -69,6 +70,8 @@ const POSMenu = () => {
   const [loadState, setLoadState] = useState('loading');
   const [offlineSince, setOfflineSince] = useState(null); // set when the menu comes from this till's saved copy
   const auth = useAuth();
+  const { has, loading: capsLoading } = useCapabilities();
+  const tablesOn = !capsLoading && has('tables');
   // Captain mode: a waiter (and no till role) takes orders but does not bill.
   const userRoles = auth?.user?.roles ?? [];
   const isWaiter = userRoles.includes('waiter') && !['cashier', 'manager', 'admin'].some((r) => userRoles.includes(r));
@@ -116,13 +119,14 @@ const POSMenu = () => {
 
   // Table status (free, occupied, billed) changes as orders come and go; only the tables are loaded again for it.
   const refreshTables = useCallback(async () => {
+    if (!tablesOn) return;
     try {
       const res = await fetch('/api/tables');
       if (res.ok) setTables(await res.json());
     } catch {
       // Keeps the last list; the next change tries again.
     }
-  }, []);
+  }, [tablesOn]);
 
   useEffect(() => {
     tRef.current = t;
@@ -168,7 +172,9 @@ const POSMenu = () => {
       if (!editId && !typeChosen.current && settings.defaultOrderType) setOrderType(settings.defaultOrderType);
     };
     try {
-      const [menuRes, tablesRes, settingsRes] = await Promise.all([fetch('/api/menuitems'), fetch('/api/tables'), fetch('/api/store/settings')]);
+      // Skip /api/tables when the outlet does not have the tables capability so table-less counters avoid a 403.
+      const tablesFetch = tablesOn ? fetch('/api/tables') : Promise.resolve({ ok: false, status: 403 });
+      const [menuRes, tablesRes, settingsRes] = await Promise.all([fetch('/api/menuitems'), tablesFetch, fetch('/api/store/settings')]);
       // C7d: a business without tables gets 403 on /api/tables; the POS then works without tables (takeaway, counter).
       const noTables = tablesRes.status === 403;
       if (!menuRes.ok || (!tablesRes.ok && !noTables)) throw new Error('load failed');
@@ -194,11 +200,12 @@ const POSMenu = () => {
         setLoadState('error');
       }
     }
-  }, [editId, cacheKey]);
+  }, [editId, cacheKey, tablesOn]);
 
   useEffect(() => {
+    if (capsLoading) return;
     load();
-  }, [load]);
+  }, [load, capsLoading]);
 
   // While working from the saved menu, quietly try the server again: when the browser is back online and every 30 seconds.
   useEffect(() => {

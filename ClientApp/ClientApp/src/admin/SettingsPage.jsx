@@ -191,7 +191,7 @@ export default function SettingsPage() {
                     <form className="pos-card p-3 d-flex flex-column gap-3" noValidate onSubmit={save}>
                         {!groceryOnly && (<>
                         <h2 className="h5 mb-0">{t('settings.orderTypes')}</h2>
-                        {checkbox('dineInEnabled', 'set-dinein', 'settings.dineInEnabled')}
+                        {has('tables') && checkbox('dineInEnabled', 'set-dinein', 'settings.dineInEnabled')}
                         {alone && <p className="pos-hint mb-0">{w('tablesHint')}</p>}
                         {checkbox('takeawayEnabled', 'set-takeaway', 'settings.takeawayEnabled')}
                         {/* DLV1a/DLV1b: off until the owner turns it on. */}
@@ -208,13 +208,13 @@ export default function SettingsPage() {
                                 value={form.defaultOrderType}
                                 onChange={text('defaultOrderType')}
                             >
-                                <option value="DineIn">{t('pos.dineIn')}</option>
+                                {has('tables') && <option value="DineIn">{t('pos.dineIn')}</option>}
                                 <option value="Takeaway">{t('pos.takeaway')}</option>
                                 {form.deliveryEnabled && <option value="Delivery">{t('pos.delivery')}</option>}
                             </select>
                         </Field>
                         {checkbox('takeawayNeedsName', 'set-needname', 'settings.takeawayNeedsName')}
-                        {form.dineInEnabled && (
+                        {has('tables') && form.dineInEnabled && (
                             <Field id="set-guests" label={t('settings.askGuests')} hint={t('settings.askGuestsHint')} error={errors.askguests}>
                                 <select id="set-guests" className="form-select" value={form.askGuests ?? 'off'} onChange={text('askGuests')}>
                                     <option value="off">{t('settings.askGuestsOff')}</option>
