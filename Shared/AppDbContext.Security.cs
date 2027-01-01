@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using POSSystem.Logging;
+using POSSystem.Models;
 
 namespace POSSystem.Data
 {
@@ -10,6 +11,8 @@ namespace POSSystem.Data
 
         private void ConfigureSecurityEvents(ModelBuilder modelBuilder)
         {
+            // HELP4: the log of the changes from the Help box; like every row of a shop it is seen by that shop only.
+            modelBuilder.Entity<HelpChange>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
             modelBuilder.Entity<SecurityEvent>(b =>
             {
                 b.Property(x => x.Type).HasMaxLength(40);

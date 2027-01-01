@@ -48,6 +48,7 @@ namespace POSSystem.Platform
 
             app.MapHelpAiShopPc();
             app.MapHelpLookEndpoints();
+            app.MapHelpChangeEndpoints();
             app.MapOfflineHelp();
 
             var platform = app.MapGroup("/api/platform/help/ai").RequireAuthorization(p => p.RequireRole(AuthSetup.PlatformRole)).WithTags("Platform");

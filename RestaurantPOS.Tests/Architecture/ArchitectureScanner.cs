@@ -22,6 +22,8 @@ namespace RestaurantPOS.Tests.Architecture
             "Capabilities", "CapabilityFilter", "PlanCapabilities", "LicenceService", "BusinessClock",
             // HELP3: a module answers for its own things in the Help box through this interface (Shared/HelpLook.cs).
             "IHelpLook", "LookAsk", "LookThing", "LookFact", "LookFound", "LookTold", "LookKinds", "LookNames", "PaymentLook", "HelpPeople",
+            // HELP4: and makes the plan of its own changes through this one (Shared/HelpChange.cs).
+            "IHelpChange", "ChangeKinds", "ChangeAsk", "ChangeLine", "ChangeRefusal", "ChangeOption", "ChangePlan", "ChangeMade", "ChangeRun", "ChangeState", "PriceRules",
             "Outlet", "OutletSettings", "Tenant", "TenantStatus", "AuditLog"
         };
 
