@@ -43,7 +43,7 @@ The Help box (HELP1c onwards) starts in its own schema too:
 | Schema | Module | Tables |
 |---|---|---|
 | tests | Platform (results of the manual tests; platform-wide) | ManualTestResults |
-| help | Platform (Help box; platform-wide) | HelpAnswers, HelpQuestions, HelpAiSetups, HelpAiUses |
+| help | Platform (Help box; platform-wide, only HelpChanges belongs to a shop) | HelpAnswers, HelpQuestions, HelpAiSetups, HelpAiUses, HelpChanges |
 
 ## Order of the moves (M4a to M4e)
 

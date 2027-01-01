@@ -56,4 +56,31 @@ namespace POSSystem.Models
         public long TokensOut { get; set; }
         [Precision(12, 6)] public decimal Dollars { get; set; }
     }
+
+    // HELP4: one change that was made from the Help box, or one undo (UndoOf). Before and After are the whole state of the thing, so
+    // it can go back; Lines is what the card showed. A line is never changed or removed (AppDbContext.Audit.cs).
+    [Index(nameof(TenantId), nameof(OutletId), nameof(CreatedAt))]
+    [Index(nameof(UndoOf), IsUnique = true)]
+    public class HelpChange : TenantEntity
+    {
+        public long Id { get; set; }
+        [MaxLength(20)] public string Kind { get; set; } = "";
+        [MaxLength(20)] public string ThingKind { get; set; } = "";
+        public int ThingId { get; set; }
+        [MaxLength(200)] public string ThingName { get; set; } = "";
+        [Column(TypeName = "jsonb")] public string Before { get; set; } = "{}";
+        [Column(TypeName = "jsonb")] public string After { get; set; } = "{}";
+        [Column(TypeName = "jsonb")] public string Lines { get; set; } = "[]";
+        // The sentence that was typed, without mail addresses and long numbers.
+        [MaxLength(200)] public string? Typed { get; set; }
+        [MaxLength(200)] public string? Reason { get; set; }
+        [MaxLength(450)] public string? UserId { get; set; }
+        [MaxLength(200)] public string? UserName { get; set; }
+        [MaxLength(200)] public string? ApprovedBy { get; set; }
+        public DateOnly BusinessDate { get; set; }
+        // False: it can not be undone from here, and the card said so.
+        public bool WayBack { get; set; } = true;
+        // Unique: a change is undone once.
+        public long? UndoOf { get; set; }
+    }
 }
