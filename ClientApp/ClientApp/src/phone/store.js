@@ -70,7 +70,7 @@ export const TABLES = {
   picture: 'id INTEGER PRIMARY KEY, type TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL, credit TEXT, credit_url TEXT',
   // Grocery (phone/grocery, OFFA19): quantities in thousandths.
   g_product: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, local_name TEXT, short_code TEXT, plu INTEGER, category TEXT, brand TEXT, hsn TEXT, rate INTEGER NOT NULL,
-    mrp INTEGER NOT NULL, price INTEGER NOT NULL, cost INTEGER, unit TEXT NOT NULL, active INTEGER NOT NULL, reorder INTEGER`,
+    mrp INTEGER NOT NULL, price INTEGER NOT NULL, cost INTEGER, unit TEXT NOT NULL, active INTEGER NOT NULL, reorder INTEGER, bill_names TEXT`,
   g_code: 'id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, code TEXT NOT NULL UNIQUE',
   g_discount: 'id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, percent INTEGER NOT NULL, most INTEGER, active INTEGER NOT NULL',
   g_offer: `id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, kind TEXT NOT NULL, product_id INTEGER NOT NULL, buy INTEGER NOT NULL, free INTEGER NOT NULL, price INTEGER,
@@ -164,7 +164,7 @@ const ADDED = [
   ...['bogo', 'bogo_value', 'coupon_counted'].map((c) => ['bill', c, 'INTEGER NOT NULL DEFAULT 0']), ['bill', 'off_category', 'INTEGER'], ['bill', 'coupon_id', 'INTEGER'],
   ...['off_category_name', 'off_reason', 'coupon_code', 'group_name'].map((c) => ['bill', c, 'TEXT']), ...['off_category_percent', 'group_percent'].map((c) => ['bill', c, 'REAL']),
   ...['freed_at', 'done_at', 'called_at', 'address'].map((c) => ['orders', c, 'TEXT']), ['orders', 'table_id', 'INTEGER'], ['orders', 'guests', 'INTEGER'],
-  ['picture', 'credit', 'TEXT'], ['picture', 'credit_url', 'TEXT'],
+  ['g_product', 'bill_names', 'TEXT'], ['picture', 'credit', 'TEXT'], ['picture', 'credit_url', 'TEXT'],
   ['bill', 'address', 'TEXT'], ['bill', 'guests', 'INTEGER'], ['bill', 'waiter', 'TEXT'], ['bill', 'void_by', 'TEXT'],
   ['item', 'station_id', 'INTEGER'], ['order_item', 'station_id', 'INTEGER'], ['order_item', 'station', 'TEXT'],
   ['customer', 'last_visit', 'TEXT'], ['customer', 'email', 'TEXT'],

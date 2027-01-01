@@ -30,9 +30,22 @@ describe.skipIf(!hasSqlite)('SCANOFF1 the photos of a menu', () => {
     const outside = page.fetch;
     installPhone(page);
     const scan = async () => { const form = new FormData(); form.append('photos', new Blob(['x'])); const res = await page.fetch('/api/admin/menu/scan', { method: 'POST', body: form }); return [res.status, await res.json()]; };
-    return { outside, scan, kept, form: () => outside.mock.calls[0] };
+    return { outside, page, scan, kept, form: () => outside.mock.calls[0] };
   }
   const says = (status, body) => async () => new Response(JSON.stringify(body), { status });
+  it('OFFA20e: a supplier bill goes out only when somebody with the right is in the app (negative)', async () => {
+    const { outside, page } = await phone(says(200, { lines: [] }));
+    const send = () => page.fetch('/api/retail/purchases/photo', { method: 'POST', body: new FormData() });
+    const post = (url, body) => page.fetch(url, { method: 'POST', body: JSON.stringify(body) });
+    expect((await post('/api/phone/setup', { name: 'Asha Kirana', type: 'grocery', mobile: '9876543210', salt: 'ab'.repeat(16), proof: 'ab'.repeat(16) })).status).toBeLessThan(300);
+    await post('/api/auth/logout', {});
+    expect((await send()).status).toBe(401);
+    expect(outside).not.toHaveBeenCalled();
+    page.sessionStorage.setItem('phone-open', 'yes');
+    const res = await send();
+    expect([res.status, await res.json()]).toEqual([200, { lines: [] }]);
+    expect(outside.mock.calls[0][0]).toContain('/api/offline-app/bill-scan?phone=');
+  });
 
   it('go to our server alone, with a number that stays the same, and nothing about the shop', async () => {
     const { scan, outside, kept } = await phone(says(200, { items: [DISH], scansLeftToday: 4 }));

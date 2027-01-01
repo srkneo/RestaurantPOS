@@ -36,20 +36,28 @@ export async function askLicence(page, send, what, facts) {
 
 // Gives { status, body } like the engine.
 export async function scanMenu(page, send, form) {
+  return readPhotos(page, send, form, 'menu-scan', { many: 'scanMany', later: 'scanLater' });
+}
+// OFFA20e: a supplier's bill. The page of supplier bills reads the words from message, and takes 503 for "not set up".
+export async function scanBill(page, send, form) {
+  const { status, body } = await readPhotos(page, send, form, 'bill-scan', { many: 'billMany', later: 'billLater' });
+  return status === 200 ? { status, body } : { status: status === 503 ? 502 : status, body: { message: body.title ?? body.message } };
+}
+async function readPhotos(page, send, form, address, words) {
   if (page.navigator?.onLine === false) return said(503, phoneWord(lang(page), 'needsInternet'));
   let res;
   try {
-    res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/menu-scan?phone=${phoneNumber(page)}`, { method: 'POST', body: form });
+    res = await send(`${page.phoneServer ?? SERVER}/api/offline-app/${address}?phone=${phoneNumber(page)}`, { method: 'POST', body: form });
   } catch {
     // A page cannot see why this failed: no internet, or a server that does not know this address yet (first try of the owner, 29 Dec: Wi-Fi was on).
     const there = await send(`${page.phoneServer ?? SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false);
-    return said(503, phoneWord(lang(page), there ? 'scanLater' : 'needsInternet'));
+    return said(503, phoneWord(lang(page), there ? words.later : 'needsInternet'));
   }
   const body = await res.json().catch(() => null);
   if (res.ok) return { status: 200, body };
-  if (res.status === 429) return said(429, phoneWord(lang(page), 'scanMany'));
+  if (res.status === 429) return said(429, phoneWord(lang(page), words.many));
   // 400: what is wrong with the photos. Anything else, also a server that does not know this address yet: later.
-  return res.status === 400 && body?.errors ? { status: 400, body } : said(res.status, phoneWord(lang(page), 'scanLater'));
+  return (res.status === 400 && body?.errors) || (res.status === 422 && body?.message) || (res.status === 400 && body?.message) ? { status: res.status, body } : said(res.status, phoneWord(lang(page), words.later));
 }
 
 // OFFA20a: photos of dishes from Pixabay. what = '?q=words' or '/number'; the answer has the words for the page in message.

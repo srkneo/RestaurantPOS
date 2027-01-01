@@ -1,7 +1,7 @@
 // OFFA2a: in the offline Android app every /api call of the pages is answered on the phone. Nothing leaves the phone, also when it has internet.
 import { createEngine } from './engine.js';
 import { phoneDb } from './phoneDb.js';
-import { aboutPhone, askLicence, askHelp, askPhotos, askSupport, guideOutside, helpAddress, scanMenu, sendFeedback, tellErrors } from './online.js';
+import { aboutPhone, askLicence, askHelp, askPhotos, askSupport, guideOutside, helpAddress, scanBill, scanMenu, sendFeedback, tellErrors } from './online.js';
 import { proofOf } from './pin.js';
 import { phoneWord } from './words.js';
 
@@ -78,6 +78,13 @@ export function installPhone(page = window, bridge = page.AioDb) {
     // SCANOFF1: our server reads the photos; the engine then says which dishes are on the menu already.
     if (url.pathname === '/api/admin/menu/scan' && engine.handle({ url: '/api/auth/me' }).status === 200) {
       const read = await scanMenu(page, outside, init?.body);
+      if (read.status !== 200) return new Response(JSON.stringify(read.body), { status: read.status, headers: { 'Content-Type': 'application/json' } });
+      init = { method: 'POST', body: JSON.stringify(read.body) };
+    }
+    // OFFA20e: the same for a supplier's bill; the engine finds the products of this shop.
+    if (url.pathname === '/api/retail/purchases/photo') {
+      const may = engine.handle({ url: '/api/retail/purchases' });
+      const read = may.status === 200 ? await scanBill(page, outside, init?.body) : may;
       if (read.status !== 200) return new Response(JSON.stringify(read.body), { status: read.status, headers: { 'Content-Type': 'application/json' } });
       init = { method: 'POST', body: JSON.stringify(read.body) };
     }
