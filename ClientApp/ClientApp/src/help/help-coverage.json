@@ -1150,6 +1150,10 @@
     {"text": "Goods of this bill went back to the supplier already, so it can't be cancelled. Put the stock right with a stock count.", "answer": "gb-wrong"}
   ],
   "messagesWithoutAnswer": [
+    {"key":"helpChange.failed","reason":"The message says itself what to do."},
+    {"text":"Open the card first.","reason":"The Help box always shows the card first; a person never sees it."},
+    {"text":"Write the reason.","reason":"The button stays grey until a reason is chosen; a person never sees it."},
+    {"text":"A line of the change log is never changed or removed.","reason":"A check of the program itself: no screen can do this."},
     {"text": "Google does not let this service account in yet. In the Play Console invite it under Users and permissions; it can take a day until it works.", "reason": "A page of the platform owner. Shops never see it."},
     {"text": "Google does not know this payment.", "reason": "A page of the platform owner. Shops never see it."},
     {"text": "Google does not know this app or this subscription. Check both names in the Play Console.", "reason": "A page of the platform owner. Shops never see it."},
