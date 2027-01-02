@@ -209,7 +209,7 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
 }
 /* GROLAP1: up to 1590, because the grocery menu in English is longer and a 15 inch laptop shows 1520. */
 @media (min-width: 901px) and (max-width: 1590px) {
-  .pos-header .pos-store-brand { max-width: 150px; }
+  .pos-header .pos-store-brand { max-width: 195px; }
   .pos-brand { font-size: 18px; }
   .pos-nav a, .pos-nav-toggle { padding: 0 8px; font-size: 15px; }
   .pos-nav > a > svg, .pos-nav .pos-nav-toggle > svg:not(.pos-nav-chevron), .pos-nav > a > i, .pos-nav .pos-nav-toggle > i:not(.pos-nav-chevron) { display: none; }

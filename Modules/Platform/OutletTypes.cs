@@ -70,6 +70,7 @@ namespace POSSystem.Platform
                     break;
                 case CloudKitchen:
                     Set(s, dineIn: false, defaultType: OrderType.Takeaway, takeawayNeedsName: true, simpleCounter: false, payFirst: true);
+                    s.DeliveryEnabled = true;
                     break;
                 case Bakery:
                     Set(s, dineIn: true, defaultType: OrderType.Takeaway, takeawayNeedsName: false, simpleCounter: true, payFirst: null);

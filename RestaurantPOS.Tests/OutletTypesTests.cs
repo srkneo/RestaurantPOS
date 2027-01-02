@@ -79,6 +79,7 @@ namespace RestaurantPOS.Tests
             var s = OutletTypes.ApplyPreset("cloud-kitchen", new OutletSettings { MaxItemQuantity = 12, FirstToken = 5, SimpleCounter = true });
             Assert.False(s.DineInEnabled);
             Assert.True(s.TakeawayEnabled);
+            Assert.True(s.DeliveryEnabled);
             Assert.Equal(OrderType.Takeaway, s.DefaultOrderType);
             Assert.True(s.TakeawayNeedsName);
             Assert.True(s.KitchenScreenEnabled);
