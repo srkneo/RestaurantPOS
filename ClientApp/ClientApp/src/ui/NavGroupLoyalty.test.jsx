@@ -70,7 +70,7 @@ describe('FIX6 Loyalty guests follows the loyalty feature', () => {
     auth.value = { user: owner };
     stubCapabilities(['loyalty']);
     renderGroup();
-    fireEvent.click(screen.getByRole('button', { name: /Orders menu/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Orders menu/ }));
     expect(await screen.findByRole('link', { name: 'Loyalty guests' })).toHaveAttribute('href', '/customers');
   });
 
