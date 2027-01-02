@@ -19,7 +19,7 @@ test('PRICE2 the pricing page shows what the shop PC costs', async ({ page }) =>
   const card = page.getByTestId('price-shop-pc');
   await expect(card).toContainText('₹3,000 a year');
   await expect(card).toContainText('₹5,000 a year');
-  await expect(card).toContainText('Setup at your shop, once: ₹1,500');
+  await expect(card).toContainText('We come to your shop and set it up, once: ₹1,500');
   await expect(card).toContainText('not from home');
 });
 
