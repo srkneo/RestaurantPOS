@@ -171,6 +171,8 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 0.9; back
   .pos-page .table > :not(caption) > * > * { padding-left: 8px; padding-right: 8px; }
   .pos-page .table { font-size: 14.5px; }
   .pos-page .pos-cards-table > tbody > tr > td:last-child { white-space: normal !important; }
+  /* TABFIX1: table and time may take two lines, an amount may not. */
+  .pos-page .pos-cards-table > tbody > tr > td.text-nowrap:not(.text-end) { white-space: normal !important; }
   .pos-page .table .btn-sm { padding-left: 10px !important; padding-right: 10px !important; }
 }
 
