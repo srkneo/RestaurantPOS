@@ -1,0 +1,6 @@
+{"version": "3.2.6", "date": "2 Jan 2027", "title": "Help looks it up for you", "sections": [
+  {"title": "New in this version", "before": "A test restaurant with a few orders and bills of today, signed in as owner.", "scope": "both", "tests": [
+    {"id": "326-01-01", "name": "Ask about one order and one bill", "steps": "1. Press Alt+H and type: is bill 1 paid (take a bill number of yours).\n2. Type: is table 5 free.\n3. Type: price of tea (a dish of yours).", "expected": "Each answer fits what you see on the pages, and Help changed nothing.", "kind": "Positive", "priority": "High", "you": true},
+    {"id": "326-01-02", "name": "Ask in your own way", "steps": "1. Press Alt+H and ask the same three questions as you would ask your staff, in Gujarati or Hindi, also in English letters.", "expected": "The answer comes in your language and is right. When it is not sure, it shows a list and asks.", "kind": "Positive", "priority": "High", "you": true}
+  ]}
+]}

@@ -1,0 +1,14 @@
+{"version": "3.2.7", "date": "2 Jan 2027", "title": "Help does it for you, and takes it back", "sections": [
+  {"title": "One day in a restaurant (10 minutes)", "before": "Your test restaurant with a menu, a real printer if you have one, and your phone.", "scope": "restaurant", "tests": [
+    {"id": "327-11-01", "name": "Two orders and their bills", "steps": "1. Take an order for table 1 with 3 dishes and a takeaway order with 2.\n2. Look at the kitchen screen on another device.\n3. Bill the first for cash, 500 received, and the second by UPI.\n4. Print one bill.", "expected": "The kitchen has the right dishes, the change is right, and the bill is easy to read.", "kind": "Positive", "priority": "High", "you": true},
+    {"id": "327-11-02", "name": "Evening", "steps": "1. Open the report of today.\n2. Add up the bills you made.\n3. Close the day.", "expected": "The report shows the same sum as your bills.", "kind": "Positive", "priority": "High", "you": true}
+  ]},
+  {"title": "One day in a grocery (5 minutes)", "before": "Your test grocery with a few products.", "scope": "grocery", "tests": [
+    {"id": "327-12-01", "name": "Two customers and the evening", "steps": "1. Sell 3 products for cash and print the bill.\n2. Sell one bill on khata to a customer.\n3. Open the report of today.", "expected": "Both totals are right, the khata shows the open money, and the report has both bills.", "kind": "Positive", "priority": "High", "you": true}
+  ]},
+  {"title": "New in this version", "before": "A test restaurant with two open orders and one paid bill, signed in as owner.", "scope": "both", "tests": [
+    {"id": "327-01-01", "name": "Change a price and take it back", "steps": "1. Press Alt+H and type: change the price of tea to 25.\n2. Read the card, then press Yes, do it.\n3. Look at the price on the POS.\n4. Press Undo.", "expected": "The card shows the old and the new price. Nothing changes before Yes. After Undo the old price is back.", "kind": "Positive", "priority": "High", "you": true},
+    {"id": "327-01-02", "name": "Cancel an order by mistake", "steps": "1. Press Alt+H and type: cancel order, with the number of a test order.\n2. Read the card and press Cancel.", "expected": "The order is still there. The card was easy to understand.", "kind": "Positive", "priority": "High", "you": true},
+    {"id": "327-01-03", "name": "A payment typed wrong", "steps": "1. Press Alt+H and type: bill 1 was UPI not cash (your bill number).\n2. Say yes, then open the report of today.", "expected": "The report shows the amount under UPI, and the bill has the same total.", "kind": "Positive", "priority": "High", "you": true}
+  ]}
+]}
