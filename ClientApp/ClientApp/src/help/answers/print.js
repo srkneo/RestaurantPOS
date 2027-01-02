@@ -464,6 +464,19 @@ export default [
     ],
   },
   {
+    id: 'help-feedback',
+    q: { en: 'How do I tell AllInOne POS about a problem or an idea?', gu: 'સમસ્યા કે આઇડિયા AllInOne POS ને કેવી રીતે જણાવું?', hi: 'समस्या या सुझाव AllInOne POS को कैसे बताऊँ?' },
+    words: { en: 'send feedback; report a bug; suggest a feature; complaint about the software; tell the company; feedback aapvu; feedback dena; how do i report a problem', gu: 'ફીડબેક આપવો; ફરિયાદ', hi: 'फ़ीडबैक देना; शिकायत' },
+    steps: [
+      { en: 'Alt+H → type "problem: the bill print is too small", or "idea: ...".', gu: 'Alt+H → "સમસ્યા: બિલ નાનું છપાય છે" લખો, અથવા "આઇડિયા: ...".', hi: 'Alt+H → "समस्या: बिल छोटा छपता है" लिखें, या "सुझाव: ..."।' },
+      { en: 'Press Enter. A card shows your exact words and the kind.', gu: 'Enter દબાવો. કાર્ડ પર તમારા જ શબ્દો અને પ્રકાર દેખાય.', hi: 'Enter दबाएँ। कार्ड पर आपके ही शब्द और प्रकार दिखते हैं।' },
+      { en: 'Leave out passwords and numbers of customers.', gu: 'પાસવર્ડ અને ગ્રાહકના નંબર ન લખો.', hi: 'पासवर्ड और ग्राहकों के नंबर न लिखें।' },
+      { en: 'Right? → **Yes, send**. Nothing is sent before that.', gu: 'બરાબર છે? → **હા, મોકલો**. તે પહેલાં કંઈ મોકલાતું નથી.', hi: 'सही है? → **हाँ, भेजें**। उससे पहले कुछ नहीं भेजा जाता।' },
+      { en: 'Urgent, like billing stopped? Call us.', gu: 'તાત્કાલિક છે, જેમ કે બિલિંગ બંધ? અમને ફોન કરો.', hi: 'ज़रूरी है, जैसे बिलिंग बंद? हमें फ़ोन करें।' },
+      { en: 'You see: Thank you. A shop PC without internet sends it later by itself.', gu: 'તમને દેખાશે: આભાર. ઇન્ટરનેટ વગરનું દુકાનનું PC પછી જાતે મોકલે છે.', hi: 'आपको दिखेगा: धन्यवाद। बिना इंटरनेट वाला दुकान का PC बाद में खुद भेजता है।' },
+    ],
+  },
+  {
     id: 'help-look',
     q: { en: 'Can Help tell me about one order, bill or price?', gu: 'મદદ મને કોઈ એક ઓર્ડર, બિલ કે ભાવ વિશે કહી શકે?', hi: 'क्या मदद मुझे किसी एक ऑर्डर, बिल या कीमत के बारे में बता सकती है?' },
     words: { en: 'look up a bill; look up an order; ask about my bills; find a bill by its number; bill number se dekhna; ek bill jovu', gu: 'બિલ નંબરથી જોવું', hi: 'बिल नंबर से देखना' },

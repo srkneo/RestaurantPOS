@@ -22,9 +22,13 @@ export const hintOf = (command, lang) => (command.hint ? HINTS[command.hint][lan
 export const startOf = (command, lang) => `${nameOf(command, lang)}: `;
 export const needsMore = (command) => command.say.includes('{}');
 
+// Everybody who works in the shop may tell us something; the platform login is ourselves.
+export const maySend = ({ roles }) => roles.length > 0 && !roles.includes('platform');
+
 export function mayCommand(command, who) {
   const [what, kind, topic] = command.does.split(':');
   const role = (list) => who.roles.some((r) => list.includes(r));
+  if (what === 'feedback') return maySend(who);
   if (what === 'change') return role(CHANGERS) && Boolean(mayChange({ kind }, who));
   return role(what === 'list' ? CHANGERS : STAFF) && (what === 'list' || Boolean(mayLook({ kind, topic }, who)));
 }
@@ -65,6 +69,7 @@ export function askOf({ command, rest }, who) {
   if (needsMore(command) && !rest) return null;
   const said = command.say.replace('{}', () => rest);
   const [what, kind] = command.does.split(':');
+  if (what === 'feedback') return maySend(who) ? { change: { feedback: { kind, text: rest } } } : null;
   if (what === 'list') return asksForList(said) ? { change: { list: true } } : null;
   if (what === 'change') {
     const ask = readChange(said);

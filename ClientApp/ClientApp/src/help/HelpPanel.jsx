@@ -17,7 +17,9 @@ import ChangeList from './change/ChangeList';
 import { changeText } from './change/changeData';
 import { asksForList, mayChange, readChange } from './change/changeParse';
 import CommandList from './commands/CommandList';
-import { askOf, commandsFor, hintOf, needsMore, readCommand, startOf } from './commands/commandRead';
+import { askOf, commandsFor, hintOf, maySend, needsMore, readCommand, startOf } from './commands/commandRead';
+import FeedbackCard from './feedback/FeedbackCard';
+import { LONGEST, readFeedback } from './feedback/feedbackRead';
 import { keepQuestion, sendWaiting } from './helpQuestions';
 import { pageWay, stepsOf } from './helpSteps';
 import LookCard from './look/LookCard';
@@ -37,8 +39,9 @@ export function Steps({ answer }) {
   );
 }
 
-// The support line of the seller. Without internet only the phone; what is not set up is not shown.
-function Support({ question, page }) {
+// The support line of the seller. Without internet only the phone; what is not set up is not shown. onSend: the question can go to us
+// from here, after a card and Yes (HELP5).
+function Support({ question, page, onSend }) {
   const { t } = useI18n();
   const [about, setAbout] = useState(null);
   useEffect(() => {
@@ -47,11 +50,12 @@ function Support({ question, page }) {
     return () => { alive = false; };
   }, []);
   const chat = about && navigator.onLine !== false ? supportLink(about.whatsApp, supportText(t, { question, page, version: about.version })) : null;
-  if (!about?.phone && !chat) return null;
+  if (!about?.phone && !chat && !onSend) return null;
   return (
     <div className="help-support">
       {chat && <a className="btn btn-primary" href={chat} target="_blank" rel="noopener noreferrer">{t('helpBox.whatsApp')}</a>}
-      {about.phone && <a className="btn btn-outline-secondary" href={telLink(about.phone)}>{t('helpBox.call', { phone: about.phone })}</a>}
+      {about?.phone && <a className="btn btn-outline-secondary" href={telLink(about.phone)}>{t('helpBox.call', { phone: about.phone })}</a>}
+      {onSend && <button type="button" className="btn btn-outline-secondary" onClick={onSend}>{t('helpFeedback.send')}</button>}
     </div>
   );
 }
@@ -82,14 +86,14 @@ function Questions({ list, active, onMark, onOpen, label }) {
 }
 
 // HELP2: what the AI helper said. It chose an answer of ours (then the answer itself is open), asks back, or found none.
-function AiSays({ pick, may, help, onOpen, question, page, near }) {
+function AiSays({ pick, may, help, onOpen, onSend, question, page, near }) {
   const { lang, t } = useI18n();
   if (pick.busy) return <p className="pos-hint mb-0" role="status">{t('helpAi.busy')}</p>;
   if (pick.none) {
     return (
       <div role="status">
         <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
-        <Support question={question} page={page} />
+        <Support question={question} page={page} onSend={onSend} />
         {near && <p className="help-label mt-3">{t('helpBox.others')}</p>}
       </div>
     );
@@ -130,7 +134,7 @@ export default function HelpPanel({ start, onClose }) {
   const [chosen, setChosen] = useState(false);
   // HELP3: a question about a real order, bill or price ("is bill 120 paid?") that is looked up on the server.
   const [look, setLook] = useState(null);
-  // HELP4: null, or { ask } (a change that was typed), { undo } (a line of the log) or { list: true }.
+  // HELP4: null, or { ask } (a change that was typed), { undo } (a line of the log) or { list: true }. HELP5: { feedback }.
   const [change, setChange] = useState(null);
   const thinking = useRef(null);
   const moved = useRef(false);
@@ -171,8 +175,10 @@ export default function HelpPanel({ start, onClose }) {
   const offers = useMemo(() => (shut || answer || look || change ? [] : commandsFor(text, who)), [shut, answer, look, change, text, who]);
   const marked = Math.min(command ? Math.max(mine, 0) : mine, offers.length - 1);
   const found = useMemo(() => {
-    if (!help || command) return [];
-    return asked ? search(help.index, text, { may, bonus: pageBonus(pathname), limit: 6 }) : questionsFor(help, pathname, may);
+    // Behind "problem:" the ready answers stay below the card: one of them may already help.
+    const about = command ? (command.command?.id === 'problem' && command.rest) || null : text;
+    if (!help || about === null) return [];
+    return asked ? search(help.index, about, { may, bonus: pageBonus(pathname), limit: 6 }) : questionsFor(help, pathname, may);
   }, [help, text, asked, command, may, pathname]);
   // The look-up is one line of the list: on top when nothing else can be meant, otherwise below the answers.
   const looked = useMemo(() => {
@@ -194,14 +200,21 @@ export default function HelpPanel({ start, onClose }) {
   }, [help, asked, command, text, who]);
   // "Cancel order: 45", picked from the list or typed with "/": the same line as for the sentence.
   const said = useMemo(() => (command?.command ? askOf(command, who) : null), [command, who]);
+  // "I found a problem": offered on top, unless it is a wish or a question that Help knows. "Printer problem hai" may be a question
+  // too, so there it stands below the answers.
+  const told = useMemo(() => {
+    const feedback = help && asked && !command && !changed && !looked && maySend(who) && !isKnown(help.index, text) ? readFeedback(text) : null;
+    return feedback ? { change: { feedback }, first: !feedback.low } : null;
+  }, [help, asked, command, changed, looked, text, who]);
   const list = useMemo(() => {
-    const [wish, seek] = said ? [said.change && { id: 'change', ...said, first: true }, said.look && { id: 'look', ...said, first: true }] : [changed, looked];
-    const lines = [wish && { ...wish, q: { en: wish.change.list ? t('helpChange.list') : changeText(wish.change.ask, t) } }, seek && { ...seek, q: { en: askText(seek.look, t) } }].filter(Boolean);
+    const say = said ?? told;
+    const [wish, seek] = say ? [say.change && { first: true, ...say, id: 'change' }, say.look && { id: 'look', ...say, first: true }] : [changed, looked];
+    const lines = [wish && { ...wish, q: { en: wish.change.feedback ? t('helpFeedback.line', { kind: t(`helpFeedback.kind.${wish.change.feedback.kind}`) }) : wish.change.list ? t('helpChange.list') : changeText(wish.change.ask, t) } }, seek && { ...seek, q: { en: askText(seek.look, t) } }].filter(Boolean);
     const answers = asked ? found.slice(0, 5 - lines.length) : found;
     // What is wanted stands above what is asked.
     const top = lines.filter((l, n) => l.first && (n === 0 || !wish?.first));
     return [...top, ...answers, ...lines.filter((l) => !top.includes(l))];
-  }, [asked, found, looked, changed, said, t]);
+  }, [asked, found, looked, changed, said, told, t]);
   // A question that found nothing is kept once, when the person stops typing it for a moment and later closes Help or asks us.
   const none = help && asked && !answer && !command && offers.length === 0 && list.length === 0 ? text : null;
   const unanswered = useRef(null);
@@ -329,6 +342,8 @@ export default function HelpPanel({ start, onClose }) {
   const others = (asked ? found : questionsFor(help ?? { pageQuestions: { '*': [] }, byId: new Map() }, pathname, may)).filter((a) => a.id !== answer?.id).slice(0, 3);
   const here = pageWay(pathname, t).at(-1);
   const page = answer && pageOf(answer, who);
+  // A question without an answer can go to us as it is.
+  const sendIt = maySend(who) ? () => setChange({ feedback: { kind: 'other', text: text.trim() } }) : undefined;
   const listed = help && !answer && !look && !change;
   const hint = command?.command && !answer && !look && !change ? hintOf(command.command, lang) : null;
   const goTo = (to) => {
@@ -343,7 +358,7 @@ export default function HelpPanel({ start, onClose }) {
         <div className="help-ask-box">
           <input ref={input} id="help-question" className="form-control" role="combobox" aria-expanded={offers.length > 0 || (!answer && !look && !change && list.length > 0)} aria-controls={marked >= 0 ? 'help-commands' : 'help-list'}
             aria-autocomplete="list" aria-label={t('helpBox.ask')} aria-describedby={hint ? 'help-hint' : undefined}
-            aria-activedescendant={marked >= 0 ? `help-c-${marked}` : !answer && !look && !change && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={200} value={text}
+            aria-activedescendant={marked >= 0 ? `help-c-${marked}` : !answer && !look && !change && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={command?.command?.does.startsWith('feedback') ? LONGEST : 200} value={text}
             onChange={(e) => write(e.target.value)} onKeyDown={onBoxKey} />
           {hint && command.rest === '' && <span className="form-control help-hint" aria-hidden="true"><span>{text}</span><span>{hint}</span></span>}
         </div>
@@ -357,7 +372,7 @@ export default function HelpPanel({ start, onClose }) {
         )}
         {!help && !failed && <p className="pos-hint mb-0" role="status">{t('common.loading')}</p>}
         {canThink && !pick && !look && !change && <button type="button" className="btn btn-primary" onClick={think}>{t('helpAi.find')}</button>}
-        {pick && !answer && !look && !change && <AiSays pick={pick} may={may} help={help} onOpen={read} question={text} page={here} near={list.length > 0} />}
+        {pick && !answer && !look && !change && <AiSays pick={pick} may={may} help={help} onOpen={read} onSend={sendIt} question={text} page={here} near={list.length > 0} />}
         {listed && list.length > 0 && !pick?.ask && (
           <>
             {!pick?.none && <p className="help-label">{t(asked ? 'helpBox.found' : 'helpBox.often')}</p>}
@@ -369,12 +384,13 @@ export default function HelpPanel({ start, onClose }) {
             <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
             <p className="pos-hint">{t('helpBox.noneHint')}</p>
             <Often list={questionsFor(help, pathname, may, 4)} onOpen={read} />
-            <Support question={text} page={here} />
+            <Support question={text} page={here} onSend={sendIt} />
           </div>
         )}
         {look && <LookCard key={JSON.stringify(look)} ask={look} who={who} onBack={toList} onOpenPage={goTo} />}
         {change?.list && <ChangeList onBack={toList} onUndo={(undo) => setChange({ undo })} />}
-        {change && !change.list && (
+        {change?.feedback && <FeedbackCard key={change.feedback.text} start={change.feedback} page={pathname} onBack={toList} onDone={() => { write(''); toList(); }} />}
+        {change && !change.list && !change.feedback && (
           <ChangeCard key={change.undo ? `undo-${change.undo.id}` : JSON.stringify(change.ask)} ask={change.ask} undo={change.undo} typed={asked ? text : undefined} who={who} onBack={toList} onList={() => setChange({ list: true })}
             onUndo={(undo) => setChange({ undo })} onOpenPage={goTo} />
         )}

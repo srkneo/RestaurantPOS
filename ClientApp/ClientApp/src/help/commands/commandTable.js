@@ -3,7 +3,8 @@
 //   id     never changes; say: the English sentence that the look-up (HELP3) or the change (HELP4) reads. {} is what is typed behind
 //          the command. Without {} the command needs nothing more and opens at once.
 //   does   'change:<kind>' (changeParse.js), 'look:<kind>[:<topic>]' (lookParse.js) or 'list' (the changes made here): it also says
-//          who may use the command, with the same roles and features as the change or the look-up itself.
+//          who may use the command, with the same roles and features as the change or the look-up itself. 'feedback:<kind>' is for
+//          everybody in the shop and opens the card with exactly the words behind the command.
 //   en, gu, hi   the name on the screen; also: other first words, typed in English letters too
 //   hint   what to type next, grey in the box (HINTS)
 export const COMMANDS = [
@@ -35,6 +36,9 @@ export const COMMANDS = [
   { id: 'cash-in', does: 'change:cash-in', say: 'cash in {}', en: 'cash in', gu: 'ગલ્લામાં રોકડા મૂકો', hi: 'गल्ले में नकद डालें', also: 'put cash in drawer; galla ma paisa; galle me paise', hint: 'cashIn' },
   { id: 'cash-out', does: 'change:cash-out', say: 'cash out {}', en: 'cash out', gu: 'ગલ્લામાંથી રોકડા લો', hi: 'गल्ले से नकद निकालें', also: 'take cash out; galla mathi paisa; galle se paise', hint: 'cashOut' },
   { id: 'undo', does: 'list', say: 'undo', en: 'undo', gu: 'પાછું લાવો', hi: 'वापस लाएँ', also: 'changes made here; my changes; pachhu lavo; wapas lao' },
+  { id: 'feedback', does: 'feedback:other', say: '{}', en: 'feedback', gu: 'ફીડબેક', hi: 'फ़ीडबैक', also: 'send feedback; tell us; amne kaho; hame batao', hint: 'feedback' },
+  { id: 'problem', does: 'feedback:problem', say: '{}', en: 'problem', gu: 'સમસ્યા', hi: 'समस्या', also: 'report a problem; bug; samasya; taklif; dikkat', hint: 'problem' },
+  { id: 'idea', does: 'feedback:idea', say: '{}', en: 'idea', gu: 'આઇડિયા', hi: 'सुझाव', also: 'suggestion; suchan; sujhav; aaidiya', hint: 'idea' },
 ];
 
 export const HINTS = {
@@ -56,5 +60,8 @@ export const HINTS = {
   customer: { en: 'customer, like Ramesh', gu: 'ગ્રાહક, જેમ કે રમેશ', hi: 'ग्राहक, जैसे रमेश' },
   supplierBill: { en: 'bill number, like ST-7', gu: 'બિલ નંબર, જેમ કે ST-7', hi: 'बिल नंबर, जैसे ST-7' },
   cashIn: { en: 'amount and what for, like 500 for change', gu: 'રકમ અને શા માટે, જેમ કે 500 for change', hi: 'रक़म और किसलिए, जैसे 500 for change' },
+  feedback: { en: 'what you want to tell us', gu: 'અમને જે કહેવું હોય તે', hi: 'हमें जो बताना हो' },
+  problem: { en: 'what goes wrong, in your own words', gu: 'શું ખોટું થાય છે, તમારા શબ્દોમાં', hi: 'क्या ग़लत होता है, अपने शब्दों में' },
+  idea: { en: 'what would help you, in your own words', gu: 'તમને શું મદદ કરે, તમારા શબ્દોમાં', hi: 'आपको क्या मदद करेगा, अपने शब्दों में' },
   cashOut: { en: 'amount and what for, like 200 for milk', gu: 'રકમ અને શા માટે, જેમ કે 200 for milk', hi: 'रक़म और किसलिए, जैसे 200 for milk' },
 };

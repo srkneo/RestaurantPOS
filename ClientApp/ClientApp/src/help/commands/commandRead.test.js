@@ -17,6 +17,7 @@ const TYPED = {
   order: ['45', 'table 5'], orderNumber: ['45'], move: ['table 5 to 7', '45 to 7'], quantity: ['45 tea 3', '45 ચા 3'], table: ['5'], bill: ['120', '98250 12345'], billNumber: ['120'],
   payment: ['120 upi not cash', '120 upi', '120 cash'], held: ['blue bag'], name: ['paneer tikka', 'પનીર ટિક્કા', 'पनीर टिक्का'], dish: ['paneer tikka', 'पनीर टिक्का'], newPrice: ['paneer 220', 'પનીર 220', 'पनीर 220'],
   newStock: ['sugar 40', 'ખાંડ 40', 'चीनी 40'], expense: ['milk 50 not 500'], expenseName: ['gas', 'ગેસ', 'गैस'], customer: ['Ramesh', 'રમેશ', 'रमेश'], supplierBill: ['ST-7'], cashIn: ['500 for change'], cashOut: ['200 for milk'],
+  feedback: ['the new screen is good'], problem: ['bill print is too small'], idea: ['a dark screen'],
 };
 
 describe('HELP5 the table of commands', () => {
@@ -86,8 +87,10 @@ describe('HELP5 which commands are offered', () => {
       expect(ids(commandsFor('/', who('cashier'))), id).not.toContain(id);
       expect(ids(commandsFor('/', who('cashier', GROCERY))), id).not.toContain(id);
     });
-    // Nobody without a role of the shop: the platform login, the accountant of a later release.
-    ['accountant', 'platform'].forEach((role) => expect(commandsFor('/', who(role, null))).toEqual([]));
+    // The accountant of a later release may only tell us something; the platform login is ourselves.
+    expect(ids(commandsFor('/', who('accountant', null)))).toEqual(['feedback', 'problem', 'idea']);
+    expect(commandsFor('/', who('platform', null))).toEqual([]);
+    expect(commandsFor('/', { ...who('admin'), roles: [] })).toEqual([]);
   });
 
   it('no table or kitchen command in a grocery shop, and no drawer or khata command in a restaurant', () => {

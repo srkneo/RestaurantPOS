@@ -74,6 +74,7 @@
 }
 .help-hint span:first-child { visibility: hidden; }
 .help-hint span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.help-words { width: 100%; margin: 0; padding: 10px 14px; border-left: 3px solid var(--pos-border); white-space: pre-wrap; overflow-wrap: anywhere; }
 .help-hint-line { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 640px) {
   .help-hint-line { position: static; width: auto; height: auto; margin: 0; clip-path: none; color: var(--pos-muted); font-size: 14px; }
