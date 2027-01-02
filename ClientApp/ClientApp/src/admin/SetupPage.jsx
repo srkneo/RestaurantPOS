@@ -80,7 +80,7 @@ export default function SetupPage() {
             <span className={`fw-bold ${s.done ? 'text-success' : 'text-body-secondary'}`} aria-hidden="true">{s.done ? '✓' : '○'}</span>
             <div className="flex-grow-1">
               <div className="fw-semibold">{t(`setup.${s.id}`)}{s.optional ? ` (${t('setup.optional')})` : ''}</div>
-              <div className="pos-hint">{t(groceryOnly && SHOP_HINTS.includes(s.id) ? `setup.${s.id}HintShop` : `setup.${s.id}Hint`)}</div>
+              <div className="pos-hint">{t((groceryOnly || !has('kitchen-screen')) && SHOP_HINTS.includes(s.id) ? `setup.${s.id}HintShop` : `setup.${s.id}Hint`)}</div>
             </div>
             <span className="visually-hidden">{s.done ? t('setup.done') : t('setup.todo')}</span>
             {s.to && <Link className="btn btn-outline-secondary btn-sm px-3" to={s.to}>{t('setup.open')}</Link>}
