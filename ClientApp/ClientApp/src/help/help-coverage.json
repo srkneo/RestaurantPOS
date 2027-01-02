@@ -106,7 +106,8 @@
     {"page": "/account/password", "answers": ["my-password"]},
     {"page": "/retail/scanner", "answers": ["scanner-test-page", "scanner-first-time"]},
     {"page": "/account/feedback", "reason": "The page says itself what to write and what goes with it."},
-    {"page": "/platform/feedback", "reason": "Only the platform owner sees this page."}
+    {"page": "/platform/feedback", "reason": "Only the platform owner sees this page."},
+    {"page": "/download", "reason": "A page for visitors without sign-in. It has the steps on it."}
   ],
   "settings": [
     {"key": "playpay.key", "reason": "A page of the platform owner. Shops never see it."},

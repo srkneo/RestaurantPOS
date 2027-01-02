@@ -35,7 +35,8 @@ describe('INSTMAIN1 every installer on the main page', () => {
     const android = within(await screen.findByTestId('front-download-android'));
     expect(android.getByRole('link', { name: 'Android app' })).toHaveAttribute('href', '/app/allinone-pos.apk');
     expect(android.getByText(/\/app\/allinone-pos\.apk$/)).toBeInTheDocument();
-    expect(nav().getByRole('link', { name: 'Download' })).toHaveAttribute('href', '#downloads');
+    // SELF1: the page with the steps; the files are on the main page too.
+    expect(nav().getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/download');
   });
 
   it('shows only what the server has (neg)', async () => {
@@ -50,6 +51,6 @@ describe('INSTMAIN1 every installer on the main page', () => {
     show(server);
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole('heading', { name: 'Download the app' })).toBeNull();
-    expect(nav().queryByRole('link', { name: 'Download' })).toBeNull();
+    expect(nav().getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/download');
   });
 });

@@ -66,6 +66,11 @@ describe('FrontPage', () => {
     const h1 = await screen.findByRole('heading', { level: 1, name: 'One POS for every counter.' }, { timeout: 5000 });
     expect(h1).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start 30-day free trial' })).toHaveAttribute('href', '/signup');
+    // SELF1: or installed on the own PC, without anybody coming to the shop.
+    expect(screen.getByRole('link', { name: 'Install on your PC' })).toHaveAttribute('href', '/download');
+    const ways = within(screen.getByRole('region', { name: /^Two ways to use it/ }));
+    expect(ways.getByRole('link', { name: 'Start on the web' })).toHaveAttribute('href', '/signup');
+    expect(ways.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download');
     const wa = screen.getByRole('link', { name: 'Free demo on WhatsApp' });
     expect(wa).toHaveAttribute('href', WHATSAPP_URL);
     expect(wa).toHaveAttribute('target', '_blank');

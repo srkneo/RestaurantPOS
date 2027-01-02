@@ -64,6 +64,7 @@ import SignupPage from './components/SignupPage';
 import ShopSetupPage from './components/ShopSetupPage';
 import LegalPage from './components/LegalPage';
 import PricingPage from './components/PricingPage';
+import DownloadPage from './components/DownloadPage';
 import FrontPage from './components/FrontPage';
 import SubscriptionBanner from './licence/SubscriptionBanner';
 import SupportBanner from './ui/SupportBanner';
@@ -221,7 +222,7 @@ function Layout() {
   const { pathname } = useLocation();
   // /t/<token> (table QR), /feedback/<token> (bill QR) and /bill/<token> (WhatsApp bill) are guest pages: no staff header, footer or server watch.
   const guest = pathname.startsWith('/t/') || pathname.startsWith('/feedback/') || pathname.startsWith('/bill/');
-  const hideHeader = guest || pathname === '/' || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname === '/setup' || pathname.startsWith('/terms') || pathname.startsWith('/privacy') || pathname.startsWith('/pricing') || pathname.startsWith('/print') || pathname.startsWith('/pair') || pathname.startsWith('/retail/display');
+  const hideHeader = guest || pathname === '/' || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname === '/setup' || pathname.startsWith('/terms') || pathname.startsWith('/privacy') || pathname.startsWith('/pricing') || pathname === '/download' || pathname.startsWith('/print') || pathname.startsWith('/pair') || pathname.startsWith('/retail/display');
   // The kitchen screen and printouts stay clean; every other screen shows the support line at the bottom.
   // The POS screen fills the window (menu and order side by side), so the footer would push the order buttons off screen.
   const hideFooter = guest || pathname === '/' || pathname.startsWith('/kitchen') || pathname.startsWith('/tokens') || pathname.startsWith('/print') || pathname.startsWith('/pos') || pathname.startsWith('/pair') || pathname.startsWith('/retail/display');
@@ -248,6 +249,7 @@ function Layout() {
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/download" element={<DownloadPage />} />
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/pos" element={<RequireRole roles={CAPTAIN_ROLES}><POSMenu /></RequireRole>} />
         <Route path="/orders" element={<RequireRole roles={POS_ROLES}><OrderHistory /></RequireRole>} />

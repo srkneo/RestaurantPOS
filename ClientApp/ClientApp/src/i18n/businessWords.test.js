@@ -9,7 +9,9 @@ import { LEGAL } from '../components/legalText';
 // placeholder stay. The outlet type "Restaurant with tables" stays, because a restaurant is one type of business.
 // SUB1: the price tier "Full restaurant" names outlet types (restaurant, cafe, cloud kitchen), so it stays too.
 // WIN1a: the app for Windows has the name AllInOne POS Restaurant.
-const KEEP = ['settings.preset.dine-in', 'outletTypes.restaurant', 'pricing.fullTitle', 'pricing.fullFor', 'windows.otherEdition.restaurant'];
+const KEEP = ['settings.preset.dine-in', 'outletTypes.restaurant', 'pricing.fullTitle', 'pricing.fullFor', 'windows.otherEdition.restaurant',
+  // SELF1: the visitor chooses between two installers, by the kind of business.
+  'download.restaurant', 'download.price'];
 const OLD_WORD = { en: /restaurant/i, gu: /રેસ્ટોરન્ટ/, hi: /रेस्टोरेंट|रेस्तरां/ };
 const DICTS = { en, gu, hi };
 const words = (value) => String(value).replace(/\{restaurant\}/g, '');
