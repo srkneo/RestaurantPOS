@@ -27,6 +27,7 @@ namespace POSSystem.Retail
     {
         public const int MaxLines = 300;
         public const int MaxHeld = 20;
+        public const decimal MaxPayment = 10_000_000m;
         private static readonly string[] Sellers = { "admin", "manager", "cashier" };
         private static readonly string[] Keepers = { "admin", "manager" };
 
@@ -137,6 +138,8 @@ namespace POSSystem.Retail
                 var khata = req.Khata ?? 0m;
                 if (cash < 0 || upi < 0 || khata < 0) return Problem("Amounts cannot be below 0.");
                 if (upi > sale.Total) return Problem("The UPI amount cannot be more than the bill.");
+                if (cash > MaxPayment) return Problem("Cash received is too large (at most ₹1,00,00,000).");
+                if (sale.Total > MaxPayment || sale.MrpTotal > MaxPayment || sale.Gross > MaxPayment) return Problem("The bill total is too large (at most ₹1,00,00,000).");
                 // RTL08b: part of the bill can go on the khata of a customer the owner added, within their credit limit.
                 RetailCustomer? customer = null;
                 if (khata > 0)
