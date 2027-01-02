@@ -199,16 +199,15 @@ namespace POSSystem.Billing
                     BillCalculator.TaxSummary(b2cNotes.SelectMany(c => data.NoteBills[c.BillId].Lines)))
                 .Select(r => new { sply_ty = "INTRA", pos, typ = "OE", rt = r.TaxRate, txval = r.TaxableValue, camt = r.Cgst, samt = r.Sgst, csamt = 0m })
                 .ToList();
-            var hsnRows = Net(BillCalculator.TaxSummary(gst.SelectMany(b => b.Lines)),
-                BillCalculator.TaxSummary(notes.SelectMany(c => data.NoteBills[c.BillId].Lines)));
-            var hsn = new
-            {
-                data = hsnRows.Select((r, i) => new
-                {
-                    num = i + 1, hsn_sc = Sac, desc = "Restaurant service", uqc = "NA", qty = 0, rt = r.TaxRate,
-                    txval = r.TaxableValue, iamt = 0m, camt = r.Cgst, samt = r.Sgst, csamt = 0m,
-                }).ToList(),
-            };
+            // GSTHSN1: since the return of May 2025 table 12 stands in two lists, customers with a GSTIN and all others. The portal refuses one list.
+            object HsnRows(IEnumerable<Bill> sold, IEnumerable<CreditNote> back) =>
+                Net(BillCalculator.TaxSummary(sold.SelectMany(b => b.Lines)), BillCalculator.TaxSummary(back.SelectMany(c => data.NoteBills[c.BillId].Lines)))
+                    .Select((r, i) => new
+                    {
+                        num = i + 1, hsn_sc = Sac, desc = "Restaurant service", uqc = "NA", qty = 0, rt = r.TaxRate,
+                        txval = r.TaxableValue, iamt = 0m, camt = r.Cgst, samt = r.Sgst, csamt = 0m,
+                    }).ToList();
+            var hsn = new { hsn_b2b = HsnRows(gst.Where(IsB2b), b2bNotes), hsn_b2c = HsnRows(gst.Where(b => !IsB2b(b)), b2cNotes) };
             var nil = new { inv = new[] { new { sply_ty = "INTRAB2C", expt_amt = 0m, nil_amt = 0m, ngsup_amt = data.OutsideGstTotal } } };
 
             var docDet = new List<object>();

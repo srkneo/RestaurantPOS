@@ -322,12 +322,16 @@ namespace RestaurantPOS.Tests
             Assert.Equal("24", b2cs[0].GetProperty("pos").GetString());
             Assert.Empty(Rows(g, "cdnr"));
 
-            var hsn = Rows(g.GetProperty("hsn"), "data");
-            Assert.Equal(2, hsn.Count);
-            Assert.Equal("996331", hsn[0].GetProperty("hsn_sc").GetString());
-            Assert.Equal(1200m, Rate(hsn, "rt", 5m).GetProperty("txval").GetDecimal());
-            Assert.Equal(30m, Rate(hsn, "rt", 5m).GetProperty("camt").GetDecimal());
-            Assert.Equal(100m, Rate(hsn, "rt", 18m).GetProperty("txval").GetDecimal());
+            // GSTHSN1: customers with a GSTIN and all others stand in two lists, and there is no list for both.
+            Assert.Equal(new[] { "hsn_b2b", "hsn_b2c" }, g.GetProperty("hsn").EnumerateObject().Select(p => p.Name));
+            var hsnB2b = Assert.Single(Rows(g.GetProperty("hsn"), "hsn_b2b"));
+            Assert.Equal(("996331", 1, 5m, 1000m, 25m, 25m), (hsnB2b.GetProperty("hsn_sc").GetString(), hsnB2b.GetProperty("num").GetInt32(), hsnB2b.GetProperty("rt").GetDecimal(),
+                hsnB2b.GetProperty("txval").GetDecimal(), hsnB2b.GetProperty("camt").GetDecimal(), hsnB2b.GetProperty("samt").GetDecimal()));
+            var hsnB2c = Rows(g.GetProperty("hsn"), "hsn_b2c");
+            Assert.Equal(new[] { 1, 2 }, hsnB2c.Select(r => r.GetProperty("num").GetInt32()));
+            Assert.Equal(200m, Rate(hsnB2c, "rt", 5m).GetProperty("txval").GetDecimal());
+            Assert.Equal(5m, Rate(hsnB2c, "rt", 5m).GetProperty("camt").GetDecimal());
+            Assert.Equal(100m, Rate(hsnB2c, "rt", 18m).GetProperty("txval").GetDecimal());
 
             var nil = Assert.Single(Rows(g.GetProperty("nil"), "inv"));
             Assert.Equal("INTRAB2C", nil.GetProperty("sply_ty").GetString());
@@ -364,7 +368,8 @@ namespace RestaurantPOS.Tests
             Assert.Equal(1050m, note.GetProperty("val").GetDecimal());
             Assert.Equal(1000m, Assert.Single(Rows(note, "itms")).GetProperty("itm_det").GetProperty("txval").GetDecimal());
 
-            var hsn = Assert.Single(Rows(g.GetProperty("hsn"), "data"));
+            Assert.Empty(Rows(g.GetProperty("hsn"), "hsn_b2c"));
+            var hsn = Assert.Single(Rows(g.GetProperty("hsn"), "hsn_b2b"));
             Assert.Equal(-1000m, hsn.GetProperty("txval").GetDecimal());
             Assert.Equal(-25m, hsn.GetProperty("camt").GetDecimal());
             var docs = Assert.Single(Rows(g.GetProperty("doc_issue"), "doc_det"));
