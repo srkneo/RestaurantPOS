@@ -452,6 +452,18 @@ export default [
     ],
   },
   {
+    id: 'help-commands',
+    q: { en: 'What is the list of commands in Help?', gu: 'મદદમાં કમાન્ડની યાદી શું છે?', hi: 'मदद में कमांड की सूची क्या है?' },
+    words: { en: 'slash command; commands list; shortcut words in help; type / in help; quick command; help ma command; help me command', gu: 'કમાન્ડ લિસ્ટ', hi: 'कमांड लिस्ट' },
+    steps: [
+      { en: 'Alt+H → type / and the first letters: "/can". On a phone tap **Commands: type /**.', gu: 'Alt+H → / અને પહેલા અક્ષર લખો: "/can". ફોન પર **કમાન્ડ: / લખો** દબાવો.', hi: 'Alt+H → / और पहले अक्षर लिखें: "/can"। फ़ोन पर **कमांड: / लिखें** दबाएँ।' },
+      { en: 'Choose with the arrow keys → Enter. Or tap it.', gu: 'એરો કીથી પસંદ કરો → Enter. અથવા ટેપ કરો.', hi: 'ऐरो की से चुनें → Enter। या टैप करें।' },
+      { en: 'The grey words say what to type next: "cancel order: 45" → Enter', gu: 'ઝાંખા શબ્દો કહે છે કે હવે શું લખવું: "ઓર્ડર રદ કરો: 45" → Enter', hi: 'धुंधले शब्द बताते हैं कि अब क्या लिखना है: "ऑर्डर रद्द करें: 45" → Enter' },
+      { en: 'Esc closes the list. Only what you may do is in it.', gu: 'Esc થી યાદી બંધ થાય. તમે જે કરી શકો તે જ તેમાં છે.', hi: 'Esc से सूची बंद होती है। जो आप कर सकते हैं वही इसमें है।' },
+      { en: 'You see: the same card or look-up as for a sentence.', gu: 'તમને દેખાશે: વાક્ય લખવાથી દેખાય તે જ કાર્ડ કે માહિતી.', hi: 'आपको दिखेगा: वाक्य लिखने वाला वही कार्ड या जानकारी।' },
+    ],
+  },
+  {
     id: 'help-look',
     q: { en: 'Can Help tell me about one order, bill or price?', gu: 'મદદ મને કોઈ એક ઓર્ડર, બિલ કે ભાવ વિશે કહી શકે?', hi: 'क्या मदद मुझे किसी एक ऑर्डर, बिल या कीमत के बारे में बता सकती है?' },
     words: { en: 'look up a bill; look up an order; ask about my bills; find a bill by its number; bill number se dekhna; ek bill jovu', gu: 'બિલ નંબરથી જોવું', hi: 'बिल नंबर से देखना' },

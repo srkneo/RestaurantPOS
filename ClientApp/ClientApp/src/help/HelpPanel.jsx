@@ -16,6 +16,8 @@ import ChangeCard from './change/ChangeCard';
 import ChangeList from './change/ChangeList';
 import { changeText } from './change/changeData';
 import { asksForList, mayChange, readChange } from './change/changeParse';
+import CommandList from './commands/CommandList';
+import { askOf, commandsFor, hintOf, needsMore, readCommand, startOf } from './commands/commandRead';
 import { keepQuestion, sendWaiting } from './helpQuestions';
 import { pageWay, stepsOf } from './helpSteps';
 import LookCard from './look/LookCard';
@@ -132,6 +134,9 @@ export default function HelpPanel({ start, onClose }) {
   const [change, setChange] = useState(null);
   const thinking = useRef(null);
   const moved = useRef(false);
+  // HELP5: the marked command (-1: none, the answers have the arrows), and whether Esc closed the list of commands.
+  const [mine, setMine] = useState(-1);
+  const [shut, setShut] = useState(false);
 
   const load = () => {
     setFailed(false);
@@ -162,37 +167,43 @@ export default function HelpPanel({ start, onClose }) {
     };
   }, [who]);
   const asked = text.trim() !== '';
+  const command = useMemo(() => readCommand(text, who), [text, who]);
+  const offers = useMemo(() => (shut || answer || look || change ? [] : commandsFor(text, who)), [shut, answer, look, change, text, who]);
+  const marked = Math.min(command ? Math.max(mine, 0) : mine, offers.length - 1);
   const found = useMemo(() => {
-    if (!help) return [];
+    if (!help || command) return [];
     return asked ? search(help.index, text, { may, bonus: pageBonus(pathname), limit: 6 }) : questionsFor(help, pathname, may);
-  }, [help, text, asked, may, pathname]);
+  }, [help, text, asked, command, may, pathname]);
   // The look-up is one line of the list: on top when nothing else can be meant, otherwise below the answers.
   const looked = useMemo(() => {
-    const ask = help && asked ? readLook(text) : null;
+    const ask = help && asked && !command ? readLook(text) : null;
     if (!ask || !mayLook(ask, who)) return null;
     const answered = isKnown(help.index, text);
     if (answered && ask.kind === 'item') return null;
     return { id: 'look', look: ask, first: ask.over || (ask.first && !answered) };
-  }, [help, asked, text, who]);
+  }, [help, asked, command, text, who]);
   // "Cancel order 45": on top when it says everything, otherwise below the answers. Opening it only shows the card.
   const changed = useMemo(() => {
-    if (!help || !asked) return null;
+    if (!help || !asked || command) return null;
     if (asksForList(text)) return who.roles.some((r) => CHANGERS.includes(r)) ? { id: 'change', change: { list: true }, first: true } : null;
     const typed = readChange(text);
     const ask = typed && mayChange(typed, who);
     // A sentence that a ready answer knows, without a number in it, is a question about the software.
     if (!ask || (ask.value === undefined && !ask.missing && !ask.kind.includes('-') && isKnown(help.index, text))) return null;
     return { id: 'change', change: { ask }, first: ask.first };
-  }, [help, asked, text, who]);
+  }, [help, asked, command, text, who]);
+  // "Cancel order: 45", picked from the list or typed with "/": the same line as for the sentence.
+  const said = useMemo(() => (command?.command ? askOf(command, who) : null), [command, who]);
   const list = useMemo(() => {
-    const lines = [changed && { ...changed, q: { en: changed.change.list ? t('helpChange.list') : changeText(changed.change.ask, t) } }, looked && { ...looked, q: { en: askText(looked.look, t) } }].filter(Boolean);
+    const [wish, seek] = said ? [said.change && { id: 'change', ...said, first: true }, said.look && { id: 'look', ...said, first: true }] : [changed, looked];
+    const lines = [wish && { ...wish, q: { en: wish.change.list ? t('helpChange.list') : changeText(wish.change.ask, t) } }, seek && { ...seek, q: { en: askText(seek.look, t) } }].filter(Boolean);
     const answers = asked ? found.slice(0, 5 - lines.length) : found;
     // What is wanted stands above what is asked.
-    const top = lines.filter((l, n) => l.first && (n === 0 || !changed?.first));
+    const top = lines.filter((l, n) => l.first && (n === 0 || !wish?.first));
     return [...top, ...answers, ...lines.filter((l) => !top.includes(l))];
-  }, [asked, found, looked, changed, t]);
+  }, [asked, found, looked, changed, said, t]);
   // A question that found nothing is kept once, when the person stops typing it for a moment and later closes Help or asks us.
-  const none = help && asked && !answer && list.length === 0 ? text : null;
+  const none = help && asked && !answer && !command && offers.length === 0 && list.length === 0 ? text : null;
   const unanswered = useRef(null);
   useEffect(() => {
     if (none === null) return undefined;
@@ -200,7 +211,7 @@ export default function HelpPanel({ start, onClose }) {
     return () => clearTimeout(wait);
   }, [none, lang, pathname]);
   useEffect(() => () => { if (unanswered.current) keepQuestion(unanswered.current); }, []);
-  const active = Math.min(mark, list.length - 1);
+  const active = marked >= 0 ? -1 : Math.min(mark, list.length - 1);
 
   const quiet = () => {
     thinking.current?.abort();
@@ -236,7 +247,7 @@ export default function HelpPanel({ start, onClose }) {
     else setPick(said);
     if (said?.none) unanswered.current = { text, language: lang, page: pathname };
   };
-  const canThink = titles > 0 && help && asked && !answer && !looked?.first && !changed?.first && wordsOf(text).length > 1 && !isKnown(help.index, text);
+  const canThink = titles > 0 && help && asked && !command && !answer && !looked?.first && !changed?.first && wordsOf(text).length > 1 && !isKnown(help.index, text);
   const toList = () => {
     setAnswer(null);
     setLook(null);
@@ -254,7 +265,7 @@ export default function HelpPanel({ start, onClose }) {
   // The keys of the page behind (the POS, the bill window) do not hear what is typed here, and Tab stays in the panel.
   const onKeyDown = (e) => {
     e.stopPropagation();
-    if (e.nativeEvent.isComposing) return;
+    if (e.nativeEvent.isComposing || e.defaultPrevented) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
@@ -267,8 +278,43 @@ export default function HelpPanel({ start, onClose }) {
       }
     }
   };
+  const write = (value) => {
+    setText(value);
+    setMark(0);
+    setMine(-1);
+    if (value.trim() === '' || value.trimStart().startsWith('/')) setShut(false);
+    setAnswer(null);
+    setLook(null);
+    setChange(null);
+    quiet();
+    moved.current = false;
+  };
+  const pickCommand = (one) => {
+    write(startOf(one, lang));
+    input.current?.focus();
+    if (!needsMore(one)) read(askOf({ command: one, rest: '' }, who));
+  };
+  // The commands stand above the box and the answers below it: Up from the first answer goes to the commands, and Down comes back.
+  const onCommandKey = (e) => {
+    const [up, down] = [e.key === 'ArrowUp', e.key === 'ArrowDown'];
+    if (up || down) {
+      const all = offers.length + (command ? 0 : list.length);
+      const at = marked >= 0 ? marked : offers.length + active;
+      const next = (at + (down ? 1 : all - 1)) % all;
+      moved.current = true;
+      setMine(next < offers.length ? next : -1);
+      setMark(Math.max(next - offers.length, 0));
+    } else if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && (marked >= 0 || list.length === 0))) pickCommand(offers[Math.max(marked, 0)]);
+    else if (e.key === 'Escape') {
+      if (command) write('');
+      else setShut(true);
+      setMine(-1);
+    } else return false;
+    e.preventDefault();
+    return true;
+  };
   const onBoxKey = (e) => {
-    if (e.nativeEvent.isComposing) return;
+    if (e.nativeEvent.isComposing || (offers.length > 0 && onCommandKey(e))) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       moved.current = true;
       setMark(list.length ? (active + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length : 0);
@@ -284,6 +330,7 @@ export default function HelpPanel({ start, onClose }) {
   const here = pageWay(pathname, t).at(-1);
   const page = answer && pageOf(answer, who);
   const listed = help && !answer && !look && !change;
+  const hint = command?.command && !answer && !look && !change ? hintOf(command.command, lang) : null;
   const goTo = (to) => {
     navigate(to);
     onClose();
@@ -292,9 +339,16 @@ export default function HelpPanel({ start, onClose }) {
     <div className="help-back" role="presentation" onClick={() => onClose()}>
       <div ref={box} className="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-box-title" onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
         <DialogHeader id="help-box-title" title={t('helpBox.title')} onClose={() => onClose()} />
-        <input ref={input} id="help-question" className="form-control" role="combobox" aria-expanded={!answer && !look && !change && list.length > 0} aria-controls="help-list" aria-autocomplete="list" aria-label={t('helpBox.ask')}
-          aria-activedescendant={!answer && !look && !change && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={200} value={text}
-          onChange={(e) => { setText(e.target.value); setMark(0); setAnswer(null); setLook(null); setChange(null); quiet(); moved.current = false; }} onKeyDown={onBoxKey} />
+        {offers.length > 0 && <CommandList list={offers} active={marked} onMark={setMine} onPick={pickCommand} />}
+        <div className="help-ask-box">
+          <input ref={input} id="help-question" className="form-control" role="combobox" aria-expanded={offers.length > 0 || (!answer && !look && !change && list.length > 0)} aria-controls={marked >= 0 ? 'help-commands' : 'help-list'}
+            aria-autocomplete="list" aria-label={t('helpBox.ask')} aria-describedby={hint ? 'help-hint' : undefined}
+            aria-activedescendant={marked >= 0 ? `help-c-${marked}` : !answer && !look && !change && active >= 0 ? `help-q-${active}` : undefined} placeholder={t('helpBox.ask')} autoComplete="off" maxLength={200} value={text}
+            onChange={(e) => write(e.target.value)} onKeyDown={onBoxKey} />
+          {hint && command.rest === '' && <span className="form-control help-hint" aria-hidden="true"><span>{text}</span><span>{hint}</span></span>}
+        </div>
+        {hint && <p id="help-hint" className={command.rest !== '' && !said ? 'pos-hint mb-0' : 'help-hint-line'}>{t('helpCommand.next', { hint })}</p>}
+        {command?.query !== undefined && offers.length === 0 && !shut && listed && <p className="pos-hint mb-0" role="status">{t('helpCommand.nothing')}</p>}
         {failed && (
           <div role="alert">
             <p className="mb-2">{t('helpBox.notLoaded')}</p>
@@ -310,7 +364,7 @@ export default function HelpPanel({ start, onClose }) {
             <Questions list={list} active={active} onMark={setMark} onOpen={read} label={t(asked ? 'helpBox.found' : 'helpBox.often')} />
           </>
         )}
-        {listed && asked && list.length === 0 && !pick && (
+        {listed && asked && !command && offers.length === 0 && list.length === 0 && !pick && (
           <div role="status">
             <p className="fw-semibold mb-1">{t('helpBox.none')}</p>
             <p className="pos-hint">{t('helpBox.noneHint')}</p>
@@ -324,6 +378,7 @@ export default function HelpPanel({ start, onClose }) {
           <ChangeCard key={change.undo ? `undo-${change.undo.id}` : JSON.stringify(change.ask)} ask={change.ask} undo={change.undo} typed={asked ? text : undefined} who={who} onBack={toList} onList={() => setChange({ list: true })}
             onUndo={(undo) => setChange({ undo })} onOpenPage={goTo} />
         )}
+        {listed && !asked && commandsFor('/', who).length > 0 && <button type="button" className="btn btn-link help-return" onClick={() => { write('/'); input.current?.focus(); }}>{t('helpCommand.all')}</button>}
         {listed && !asked && who.roles.some((r) => CHANGERS.includes(r)) && <button type="button" className="btn btn-link help-return" onClick={() => setChange({ list: true })}>{t('helpChange.list')}</button>}
         {answer && !look && (
           <article className="help-answer" aria-labelledby="help-answer-title">
