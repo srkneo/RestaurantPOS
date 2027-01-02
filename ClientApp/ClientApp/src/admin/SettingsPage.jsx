@@ -379,8 +379,8 @@ export default function SettingsPage() {
                         </Field>
                         <Field
                             id="set-touch-size"
-                            label={t('settings.touchSize')}
-                            hint={t('settings.touchSizeHint')}
+                            label={t(has('kitchen-screen') ? 'settings.touchSize' : 'settings.touchSizeShop')}
+                            hint={t(has('kitchen-screen') ? 'settings.touchSizeHint' : 'settings.touchSizeHintShop')}
                             error={errors.touchsize}
                         >
                             <select
