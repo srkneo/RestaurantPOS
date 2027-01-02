@@ -740,6 +740,10 @@ Expected: 1 UPI and less cash in the drawer, then as before; the PIN is asked bo
 1. After the tests above open Help and press **Changes made here** as the owner, then as a cashier. 2. Open **Activity log** and choose the type **Help change**.
 Expected: 1 the owner sees every change and every undo with name and time; a cashier only their own. Undone lines have no **Undo** button. 2 the same changes, now and after.
 
+**HLP-12 Commands (HELP5)**
+1. Press **Alt+H**, type `/`. 2. Type `/can`, press **Enter**. 3. Type the token of an open order, press **Enter**, then **No**. 4. Clear the box and type `can`; press **Up**, then **Down**, then **Esc** twice. 5. Type `/xyz`. 6. Type `/open` and press **Enter**. 7. On a phone tap **Help**, then **Commands: type /**, then **sold out**. 8. Do step 1 as a waiter, at a grocery counter and on the kitchen screen. 9. Change the language to Gujarati and type `/bhav`.
+Expected: 1 the list of commands opens above the box. 2 "cancel order: " stays in the box and the grey words say "order number, like 45, or table 5". 3 the same card as for `cancel order 45`; nothing is changed. 4 the commands stand above and the questions below; Up goes into the commands, Down comes back; the first Esc closes only the list, the second closes Help. 5 a line says that no command starts like that. 6 the open orders at once. 7 "sold out: " in the box and the keyboard stays open. 8 the waiter has no command for bills, prices or cancelling; the grocery counter none for tables or orders; the kitchen only looks things up. 9 the commands about prices, with Gujarati names.
+
 ---
 
 ## 9. Bill and bill maths (BILL)
