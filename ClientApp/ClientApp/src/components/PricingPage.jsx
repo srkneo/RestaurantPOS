@@ -89,7 +89,8 @@ export default function PricingPage() {
                 })}
                 {plans.shopPcSetup > 0 && <li>{t('pricing.shopPcSetup', { price: rupees(plans.shopPcSetup) })}</li>}
               </ul>
-              <p className="text-muted small mb-0">{t('pricing.shopPcNote')}</p>
+              <p className="text-muted small mb-2">{t('pricing.shopPcNote')}</p>
+              <Link className="btn btn-outline-success" to="/download">{t('download.install')}</Link>
             </div>
           </section>
         ) : <p>{t('pricing.shopPc')}</p>}

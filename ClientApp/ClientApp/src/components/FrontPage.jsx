@@ -53,6 +53,12 @@ const GROCERY = [
   { title: 'Barcode labels and stock take', text: 'Print labels for goods without a barcode, and count the shelves with the scanner.' },
 ];
 
+// SELF1: no visit is needed for either way.
+const WAYS = [
+  { title: 'On the web', main: true, to: '/signup', button: 'Start on the web', points: ['Nothing to install: phone, tablet, laptop or PC', 'See your sales from home', 'Your bills are safe in the cloud', 'Pay by the month or the year'] },
+  { title: 'On your own PC', to: '/download', button: 'Download for Windows', points: ['Works fully without internet', 'Your bills stay on your PC', 'Next, Next, Finish: you install it yourself', 'Pay by the year, by UPI inside the software'] },
+];
+
 const EXTRAS = ['Table QR ordering', 'Reservations', 'Loyalty points', 'Staff roles and PIN', 'Activity log', 'Bills can\'t be deleted', 'Sales reports'];
 
 const STEPS = [
@@ -134,7 +140,7 @@ export default function FrontPage() {
             <a href="#types" className="front-nav-link">Businesses</a>
             <a href="#grocery" className="front-nav-link">Grocery</a>
             <Link to="/pricing" className="front-nav-link">Pricing</Link>
-            {(apps.windows || apps.android) && <a href="#downloads" className="front-nav-link">Download</a>}
+            <Link to="/download" className="front-nav-link">Download</Link>
             <Link className="front-btn front-btn-login" to="/login">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -160,6 +166,8 @@ export default function FrontPage() {
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <Link className="front-btn front-btn-trial front-btn-hero-trial" to="/signup">Start 30-day free trial</Link>
+              {/* SELF1 (owner, 25 Dec 2026): the visitor chooses: on the web, or installed on the own PC. */}
+              <Link className="front-btn front-btn-hero-wa" to="/download">Install on your PC</Link>
               <a className="front-btn front-btn-hero-wa" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z" />
@@ -278,6 +286,21 @@ export default function FrontPage() {
         </div>
       </section>
 
+      <section id="ways" className="front-container front-features" aria-labelledby="front-ways">
+        <h2 id="front-ways" style={{ margin: 0, font: "700 32px 'Space Grotesk', sans-serif" }}>Two ways to use it. Both free for 30 days.</h2>
+        <div className="front-ways">
+          {WAYS.map((w) => (
+            <div key={w.title} className="front-card">
+              <h3 style={{ margin: 0, font: "600 21px 'Space Grotesk', sans-serif" }}>{w.title}</h3>
+              <ul style={{ margin: 0, paddingLeft: 20, fontSize: 15, lineHeight: 1.7, color: '#4b5d54' }}>
+                {w.points.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+              <Link className={`front-btn ${w.main ? 'front-btn-login' : 'front-btn-trial'}`} style={{ alignSelf: 'flex-start', marginTop: 'auto' }} to={w.to}>{w.button}</Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section id="features" className="front-container front-features">
         <h2 style={{ margin: 0, font: "700 32px 'Space Grotesk', sans-serif" }}>Everything the counter needs</h2>
         <div className="front-grid">
@@ -350,6 +373,7 @@ export default function FrontPage() {
           <div className="front-footer-links">
             <Link to="/login">Login</Link>
             <Link to="/pricing">Pricing</Link>
+            <Link to="/download">Download</Link>
             <Link to="/terms">Terms</Link>
             <Link to="/privacy">Privacy</Link>
           </div>

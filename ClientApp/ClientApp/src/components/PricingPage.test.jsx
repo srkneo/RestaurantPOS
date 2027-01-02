@@ -61,7 +61,7 @@ describe('Pricing page', () => {
     const card = await screen.findByTestId('price-shop-pc');
     expect(card).toHaveTextContent('Full restaurant: ₹5,000 a year');
     expect(card).toHaveTextContent('Shops and counters: ₹3,000 a year');
-    expect(card).toHaveTextContent('Setup at your shop, once: ₹1,500');
+    expect(card).toHaveTextContent('We come to your shop and set it up, once: ₹1,500');
     expect(card).toHaveTextContent('not from home');
     expect(card).not.toHaveTextContent('a month');
     expect(screen.queryByText(/Ask us about the shop-PC edition/)).not.toBeInTheDocument();
@@ -70,7 +70,7 @@ describe('Pricing page', () => {
   it('leaves the setup line out when it is free, and keeps the old sentence without prices', async () => {
     mock({ ...PLANS, shopPcSetup: 0 }, null);
     show();
-    expect(await screen.findByTestId('price-shop-pc')).not.toHaveTextContent('Setup');
+    expect(await screen.findByTestId('price-shop-pc')).not.toHaveTextContent('We come to your shop');
     cleanup();
     mock(null, null);
     show();

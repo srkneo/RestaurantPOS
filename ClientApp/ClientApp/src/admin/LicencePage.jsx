@@ -165,6 +165,7 @@ export default function LicencePage() {
             && <BuyYearCard open={status.state === 'PaidUntilExpired' || (status.state === 'ExpiringSoon' && endsSoon(status))} onStatus={setStatus} />}
           <RemoteHelpCard />
           <form className="pos-card d-flex flex-column gap-3" onSubmit={activate} noValidate>
+            <h2 className="h5 mb-0">{t('trial.haveKey')}</h2>
             <Field id="licence-key" label={t('licence.keyLabel')} hint={t('licence.keyHint')} error={keyError}>
               <input className="form-control" id="licence-key" value={key} onChange={(e) => setKey(e.target.value)}
                 autoComplete="off" spellCheck={false} maxLength={60} />
