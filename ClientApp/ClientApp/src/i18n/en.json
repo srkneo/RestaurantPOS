@@ -2783,7 +2783,7 @@
   "support.whatsAppHint": "Leave empty to use the support phone.",
   "support.email": "Support email",
   "support.hours": "Support hours",
-  "support.hoursHint": "For example: 8 AM - 10 AM and 7 PM - 10 PM, all days.",
+  "support.hoursHint": "For example: 10 AM - 1 PM and 6 PM - 8 PM, all days.",
   "support.website": "Website",
   "support.websiteHint": "Optional. The full address, starting with https://",
   "support.required": "This is needed.",

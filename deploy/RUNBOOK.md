@@ -79,4 +79,4 @@ A new server needs steps 1, 2 (`update-assume-role-policy`) and 4 again. On EC2 
 
 ## Support contacts and hours
 
-Shown on the About page and set from /platform. Support hours: 8-10 AM and 7-10 PM.
+Shown on the About page and set from /platform. Support hours: 10 AM-1 PM and 6-8 PM (owner, 31 Dec 2026).
