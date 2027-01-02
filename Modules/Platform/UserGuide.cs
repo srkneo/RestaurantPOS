@@ -38,7 +38,7 @@ namespace POSSystem.Platform
             new GuidePage("06-stock-and-recipes.md", new[] { Capabilities.Stock }),
             new GuidePage("07-reservations.md", new[] { Capabilities.Reservations }),
             new GuidePage("08-reports-feedback-and-accountant-exports.md", Array.Empty<string>()),
-            new GuidePage("09-guests-table-qr-ordering-and-feedback-qr.md", new[] { Capabilities.QrOrdering, Capabilities.Feedback }),
+            new GuidePage("09-guests-table-qr-ordering-and-feedback-qr.md", new[] { Capabilities.QrOrdering }),
             new GuidePage("13-loyalty-guests.md", new[] { Capabilities.Loyalty }),
             new GuidePage("14-grocery-billing.md", new[] { "retail" }),
             new GuidePage("15-accounts.md", new[] { "accounts" }),

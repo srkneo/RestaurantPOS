@@ -85,6 +85,15 @@ namespace RestaurantPOS.Tests
         }
 
         [Fact]
+        public async Task GUIDEFIX1_Bakery_DoesNotListTableQrGuide()
+        {
+            var (_, restaurant, _) = await Get("/api/public/guide?type=restaurant");
+            Assert.Contains("/api/public/guide/09-guests-table-qr-ordering-and-feedback-qr?type=restaurant", restaurant);
+            var (_, bakery, _) = await Get("/api/public/guide?type=bakery");
+            Assert.DoesNotContain("/api/public/guide/09-guests-table-qr-ordering-and-feedback-qr", bakery);
+        }
+
+        [Fact]
         public async Task GUIDE1_Search_FindsThePage()
         {
             var (status, body, _) = await Get("/api/public/guide?q=Customer%20left");
