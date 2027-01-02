@@ -16,8 +16,7 @@ cloud, and you see them from home.
 
 ## Install it
 
-1. On the PC open **vyompos.in**, press **Download** on top and choose your kind of business under **Windows PC, works without internet**.
-   You can also copy the file with a
+1. On the PC open **vyompos.in/download**, choose your kind of business and press **Download**. You can also copy the file with a
    USB stick.
 2. Open the file. When Windows says **Windows protected your PC**, click **More info**, then **Run anyway**. Then Windows
    asks for the administrator: click **Yes**.
