@@ -249,6 +249,6 @@ If there is a dispute, we first try to settle it by talking, for 30 days.
 
 After that, the courts in Gujarat have exclusive jurisdiction.
 
-Support: +91 79841 06327 (WhatsApp), vyomsolutions.pos@gmail.com. Support hours are 8–10 AM and 7–10 PM IST.
+Support: +91 79841 06327 (WhatsApp), vyomsolutions.pos@gmail.com. Support hours are 10 AM–1 PM and 6–8 PM IST.
 
 Complaints: write to vyomsolutions.pos@gmail.com. We reply within 15 days.

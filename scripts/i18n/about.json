@@ -31,7 +31,7 @@
   "support.whatsAppHint": ["Leave empty to use the support phone.", "સપોર્ટ ફોન વાપરવા માટે ખાલી રાખો."],
   "support.email": ["Support email", "સપોર્ટ ઇમેઇલ"],
   "support.hours": ["Support hours", "સપોર્ટનો સમય"],
-  "support.hoursHint": ["For example: 8 AM - 10 AM and 7 PM - 10 PM, all days.", "દા.ત. સવારે 8 - 10 અને સાંજે 7 - 10, બધા દિવસ."],
+  "support.hoursHint": ["For example: 10 AM - 1 PM and 6 PM - 8 PM, all days.", "દા.ત. સવારે 10 - 1 અને સાંજે 6 - 8, બધા દિવસ."],
   "support.website": ["Website", "વેબસાઇટ"],
   "support.websiteHint": ["Optional. The full address, starting with https://", "વૈકલ્પિક. https:// થી શરૂ થતું પૂરું સરનામું."],
   "support.required": ["This is needed.", "આ જરૂરી છે."],
