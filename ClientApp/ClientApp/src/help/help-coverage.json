@@ -1028,6 +1028,8 @@
     {"text": "Another held bill is already called {name}. Pick another name.", "answer": "g-hold-open"},
     {"text": "Open your shift before taking payment.", "answer": "gsh-open"},
     {"text": "The UPI amount cannot be more than the bill.", "answer": "g-pay-refused"},
+    {"text": "Cash received is too large (at most ₹1,00,00,000).", "answer": "g-pay-refused"},
+    {"text": "The bill total is too large (at most ₹1,00,00,000).", "answer": "g-pay-refused"},
     {"text": "Part of this bill is on khata, so there is no change: take at most ₹{Math.Max(0m, sale.Total - upi - khata):0.00} in cash.", "answer": "g-pay-refused"},
     {"text": "Enter a discount name of at most 60 characters.", "answer": "go-discount-make"},
     {"text": "The discount must be more than 0% and at most 90%.", "answer": "go-discount-make"},
