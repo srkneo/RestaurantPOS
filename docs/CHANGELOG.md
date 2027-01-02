@@ -2,6 +2,14 @@
 
 What each release gives users, in plain English. Newest first.
 
+## v3.2.7 (2 Jan 2027): Help does it for you, and takes it back
+
+- **Tell Help what to change**: *cancel order 45*, *move table 5 to 7*, *change the price of paneer to 220*, *mark paneer sold out*. In English, Gujarati and Hindi. Help first shows a card with what it is now and what it will be. Nothing happens before **Yes, do it**.
+- **Undo** right after it, or later in the list **Changes made here**. When something can't be undone, the card says so before you press Yes.
+- **Money that was typed wrong**: *bill 120 was UPI not cash*, *milk expense was 50 not 500*. At the grocery counter also khata payments, supplier bills, and cash in or out of the drawer.
+- **GSTR-1 file (JSON)**: the HSN summary is written in two lists, customers with a GSTIN and all others, as the GST portal wants since May 2025. Let your CA check the first file.
+- The same roles, manager PIN and reasons as on the pages. Every change stays in the list and in the activity log, and nobody can delete a line. The dishes of a bill, refunds, tax, staff and passwords are never changed from Help.
+
 ## v3.2.6 (31 Dec 2026): Help looks it up for you
 
 - **Ask Help about your own shop**: *why was order 45 not taken*, *is bill 120 paid*, *bill of 98250 12345*, *who gave this discount*, *is table 5 free*, *price of tea*, *how much sugar is left*, *which bills are on hold*. In English, Gujarati and Hindi, for food orders and for the grocery counter.
